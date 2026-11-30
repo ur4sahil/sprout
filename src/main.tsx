@@ -7,6 +7,8 @@ import { serverSoundClips, setSoundClips } from './audio/soundClips';
 import { setVoiceOn } from './audio/voice';
 // The typeface is bundled with the app, so it is there with no internet.
 import '@fontsource-variable/nunito';
+// The Hindi typeface (plan section 22), bundled the same way.
+import './hindi/font.css';
 import './styles/tokens.css';
 import './styles/feel.css';
 

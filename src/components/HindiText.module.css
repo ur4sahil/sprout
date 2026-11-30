@@ -1,0 +1,48 @@
+/* The one place Hindi text for a child is styled. Devanagari is shaped a whole syllable at a time: spacing
+   between letters pulls joined letters apart, and an outline cuts the headline. So both are switched off here,
+   whatever the text sits inside (letter-spacing is inherited). Never add either, here or on anything inside. */
+.hindi {
+  font-family: var(--font-hindi);
+  line-height: var(--leading-hindi);
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-transform: none;
+  font-kerning: normal;
+  font-feature-settings: normal;
+  -webkit-text-stroke: 0;
+}
+
+.block {
+  display: block;
+}
+
+.s {
+  font-size: var(--text-s);
+}
+
+.m {
+  font-size: var(--text-m);
+}
+
+.l {
+  font-size: var(--text-l);
+}
+
+.xl {
+  font-size: var(--text-xl);
+}
+
+.xxl {
+  font-size: var(--text-xxl);
+}
+
+/* One whole akshara: the smallest piece that may be marked. */
+.akshara {
+  display: inline-block;
+  border-radius: var(--radius-s);
+}
+
+.on {
+  color: var(--color-brand);
+  background: var(--color-brand-soft);
+}

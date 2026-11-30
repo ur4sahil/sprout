@@ -1,0 +1,11 @@
+/* Noto Sans Devanagari (SIL Open Font Licence), bundled so Hindi looks the same on every device and works
+   offline. Only the Devanagari part of the font is taken: its range leaves English letters and numerals to
+   Nunito, the next family in --font-hindi. */
+@font-face {
+  font-family: 'Noto Sans Devanagari Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}

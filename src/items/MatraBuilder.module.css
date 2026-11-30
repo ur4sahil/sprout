@@ -1,0 +1,31 @@
+/* The akshara being made, shown large above the tiles. */
+.built {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-tile);
+  min-height: var(--size-tile);
+  padding: 0 var(--space-4);
+  border: var(--border-thick) dashed var(--color-ink-soft);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: var(--weight-display);
+}
+
+.done {
+  border-style: solid;
+  border-color: var(--color-brand);
+}
+
+.right {
+  border-style: solid;
+  border-color: var(--color-correct);
+  color: var(--color-correct);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}

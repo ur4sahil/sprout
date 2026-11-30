@@ -1,0 +1,47 @@
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+.section {
+  margin-bottom: var(--space-6);
+}
+
+.heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-m);
+  color: var(--color-ink-soft);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+.label {
+  flex: none;
+  font-size: var(--text-s);
+  color: var(--color-ink-soft);
+}
+
+.drawn {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.svgText {
+  font-family: var(--font-hindi);
+  fill: var(--color-ink);
+}
+
+.answer {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-s);
+  color: var(--color-ink-soft);
+}

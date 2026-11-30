@@ -147,6 +147,7 @@ The stack is Vite, React and TypeScript. One Cloudflare Worker on the LogStocks 
 | `tsx` | Runs the TypeScript scripts, such as the content dump | Step A |
 | `@types/react`, `@types/react-dom`, `@types/node` | Type definitions that strict TypeScript needs | Phase 0 |
 | `vite-plugin-pwa` | Installable, offline | Phase 9 |
+| `@fontsource-variable/noto-sans-devanagari` | The bundled Hindi font (Noto Sans Devanagari, OFL), kept on the device like Nunito | Hindi H0 |
 
 Version rule: install the current stable release of each on the current Node LTS, commit `package-lock.json`, and do not upgrade during the build.
 
