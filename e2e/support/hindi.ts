@@ -105,6 +105,8 @@ export async function traceLetter(page: Page): Promise<number> {
   const total = Number(await pad.getAttribute('data-strokes'));
   for (let stroke = 0; stroke < total; stroke += 1) {
     await expect(pad).toHaveAttribute('data-done', String(stroke));
+    // On a short screen the pad starts below the fold: bring the whole letter on screen, as a child would by scrolling.
+    await pad.evaluate((el) => el.scrollIntoView({ block: 'end' }));
     // Where the stroke to write now runs on the screen, read from the drawing itself.
     const points = await pad.locator('[data-state="now"]').evaluate((el) => {
       const shape = el as SVGGeometryElement;
