@@ -615,3 +615,36 @@
 .howDots {
   font-size: var(--how-dots-text);
 }
+
+/* Compact sheets for every grade (owner's choice, Nov 30, 2026): smaller sums, Watch me beside Try with me,
+   and Your turn two to a row, so 13 questions take about 3 pages instead of 8. */
+.sheet [data-visual='equation'] {
+  font-size: var(--text-xl);
+}
+
+.lead {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--size-sheet-column), 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.yours {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-5);
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.trace {
+  height: var(--size-trace-compact);
+}
+
+/* A heading never ends a page on its own: it goes over with what follows it. */
+.stage,
+.sectionTitle {
+  break-after: avoid;
+}
