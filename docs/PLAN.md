@@ -324,7 +324,7 @@ type ItemType = 'choice' | 'multiSelect' | 'tapCount' | 'numberPad'
 interface ChildSettings {
   gentleScoring: boolean;      // default true for PK and K, false above
   sessionLength: number;       // questions per session: PK 6, K 8, 1+ 10
-  speechRate: number;          // 0.7 to 1.1, default 0.85
+  speechRate: number;          // 0.55 to 1.2, default 0.85. Voice speed (the owner's choice, Nov 30, 2026): five steps, Very slow 0.6, Slow 0.7, Normal 0.85, Fast 1, Very fast 1.15; a recording is stretched so its pitch stays the same at every speed; on practice, review and the Mixed bag the child's own turtle button says everything two steps slower until the rabbit is tapped or they leave (never saved)
   autoSpeak: boolean;          // default true for PK, K, 1
   showTimer: boolean;          // default false. The only clock a child can ever see
   dailyGoalQuestions: number;  // default 15, shown as a ring of stars on the home screen

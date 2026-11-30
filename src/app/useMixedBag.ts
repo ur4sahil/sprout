@@ -50,7 +50,14 @@ export const MIXED_SKIPS = 3;
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-export function useMixedBag(child: Child): MixedBag {
+// `rate` is the speed everything here is said at: the screen's own (`useVoiceSpeed`, which follows the child's turtle
+// button); left out, the child's setting.
+export function useMixedBag(child: Child, rate: number = child.settings.speechRate): MixedBag {
+  // Read when a line is said, so a tap on the turtle changes the very next thing spoken.
+  const said = useRef(rate);
+  useEffect(() => {
+    said.current = rate;
+  }, [rate]);
   const [phase, setPhase] = useState<MixedPhase>('loading');
   const [question, setQuestion] = useState<Question | null>(null);
   const [skill, setSkill] = useState<Skill | null>(null);
@@ -182,7 +189,7 @@ export function useMixedBag(child: Child): MixedBag {
       // server speaks with the new voices it says what follows the question too (Sprout until then).
       if (!outcome.correct) {
         setPhase('wrong');
-        void speak(openingWords(q), child.settings.speechRate, 'normal', voiceFor(current.subject));
+        void speak(openingWords(q), said.current, 'normal', voiceFor(current.subject));
         return;
       }
       const praise = praiseFor(q, self.right, castFor(current.subject), self.cheer);
@@ -190,7 +197,7 @@ export function useMixedBag(child: Child): MixedBag {
       setRight((n) => n + 1);
       setPhase('correct');
       playSfx('chime');
-      const spoken = speak(praise.say, child.settings.speechRate, 'normal', praise.who);
+      const spoken = speak(praise.say, said.current, 'normal', praise.who);
       await Promise.all([wait(TIMING.praiseMinMs), Promise.race([spoken, wait(TIMING.praiseMaxMs)])]);
       if (self.alive) next();
     })();

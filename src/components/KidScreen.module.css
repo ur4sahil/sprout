@@ -18,6 +18,31 @@
   background: var(--color-surface);
 }
 
+/* The buttons at the far end of the bar. */
+.tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline-start: auto;
+}
+
+/* On a phone the bar is two rows: the way home and the title, then the buttons, so five of them never run off
+   the side of the narrowest screen. */
+@media (max-width: 29.99em) {
+  .bar[data-tools] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: var(--space-2);
+  }
+
+  .tools {
+    grid-column: 1 / -1;
+    justify-self: end;
+    margin-inline-start: 0;
+  }
+}
+
 .body {
   flex: 1;
   min-height: 0;

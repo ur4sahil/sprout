@@ -104,7 +104,15 @@ export function pickQuestion(child: Child, skill: Skill, state: SkillState, keys
 // Practice opened by itself has no sessions: it carries on until the score reaches 100, or the child leaves.
 // `stopAfter` is set when practice is one part of a run through today's plan: after that many answers it calls
 // `onStop` (the run goes on to the next part) instead of asking another question.
-export function usePractice(child: Child, skill: Skill, options: { sessions?: boolean; stopAfter?: number; onStop?: () => void } = {}): Practice {
+// `rate` is the speed everything here is said at: the screen's own (`useVoiceSpeed`, which follows the child's turtle
+// button); left out, the child's setting.
+export function usePractice(child: Child, skill: Skill, options: { sessions?: boolean; stopAfter?: number; onStop?: () => void; rate?: number } = {}): Practice {
+  const rate = options.rate ?? child.settings.speechRate;
+  // Read when a line is said, so a tap on the turtle changes the very next thing spoken.
+  const said = useRef(rate);
+  useEffect(() => {
+    said.current = rate;
+  }, [rate]);
   // The skill's subject friend, who may cheer in its own words; and the voice that says everything else here: the
   // same friend once the server speaks with the new voices, Sprout until then (plan section 20).
   const friend = castFor(skill.subject);
@@ -219,7 +227,7 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
     }
     if (sessions && self.answered > 0 && self.answered % child.settings.sessionLength === 0) {
       setPhase('break');
-      void speak(LINES.nextOne, child.settings.speechRate, 'normal', voice);
+      void speak(LINES.nextOne, said.current, 'normal', voice);
       return;
     }
     show(self.state, self.keys);
@@ -237,8 +245,8 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
     setPhase('celebrating');
     if (top === 100) playSfx('fanfare');
     const words = MILESTONE_WORDS[top];
-    if (words) void speak([words.title, words.line], child.settings.speechRate, 'normal', voice);
-  }, [advance, child, voice]);
+    if (words) void speak([words.title, words.line], said.current, 'normal', voice);
+  }, [advance, voice]);
 
   const submit = useCallback(
     (given?: Response): void => {
@@ -284,7 +292,7 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
           runSoFar.current = 0;
           setRun(0);
           setPhase('wrong');
-          void speak(openingWords(q), child.settings.speechRate, 'normal', voice);
+          void speak(openingWords(q), said.current, 'normal', voice);
           return;
         }
         // The short test: every answer right and the skill is passed without practising it.
@@ -302,7 +310,7 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
               setState(passed);
               playSfx('fanfare');
               setPhase('skipped');
-              void speak(LINES.knownAlready, child.settings.speechRate, 'normal', voice);
+              void speak(LINES.knownAlready, said.current, 'normal', voice);
               return;
             } catch (error) {
               // It could not be saved: the child simply carries on practising, with the two answers counted.
@@ -319,7 +327,7 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
         setRight(self.right);
         setPhase('correct');
         // The next question loads once the praise has finished: 1.2 seconds at the earliest, 2.5 at the latest.
-        const spoken = speak(praise.say, child.settings.speechRate, 'normal', praise.who);
+        const spoken = speak(praise.say, said.current, 'normal', praise.who);
         await Promise.all([wait(TIMING.praiseMinMs), Promise.race([spoken, wait(TIMING.praiseMaxMs)])]);
         if (self.alive) afterAnswer();
       })();

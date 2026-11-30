@@ -6,6 +6,7 @@ import Gate from './Gate';
 import { CHECK_IN_SUBJECTS, SUBJECT_NAME } from '../../app/checkIn';
 import { useAppStore } from '../../app/store';
 import { isMuted, setMuted } from '../../audio/mute';
+import { VOICE_SPEEDS } from '../../audio/speeds';
 import BigButton from '../../components/BigButton';
 import CenterRow from '../../components/CenterRow';
 import Notice from '../../components/Notice';
@@ -43,11 +44,8 @@ const PRACTICE_SUBJECTS = [
   { id: 'hindi', label: 'Hindi' },
 ] as const;
 const MINUTES = numbers([0, 10, 15, 20, 30, 45, 60, 90], (n) => (n === 0 ? 'No limit' : `${n} minutes`));
-const RATE = [
-  { value: '0.7', label: 'Slow' },
-  { value: '0.85', label: 'Normal' },
-  { value: '1', label: 'Fast' },
-];
+// The five voice speeds, from the one list the child's turtle button also reads.
+const RATE = VOICE_SPEEDS.map((speed) => ({ value: String(speed.rate), label: speed.label }));
 const HOME_VIEWS = [
   { value: 'garden', label: 'The garden' },
   { value: 'list', label: 'A list' },
