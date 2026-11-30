@@ -78,3 +78,14 @@ export function isDot(d: string): boolean {
   const [x, y] = points[0] ?? [0, 0];
   return points.every(([px, py]) => Math.hypot(px - x, py - y) < 4);
 }
+
+// A small arrow beside a stroke's start, pointing the way the pencil first goes: `side` to its left-hand side,
+// `length` long. On-screen tracing draws it; a printed model draws its own.
+export function startArrow(d: string, side = 14, length = 22, head = 6): string {
+  const { x, y, dx, dy } = startOf(d);
+  const ax = x - dy * side;
+  const ay = y + dx * side;
+  const bx = ax + dx * length;
+  const by = ay + dy * length;
+  return `M ${ax} ${ay} L ${bx} ${by} M ${bx - dx * head - dy * head} ${by - dy * head + dx * head} L ${bx} ${by} L ${bx - dx * head + dy * head} ${by - dy * head - dx * head}`;
+}

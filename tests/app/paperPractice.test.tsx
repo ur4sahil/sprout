@@ -1,10 +1,11 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { PracticeKind, PracticeSheet } from '../../src/app/paperPractice';
-import { buildPractice, CUT_PAIRS, itemChoices, kindsFor, PRACTICE_KINDS, sightSetFor, sumValue, workingOn } from '../../src/app/paperPractice';
+import { buildPractice, cleanItems, CUT_PAIRS, hasTopLine, HINDI_KINDS, HINDI_LETTER_SETS, hindiRepeats, itemChoices, kindsFor, PRACTICE_KINDS, sightSetFor, sumValue, workingOn } from '../../src/app/paperPractice';
 import { GROUP_WORDS, groupsClash, wordClashesWithGroup } from '../../src/content/data/categories';
 import { COLOR_NAMES } from '../../src/content/data/colors';
 import { COLOUR_PICTURE_NAMES, COLOUR_PICTURES } from '../../src/content/data/colourPictures';
+import { HINDI_DIGITS, HINDI_GLYPH_GAP, HINDI_LETTERS, HINDI_MATRAS, HINDI_STROKES } from '../../src/content/data/hindi/strokes';
 import { SIGHT_WORDS } from '../../src/content/data/sightWords';
 import { ASKING, SHOUTING, TELLING } from '../../src/content/data/sentences';
 import { recentErrors } from '../../src/lib/errorLog';
@@ -45,9 +46,11 @@ function attempt(skillId: string, correct: string, right: boolean, at: string): 
 // Paper-only practice (plan section 21, W5).
 describe('paper practice sheets', () => {
   it('offers each kind only for the right grades', () => {
-    expect(kindsFor('PK')).toEqual(['traceLetters', 'traceNumbers', 'cutAndGlue']);
-    expect(kindsFor('K')).toEqual(['traceLetters', 'traceNumbers', 'writeNumbers', 'sightWords', 'colourByNumber', 'cutAndGlue']);
-    for (const grade of ['1', '2', '3'] as const) expect(kindsFor(grade)).toEqual(['sightWords', 'copySentence', 'colourByNumber']);
+    // Each grade's own kinds, then the two Hindi tracing sheets, which every grade is offered (plan section 22).
+    expect(kindsFor('PK')).toEqual(['traceLetters', 'traceNumbers', 'cutAndGlue', ...HINDI_KINDS]);
+    expect(kindsFor('K')).toEqual(['traceLetters', 'traceNumbers', 'writeNumbers', 'sightWords', 'colourByNumber', 'cutAndGlue', ...HINDI_KINDS]);
+    for (const grade of ['1', '2', '3'] as const) expect(kindsFor(grade)).toEqual(['sightWords', 'copySentence', 'colourByNumber', ...HINDI_KINDS]);
+    expect(HINDI_KINDS).toEqual(['traceHindiLetters', 'traceHindiNumbers']);
     for (const { kind } of PRACTICE_KINDS) expect(ALL_GRADES.some((grade) => kindsFor(grade).includes(kind)), kind).toBe(true);
     expect(kindsFor('K')).not.toContain('copySentence');
   });
@@ -188,6 +191,120 @@ describe('paper practice sheets', () => {
   });
 });
 
+// Hindi tracing sheets (plan section 22): the same strokes the child traces on screen, printed.
+describe('Hindi tracing sheets', () => {
+  it('are offered for every grade, by name', () => {
+    for (const grade of ALL_GRADES) for (const kind of HINDI_KINDS) expect(kindsFor(grade), grade).toContain(kind);
+    expect(PRACTICE_KINDS.filter((each) => HINDI_KINDS.includes(each.kind)).map((each) => each.name)).toEqual(['Trace Hindi letters', 'Trace Hindi numbers']);
+  });
+
+  it('print the letters chosen, whole, else the first letters taught; never anything that is not a Hindi letter or sign', () => {
+    expect(of(sheet('traceHindiLetters', 'K', 3, ['म', 'क्ष', 'ि']), 'traceHindiLetters').letters).toEqual(['म', 'क्ष', 'ि']);
+    expect(of(sheet('traceHindiLetters', '2', 3), 'traceHindiLetters').letters).toEqual(['क', 'ब', 'स', 'म', 'प', 'न', 'ल', 'ा']);
+    expect(of(sheet('traceHindiLetters', 'PK', 3, ['a', '१', 'ZZ', 'क', 'क']), 'traceHindiLetters').letters).toEqual(['क']);
+    // ड़ typed as one code point is the same letter as ड with its dot.
+    expect(cleanItems('traceHindiLetters', ['\u095c'])).toEqual(['ड\u093c']);
+    expect(sheet('traceHindiLetters', 'K', 3).answers).toEqual([]);
+    expect(cleanItems('traceHindiLetters', [...HINDI_LETTERS]).length).toBe(8);
+  });
+
+  it('numbers are the digits ० to ९; a digit typed the English way is its Hindi one', () => {
+    expect(of(sheet('traceHindiNumbers', '1', 3), 'traceHindiNumbers').numbers).toEqual(['०', '१', '२', '३', '४']);
+    expect(of(sheet('traceHindiNumbers', '1', 3, ['७', '3', 'क', '12']), 'traceHindiNumbers').numbers).toEqual(['७', '३']);
+    expect(sheet('traceHindiNumbers', 'PK', 3).answers).toEqual([]);
+  });
+
+  it('the chooser offers every letter, sign and digit once, in teaching sets, the first letters first', () => {
+    const letters = itemChoices('traceHindiLetters', 'K', [], [], 'Robin');
+    expect(letters[0]).toEqual({ value: 'क,ब,स,म,प,न,ल,ा', label: 'First letters: क ब स म प न ल ा' });
+    const rest = letters.slice(1).flatMap((choice) => choice.value.split(','));
+    expect([...rest].sort()).toEqual([...HINDI_LETTERS, ...HINDI_MATRAS].sort());
+    for (const set of HINDI_LETTER_SETS) {
+      expect(set.letters.length, set.label).toBeLessThanOrEqual(8);
+      // What the chooser offers is what the sheet prints.
+      expect(cleanItems('traceHindiLetters', set.letters)).toEqual(set.letters);
+    }
+    const numbers = itemChoices('traceHindiNumbers', '3', [], [], 'Robin');
+    expect(numbers.map((choice) => choice.label)).toEqual(['० to ४ (0 to 4)', '५ to ९ (5 to 9)']);
+    expect(numbers.flatMap((choice) => choice.value.split(','))).toEqual(HINDI_DIGITS);
+    expect(workingOn('traceHindiLetters', [attempt('E-PK-A1', 'B', false, '2026-03-09T10:00:00Z')])).toEqual([]);
+  });
+
+  it('every glyph fits its trace row, wide letters repeated fewer times; letters have a top line, signs and digits do not', () => {
+    for (const [key, glyph] of Object.entries(HINDI_STROKES)) {
+      const times = hindiRepeats(key);
+      expect(times, key).toBeGreaterThanOrEqual(2);
+      expect(times, key).toBeLessThanOrEqual(5);
+      expect(24 + times * glyph.width + (times - 1) * HINDI_GLYPH_GAP, key).toBeLessThanOrEqual(1000);
+    }
+    expect(hindiRepeats('आ')).toBeLessThan(hindiRepeats('र'));
+    expect([hasTopLine('क'), hasTopLine('\u095c'), hasTopLine('ा'), hasTopLine('५')]).toEqual([true, true, false, false]);
+  });
+
+  it('draws a Hindi letter from its strokes on a headline and a base line: a model, a row to trace, a row of start dots', async () => {
+    await setUp('1');
+    openApp(`/parent/practice-sheet?child=kid-1&kind=traceHindiLetters&items=${encodeURIComponent('क')},${encodeURIComponent('ि')}&seed=5`);
+    const page = await screen.findByRole('article', { name: 'Practice sheet' });
+    expect(page.querySelector('h1')?.textContent).toBe('Trace Hindi letters');
+    expect([...page.querySelectorAll('[data-practice-block]')].map((block) => block.getAttribute('data-practice-block'))).toEqual(['क', 'ि']);
+    const block = page.querySelector('[data-practice-block="क"]');
+    const rows = [...(block?.querySelectorAll('[data-writing-row]') ?? [])];
+    expect(rows.map((row) => row.getAttribute('data-writing-row'))).toEqual(['model', 'trace', 'dots']);
+    for (const row of rows) {
+      expect(row.getAttribute('data-row-script')).toBe('hindi');
+      expect([...row.querySelectorAll('[data-row-line]')].map((line) => line.getAttribute('data-row-line'))).toEqual(['headline', 'base']);
+    }
+    const strokes = HINDI_STROKES['क']?.strokes.length ?? 0;
+    const times = hindiRepeats('क');
+    expect(strokes).toBe(4);
+    // The model: every stroke solid, with its start dot, arrow and number, the headline numbered last.
+    expect(rows[0]?.querySelectorAll('[data-stroke]').length).toBe(strokes);
+    expect(rows[0]?.querySelectorAll('[data-arrow]').length).toBe(strokes);
+    expect([...(rows[0]?.querySelectorAll('text') ?? [])].map((text) => text.textContent)).toEqual(['1', '2', '3', '4']);
+    expect(rows[0]?.querySelector('[data-stroke="4"]')?.getAttribute('d')).toMatch(/^M [\d.]+ 55 L [\d.]+ 55$/);
+    // The row to trace: dashed strokes with a start dot on each. The row to write: one start dot a letter.
+    expect(rows[1]?.querySelectorAll('[data-stroke]').length).toBe(strokes * times);
+    expect(rows[1]?.querySelectorAll('[data-start-dot]').length).toBe(strokes * times);
+    expect(rows[2]?.querySelectorAll('[data-stroke]').length).toBe(0);
+    expect(rows[2]?.querySelectorAll('[data-start-dot]').length).toBe(times);
+    expect(block?.textContent).toContain('The line on top comes last.');
+    // A vowel sign: its dotted circle and headline are on every row, and it has no top line of its own.
+    const sign = page.querySelector('[data-practice-block="ि"]');
+    const signRows = [...(sign?.querySelectorAll('[data-writing-row]') ?? [])];
+    expect(signRows[0]?.querySelectorAll('[data-guide]').length).toBe(2);
+    expect(signRows[2]?.querySelectorAll('[data-guide]').length).toBe(2 * hindiRepeats('ि'));
+    expect(sign?.textContent).not.toContain('The line on top comes last.');
+    // Strokes only: no font is used for the letters, and there is no answer key.
+    expect(page.querySelector('text[font-family]')).toBeNull();
+    expect(screen.queryByRole('article', { name: 'Answer key' })).toBeNull();
+    expect(recentErrors()).toEqual([]);
+  });
+
+  it('a grown-up of a grade 3 child picks Trace Hindi numbers from the chooser and the sheet opens', async () => {
+    await setUp('3');
+    openApp('/parent/worksheets/kid-1');
+    const form = await screen.findByRole('region', { name: 'Paper practice' });
+    fireEvent.change(within(form).getByLabelText('Kind of sheet'), { target: { value: 'traceHindiNumbers' } });
+    fireEvent.change(within(form).getByLabelText('On the sheet'), { target: { value: '५,६,७,८,९' } });
+    fireEvent.click(within(form).getByRole('button', { name: /Make the practice sheet/ }));
+    const page = await screen.findByRole('article', { name: 'Practice sheet' });
+    expect(page.getAttribute('data-practice-kind')).toBe('traceHindiNumbers');
+    expect([...page.querySelectorAll('[data-practice-block]')].map((block) => block.getAttribute('data-practice-block'))).toEqual(['५', '६', '७', '८', '९']);
+    expect(page.textContent).not.toContain('The line on top comes last.');
+    expect(recentErrors()).toEqual([]);
+  });
+
+  it('Latin rows are unchanged: three lines and no Hindi lines', async () => {
+    await setUp('PK');
+    openApp('/parent/practice-sheet?child=kid-1&kind=traceLetters&items=a&seed=5');
+    const page = await screen.findByRole('article', { name: 'Practice sheet' });
+    const row = page.querySelector('[data-writing-row="model"]');
+    expect(row?.getAttribute('data-row-script')).toBe('latin');
+    expect(row?.querySelector('[data-row-line]')).toBeNull();
+    expect(row?.getAttribute('viewBox')).toBe('0 -44 520 202');
+  });
+});
+
 describe('the practice sheet pages', () => {
   it('a grown-up picks a kind offered for the child\'s grade and the sheet opens', async () => {
     await setUp('K');
@@ -210,7 +327,8 @@ describe('the practice sheet pages', () => {
     openApp('/parent/worksheets/kid-1');
     const form = await screen.findByRole('region', { name: 'Paper practice' });
     const kinds = [...(within(form).getByLabelText('Kind of sheet') as HTMLSelectElement).options].map((option) => option.value);
-    expect(kinds).toEqual(['sightWords', 'copySentence', 'colourByNumber']);
+    expect(kinds).toEqual(['sightWords', 'copySentence', 'colourByNumber', 'traceHindiLetters', 'traceHindiNumbers']);
+    expect(kinds).not.toContain('traceLetters');
   });
 
   it('every kind prints with the name, the date and a drawn instruction on each block, and a key where there are answers', async () => {
@@ -222,6 +340,8 @@ describe('the practice sheet pages', () => {
       ['2', 'copySentence', ''],
       ['1', 'colourByNumber', 'rocket'],
       ['PK', 'cutAndGlue', 'animals,food'],
+      ['PK', 'traceHindiLetters', 'क,ा'],
+      ['3', 'traceHindiNumbers', '१,२'],
     ];
     for (const [grade, kind, items] of cases) {
       await setUp(grade);
