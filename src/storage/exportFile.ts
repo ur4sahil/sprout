@@ -6,6 +6,7 @@ import {
   childSchema,
   diagnosticProgressSchema,
   factStateSchema,
+  printedSheetSchema,
   diagnosticResultSchema,
   familySchema,
   flagSchema,
@@ -35,6 +36,7 @@ export const exportFileSchema = z.object({
   flags: z.array(flagSchema),
   diagnosticProgress: z.array(diagnosticProgressSchema),
   factStates: z.array(factStateSchema).default([]), // added Nov 17, 2026: older files have none
+  printedSheets: z.array(printedSheetSchema).default([]), // added Nov 29, 2026: older files have none
   family: familySchema,
   quarantined: z.array(quarantinedSchema).default([]),
 });

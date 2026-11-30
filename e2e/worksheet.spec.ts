@@ -1,4 +1,4 @@
-import { expect, signUp, test } from './support/fixtures';
+import { expect, signUp, test, typePin } from './support/fixtures';
 import { addChild } from './support/kid';
 import { checkScreen } from './support/layout';
 
@@ -21,9 +21,15 @@ test.describe('grown-ups: levels, fast facts and worksheets', () => {
   test('a worksheet is made from chosen skills, fits the screen, and prints without its buttons', async ({ page }) => {
     await signUp(page);
     await addChild(page, 'Robin', 'Grade 1');
-    await page.getByRole('button', { name: 'Grown-ups' }).click();
-    await page.getByRole('tab', { name: 'Worksheets' }).click();
+    // Worksheets live in each child's own home menu, behind the PIN (plan section 21, W2).
+    await page.getByRole('button', { name: 'Robin', exact: true }).click();
+    await page.getByRole('group', { name: 'Places to go' }).getByRole('button', { name: 'Worksheets' }).click();
     const form = page.getByRole('region', { name: 'Make a worksheet' });
+    const pad = page.getByRole('button', { name: '1', exact: true });
+    await expect(form.or(pad).first()).toBeVisible();
+    if (await pad.isVisible()) await typePin(page);
+    await expect(page.getByRole('region', { name: "Today's plan on paper" }).getByRole('button', { name: /Print today's plan/ })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Robin' })).toHaveCount(0);
     await form.getByLabel('What to practise').selectOption('choose');
     await form.getByRole('switch', { name: 'B.1 Add within 20' }).click();
     await form.getByRole('switch', { name: 'A.1 Count to 120' }).click({ timeout: 3000 }).catch(() => undefined);

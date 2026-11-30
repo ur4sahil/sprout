@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { awardSkills } from '../../app/awardsRun';
 import { loadChildDay } from '../../app/childDay';
 import { GRADE_NAME, troubleSpots } from '../../app/parentData';
+import { PLAN_SHEET_TITLE, newSheetSeed, planSheetRequest, printedSheetFor } from '../../app/planSheet';
+import { useAppStore } from '../../app/store';
 import BigButton from '../../components/BigButton';
 import Icon from '../../components/Icon';
+import LinkButton from '../../components/LinkButton';
 import Notice from '../../components/Notice';
 import SelectField from '../../components/SelectField';
-import Tabs from '../../components/Tabs';
 import ToggleField from '../../components/ToggleField';
 import { addDays, now } from '../../lib/clock';
 import { logError } from '../../lib/errorLog';
 import { openRepo } from '../../storage/index';
+import type { Child, PrintedSheet } from '../../storage/schema';
 import ParentArea from './ParentArea';
 import PaperPracticeChooser from './worksheet/PaperPracticeChooser';
 import styles from './Parent.module.css';
-import { useChildren } from './useChildren';
 
 type Source = 'pack' | 'picks' | 'trouble' | 'choose';
 const SOURCES: { value: Source; label: string }[] = [
@@ -26,42 +28,90 @@ const SOURCES: { value: Source; label: string }[] = [
 ];
 const SUBJECT_WORD: Record<string, string> = { math: 'Math', ela: 'Language Arts', reasoning: 'Reasoning' };
 
-// /parent/worksheets: choose what goes on a printed worksheet (plan section 15.6), then open it.
+// /parent/worksheets/:childId: one child's worksheets (plan section 21, W2), opened from the Worksheets item in that
+// child's own home menu, behind the PIN. Print today's plan, make a sheet from chosen skills, and the child's printed
+// sheets, newest first, each to mark or print again. Done goes back to the child's home.
 export default function Worksheets() {
   const navigate = useNavigate();
-  const { children, child, pick } = useChildren();
+  const { childId = '' } = useParams();
+  const setChild = useAppStore((s) => s.setChild);
+  const dataVersion = useAppStore((s) => s.dataVersion);
+  const [loaded, setLoaded] = useState<Child | null | 'missing'>(null);
   const [source, setSource] = useState<Source>('pack');
   const [count, setCount] = useState('10');
   const [shift, setShift] = useState('0');
   const [found, setFound] = useState<{ picks: string[]; trouble: string[] } | null>(null);
+  const [printed, setPrinted] = useState<PrintedSheet[] | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const [group, setGroup] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ alert: boolean; text: string } | null>(null);
   const skills = awardSkills();
   const groups = [...new Set(skills.map((skill) => `${skill.subject}|${skill.grade}`))];
 
   useEffect(() => {
-    if (!child) return;
     let alive = true;
-    setFound(null);
-    setChosen([]);
-    setGroup(skills.some((skill) => skill.subject === 'math' && skill.grade === child.grade) ? `math|${child.grade}` : (groups[0] ?? ''));
     void (async () => {
       const { repo } = await openRepo();
-      const [day, states, recent] = await Promise.all([loadChildDay(child), repo.getSkillStates(child.id), repo.listAttempts(child.id, { since: addDays(now().toISOString(), -14) })]);
-      if (alive) setFound({ picks: day.picks.map((each) => each.skillId), trouble: troubleSpots(skills, states, recent).map((spot) => spot.skill.id) });
-    })().catch(logError);
+      const mine = (await repo.listChildren()).find((each) => each.id === childId);
+      if (!alive) return;
+      if (!mine) {
+        setLoaded('missing');
+        return;
+      }
+      setLoaded(mine);
+      setGroup(skills.some((skill) => skill.subject === 'math' && skill.grade === mine.grade) ? `math|${mine.grade}` : (groups[0] ?? ''));
+      const [day, states, recent, sheets] = await Promise.all([loadChildDay(mine), repo.getSkillStates(mine.id), repo.listAttempts(mine.id, { since: addDays(now().toISOString(), -14) }), repo.listPrintedSheets(mine.id)]);
+      if (!alive) return;
+      setFound({ picks: day.picks.map((each) => each.skillId), trouble: troubleSpots(skills, states, recent).map((spot) => spot.skill.id) });
+      setPrinted(sheets);
+    })().catch((error: unknown) => {
+      logError(error);
+      if (alive) setMessage({ alert: true, text: "This child's worksheets could not be read. Close the app and open it again." });
+    });
     return () => {
       alive = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each child
-  }, [child]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each child, and again when records arrive
+  }, [childId, dataVersion]);
+
+  const child = loaded && loaded !== 'missing' ? loaded : null;
+  // Back to the child's own home: the child chosen there is this one.
+  const home = (): void => {
+    if (child && useAppStore.getState().child?.id !== child.id) setChild(child);
+    void navigate(child ? '/home' : '/', { replace: true });
+  };
+  const open = (sheetId: string): void => {
+    void navigate(`/parent/worksheet?child=${encodeURIComponent(childId)}&sheet=${encodeURIComponent(sheetId)}`, { replace: true });
+  };
+
+  async function printPlan(me: Child): Promise<void> {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const { repo } = await openRepo();
+      const [day, states] = await Promise.all([loadChildDay(me), repo.getSkillStates(me.id)]);
+      const request = planSheetRequest(me, day.plan, states, newSheetSeed());
+      if ((request.sections ?? []).length === 0) {
+        setMessage({ alert: false, text: `Nothing is left in ${me.name}'s plan for today.` });
+        setBusy(false);
+        return;
+      }
+      const record = printedSheetFor(me, request, states, PLAN_SHEET_TITLE);
+      await repo.savePrintedSheet(record);
+      open(record.id);
+    } catch (error) {
+      logError(error);
+      setMessage({ alert: true, text: "Today's plan could not be saved as a printed sheet. Try again." });
+      setBusy(false);
+    }
+  }
 
   const picked = !found ? [] : source === 'pack' ? [...new Set([...found.picks, ...found.trouble])] : source === 'picks' ? found.picks : source === 'trouble' ? found.trouble : chosen;
   const make = (): void => {
     if (!child || picked.length === 0) return;
-    const seed = (now().getTime() % 90000) + 10000;
     const n = source === 'pack' ? '20' : count;
-    void navigate(`/parent/worksheet?child=${encodeURIComponent(child.id)}&skills=${picked.map(encodeURIComponent).join(',')}&n=${n}&shift=${shift}&seed=${seed}`, { replace: true });
+    void navigate(`/parent/worksheet?child=${encodeURIComponent(child.id)}&skills=${picked.map(encodeURIComponent).join(',')}&n=${n}&shift=${shift}&seed=${newSheetSeed()}`, { replace: true });
   };
   const groupLabel = (id: string): string => {
     const [subject = '', grade = ''] = id.split('|');
@@ -69,8 +119,18 @@ export default function Worksheets() {
   };
 
   return (
-    <ParentArea page="worksheets" title="Worksheets">
-      {children !== null && children.length > 1 && child && <Tabs label="Child" tabs={children.map((each) => ({ id: each.id, label: each.name }))} current={child.id} onPick={pick} />}
+    <ParentArea page="worksheets" title={child ? `Worksheets for ${child.name}` : 'Worksheets'} done={home}>
+      {loaded === 'missing' && <Notice role="alert">This child could not be found.</Notice>}
+      {message && <Notice role={message.alert ? 'alert' : 'status'}>{message.text}</Notice>}
+      {child && found && (
+        <section className={styles.panel} aria-label="Today's plan on paper">
+          <p className={styles.soft}>The whole of {child.name}'s plan for today on one sheet, with its answer key: reviews, practice, the new skill and the Mixed bag. Parts already done are left off.</p>
+          <BigButton disabled={busy} onClick={() => void printPlan(child)} data-print-plan="">
+            <Icon name="printer" />
+            Print today's plan
+          </BigButton>
+        </section>
+      )}
       {child && found && (
         <section className={styles.panel} aria-label="Make a worksheet">
           <p className={styles.soft}>A worksheet and its answer key, ready to print on Letter paper. A question a child answers by listening goes on the sheet with only pictures, and its words for a grown-up to read aloud are on the answer key page.</p>
@@ -115,13 +175,37 @@ export default function Worksheets() {
               {picked.length} {picked.length === 1 ? 'skill' : 'skills'} on the sheet.
             </p>
           )}
-          <BigButton disabled={picked.length === 0} onClick={make}>
+          <BigButton tone="quiet" disabled={picked.length === 0} onClick={make}>
             <Icon name="printer" />
             Make the worksheet
           </BigButton>
         </section>
       )}
       {child && <PaperPracticeChooser key={child.id} child={child} />}
+      {child && printed && (
+        <section className={styles.panel} aria-label="Printed sheets">
+          <h2 className={styles.heading}>Printed sheets</h2>
+          {printed.length === 0 ? (
+            <Notice role="status">No sheets printed yet. A sheet is kept here when it is printed, so it can be marked.</Notice>
+          ) : (
+            printed.map((sheet) => (
+              <div key={sheet.id} className={styles.line} data-printed-sheet={sheet.id} data-marked={sheet.markedAt ? '' : undefined}>
+                <span>
+                  {sheet.title} · {sheet.day} · sheet {sheet.request.seed}
+                  <span className={styles.soft} data-sheet-score="">
+                    {' '}
+                    · {sheet.markedAt ? `Marked: ${sheet.right} of ${sheet.counted}` : 'Not marked yet'}
+                  </span>
+                </span>
+                <span>
+                  <LinkButton onClick={() => void navigate(`/parent/worksheets/${encodeURIComponent(child.id)}/mark/${encodeURIComponent(sheet.id)}`, { replace: true })}>{sheet.markedAt ? 'Marked' : 'Mark'}</LinkButton>{' '}
+                  <LinkButton onClick={() => open(sheet.id)}>Print again</LinkButton>
+                </span>
+              </div>
+            ))
+          )}
+        </section>
+      )}
     </ParentArea>
   );
 }

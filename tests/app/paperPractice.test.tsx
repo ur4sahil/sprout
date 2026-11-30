@@ -22,6 +22,7 @@ function attempt(skillId: string, correct: string, right: boolean, at: string): 
   return {
     id: `${skillId}-${correct}-${at}`,
     childId: 'kid-1',
+    source: 'app',
     skillId,
     sessionId: 's1',
     level: 1,
@@ -190,7 +191,7 @@ describe('paper practice sheets', () => {
 describe('the practice sheet pages', () => {
   it('a grown-up picks a kind offered for the child\'s grade and the sheet opens', async () => {
     await setUp('K');
-    openApp('/parent/worksheets');
+    openApp('/parent/worksheets/kid-1');
     const form = await screen.findByRole('region', { name: 'Paper practice' });
     const kinds = [...(within(form).getByLabelText('Kind of sheet') as HTMLSelectElement).options].map((option) => option.value);
     expect(kinds).toEqual(kindsFor('K'));
@@ -206,7 +207,7 @@ describe('the practice sheet pages', () => {
 
   it('only a grade\'s own kinds are offered: a grade 2 child is never offered tracing letters', async () => {
     await setUp('2');
-    openApp('/parent/worksheets');
+    openApp('/parent/worksheets/kid-1');
     const form = await screen.findByRole('region', { name: 'Paper practice' });
     const kinds = [...(within(form).getByLabelText('Kind of sheet') as HTMLSelectElement).options].map((option) => option.value);
     expect(kinds).toEqual(['sightWords', 'copySentence', 'colourByNumber']);

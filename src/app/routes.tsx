@@ -27,6 +27,7 @@ import Worksheets from '../screens/parent/Worksheets';
 import PracticeSheet from '../screens/parent/PracticeSheet';
 import Data from '../screens/parent/Data';
 import Log from '../screens/parent/Log';
+import MarkSheet from '../screens/parent/MarkSheet';
 import Plans from '../screens/parent/Plans';
 import Certificate from '../screens/parent/Certificate';
 import Scores from '../screens/parent/Scores';
@@ -59,7 +60,9 @@ export const routes: RouteObject[] = [
   { path: '/parent/certificate/:childId/:skillId', element: <Certificate /> },
   { path: '/parent/trouble', element: <Trouble /> },
   { path: '/parent/facts', element: <ParentFacts /> },
-  { path: '/parent/worksheets', element: <Worksheets /> },
+  // Worksheets open from each child's own home menu (plan section 21, W2): the child is in the address.
+  { path: '/parent/worksheets/:childId', element: <Worksheets /> },
+  { path: '/parent/worksheets/:childId/mark/:sheetId', element: <MarkSheet /> },
   { path: '/parent/worksheet', element: <Worksheet /> },
   { path: '/parent/practice-sheet', element: <PracticeSheet /> },
   { path: '/parent/log', element: <Log /> },

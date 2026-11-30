@@ -1,37 +1,39 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { hasPass } from '../../app/pin';
-import type { Sheet, Shift } from '../../app/worksheet';
+import { printedSheetFor, requestSkills } from '../../app/planSheet';
+import type { Sheet, SheetRequest, Shift } from '../../app/worksheet';
 import { buildSheet } from '../../app/worksheet';
 import BigButton from '../../components/BigButton';
 import CenterRow from '../../components/CenterRow';
 import Icon from '../../components/Icon';
 import Notice from '../../components/Notice';
-import { skillById } from '../../content/catalogue';
-import type { Skill } from '../../content/catalogue';
 import { now } from '../../lib/clock';
 import { logError } from '../../lib/errorLog';
 import { openRepo } from '../../storage/index';
-import type { Child } from '../../storage/schema';
+import type { Child, PrintedSheet, SkillState } from '../../storage/schema';
 import Gate from './Gate';
 import styles from './Worksheet.module.css';
 import PaperSection from './worksheet/PaperSection';
 
 // /parent/worksheet?child=&skills=&n=&shift=&seed=. A worksheet and its answer key, laid out for US Letter
 // paper (plan section 21). The address holds everything, so the same sheet prints again. Only the sheet
-// is printed: the buttons stay on the screen.
+// is printed: the buttons stay on the screen. Print keeps the sheet in the child's printed sheets (W2), so it
+// can be marked. /parent/worksheet?child=&sheet=<id> builds a printed sheet again from its record, the same sheet.
 export default function Worksheet() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [, setPassed] = useState(0);
-  const [found, setFound] = useState<{ child: Child; sheet: Sheet } | null | 'missing'>(null);
+  const [found, setFound] = useState<{ child: Child; sheet: Sheet; request: SheetRequest; states: SkillState[] } | null | 'missing'>(null);
+  const [record, setRecord] = useState<PrintedSheet | null>(null);
+  const [saveError, setSaveError] = useState(false);
   const passed = hasPass();
   const childId = params.get('child') ?? '';
   const skillIds = (params.get('skills') ?? '').split(',').filter((id) => id.length > 0);
   const count = Math.min(Math.max(Number(params.get('n') ?? '10') || 10, 1), 40);
   const shift = (Number(params.get('shift') ?? '0') || 0) as Shift;
-  const seed = Number(params.get('seed') ?? '1') || 1;
-  const key = `${childId}|${skillIds.join(',')}|${count}|${shift}|${seed}`;
+  const sheetId = params.get('sheet');
+  const key = `${childId}|${skillIds.join(',')}|${count}|${shift}|${params.get('seed') ?? ''}|${sheetId ?? ''}`;
 
   useEffect(() => {
     if (!passed) return;
@@ -39,13 +41,19 @@ export default function Worksheet() {
     void (async () => {
       const { repo } = await openRepo();
       const child = (await repo.listChildren()).find((each) => each.id === childId);
-      const skills = skillIds.map((id) => skillById(id)).filter((skill): skill is Skill => skill !== undefined);
-      if (!child || skills.length === 0) {
+      const kept = child && sheetId !== null ? ((await repo.listPrintedSheets(child.id)).find((each) => each.id === sheetId) ?? null) : null;
+      // A printed sheet is built from its own record, with the levels kept in it; a new one from the address.
+      const request: SheetRequest | null = kept ? kept.request : child && sheetId === null ? { skillIds, count, shift, seed: Number(params.get('seed') ?? '1') || 1, grade: child.grade } : null;
+      const skills = request ? requestSkills(request) : [];
+      if (!child || !request || skills.length === 0) {
         if (alive) setFound('missing');
         return;
       }
-      const sheet = buildSheet(skills, await repo.getSkillStates(child.id), { skillIds, count, shift, seed, grade: child.grade });
-      if (alive) setFound({ child, sheet });
+      const states = kept ? [] : await repo.getSkillStates(child.id);
+      const sheet = buildSheet(skills, states, request);
+      if (!alive) return;
+      setRecord(kept);
+      setFound({ child, sheet, request, states });
     })().catch((error: unknown) => {
       logError(error);
       if (alive) setFound('missing');
@@ -57,11 +65,30 @@ export default function Worksheet() {
   }, [passed, key]);
 
   const back = (): void => {
-    void navigate('/parent/worksheets', { replace: true });
+    void navigate(`/parent/worksheets/${encodeURIComponent(childId)}`, { replace: true });
+  };
+  // Print keeps a new sheet in the child's printed sheets first, so it can be marked; a kept one just prints again.
+  const print = async (): Promise<void> => {
+    if (found === null || found === 'missing') return;
+    if (!record) {
+      const made = printedSheetFor(found.child, found.request, found.states, 'Worksheet');
+      try {
+        const { repo } = await openRepo();
+        await repo.savePrintedSheet(made);
+      } catch (error) {
+        logError(error);
+        setSaveError(true);
+        return;
+      }
+      setRecord(made);
+    }
+    setSaveError(false);
+    window.print();
   };
   if (!passed) return <Gate onPass={() => setPassed((n) => n + 1)} onCancel={() => void navigate('/', { replace: true })} />;
   if (found === null) return null;
   const day = now().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const seed = found === 'missing' ? 0 : found.request.seed;
   return (
     <main className={styles.page} data-parent-page="worksheet">
       {found === 'missing' ? (
@@ -90,8 +117,16 @@ export default function Worksheet() {
                 Grown-up: read each question aloud. The little picture by each one shows what to do: circle, write, trace, or draw a line.
               </p>
             )}
-            {found.sheet.sections.map((section) => (
-              <PaperSection key={section.skill.id} section={section} />
+            {found.sheet.sections.map((section, index) => (
+              <Fragment key={`${index}|${section.skill.id}`}>
+                {/* Today's plan: a small heading where each part starts. */}
+                {section.part !== '' && section.part !== found.sheet.sections[index - 1]?.part && (
+                  <h2 className={styles.title} data-sheet-part={section.kind}>
+                    {section.part}
+                  </h2>
+                )}
+                <PaperSection section={section} />
+              </Fragment>
             ))}
             <p className={styles.seed}>Sheet {seed}</p>
           </article>
@@ -124,9 +159,10 @@ export default function Worksheet() {
         </>
       )}
       <div className={styles.screenOnly}>
+        {saveError && <Notice role="alert">This sheet could not be kept in Printed sheets, so it was not printed. Tap Print to try again.</Notice>}
         <CenterRow>
           {found !== 'missing' && (
-            <BigButton onClick={() => window.print()}>
+            <BigButton onClick={() => void print()}>
               <Icon name="printer" />
               Print
             </BigButton>

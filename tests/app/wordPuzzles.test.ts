@@ -28,7 +28,7 @@ const child = (grade: Grade): Child => ({ id: 'kid-1', name: 'Robin', avatar: 'ð
 const state = (skillId: string, change: Partial<SkillState>): SkillState => ({ ...newSkillState('kid-1', skillId, EARLIER), ...change });
 const mastered = (skillId: string): SkillState => state(skillId, { attempts: 15, correct: 15, score: 100, bestScore: 100, masteredAt: EARLIER, lastPracticedAt: EARLIER, reviewDueAt: '2026-03-01T12:00:00.000Z' });
 let made = 0;
-const answer = (skillId: string, right: boolean, day = TODAY): Attempt => ({ id: `${skillId}-${(made += 1)}`, childId: 'kid-1', skillId, sessionId: 's1', level: 1, seed: made, itemType: 'choice', response: { index: 0 }, contentVersion: 1, snapshot: { prompt: '', correct: '', given: '' }, correct: right, hinted: false, ms: 3000, scoreBefore: 0, scoreAfter: 0, kind: 'practice', day, createdAt: `${day}T15:00:00.000Z` });
+const answer = (skillId: string, right: boolean, day = TODAY): Attempt => ({ id: `${skillId}-${(made += 1)}`, childId: 'kid-1', skillId, sessionId: 's1', level: 1, seed: made, itemType: 'choice', response: { index: 0 }, source: 'app', contentVersion: 1, snapshot: { prompt: '', correct: '', given: '' }, correct: right, hinted: false, ms: 3000, scoreBefore: 0, scoreAfter: 0, kind: 'practice', day, createdAt: `${day}T15:00:00.000Z` });
 
 // A child who already holds both puzzles, as one who used them before the rule would: the picture puzzles before them
 // on their ladder are mastered (so R-A15 is next), R-A15 is mastered and due for review, R-A16 is in progress,

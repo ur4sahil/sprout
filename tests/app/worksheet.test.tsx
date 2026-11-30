@@ -198,7 +198,7 @@ describe('a read-aloud worksheet', () => {
 describe('the worksheet pages', () => {
   it('a grown-up chooses skills and opens a sheet with its answer key', async () => {
     await setUp('1');
-    openApp('/parent/worksheets');
+    openApp('/parent/worksheets/kid-1');
     const form = await screen.findByRole('region', { name: 'Make a worksheet' });
     fireEvent.change(within(form).getByLabelText('What to practise'), { target: { value: 'choose' } });
     fireEvent.click(await within(form).findByRole('switch', { name: 'B.1 Add within 20' }));

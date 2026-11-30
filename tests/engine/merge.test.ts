@@ -18,6 +18,7 @@ function attempt(id: string, correct: boolean, createdAt: string, change: Partia
     itemType: 'choice',
     response: { index: 0 },
     contentVersion: 1,
+    source: 'app',
     snapshot: { prompt: 'p', correct: 'c', given: 'g' },
     correct,
     hinted: false,

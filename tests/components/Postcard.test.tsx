@@ -25,6 +25,7 @@ function answer(date: string, skillId: string, before: number, after: number, ho
     itemType: 'choice',
     response: 0,
     contentVersion: 1,
+    source: 'app',
     snapshot: { prompt: '', correct: '', given: '' },
     correct: true,
     ms: 3000,

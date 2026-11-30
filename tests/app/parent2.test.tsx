@@ -35,6 +35,7 @@ function answered(id: string, skillId: string, seed: number, correct: boolean, m
     itemType: 'choice',
     response: { index },
     contentVersion: skillById(skillId)?.version ?? 1,
+    source: 'app',
     snapshot: { prompt: describePrompt(question), correct: describeAnswer(question), given: describeResponse(question, { index }) },
     correct,
     hinted: false,

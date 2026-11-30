@@ -142,6 +142,8 @@ export default function Home() {
             {child.storiesRead.length > 0 && <NavButton icon="book" label="Stories" onClick={() => go('/stories')} />}
             {popOffered && <NavButton icon="balloon" label="Pop" onClick={() => go('/games/pop')} />}
             <NavButton icon="cards" label="Pairs" onClick={() => go('/games/pairs')} />
+            {/* Worksheets for this child, behind the PIN (plan section 21, W2). */}
+            <NavButton icon="printer" label="Worksheets" data-worksheets="" onClick={() => go(`/parent/worksheets/${encodeURIComponent(child.id)}`)} />
           </div>
         </>
       }

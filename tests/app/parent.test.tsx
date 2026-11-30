@@ -42,7 +42,7 @@ async function typePin(user: User, pin: string): Promise<void> {
 }
 
 function attempt(id: string, skillId: string, day: string, ms: number, correct = true): Attempt {
-  return { id, childId: 'kid-1', skillId, sessionId: 's-1', level: 1, seed: 1, itemType: 'choice', response: { index: 0 }, contentVersion: 1, snapshot: { prompt: 'p', correct: 'c', given: 'g' }, correct, hinted: false, ms, scoreBefore: 0, scoreAfter: 10, kind: 'practice', day, createdAt: `${day}T15:00:00.000Z` };
+  return { id, childId: 'kid-1', skillId, sessionId: 's-1', level: 1, seed: 1, itemType: 'choice', response: { index: 0 }, source: 'app', contentVersion: 1, snapshot: { prompt: 'p', correct: 'c', given: 'g' }, correct, hinted: false, ms, scoreBefore: 0, scoreAfter: 10, kind: 'practice', day, createdAt: `${day}T15:00:00.000Z` };
 }
 
 describe('the PIN', () => {

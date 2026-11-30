@@ -127,7 +127,7 @@ export default function PracticeSheet() {
               Print
             </BigButton>
           )}
-          <BigButton tone="quiet" onClick={() => void navigate('/parent/worksheets', { replace: true })}>
+          <BigButton tone="quiet" onClick={() => void navigate(`/parent/worksheets/${encodeURIComponent(childId)}`, { replace: true })}>
             <Icon name="back" />
             Back
           </BigButton>

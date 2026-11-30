@@ -12,18 +12,19 @@ const PAGES = [
   { id: 'scores', label: 'Scores' },
   { id: 'trouble', label: 'Trouble spots' },
   { id: 'facts', label: 'Fast facts' },
-  { id: 'worksheets', label: 'Worksheets' },
   { id: 'log', label: 'Question log' },
   { id: 'plans', label: 'Plans' },
   { id: 'settings', label: 'Settings' },
   { id: 'data', label: 'Data' },
 ];
 
-// Every grown-up screen sits inside this: the PIN gate first, then the page with its tabs.
-export default function ParentArea({ page, title, children }: { page: string; title: string; children: ReactNode }) {
+// Every grown-up screen sits inside this: the PIN gate first, then the page with its tabs. A page opened from a
+// child's own menu (Worksheets, plan section 21) has no tabs, and Done and Cancel go back to where it was opened.
+export default function ParentArea({ page, title, children, done }: { page: string; title: string; children: ReactNode; done?: () => void }) {
   const navigate = useNavigate();
   const [, setPassed] = useState(0);
-  if (!hasPass()) return <Gate onPass={() => setPassed((n) => n + 1)} onCancel={() => void navigate('/', { replace: true })} />;
+  const leave = done ?? ((): void => void navigate('/', { replace: true }));
+  if (!hasPass()) return <Gate onPass={() => setPassed((n) => n + 1)} onCancel={leave} />;
   return (
     <main className={styles.area} data-parent-page={page}>
       <header className={styles.head}>
@@ -32,11 +33,11 @@ export default function ParentArea({ page, title, children }: { page: string; ti
             <span className={styles.eyebrow}>Grown-ups</span>
             <h1 className={styles.heading}>{title}</h1>
           </div>
-          <BigButton tone="quiet" onClick={() => void navigate('/', { replace: true })}>
+          <BigButton tone="quiet" onClick={leave}>
             Done
           </BigButton>
         </div>
-        <Tabs look="strip" label="Grown-ups pages" tabs={PAGES} current={page} onPick={(id) => void navigate(`/parent/${id}`, { replace: true })} />
+        {!done && <Tabs look="strip" label="Grown-ups pages" tabs={PAGES} current={page} onPick={(id) => void navigate(`/parent/${id}`, { replace: true })} />}
       </header>
       {children}
     </main>

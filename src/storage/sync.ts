@@ -14,6 +14,7 @@ import {
   familySchema,
   flagSchema,
   planSchema,
+  printedSheetSchema,
   sessionSchema,
   skillStateSchema,
 } from './schema';
@@ -48,6 +49,7 @@ const SCHEMAS = {
   flags: flagSchema,
   diagnosticProgress: diagnosticProgressSchema,
   factStates: factStateSchema,
+  printedSheets: printedSheetSchema,
 } as const;
 
 // The server's rows as an import file. A row that does not pass its schema is left out and logged.
@@ -78,6 +80,7 @@ export async function fileFrom(rows: readonly ServerRow[], repo: Repo): Promise<
     flags: read('flags'),
     diagnosticProgress: read('diagnosticProgress'),
     factStates: read('factStates'),
+    printedSheets: read('printedSheets'),
     // With no family record on the server yet, the device's own stands.
     family: parsedFamily?.success ? parsedFamily.data : await repo.getFamily(),
     quarantined: [],

@@ -337,7 +337,7 @@ export function repoContract(name: string, open: () => Promise<Backend>): void {
         expect(text).not.toContain('signedInEmail');
         expect(text).not.toContain('sessionExpiresAt');
         expect(Object.keys(file).sort()).toEqual(
-          ['attempts', 'awards', 'children', 'diagnosticProgress', 'diagnostics', 'exportedAt', 'factStates', 'family', 'flags', 'format', 'plans', 'quarantined', 'sessions', 'skillStates', 'version'],
+          ['attempts', 'awards', 'children', 'diagnosticProgress', 'diagnostics', 'exportedAt', 'factStates', 'family', 'flags', 'format', 'plans', 'printedSheets', 'quarantined', 'sessions', 'skillStates', 'version'],
         );
       });
 

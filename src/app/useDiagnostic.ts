@@ -161,6 +161,7 @@ export function useDiagnostic(child: Child, subject: DiagnosticSubject): Diagnos
           itemType: q.type,
           response: given,
           contentVersion: skill.version,
+          source: 'app',
           snapshot: { prompt: describePrompt(q), correct: describeAnswer(q), given: given === null ? DONT_KNOW : describeResponse(q, given) },
           correct,
           hinted: false, // the check-in never offers a hint
