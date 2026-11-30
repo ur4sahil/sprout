@@ -1,8 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { awardSkills } from '../../src/app/awardsRun';
-import { buildSheet, onPaper, paperAnswer, paperForm, paperPrompt } from '../../src/app/worksheet';
+import { buildSheet, LISTEN_PROMPT, onPaper, pageWords, paperAnswer, paperForm, paperPrompt } from '../../src/app/worksheet';
+import type { Grade } from '../../src/storage/schema';
+import { sayText } from '../../src/engine/describe';
+import type { Level, Question } from '../../src/engine/types';
 import { CATALOGUE, skillById } from '../../src/content/catalogue';
+import type { Skill } from '../../src/content/catalogue';
 import { generateQuestion } from '../../src/content/registry';
 import { recentErrors } from '../../src/lib/errorLog';
 import { openApp, setUp } from './practiceHelpers';
@@ -81,12 +85,15 @@ describe('a worksheet', () => {
     expect(at(-1)).toEqual([2, 2, 2, 2, 2]);
   });
 
-  it('leaves off listen questions, and names a skill that is only heard', () => {
+  it('puts a listen skill on the sheet as read-aloud questions, beside other skills', () => {
     const listenOnly = CATALOGUE.find((skill) => skill.id === 'E-PK-A1')!;
-    expect(onPaper(generateQuestion('E-PK-A1', 1, 1))).toBe(false);
+    expect(onPaper(generateQuestion('E-PK-A1', 1, 1))).toBe(true);
     const sheet = buildSheet([listenOnly, skillById('M-K-B2')!], [], { skillIds: [], count: 6, shift: 0, seed: 1, grade: 'K' });
-    expect(sheet.left.map((each) => each.skill.id)).toEqual(['E-PK-A1']);
-    expect(sheet.items.every((item) => onPaper(item.question))).toBe(true);
+    expect(sheet.left).toEqual([]);
+    expect(sheet.sections.map((section) => section.skill.id)).toEqual(['E-PK-A1', 'M-K-B2']);
+    expect(sheet.readAloud).toBe(true);
+    expect(sheet.items.filter((item) => item.skill.id === 'E-PK-A1').every((item) => item.readAloud)).toBe(true);
+    expect(sheet.items.filter((item) => item.skill.id === 'M-K-B2').every((item) => !item.readAloud && item.script === '')).toBe(true);
     expect(yourTurn(sheet)).toHaveLength(6);
   });
 
@@ -98,6 +105,93 @@ describe('a worksheet', () => {
         expect(paperAnswer(question).length, `${skill.id} level ${level}`).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+// Read-aloud sheets (plan section 21, W4): a listen skill goes on paper with only pictures on the child's page,
+// and the grown-up's script on the answer key page.
+const gradeOf = (skill: Skill): Grade => (skill.grade === 'all' ? '1' : skill.grade);
+// The app's own rule 14: the target as a whole word.
+const showsTarget = (text: string, question: Question): boolean => {
+  const target = question.facts.target;
+  if (target === undefined) return false;
+  const word = String(target).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^a-z0-9])${word}([^a-z0-9]|$)`).test(text.toLowerCase());
+};
+const listenSkills = CATALOGUE.filter((skill) =>
+  Array.from({ length: skill.maxLevel }, (_, i) => i + 1).some((level) => [1, 2, 3, 4].some((seed) => generateQuestion(skill.id, level as Level, seed).mode === 'listen')),
+);
+// A Skill Score that asks each level, so every level of a skill is printed.
+const stateAt = (skillId: string, score: number) => ({ childId: 'kid-1', skillId, score, bestScore: score, streak: 0, attempts: 10, correct: 8, hintedRight: 0, recent: [], masteredAt: null, placedOut: false, reviewBox: 0, reviewDueAt: null, lastPracticedAt: null, updatedAt: '2026-03-08T10:00:00.000Z' });
+const SCORES = [0, 40, 75, 95];
+
+describe('a read-aloud worksheet', () => {
+  it('every skill in the catalogue gives a full sheet: nothing is left off', () => {
+    for (const skill of CATALOGUE) {
+      for (const score of SCORES) {
+        const sheet = buildSheet([skill], [stateAt(skill.id, score)], { skillIds: [skill.id], count: 4, shift: 0, seed: 11, grade: gradeOf(skill) });
+        expect(sheet.left, `${skill.id} at ${score}`).toEqual([]);
+        expect(sheet.sections.map((section) => section.skill.id), `${skill.id} at ${score}`).toEqual([skill.id]);
+        // A few skills have only a handful of different questions at a level, so their share can come up short.
+        expect(yourTurn(sheet).length, `${skill.id} at ${score}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('a sight word that is an instruction word ("the", "to", "circle") leaves that sentence off the page', () => {
+    const found = new Map<string, Question>();
+    for (const skill of listenSkills)
+      for (let seed = 1; seed <= 300 && found.size < 3; seed += 1) {
+        const question = generateQuestion(skill.id, 1, seed);
+        const target = String(question.facts.target);
+        if (question.mode === 'listen' && ['the', 'to', 'circle'].includes(target)) found.set(target, question);
+      }
+    expect([...found.keys()].sort()).toEqual(['circle', 'the', 'to']);
+    expect(pageWords('Circle the answer.', found.get('the')!)).toBe('');
+    expect(pageWords('Circle the answer. Then trace it in the row.', found.get('circle')!)).toBe('Then trace it in the row.');
+    const sheet = buildSheet([skillById(found.get('to')!.skillId)!], [], { skillIds: [], count: 4, shift: 0, seed: found.get('to')!.seed, grade: 'K' });
+    const item = sheet.items.find((each) => each.question.key === found.get('to')!.key);
+    if (item) expect(item.prompt).toBe('Listen.');
+    expect(pageWords('Circle the answer.', generateQuestion('M-K-B2', 1, 1))).toBe('Circle the answer.');
+  });
+
+  it('there are listen skills, and each one now goes on paper', () => {
+    expect(listenSkills.length).toBeGreaterThanOrEqual(28);
+    for (const skill of listenSkills) {
+      for (const score of SCORES) {
+        const sheet = buildSheet([skill], [stateAt(skill.id, score)], { skillIds: [skill.id], count: 4, shift: 0, seed: 3, grade: gradeOf(skill) });
+        expect(sheet.left, skill.id).toEqual([]);
+        expect(sheet.items.length, `${skill.id} at ${score}`).toBe(5);
+      }
+    }
+  });
+
+  it('a read-aloud question carries the very words the app says, and its page words never show the target', () => {
+    let read = 0;
+    for (const skill of listenSkills) {
+      for (const score of SCORES) {
+        const sheet = buildSheet([skill], [stateAt(skill.id, score)], { skillIds: [skill.id], count: 4, shift: 0, seed: 5, grade: gradeOf(skill) });
+        for (const item of sheet.items) {
+          expect(item.readAloud, skill.id).toBe(item.question.mode === 'listen');
+          if (!item.readAloud) continue;
+          read += 1;
+          expect(item.script.length, skill.id).toBeGreaterThan(0);
+          expect(item.script).toBe(sayText(item.question.prompt.speak));
+          expect([LISTEN_PROMPT, 'Listen.']).toContain(item.prompt);
+          expect(showsTarget(item.prompt, item.question), skill.id).toBe(false);
+          for (const words of ['Circle the answer.', 'Trace the one you choose.', 'Circle the answer. Then trace it in the row.', 'Use these:', 'Write it on the line.']) expect(showsTarget(pageWords(words, item.question), item.question), `${skill.id} ${words}`).toBe(false);
+          // The options stay on the page to find what was heard: never a box with the options gone.
+          if (item.question.type === 'choice') expect(item.form).not.toBe('write');
+        }
+        const example = sheet.sections[0]?.example;
+        if (example?.readAloud) {
+          expect(example.script).toBe(sayText(example.question.prompt.speak));
+          // Watch me's script is on the child's page, so it never asks for a target a numbered question asks for.
+          for (const item of sheet.items) if (item.readAloud) expect(item.question.facts.target === example.question.facts.target, skill.id).toBe(false);
+        }
+      }
+    }
+    expect(read).toBeGreaterThan(100);
   });
 });
 
@@ -140,5 +234,43 @@ describe('the worksheet pages', () => {
     expect(sheet.querySelector('[data-grown-up]')?.textContent).toMatch(/read each question aloud/);
     for (const item of sheet.querySelectorAll('li[data-question]')) expect(item.querySelector('[data-how] svg')).not.toBeNull();
     expect(sheet.querySelectorAll('[data-trace]').length).toBeGreaterThan(0);
+  });
+  it.each([
+    ['K', 'E-K-C1'],
+    ['PK', 'E-PK-A1'],
+    ['1', 'M-1-A6'],
+    ['K', 'E-K-E2'],
+    ['K', 'E-K-B5'],
+    ['K', 'E-K-C2'],
+    ['1', 'E-1-B1'],
+    ['1', 'E-1-B4'],
+  ] as const)('a %s listen skill (%s): the page shows only the ear and what to circle; the key reads each script aloud, numbered like the questions', async (grade, skillId) => {
+    {
+      await setUp(grade);
+      openApp(`/parent/worksheet?child=kid-1&skills=${skillId},M-K-B2&n=6&shift=0&seed=12`);
+      const sheet = await screen.findByRole('article', { name: 'Worksheet' });
+      await waitFor(() => expect(sheet.querySelectorAll('li[data-question]')).toHaveLength(8));
+      const expected = buildSheet(skills(skillId, 'M-K-B2'), [], { skillIds: [], count: 6, shift: 0, seed: 12, grade });
+      const heard = expected.items.filter((item) => item.readAloud);
+      expect(heard.length, skillId).toBeGreaterThan(0);
+      expect(sheet.querySelector('[data-left-off]')).toBeNull();
+      expect(sheet.querySelector('[data-read-aloud-note]')).not.toBeNull();
+      for (const item of heard) {
+        const li = sheet.querySelector(`li[data-question="${item.number}"]`)!;
+        expect(li.querySelector('[data-read-aloud] [data-how="listen"] svg'), skillId).not.toBeNull();
+        expect(li.querySelector('[data-how="listen"]')?.textContent).toBe(item.prompt);
+        // The words the child hears are never on the child's page, nor the target in any line of words.
+        expect(sheet.textContent).not.toContain(item.script);
+        for (const line of li.querySelectorAll('p')) expect(showsTarget(line.textContent ?? '', item.question), `${skillId} ${line.textContent}`).toBe(false);
+      }
+      const key = screen.getByRole('article', { name: 'Answer key' });
+      const scripts = within(key).getByRole('region', { name: 'Read aloud' });
+      expect([...scripts.querySelectorAll('li[data-script]')].map((li) => [li.getAttribute('value'), li.textContent])).toEqual(heard.map((item) => [String(item.number), `Say: “${item.script}”`]));
+      expect(key.querySelectorAll('[data-answer]')).toHaveLength(8);
+      const watch = sheet.querySelector(`[data-sheet-section="${skillId}"] [data-watch-me]`);
+      const example = expected.sections[0]?.example;
+      if (example) expect(watch?.querySelector('[data-watch-script]')?.textContent).toBe(`Grown-up, say: “${example.script}”`);
+    }
+    expect(recentErrors()).toEqual([]);
   });
 });

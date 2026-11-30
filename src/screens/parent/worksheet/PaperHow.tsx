@@ -2,7 +2,7 @@ import styles from '../Worksheet.module.css';
 
 // What to do with a pencil, as a little drawing beside the words, so a child who cannot read yet still knows
 // (plan section 21: below grade 1 the instructions are drawn pictures).
-export type HowPicture = 'circle' | 'write' | 'trace' | 'circleTrace' | 'line' | 'number' | 'dot' | 'colour';
+export type HowPicture = 'circle' | 'write' | 'trace' | 'circleTrace' | 'line' | 'number' | 'dot' | 'colour' | 'listen';
 
 function drawing(picture: HowPicture) {
   switch (picture) {
@@ -50,6 +50,15 @@ function drawing(picture: HowPicture) {
         <>
           <path d="M2 16h20M5 13v6M12 13v6M19 13v6" className={styles.howInk} />
           <circle cx="12" cy="8" r="3" className={styles.howFill} />
+        </>
+      );
+    case 'listen':
+      // An ear: its outer curve, the fold inside, and two sound lines coming in.
+      return (
+        <>
+          <path d="M9 20c2 0 3-1.5 3.5-3 .6-1.8 3.5-3 3.5-7a5 5 0 0 0-10 0" className={styles.howInk} />
+          <path d="M9 10a2 2 0 0 1 4 0c0 1.5-1.5 2-1.5 3.5" className={styles.howInk} />
+          <path d="M19 6a6 6 0 0 1 0 8M21.5 4a9 9 0 0 1 0 12" className={styles.howPen} />
         </>
       );
     case 'colour':
