@@ -15,7 +15,7 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const childSettingsSchema = z.object({
   gentleScoring: z.boolean(), // default true for PK and K, false above
   sessionLength: z.number().int().min(1).max(50), // questions per session: PK 6, K 8, 1+ 10
-  speechRate: z.number().min(0.7).max(1.1), // default 0.85
+  speechRate: z.number().min(0.55).max(1.2), // default 0.85. The five steps are in src/audio/speeds.ts (0.6 to 1.15); the range is a little wider, and older records (0.7 to 1.1) still load
   autoSpeak: z.boolean(), // default true for PK, K, 1
   showTimer: z.boolean(), // default false. The only clock a child can ever see
   dailyGoalQuestions: z.number().int().min(1).max(200), // no longer read: the goal is today's plan added up (Nov 18, 2026)

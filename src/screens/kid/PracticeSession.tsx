@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { popSkills } from '../../app/games';
 import { answersByDay, sunnyDays } from '../../app/sunnyDays';
 import { usePractice } from '../../app/usePractice';
+import { useVoiceSpeed } from '../../app/useVoiceSpeed';
 import { useWakeLock } from '../../app/useWakeLock';
 import { speak, stop } from '../../audio/speech';
 import { useMusic } from '../../audio/useMusic';
@@ -23,6 +24,7 @@ import { plantKindFor } from '../../components/plantKind';
 import QuestionStage from '../../components/QuestionStage';
 import Scratchpad from '../../components/Scratchpad';
 import SoftBreak from '../../components/SoftBreak';
+import SpeedButton from '../../components/SpeedButton';
 import StatusPanel from '../../components/StatusPanel';
 import type { Skill } from '../../content/catalogue';
 import type { Response, Say } from '../../engine/types';
@@ -49,10 +51,12 @@ interface Props {
 // The practice screen: the question on the left, the status panel on the right.
 export default function PracticeSession({ child, skill, play, run }: Props) {
   const navigate = useNavigate();
-  const practice = usePractice(child, skill, { sessions: play !== undefined, stopAfter: run?.left, onStop: run?.onDone });
+  // Everything here is said at the child's own speed, or slower while their turtle is on: it lasts for this skill.
+  const speed = useVoiceSpeed(child, skill.id);
+  const rate = speed.rate;
+  const practice = usePractice(child, skill, { sessions: play !== undefined, stopAfter: run?.left, onStop: run?.onDone, rate });
   const { phase, question, state } = practice;
   const [seconds, setSeconds] = useState(0);
-  const rate = child.settings.speechRate;
   const goHome = (): void => {
     void navigate('/home', { replace: true });
   };
@@ -116,6 +120,14 @@ export default function PracticeSession({ child, skill, play, run }: Props) {
     setHintOn(null);
   };
 
+  // The turtle says the question again at once, slower. The rabbit only goes back to the usual voice. While a hint
+  // or the steps after a miss are on show, nothing is said over them: what they say next is slower.
+  const changeSpeed = (): void => {
+    const wasSlow = speed.slow;
+    const next = speed.toggle();
+    if (!wasSlow && question && phase === 'asking' && !hinting) void speak(question.prompt.speak, next, 'normal', voice);
+  };
+
   // The games are offered when a skill is mastered, and between the picks of a Play run.
   // Pop needs a skill in progress whose next question is a choice.
   const [popOffered, setPopOffered] = useState(false);
@@ -170,8 +182,12 @@ export default function PracticeSession({ child, skill, play, run }: Props) {
               <span className={styles.code}>{skill.code}</span> {skill.name}
             </h1>
           </div>
-          <span className={styles.spacer} />
+        </>
+      }
+      tools={
+        <>
           {canDraw && question && phase === 'asking' && <IconButton icon="pencil" label="Open the scratchpad" onClick={() => setDrawing(true)} />}
+          {question && asking && <SpeedButton slow={speed.slow} onToggle={changeSpeed} />}
           {hints && question && questionId !== null && asking && (
             <HintButton left={hints.left} open={hints.opened(questionId)} disabled={phase !== 'asking' || !hints.canOpen(questionId)} onOpen={openHint} />
           )}

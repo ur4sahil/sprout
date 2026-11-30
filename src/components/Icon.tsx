@@ -138,6 +138,21 @@ const DRAWINGS = {
   ),
   // A square: stop recording.
   stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
+  // A turtle, seen from the side: say it slower (the child's voice speed button).
+  turtle: (
+    <>
+      <path d="M4 15a6.5 6.5 0 0 1 13 0zM7.5 15v3.5M13.5 15v3.5M4 15l-2 1.5M8 11.5l2.5 3.5M13 11.5L10.5 15" />
+      <circle cx="19.5" cy="12.5" r="2" />
+      <path d="M17 14.500l.8-.7" />
+    </>
+  ),
+  // A rabbit's face with its two long ears: back to the usual voice.
+  rabbit: (
+    <>
+      <circle cx="12" cy="15.5" r="5" />
+      <path d="M10 11C8.500 7.500 8.500 3.500 10 3c1.500.5 2 4 1.500 7.600M14 11c1.500-3.500 1.500-7.500 0-8-1.500.5-2 4-1.500 7.600M10 15h.01M14 15h.01M11.200 17.800l.8.6.8-.6" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof DRAWINGS;

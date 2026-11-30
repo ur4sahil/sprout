@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMixedBag } from '../../app/useMixedBag';
+import { useVoiceSpeed } from '../../app/useVoiceSpeed';
 import { useWakeLock } from '../../app/useWakeLock';
 import { LINES } from '../../audio/lines';
 import { speak, stop } from '../../audio/speech';
@@ -9,6 +10,7 @@ import FullScreenCard from '../../components/FullScreenCard';
 import HintButton from '../../components/HintButton';
 import HintPanel from '../../components/HintPanel';
 import SkipButton from '../../components/SkipButton';
+import SpeedButton from '../../components/SpeedButton';
 import HoldButton from '../../components/HoldButton';
 import Icon from '../../components/Icon';
 import KidScreen from '../../components/KidScreen';
@@ -23,9 +25,11 @@ import styles from './ReviewSession.module.css';
 
 // One Mixed bag, from its first question to its last card.
 export default function MixedBagSession({ child, onDone }: { child: Child; onDone: () => void }) {
-  const bag = useMixedBag(child);
+  // Everything here is said at the child's own speed, or slower while their turtle is on: it lasts for this bag.
+  const speed = useVoiceSpeed(child);
+  const rate = speed.rate;
+  const bag = useMixedBag(child, rate);
   const { phase, question } = bag;
-  const rate = child.settings.speechRate;
   // Each question, its steps and hints are said by its skill's subject friend once the server speaks with the new
   // voices, by Sprout until then (plan section 20); the end card by Sprout.
   const voice = bag.skill ? voiceFor(bag.skill.subject) : 'sprout';
@@ -58,6 +62,14 @@ export default function MixedBagSession({ child, onDone }: { child: Child; onDon
     setHintOn(null);
   };
 
+  // The turtle says the question again at once, slower. The rabbit only goes back to the usual voice. While a hint
+  // or the steps after a miss are on show, nothing is said over them: what they say next is slower.
+  const changeSpeed = (): void => {
+    const wasSlow = speed.slow;
+    const next = speed.toggle();
+    if (!wasSlow && question && phase === 'asking' && !hinting) void speak(question.prompt.speak, next, 'normal', voice);
+  };
+
   return (
     <KidScreen
       bar={
@@ -67,14 +79,16 @@ export default function MixedBagSession({ child, onDone }: { child: Child; onDon
             <Icon name="bag" />
             Mixed bag{bag.skill ? `: ${bag.skill.name}` : ''}
           </h1>
-          <span className={styles.spacer} />
-          {question && questionId !== null && asking && (
-            <>
-              <HintButton left={bag.hints.left} open={bag.hints.opened(questionId)} disabled={phase !== 'asking' || !bag.hints.canOpen(questionId)} onOpen={openHint} />
-              <SkipButton left={bag.skipsLeft} disabled={phase !== 'asking'} onSkip={bag.skip} />
-            </>
-          )}
         </>
+      }
+      tools={
+        question && questionId !== null && asking ? (
+          <>
+            <SpeedButton slow={speed.slow} onToggle={changeSpeed} />
+            <HintButton left={bag.hints.left} open={bag.hints.opened(questionId)} disabled={phase !== 'asking' || !bag.hints.canOpen(questionId)} onOpen={openHint} />
+            <SkipButton left={bag.skipsLeft} disabled={phase !== 'asking'} onSkip={bag.skip} />
+          </>
+        ) : undefined
       }
       side={
         <p className={styles.count} data-mixed-count="">

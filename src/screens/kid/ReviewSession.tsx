@@ -3,6 +3,7 @@ import Art from '../../visuals/Art';
 import Icon from '../../components/Icon';
 import { useEffect, useState } from 'react';
 import { useReview } from '../../app/useReview';
+import { useVoiceSpeed } from '../../app/useVoiceSpeed';
 import { useWakeLock } from '../../app/useWakeLock';
 import { speak, stop } from '../../audio/speech';
 import { warmQuestion } from '../../audio/voice';
@@ -15,6 +16,7 @@ import KidScreen from '../../components/KidScreen';
 import Notice from '../../components/Notice';
 import QuestionStage from '../../components/QuestionStage';
 import ReviewPot from '../../components/ReviewPot';
+import SpeedButton from '../../components/SpeedButton';
 import { plantKindFor } from '../../components/plantKind';
 import { castFor, voiceFor } from '../../cast';
 import { REVIEW_QUESTIONS } from '../../engine/review';
@@ -33,9 +35,11 @@ interface Props {
 
 // A review of mastered skills that are due: 3 questions each.
 export default function ReviewSession({ child, skills, doneLabel, onDone, onLeave }: Props) {
-  const review = useReview(child, skills);
+  // Everything here is said at the child's own speed, or slower while their turtle is on: it lasts for this review.
+  const speed = useVoiceSpeed(child);
+  const rate = speed.rate;
+  const review = useReview(child, skills, rate);
   const { phase, question } = review;
-  const rate = child.settings.speechRate;
   // Each question, its steps and hints are said by its skill's subject friend once the server speaks with the new
   // voices, by Sprout until then (plan section 20); the end card by Sprout.
   const voice = review.skill ? voiceFor(review.skill.subject) : 'sprout';
@@ -77,6 +81,14 @@ export default function ReviewSession({ child, skills, doneLabel, onDone, onLeav
     setHintOn(null);
   };
 
+  // The turtle says the question again at once, slower. The rabbit only goes back to the usual voice. While a hint
+  // or the steps after a miss are on show, nothing is said over them: what they say next is slower.
+  const changeSpeed = (): void => {
+    const wasSlow = speed.slow;
+    const next = speed.toggle();
+    if (!wasSlow && question && phase === 'asking' && !hinting) void speak(question.prompt.speak, next, 'normal', voice);
+  };
+
   const kept = review.results.filter((result) => result.passed).length;
   useEffect(() => {
     if (phase === 'done') void speak(LINES.reviewDone, rate);
@@ -90,11 +102,15 @@ export default function ReviewSession({ child, skills, doneLabel, onDone, onLeav
           <h1 className={styles.title}>
             <Icon name="repeat" />Review{review.skill ? `: ${review.skill.name}` : ''}
           </h1>
-          <span className={styles.spacer} />
-          {question && questionId !== null && asking && (
-            <HintButton left={review.hints.left} open={review.hints.opened(questionId)} disabled={phase !== 'asking' || !review.hints.canOpen(questionId)} onOpen={openHint} />
-          )}
         </>
+      }
+      tools={
+        question && questionId !== null && asking ? (
+          <>
+            <SpeedButton slow={speed.slow} onToggle={changeSpeed} />
+            <HintButton left={review.hints.left} open={review.hints.opened(questionId)} disabled={phase !== 'asking' || !review.hints.canOpen(questionId)} onOpen={openHint} />
+          </>
+        ) : undefined
       }
       side={
         <p className={styles.count} data-review-count="">
