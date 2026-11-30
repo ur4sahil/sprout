@@ -3,8 +3,8 @@ import type { ApiDeps } from '../../worker/index';
 import { handleApi } from '../../worker/index';
 import type { MemoryMailer } from '../../worker/mailer';
 import { memoryMailer } from '../../worker/mailer';
-import type { MemoryBackupStore, MemoryDataStore, MemoryPackStore, MemoryVoiceStore, Store } from '../../worker/store';
-import { memoryBackupStore, memoryDataStore, memoryPackStore, memoryStore, memoryVoiceStore } from '../../worker/store';
+import type { MemoryBackupStore, MemoryDataStore, MemoryMarkJobStore, MemoryMarkerBell, MemoryPackStore, MemoryPhotoStore, MemoryVoiceStore, Store } from '../../worker/store';
+import { memoryBackupStore, memoryDataStore, memoryMarkJobStore, memoryMarkerBell, memoryPackStore, memoryPhotoStore, memoryStore, memoryVoiceStore } from '../../worker/store';
 
 export const ORIGIN = 'https://sprout.test';
 export const PARENT = 'parent.one@example.com';
@@ -28,6 +28,9 @@ export interface Harness {
   backup: MemoryBackupStore;
   data: MemoryDataStore;
   voice: MemoryVoiceStore;
+  markJobs: MemoryMarkJobStore;
+  markPhotos: MemoryPhotoStore;
+  markerBell: MemoryMarkerBell;
   deps: ApiDeps;
   advance(ms: number): void;
   call(method: string, path: string, body?: unknown, options?: CallOptions): Promise<Response>;
@@ -51,6 +54,9 @@ export function makeHarness(): Harness {
   const backup = memoryBackupStore();
   const data = memoryDataStore();
   const voice = memoryVoiceStore();
+  const markJobs = memoryMarkJobStore();
+  const markPhotos = memoryPhotoStore();
+  const markerBell = memoryMarkerBell();
   // A real email takes time. The delay makes sure no test passes only because
   // the code happened to be sent before the test looked for it.
   const instant = mailer.sendCode;
@@ -78,6 +84,11 @@ export function makeHarness(): Harness {
     voiceEngine: 'kokoro',
     voiceMaker: null,
     piperMaker: null,
+    markJobs,
+    markPhotos,
+    markerBell,
+    // No marking computer until a test gives it a key, as on a Worker with no MARKER_KEY.
+    markerKey: null,
     // As the live Worker does: the first family's parents share 'family'; an invited parent has a family of their own.
     familyOf: (email) => familyFor(deps, email, 'family'),
   };
@@ -123,6 +134,9 @@ export function makeHarness(): Harness {
     backup,
     data,
     voice,
+    markJobs,
+    markPhotos,
+    markerBell,
     deps,
     advance: (ms) => {
       clock += ms;

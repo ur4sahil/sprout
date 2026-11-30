@@ -1,6 +1,7 @@
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { useAppStore } from '../src/app/store';
+import { setMarkPhotoApiForTests } from '../src/app/markPhotoApi';
 import { resetVoiceEngine } from '../src/audio/engine';
 import { clearErrors } from '../src/lib/errorLog';
 import { unfreezeClock } from '../src/lib/clock';
@@ -21,6 +22,7 @@ afterEach(() => {
   clearErrors();
   // As at launch: the server has not said it speaks with the new voices.
   resetVoiceEngine();
+  setMarkPhotoApiForTests(null);
   unfreezeClock();
   vi.unstubAllGlobals();
   useAppStore.getState().setAccount({ status: 'checking' });

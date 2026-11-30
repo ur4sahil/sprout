@@ -2720,4 +2720,4 @@ Replaces section 15.6 where they differ. The questions still come from the same 
 3. **W3, marking:** open a printed sheet, tap the wrong ones, save as answers that count and tick off the plan.
 4. **W4, read-aloud sheets.**
 5. **W5, paper-only practice:** tracing, writing numbers and words, copying a sentence, colour by number, cut and glue.
-6. **W6, photo marking:** service and privacy chosen by the owner first.
+6. **W6, photo marking:** service and privacy chosen by the owner first. Chosen and built Nov 29, 2026: a vision model (Ollama, `qwen2.5vl:3b`) on the home Mac, which keeps a WebSocket open to the server and is rung when photos arrive; it is never told the answers, the photos are deleted once read (a day at most), the app compares the readings with its key and saves at once, and an unclear or missing reading counts as wrong. Details in CLAUDE.md, "Worksheets overhauled".

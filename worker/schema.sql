@@ -67,3 +67,18 @@ create table if not exists reset_links (
   expires_at text not null,
   used_at    text
 );
+
+-- Photo marking (plan section 21, W6, Nov 29, 2026): a printed sheet's photos waiting for the marking computer at
+-- home, and what it read. The photos are in R2 (mark-photos/<id>/<n>.jpg) until read, or a day at most.
+create table if not exists mark_jobs (
+  id          text primary key,
+  family      text not null,
+  status      text not null,          -- waiting, reading, done or failed
+  created_at  text not null,
+  claimed_at  text,                   -- when the marking computer last took it
+  job         text not null,          -- the job description as JSON: the questions, never the answers
+  result      text,                   -- what was read, as JSON
+  photos      integer not null,
+  photos_gone integer not null default 0
+);
+create index if not exists mark_jobs_waiting on mark_jobs (photos_gone, status, created_at);

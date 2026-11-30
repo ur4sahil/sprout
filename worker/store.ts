@@ -602,3 +602,231 @@ export function r2VoiceStore(bucket: R2Bucket): VoiceStore {
     },
   };
 }
+
+// ---- Photo marking (plan section 21, W6): jobs in D1, their photos in R2, and the home Mac's doorbell ----
+
+// A printed sheet's photos waiting for the marking computer at home, and what it read. The photos live in R2 only
+// until they are read, or for a day at most; the row stays, so the app can fetch the result.
+export type MarkJobStatus = 'waiting' | 'reading' | 'done' | 'failed';
+
+export interface MarkJobRow {
+  id: string;
+  family: string;
+  status: MarkJobStatus;
+  createdAt: string;
+  claimedAt: string | null; // when the marking computer last took it
+  job: string; // the job description as JSON text, exactly as the app sent it: the questions, never the answers
+  result: string | null; // what the marking computer read, as JSON text, once done or failed
+  photos: number; // how many photos it has
+  photosGone: boolean; // its photos have been deleted from R2
+}
+
+export interface MarkJobStore {
+  create(row: MarkJobRow): Promise<void>;
+  get(id: string): Promise<MarkJobRow | null>;
+  // Takes the oldest job that is waiting, or reading but claimed before `staleBefore` (the computer stopped half way),
+  // whose photos are still there. Marks it reading, claimed `at`. Two callers never get the same job.
+  claim(at: string, staleBefore: string): Promise<MarkJobRow | null>;
+  // Saves the result of a job being read. False when it is not being read (finished already, or never claimed).
+  finish(id: string, status: 'done' | 'failed', result: string): Promise<boolean>;
+  // Jobs made before `before` whose photos are still in R2.
+  stale(before: string): Promise<MarkJobRow[]>;
+  // Notes the photos deleted; a job not yet read fails with `result`.
+  retire(id: string, result: string): Promise<void>;
+}
+
+export interface MemoryMarkJobStore extends MarkJobStore {
+  rows(): MarkJobRow[];
+}
+
+export function memoryMarkJobStore(): MemoryMarkJobStore {
+  const held = new Map<string, MarkJobRow>();
+  const byAge = (): MarkJobRow[] => [...held.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+  return {
+    rows: () => byAge().map((row) => ({ ...row })),
+    async create(row) {
+      held.set(row.id, { ...row });
+    },
+    async get(id) {
+      const row = held.get(id);
+      return row ? { ...row } : null;
+    },
+    async claim(at, staleBefore) {
+      const found = byAge().find((row) => !row.photosGone && (row.status === 'waiting' || (row.status === 'reading' && row.claimedAt !== null && row.claimedAt < staleBefore)));
+      const row = found ? held.get(found.id) : undefined;
+      if (!row) return null;
+      row.status = 'reading';
+      row.claimedAt = at;
+      return { ...row };
+    },
+    async finish(id, status, result) {
+      const row = held.get(id);
+      if (!row || row.status !== 'reading') return false;
+      row.status = status;
+      row.result = result;
+      return true;
+    },
+    async stale(before) {
+      return byAge()
+        .filter((row) => !row.photosGone && row.createdAt < before)
+        .map((row) => ({ ...row }));
+    },
+    async retire(id, result) {
+      const row = held.get(id);
+      if (!row) return;
+      row.photosGone = true;
+      if (row.status === 'waiting' || row.status === 'reading') {
+        row.status = 'failed';
+        row.result = result;
+      }
+    },
+  };
+}
+
+interface MarkJobRecord {
+  id: string;
+  family: string;
+  status: MarkJobStatus;
+  created_at: string;
+  claimed_at: string | null;
+  job: string;
+  result: string | null;
+  photos: number;
+  photos_gone: number;
+}
+const markJobRow = (r: MarkJobRecord): MarkJobRow => ({ id: r.id, family: r.family, status: r.status, createdAt: r.created_at, claimedAt: r.claimed_at, job: r.job, result: r.result, photos: r.photos, photosGone: r.photos_gone !== 0 });
+
+export function d1MarkJobStore(db: D1Database): MarkJobStore {
+  return {
+    async create(row) {
+      await db
+        .prepare('insert into mark_jobs (id, family, status, created_at, claimed_at, job, result, photos, photos_gone) values (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(row.id, row.family, row.status, row.createdAt, row.claimedAt, row.job, row.result, row.photos, row.photosGone ? 1 : 0)
+        .run();
+    },
+    async get(id) {
+      const r = await db.prepare('select * from mark_jobs where id = ?').bind(id).first<MarkJobRecord>();
+      return r ? markJobRow(r) : null;
+    },
+    async claim(at, staleBefore) {
+      // One statement, so two callers can never take the same job.
+      const r = await db
+        .prepare(
+          `update mark_jobs set status = 'reading', claimed_at = ?1
+           where id = (select id from mark_jobs where photos_gone = 0 and (status = 'waiting' or (status = 'reading' and claimed_at < ?2))
+                       order by created_at, id limit 1)
+           returning *`,
+        )
+        .bind(at, staleBefore)
+        .first<MarkJobRecord>();
+      return r ? markJobRow(r) : null;
+    },
+    async finish(id, status, result) {
+      const done = await db.prepare("update mark_jobs set status = ?2, result = ?3 where id = ?1 and status = 'reading'").bind(id, status, result).run();
+      return done.meta.changes > 0;
+    },
+    async stale(before) {
+      const { results } = await db.prepare('select * from mark_jobs where photos_gone = 0 and created_at < ? order by created_at, id limit 50').bind(before).all<MarkJobRecord>();
+      return results.map(markJobRow);
+    },
+    async retire(id, result) {
+      await db
+        .prepare(
+          `update mark_jobs set photos_gone = 1,
+             result = case when status in ('waiting', 'reading') then ?2 else result end,
+             status = case when status in ('waiting', 'reading') then 'failed' else status end
+           where id = ?1`,
+        )
+        .bind(id, result)
+        .run();
+    },
+  };
+}
+
+// The photos themselves, kept under `mark-photos/<job>/<n>.jpg` in the backups bucket for as long as they are needed.
+export const markPhotoKey = (job: string, n: number): string => `mark-photos/${job}/${n}.jpg`;
+
+export interface PhotoStore {
+  put(key: string, body: ArrayBuffer): Promise<void>;
+  get(key: string): Promise<ArrayBuffer | null>;
+  remove(keys: string[]): Promise<void>;
+}
+
+export interface MemoryPhotoStore extends PhotoStore {
+  keys(): string[];
+}
+
+export function memoryPhotoStore(): MemoryPhotoStore {
+  const held = new Map<string, ArrayBuffer>();
+  return {
+    keys: () => [...held.keys()].sort(),
+    async put(key, body) {
+      held.set(key, body.slice(0));
+    },
+    async get(key) {
+      return held.get(key)?.slice(0) ?? null;
+    },
+    async remove(keys) {
+      for (const key of keys) held.delete(key);
+    },
+  };
+}
+
+export function r2PhotoStore(bucket: R2Bucket): PhotoStore {
+  return {
+    async put(key, body) {
+      await bucket.put(key, body, { httpMetadata: { contentType: 'image/jpeg' } });
+    },
+    async get(key) {
+      const object = await bucket.get(key);
+      return object ? await object.arrayBuffer() : null;
+    },
+    async remove(keys) {
+      if (keys.length > 0) await bucket.delete(keys);
+    },
+  };
+}
+
+// The doorbell to the marking computer: the Durable Object that holds its one open WebSocket (worker/markerHub.ts).
+// `connect` hands it the computer's WebSocket request; `ring` tells the connected computer a job is waiting.
+export interface MarkerBell {
+  connect(request: Request): Promise<Response>;
+  ring(): Promise<void>;
+}
+
+export interface MemoryMarkerBell extends MarkerBell {
+  rings: number;
+  connects: number;
+}
+
+export function memoryMarkerBell(): MemoryMarkerBell {
+  const bell: MemoryMarkerBell = {
+    rings: 0,
+    connects: 0,
+    async connect() {
+      bell.connects += 1;
+      // A test runtime cannot make a 101 reply; the real one comes from the Durable Object.
+      return new Response('connected', { status: 200 });
+    },
+    async ring() {
+      bell.rings += 1;
+    },
+  };
+  return bell;
+}
+
+// The one Durable Object, named "home", reached through its namespace binding.
+export interface HubNamespace {
+  idFromName(name: string): unknown;
+  get(id: unknown): { fetch(request: Request | string, init?: RequestInit): Promise<Response> };
+}
+
+export function durableMarkerBell(namespace: HubNamespace): MarkerBell {
+  const hub = () => namespace.get(namespace.idFromName('home'));
+  return {
+    connect: (request) => hub().fetch(request),
+    async ring() {
+      await hub().fetch('https://marker-hub/ring', { method: 'POST' });
+    },
+  };
+}

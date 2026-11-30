@@ -5,6 +5,12 @@ import styles from './Icon.module.css';
 // Every button and menu uses these. Emoji are kept for a child's avatar, stickers and the pictures in questions.
 const DRAWINGS = {
   home: <path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" />,
+  camera: (
+    <>
+      <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </>
+  ),
   speaker: (
     <>
       <path d="M4 9v6h4l5 4V5L8 9z" />

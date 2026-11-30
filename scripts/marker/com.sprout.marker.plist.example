@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Keeps Sprout's photo marker running on the home Mac. Copy to ~/Library/LaunchAgents/com.sprout.marker.plist,
+  replace every PLACEHOLDER, then: launchctl load ~/Library/LaunchAgents/com.sprout.marker.plist
+  The key here is a secret: this copy lives only on the Mac, never in the repo.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.sprout.marker</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>PLACEHOLDER_PATH_TO_NODE</string>
+    <string>PLACEHOLDER_PATH_TO_SPROUT/scripts/marker/marker.mjs</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>MARKER_SERVER</key>
+    <string>PLACEHOLDER_APP_ADDRESS</string>
+    <key>MARKER_KEY</key>
+    <string>PLACEHOLDER_MARKER_KEY</string>
+    <key>OLLAMA_URL</key>
+    <string>http://localhost:11434</string>
+    <key>MARKER_MODEL</key>
+    <string>qwen2.5vl:3b</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <key>StandardOutPath</key>
+  <string>PLACEHOLDER_HOME/Library/Logs/sprout-marker.log</string>
+  <key>StandardErrorPath</key>
+  <string>PLACEHOLDER_HOME/Library/Logs/sprout-marker.log</string>
+</dict>
+</plist>
