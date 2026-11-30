@@ -5,6 +5,7 @@ import type { ColorName } from '../content/data/colors';
 import type { ColourPicture, ColourRegion } from '../content/data/colourPictures';
 import { COLOUR_PICTURE_NAMES, COLOUR_PICTURES } from '../content/data/colourPictures';
 import { COUNTABLES } from '../content/data/countables';
+import { HINDI_CONJUNCTS, HINDI_CONSONANTS, HINDI_DIGITS, HINDI_GLYPH_GAP, HINDI_LETTERS, HINDI_MATRAS, HINDI_NUKTA, HINDI_VOWELS, hindiGlyph } from '../content/data/hindi/strokes';
 import { ALPHABET } from '../content/data/letters';
 import { ASKING, SHOUTING, TELLING } from '../content/data/sentences';
 import type { SightSet } from '../content/data/sightWords';
@@ -18,7 +19,7 @@ import type { Attempt, Grade, SkillState } from '../storage/schema';
 // so the same address prints the same sheet. Nothing here is saved or counted: a printed practice sheet has
 // no questions to mark.
 
-export type PracticeKind = 'traceLetters' | 'traceNumbers' | 'writeNumbers' | 'sightWords' | 'copySentence' | 'colourByNumber' | 'cutAndGlue';
+export type PracticeKind = 'traceLetters' | 'traceNumbers' | 'writeNumbers' | 'sightWords' | 'copySentence' | 'colourByNumber' | 'cutAndGlue' | 'traceHindiLetters' | 'traceHindiNumbers';
 
 export const PRACTICE_KINDS: readonly { kind: PracticeKind; name: string }[] = [
   { kind: 'traceLetters', name: 'Trace letters' },
@@ -28,7 +29,12 @@ export const PRACTICE_KINDS: readonly { kind: PracticeKind; name: string }[] = [
   { kind: 'copySentence', name: 'Copy a sentence' },
   { kind: 'colourByNumber', name: 'Colour by number' },
   { kind: 'cutAndGlue', name: 'Cut and glue' },
+  { kind: 'traceHindiLetters', name: 'Trace Hindi letters' },
+  { kind: 'traceHindiNumbers', name: 'Trace Hindi numbers' },
 ];
+
+// Hindi tracing (plan section 22) is offered for every grade: Hindi has its own levels, not school grades.
+export const HINDI_KINDS: readonly PracticeKind[] = ['traceHindiLetters', 'traceHindiNumbers'];
 
 export function isPracticeKind(value: string): value is PracticeKind {
   return PRACTICE_KINDS.some((each) => each.kind === value);
@@ -40,11 +46,14 @@ export function kindName(kind: PracticeKind): string {
 
 // The kinds offered for a grade (the owner's plan): pre-K traces letters and numbers and cuts and glues;
 // kindergarten has all but copying a sentence, the hardest; from grade 1, sight words, sentences and colour by
-// number with harder sums.
+// number with harder sums. The two Hindi tracing sheets come last, for every grade.
 export function kindsFor(grade: Grade): PracticeKind[] {
-  if (grade === 'PK') return ['traceLetters', 'traceNumbers', 'cutAndGlue'];
-  if (grade === 'K') return ['traceLetters', 'traceNumbers', 'writeNumbers', 'sightWords', 'colourByNumber', 'cutAndGlue'];
-  return ['sightWords', 'copySentence', 'colourByNumber'];
+  const own = ((): PracticeKind[] => {
+    if (grade === 'PK') return ['traceLetters', 'traceNumbers', 'cutAndGlue'];
+    if (grade === 'K') return ['traceLetters', 'traceNumbers', 'writeNumbers', 'sightWords', 'colourByNumber', 'cutAndGlue'];
+    return ['sightWords', 'copySentence', 'colourByNumber'];
+  })();
+  return [...own, ...HINDI_KINDS];
 }
 
 export interface PracticeRequest {
@@ -73,6 +82,8 @@ export type PracticeSheet = Common &
     | { kind: 'copySentence'; sentences: string[] }
     | { kind: 'colourByNumber'; picture: ColourPicture; key: { number: number; colour: ColorName }[]; sums: ColourSum[] }
     | { kind: 'cutAndGlue'; groups: [WordGroup, WordGroup]; pictures: GroupWord[] }
+    | { kind: 'traceHindiLetters'; letters: string[] } // Devanagari letters and vowel signs, each one whole glyph
+    | { kind: 'traceHindiNumbers'; numbers: string[] } // the digits ० to ९
   );
 
 const MAX_LETTERS = 6;
@@ -94,6 +105,36 @@ export const CUT_PAIRS: readonly [WordGroup, WordGroup][] = [
   ['people', 'animals'],
   ['things', 'plants'],
 ];
+// Hindi letters in the sets they are taught in (plan section 22): the first seven letters with ा, then the
+// vowels, the consonants row by row, the joined letters, and the vowel signs.
+const MAX_HINDI = 8;
+const hindiRows = (from: number, sizes: readonly number[]): string[][] => {
+  let at = from;
+  return sizes.map((size) => HINDI_CONSONANTS.slice(at, (at += size)));
+};
+export const HINDI_LETTER_SETS: readonly { label: string; letters: readonly string[] }[] = [
+  { label: 'First letters', letters: ['क', 'ब', 'स', 'म', 'प', 'न', 'ल', 'ा'] },
+  { label: 'Vowels', letters: HINDI_VOWELS.slice(0, 7) },
+  { label: 'Vowels', letters: HINDI_VOWELS.slice(7) },
+  ...hindiRows(0, [5, 5, 5, 5, 5, 4, 4]).map((letters) => ({ label: 'Consonants', letters })),
+  { label: 'Joined letters', letters: [...HINDI_CONJUNCTS, ...HINDI_NUKTA] },
+  { label: 'Vowel signs', letters: HINDI_MATRAS.slice(0, 7) },
+  { label: 'Vowel signs', letters: HINDI_MATRAS.slice(7) },
+];
+export const HINDI_NUMBER_SETS: readonly (readonly string[])[] = [HINDI_DIGITS.slice(0, 5), HINDI_DIGITS.slice(5)];
+const HINDI_TRACEABLE: readonly string[] = [...HINDI_LETTERS, ...HINDI_MATRAS];
+
+// A Hindi letter's last stroke is its top line; a vowel sign and a digit have none.
+export function hasTopLine(glyph: string): boolean {
+  return HINDI_LETTERS.includes(glyph.normalize('NFC'));
+}
+
+// How many times a Hindi glyph fits on a trace row: wide letters (आ, औ) get fewer.
+export function hindiRepeats(glyph: string): number {
+  const width = hindiGlyph(glyph)?.width ?? 100;
+  return Math.max(2, Math.min(5, Math.floor(940 / (width + HINDI_GLYPH_GAP))));
+}
+
 const SIGHT_SKILL: Record<SightSet, string> = { 1: 'E-K-C1', 2: 'E-K-C2', 3: 'E-K-C3', 4: 'E-1-B1' };
 
 export const groupName = (group: WordGroup): string => group.charAt(0).toUpperCase() + group.slice(1);
@@ -213,6 +254,15 @@ export function cleanItems(kind: PracticeKind, items: readonly string[]): string
       const words = unique(items.filter((item) => ALL_SIGHT_WORDS.includes(item))).slice(0, MAX_WORDS);
       return words.length > 0 ? words : SIGHT_WORDS[1].slice(0, WORD_CHUNK);
     }
+    case 'traceHindiLetters': {
+      const letters = unique(items.map((item) => item.normalize('NFC')).filter((item) => HINDI_TRACEABLE.includes(item))).slice(0, MAX_HINDI);
+      return letters.length > 0 ? letters : [...(HINDI_LETTER_SETS[0]?.letters ?? [])];
+    }
+    case 'traceHindiNumbers': {
+      // A digit typed the English way is taken as its Hindi one.
+      const numbers = unique(items.map((item) => (/^\d$/.test(item) ? (HINDI_DIGITS[Number(item)] ?? item) : item)).filter((item) => HINDI_DIGITS.includes(item))).slice(0, MAX_NUMBERS);
+      return numbers.length > 0 ? numbers : [...(HINDI_NUMBER_SETS[0] ?? [])];
+    }
     default:
       return [...items];
   }
@@ -237,6 +287,10 @@ export function buildPractice(request: PracticeRequest): PracticeSheet {
         return colourByNumber(rng, items, request.grade);
       case 'cutAndGlue':
         return cutAndGlue(rng, items, request.grade);
+      case 'traceHindiLetters':
+        return { kind: 'traceHindiLetters', seed: 0, letters: items, answers: [] };
+      case 'traceHindiNumbers':
+        return { kind: 'traceHindiNumbers', seed: 0, numbers: items, answers: [] };
     }
   })();
   return { ...sheet, seed: request.seed };
@@ -301,6 +355,10 @@ export function itemChoices(kind: PracticeKind, grade: Grade, working: readonly 
       return CUT_PAIRS.map(([a, b]) => ({ value: `${a},${b}`, label: `${groupName(a)} and ${groupName(b)}` }));
     case 'copySentence':
       return [];
+    case 'traceHindiLetters':
+      return HINDI_LETTER_SETS.map(({ label, letters }) => ({ value: letters.join(','), label: `${label}: ${letters.join(' ')}` }));
+    case 'traceHindiNumbers':
+      return HINDI_NUMBER_SETS.map((numbers) => ({ value: numbers.join(','), label: `${numbers[0] ?? ''} to ${numbers[numbers.length - 1] ?? ''} (${HINDI_DIGITS.indexOf(numbers[0] ?? '')} to ${HINDI_DIGITS.indexOf(numbers[numbers.length - 1] ?? '')})` }));
   }
 }
 

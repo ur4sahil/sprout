@@ -418,6 +418,15 @@
   fill: var(--color-ink);
 }
 
+/* The dotted circle and headline a Hindi vowel sign is drawn on: a place to write, never a line to trace. */
+.glyphGuide {
+  fill: none;
+  stroke: var(--color-ink-soft);
+  stroke-width: var(--glyph-line);
+  stroke-linecap: round;
+  stroke-dasharray: var(--glyph-guide-dash);
+}
+
 .glyphTraceDot {
   fill: var(--color-ink-soft);
 }

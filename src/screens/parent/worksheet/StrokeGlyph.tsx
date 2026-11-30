@@ -2,7 +2,9 @@ import type { Glyph } from '../../../content/data/letterStrokes';
 import { isDot, startOf } from '../../../visuals/strokePath';
 import styles from '../Worksheet.module.css';
 
-// One letter or digit drawn from its strokes (src/content/data/letterStrokes.ts), at x on a writing row.
+// One letter or digit drawn from its strokes (src/content/data/letterStrokes.ts, or the Devanagari ones in
+// src/content/data/hindi/strokes.ts), at x on a writing row. A Hindi vowel sign also has a `guide`: the dotted
+// circle standing for the letter it joins and the headline it hangs from, drawn in every mode and never traced.
 // model: solid strokes, a start dot, an arrow the way the pencil goes and the stroke's number.
 // trace: dashed strokes to go over, with a start dot on each. dots: only the first start dot, to write from.
 export type GlyphMode = 'model' | 'trace' | 'dots';
@@ -14,7 +16,7 @@ const ARROW_SIDE = 15;
 const ARROW_LENGTH = 22;
 const HEAD = 6;
 
-export default function StrokeGlyph({ glyph, x, mode }: { glyph: Glyph; x: number; mode: GlyphMode }) {
+export default function StrokeGlyph({ glyph, x, mode }: { glyph: Glyph & { guide?: readonly string[] }; x: number; mode: GlyphMode }) {
   const starts = glyph.strokes.map((stroke) => startOf(stroke));
   const dots = glyph.strokes.map((stroke) => isDot(stroke));
   const numberAt: [number, number][] = [];
@@ -26,6 +28,9 @@ export default function StrokeGlyph({ glyph, x, mode }: { glyph: Glyph; x: numbe
   }
   return (
     <g transform={`translate(${x} 0)`} data-glyph-mode={mode}>
+      {(glyph.guide ?? []).map((d, i) => (
+        <path key={`guide-${i}`} d={d} className={styles.glyphGuide} data-guide="" />
+      ))}
       {mode !== 'dots' &&
         glyph.strokes.map((stroke, i) =>
           dots[i] ? (

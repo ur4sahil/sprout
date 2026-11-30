@@ -1,0 +1,171 @@
+/* One letter to trace with a finger (plan section 22). Sizes are tokens; the drawing is in the glyph's units. */
+.pad {
+  display: block;
+  width: 100%;
+  height: var(--size-trace-pad);
+  max-height: 60dvh;
+  min-height: calc(var(--tap-min) * 3);
+  /* A finger writes here. It never scrolls or zooms the page. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.line,
+.lineSoft,
+.guide,
+.stroke,
+.finger,
+.arrow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line,
+.lineSoft {
+  stroke: var(--color-line);
+  stroke-width: var(--glyph-line);
+}
+
+.lineSoft {
+  stroke-dasharray: var(--glyph-line-dash);
+}
+
+.guide {
+  stroke: var(--color-ink-soft);
+  stroke-width: var(--glyph-line);
+  stroke-dasharray: var(--glyph-guide-dash);
+}
+
+.stroke {
+  stroke-width: var(--trace-ink);
+}
+
+.later {
+  stroke: var(--color-line);
+  stroke-dasharray: var(--trace-pad-dash);
+}
+
+.now {
+  stroke: var(--color-ink-soft);
+  stroke-dasharray: var(--trace-pad-dash);
+}
+
+.done {
+  stroke: var(--color-ink);
+  stroke-dasharray: 1;
+  animation: trace-draw var(--t-trace) var(--ease-settle) both;
+}
+
+.dot {
+  stroke: none;
+}
+
+.dot.later {
+  fill: var(--color-line);
+}
+
+.dot.now {
+  fill: var(--color-ink-soft);
+}
+
+.dot.done {
+  fill: var(--color-ink);
+  animation: trace-fade var(--t-pop) linear both;
+}
+
+.finger {
+  stroke: var(--color-brand);
+  stroke-width: var(--trace-finger);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.gone {
+  animation: trace-gone var(--t-move) linear both;
+}
+
+.arrow {
+  stroke: var(--color-brand);
+  stroke-width: var(--glyph-arrow);
+  pointer-events: none;
+}
+
+.start {
+  fill: var(--color-brand);
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: trace-pulse var(--t-scene) ease-in-out infinite alternate;
+}
+
+@keyframes trace-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes trace-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes trace-gone {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes trace-pulse {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.3);
+  }
+}
+
+/* Calm mode and Reduce Motion: a finished stroke fades in where it is, and the start dot keeps still. */
+:global(:root[data-calm]) .done {
+  animation-name: trace-fade;
+}
+
+:global(:root[data-calm]) .start {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .done {
+    animation: trace-fade var(--t-calm) linear both;
+  }
+
+  .start {
+    animation: none;
+  }
+}
+
+/* A device that cannot keep up: nothing is animated. A finished stroke is simply there. */
+:global(:root[data-lowfx]) .done,
+:global(:root[data-lowfx]) .start {
+  animation: none;
+}
+
+:global(:root[data-lowfx]) .gone {
+  display: none;
+}

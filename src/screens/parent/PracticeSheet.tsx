@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { PracticeSheet as Sheet } from '../../app/paperPractice';
-import { buildPractice, isPracticeKind, kindName, kindsFor } from '../../app/paperPractice';
+import { buildPractice, hasTopLine, hindiRepeats, isPracticeKind, kindName, kindsFor } from '../../app/paperPractice';
 import { hasPass } from '../../app/pin';
 import { isYoung } from '../../app/worksheet';
 import BigButton from '../../components/BigButton';
@@ -43,6 +43,12 @@ function body(sheet: Sheet) {
       return <ColourByNumber picture={sheet.picture} sums={sheet.sums} colourKey={sheet.key} />;
     case 'cutAndGlue':
       return <CutAndGlue groups={sheet.groups} pictures={sheet.pictures} />;
+    case 'traceHindiLetters':
+      return sheet.letters.map((letter) => (
+        <TraceBlock key={letter} name={letter} model={[letter]} repeat={Array.from({ length: hindiRepeats(letter) }, () => letter)} script="hindi" topLineLast={hasTopLine(letter)} />
+      ));
+    case 'traceHindiNumbers':
+      return sheet.numbers.map((number) => <TraceBlock key={number} name={number} model={[number]} repeat={Array.from({ length: hindiRepeats(number) }, () => number)} script="hindi" />);
   }
 }
 

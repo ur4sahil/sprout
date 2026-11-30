@@ -1,0 +1,21 @@
+The Devanagari stroke data in strokes.ts (in this folder) is adapted from the Hindi stroke data of
+"Jayasree" by Sachin Nandakumar and contributors
+https://github.com/sachn1/jayasree  (npm package @jayasree-stroke/hi, version 1.0.1)
+used under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Changes made for this app (by scripts/hindi-strokes-import.mjs, which lists each one): the strokes were moved
+into the app's own box and units; strokes that ran back over themselves were split; some strokes were
+re-ordered, joined or reversed to follow school writing order; the headline was added as the last stroke of
+every letter; the letters त्र and श्र, which the source does not hold as single letters, were drawn new; and a
+dotted guide was added to the vowel signs.
+
+Because the source is share-alike, strokes.ts itself is also offered under CC BY-SA 4.0. That covers the
+stroke data only, not the rest of this app.
+
+The source strokes are fitted to the letter shapes of Noto Sans Devanagari, copyright The Noto Project
+Authors (https://github.com/notofonts/devanagari), licensed under the SIL Open Font License 1.1
+(https://openfontlicense.org). No font outline is included in strokes.ts.
+
+review/hindi-strokes.png (the sheet the strokes are checked on, made by scripts/hindi-strokes-sheet.ts) draws
+each letter's Noto Sans Devanagari outline in grey under the strokes; the same two licences apply to it.
