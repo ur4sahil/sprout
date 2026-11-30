@@ -154,8 +154,11 @@
   size: letter;
 }
 
+/* The page's own rule is composed from the certificate's file, which the build puts AFTER this one: a plain .page
+   here would lose to it, and the sheet would print inside a flex column that scrolls, which Safari cuts to one
+   page. Named twice, this rule wins wherever the files land. */
 @media print {
-  .page {
+  .page.page {
     display: block;
     min-height: auto;
     padding: 0;

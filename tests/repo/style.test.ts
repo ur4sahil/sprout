@@ -98,6 +98,25 @@ describe('one place for colours and sizes', () => {
     expect(repeats).toEqual([]);
   });
 
+  // A class composed from another file is two classes on one element, and the build may put the other file's rules
+  // after this file's. A plain rule here for print (or any other @media) can then lose to the other file's everyday
+  // rule: the worksheet printed inside a scrolling flex column that way (found Nov 30, 2026). Named twice, it wins.
+  it('a class composed from another file is named twice where an @media rule restyles it', () => {
+    const weak: string[] = [];
+    for (const path of SOURCES.filter((name) => name.endsWith('.module.css'))) {
+      const css = noComments(readFileSync(path, 'utf8'));
+      const composed = [...css.matchAll(/\.([A-Za-z][\w-]*)\s*\{[^{}]*composes:[^;{}]+\bfrom\b[^;{}]+;/g)].map((match) => match[1] as string);
+      for (const media of css.matchAll(/@media[^{]+\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)) {
+        for (const rule of (media[1] as string).matchAll(/([^{}]+)\{/g)) {
+          for (const selector of (rule[1] as string).split(',').map((each) => each.trim())) {
+            for (const name of composed) if (selector === `.${name}`) weak.push(`${path}: .${name} inside @media must be .${name}.${name}`);
+          }
+        }
+      }
+    }
+    expect(weak).toEqual([]);
+  });
+
   it('screens use the shared button, field and notice, not their own', () => {
     const offenders: string[] = [];
     for (const path of SOURCES.filter((name) => name.startsWith('src/screens/') && name.endsWith('.tsx'))) {
