@@ -11,6 +11,7 @@ import type {
   Family,
   Flag,
   Plan,
+  PrintedSheet,
   Session,
   SkillState,
 } from './schema';
@@ -40,6 +41,7 @@ export interface ExportFile {
   flags: Flag[];
   diagnosticProgress: DiagnosticProgress[];
   factStates: FactState[];
+  printedSheets: PrintedSheet[];
   family: Family;
   quarantined: QuarantinedItem[];
 }
@@ -76,6 +78,9 @@ export interface Repo {
   saveDiagnosticProgress(p: DiagnosticProgress): Promise<void>;
   listFactStates(childId: string): Promise<FactState[]>;
   saveFactStates(states: FactState[]): Promise<void>; // all in one write
+  // Worksheets printed for a child (plan section 21), newest first.
+  listPrintedSheets(childId: string): Promise<PrintedSheet[]>;
+  savePrintedSheet(sheet: PrintedSheet): Promise<void>;
   getClip(key: string): Promise<AudioClip | null>;
   saveClip(c: AudioClip): Promise<void>;
   deleteClip(key: string): Promise<void>;

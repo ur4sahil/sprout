@@ -18,7 +18,7 @@ const UPGRADES: ((db: IDBPDatabase, tx: UpgradeTx) => void)[] = [
   // Version 1
   (db) => {
     // The stores as they were in version 1. Later steps add the rest.
-    for (const name of STORES.filter((each) => each !== 'outbox' && each !== 'factStates')) {
+    for (const name of STORES.filter((each) => each !== 'outbox' && each !== 'factStates' && each !== 'printedSheets')) {
       const store = db.createObjectStore(name);
       if (CHILD_STORES.includes(name)) store.createIndex('childId', 'childId');
       if (name === 'attempts') {
@@ -35,6 +35,10 @@ const UPGRADES: ((db: IDBPDatabase, tx: UpgradeTx) => void)[] = [
   // Version 3: one row for each number fact a child has answered.
   (db) => {
     db.createObjectStore('factStates').createIndex('childId', 'childId');
+  },
+  // Version 4: the worksheets printed for each child (plan section 21, W2).
+  (db) => {
+    db.createObjectStore('printedSheets').createIndex('childId', 'childId');
   },
 ];
 

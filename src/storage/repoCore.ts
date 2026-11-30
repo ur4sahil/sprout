@@ -1,13 +1,13 @@
 import type { z } from 'zod';
 import { canonicalJson } from '../engine/canonical';
-import { isDead, laterWins, mergeChild, mergeSkillState, recount } from '../engine/merge';
+import { isDead, laterWins, mergeChild, mergePrintedSheet, mergeSkillState, recount } from '../engine/merge';
 import { nowIso } from '../lib/clock';
 import { logError } from '../lib/errorLog';
 import type { Backend, StoreName } from './backend';
 import { CHILD_STORES } from './backend';
 import { EXPORT_FORMAT, EXPORT_VERSION, parseExportFile } from './exportFile';
 import type { ExportFile, ImportReport, Repo } from './repo';
-import type { Attempt, AwardEarned, Child, DeviceState, DiagnosticProgress, DiagnosticResult, FactState, Family, Flag, Plan, Session, SkillState } from './schema';
+import type { Attempt, AwardEarned, Child, DeviceState, DiagnosticProgress, DiagnosticResult, FactState, Family, Flag, Plan, PrintedSheet, Session, SkillState } from './schema';
 import {
   attemptSchema,
   audioClipSchema,
@@ -20,6 +20,7 @@ import {
   familySchema,
   flagSchema,
   planSchema,
+  printedSheetSchema,
   sessionSchema,
   skillStateSchema,
 } from './schema';
@@ -50,6 +51,7 @@ const madeAt: Record<string, (row: never) => string> = {
   flags: (row: Flag) => row.createdAt,
   diagnosticProgress: (row: DiagnosticProgress) => row.updatedAt,
   factStates: (row: FactState) => row.updatedAt,
+  printedSheets: (row: PrintedSheet) => row.createdAt,
 };
 
 function timeOf(store: StoreName, row: unknown): string {
@@ -212,6 +214,12 @@ export function makeRepo(backend: Backend): Repo {
       if (states.length === 0) return;
       await save(states.map((state) => ({ store: 'factStates' as const, key: keys.fact(state), value: factStateSchema.parse(state) })));
     },
+    async listPrintedSheets(childId) {
+      return (await alive('printedSheets', printedSheetSchema, childId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
+    },
+    async savePrintedSheet(sheet) {
+      await save([{ store: 'printedSheets', key: sheet.id, value: printedSheetSchema.parse(sheet) }]);
+    },
     // Voice clips and the device record stay on the device.
     async getClip(key) {
       const raw = await backend.get('clips', key);
@@ -265,6 +273,7 @@ export function makeRepo(backend: Backend): Repo {
         flags: await alive('flags', flagSchema),
         diagnosticProgress: await alive('diagnosticProgress', diagnosticProgressSchema),
         factStates: await alive('factStates', factStateSchema),
+        printedSheets: await alive('printedSheets', printedSheetSchema),
         family: await repo.getFamily(),
         quarantined: await backend.quarantined(),
       };
@@ -392,6 +401,20 @@ export function makeRepo(backend: Backend): Repo {
           report.added += 1;
         } else if (laterWins(local, incoming) === incoming && !same(local, incoming)) {
           puts.push({ store: 'factStates', key, value: incoming });
+          report.updated += 1;
+        } else report.skipped += 1;
+      }
+
+      // Printed sheets: a marked copy beats an unmarked one, else the later copy wins.
+      const localSheets = new Map((await readAll('printedSheets', printedSheetSchema)).filter((p) => !dead('printedSheets', p)).map((p) => [p.id, p]));
+      for (const incoming of file.printedSheets) {
+        const local = localSheets.get(incoming.id);
+        if (dead('printedSheets', incoming)) report.skipped += 1;
+        else if (!local) {
+          puts.push({ store: 'printedSheets', key: incoming.id, value: incoming });
+          report.added += 1;
+        } else if (mergePrintedSheet(local, incoming) === incoming && !same(local, incoming)) {
+          puts.push({ store: 'printedSheets', key: incoming.id, value: incoming });
           report.updated += 1;
         } else report.skipped += 1;
       }

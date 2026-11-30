@@ -77,8 +77,8 @@ test.describe('grown-ups area, part 2', () => {
     await page.getByRole('tab', { name: 'Trouble spots' }).click();
     await expect(page.getByRole('status')).toContainText('No trouble spots for Robin.');
     await checkScreen(page, 'trouble spots', 44);
-    // All nine tabs are there and none is cut off.
-    await expect(page.getByRole('tab')).toHaveText(['Dashboard', 'Scores', 'Trouble spots', 'Fast facts', 'Worksheets', 'Question log', 'Plans', 'Settings', 'Data']);
+    // All eight tabs are there (Worksheets moved to each child's home menu) and none is cut off.
+    await expect(page.getByRole('tab')).toHaveText(['Dashboard', 'Scores', 'Trouble spots', 'Fast facts', 'Question log', 'Plans', 'Settings', 'Data']);
     await shoot(page, 'parent-tabs');
   });
 });

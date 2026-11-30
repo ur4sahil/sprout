@@ -58,7 +58,8 @@ export const routes: RouteObject[] = [
   { path: '/parent/certificate/:childId/:skillId', element: <Certificate /> },
   { path: '/parent/trouble', element: <Trouble /> },
   { path: '/parent/facts', element: <ParentFacts /> },
-  { path: '/parent/worksheets', element: <Worksheets /> },
+  // Worksheets open from each child's own home menu (plan section 21, W2): the child is in the address.
+  { path: '/parent/worksheets/:childId', element: <Worksheets /> },
   { path: '/parent/worksheet', element: <Worksheet /> },
   { path: '/parent/log', element: <Log /> },
   { path: '/parent/plans', element: <Plans /> },

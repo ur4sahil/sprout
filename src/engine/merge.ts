@@ -1,4 +1,4 @@
-import type { Attempt, Child, SkillState } from '../storage/schema';
+import type { Attempt, Child, PrintedSheet, SkillState } from '../storage/schema';
 
 // Merging two copies of one record (plan section 4). Used by import and by sync.
 
@@ -11,6 +11,15 @@ function later(a: string | null, b: string | null): string | null {
 // The copy with the later updatedAt wins. On a tie the local copy stays.
 export function laterWins<T extends { updatedAt: string }>(local: T, incoming: T): T {
   return incoming.updatedAt > local.updatedAt ? incoming : local;
+}
+
+// A printed worksheet: a marked copy beats an unmarked one (a sheet is marked once, and its answers are saved with
+// the mark); otherwise the later copy wins.
+export function mergePrintedSheet(local: PrintedSheet, incoming: PrintedSheet): PrintedSheet {
+  const localMarked = local.markedAt !== null;
+  const incomingMarked = incoming.markedAt !== null;
+  if (localMarked !== incomingMarked) return incomingMarked ? incoming : local;
+  return laterWins(local, incoming);
 }
 
 // Children: the later copy wins, and resetAt is the later of the two.

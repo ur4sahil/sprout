@@ -4,7 +4,10 @@ import { describeAnswer, describeVisual } from '../engine/describe';
 import { maxLevelFor } from '../engine/grades';
 import { levelToAsk } from '../engine/skillscore';
 import type { Level, Question, Visual } from '../engine/types';
-import type { Grade, SkillState } from '../storage/schema';
+import { reviewLevel } from '../engine/review';
+import type { Grade, SheetKind, SkillState } from '../storage/schema';
+import type { sheetRequestSchema } from '../storage/schema';
+import type { z } from 'zod';
 import { exampleFor } from './hints';
 
 // Printable worksheets (plan section 21, which replaces 15.6 where they differ). The questions come from the
@@ -13,13 +16,12 @@ import { exampleFor } from './hints';
 // (one question done together), then Your turn.
 
 export type Shift = -1 | 0 | 1; // one level easier, the child's level, one harder
-export interface SheetRequest {
-  skillIds: string[];
-  count: number; // the Your turn questions on the whole sheet
-  shift: Shift;
-  seed: number; // printed on the sheet
-  grade: Grade; // the child's grade, which can cap a skill's levels (maxLevelFor) and picks the answer forms
-}
+// skillIds and count: the Your turn questions on the whole sheet, shared out between the skills. seed: printed on the
+// sheet. grade: the child's grade, which can cap a skill's levels (maxLevelFor) and picks the answer forms.
+// sections (W2, Print today's plan): one entry for each skill in order, with its exact Your turn count, its kind
+// (review, practice, new, mixed) and the plan part it belongs to; skillIds and count are then not read.
+// levels: the level each skill is asked at, kept with a printed sheet so it is built the same again (sheetLevels).
+export type SheetRequest = z.infer<typeof sheetRequestSchema>;
 
 // How a question is answered on paper (plan section 21, "A mix of answer forms").
 // circle: circle the right one. write: write the number in a box. tracePick: every option is dotted and the
@@ -45,6 +47,8 @@ export interface SheetExample {
 }
 export interface SheetSection {
   skill: Skill;
+  kind: SheetKind; // custom for a made sheet; the plan part's kind on Today's plan
+  part: string; // the plan part's heading ("Review", "Math practice"), empty on a made sheet
   example: SheetExample | null; // Watch me
   items: SheetItem[]; // Try with me first, then Your turn
   traceRow: string[]; // pre-K and K: the section's numbers or letters to trace at the end; empty otherwise
@@ -173,32 +177,52 @@ function traceRowFor(items: readonly SheetItem[], grade: Grade): string[] {
   return list.sort((a, b) => (numeric ? Number(a) - Number(b) : a.localeCompare(b))).slice(0, TRACE_ROW_MAX);
 }
 
+// The level a skill is asked at on a sheet: the child's level, one easier or one harder, never past what this child is
+// asked (a young child's ceiling, when the skill has one). A review part asks at the review level, as the app's review does.
+function levelFor(skill: Skill, states: readonly SkillState[], request: SheetRequest, kind: SheetKind): Level {
+  const top = maxLevelFor(skill, request.grade);
+  const kept = request.levels?.[skill.id];
+  if (kept !== undefined) return Math.min(kept, top) as Level;
+  if (kind === 'review') return reviewLevel(top);
+  const base = levelToAsk(states.find((state) => state.skillId === skill.id)?.score ?? 0, false, top);
+  return Math.min(Math.max(base + request.shift, 1), top) as Level;
+}
+
+const kindOf = (request: SheetRequest, skillId: string): SheetKind => request.sections?.find((entry) => entry.skillId === skillId)?.kind ?? 'custom';
+
+// The level of every skill on a sheet as it is printed now, kept with the printed sheet (W2).
+export function sheetLevels(skills: readonly Skill[], states: readonly SkillState[], request: SheetRequest): Record<string, Level> {
+  return Object.fromEntries(skills.map((skill) => [skill.id, levelFor(skill, states, request, kindOf(request, skill.id))]));
+}
+
 export function buildSheet(skills: readonly Skill[], states: readonly SkillState[], request: SheetRequest): Sheet {
-  const byId = new Map(states.map((state) => [state.skillId, state]));
   const usable: Skill[] = [];
   const left: Sheet['left'] = [];
-  const levelOf = (skill: Skill): Level => {
-    // One harder never goes past what this child is asked (a young child's ceiling, when the skill has one).
-    const top = maxLevelFor(skill, request.grade);
-    const base = levelToAsk(byId.get(skill.id)?.score ?? 0, false, top);
-    return Math.min(Math.max(base + request.shift, 1), top) as Level;
-  };
+  const levelOf = (skill: Skill): Level => levelFor(skill, states, request, kindOf(request, skill.id));
   // A skill whose every try at this level is a listen question cannot go on paper.
   for (const skill of skills) {
+    if (usable.includes(skill) || left.some((each) => each.skill === skill)) continue;
     const level = levelOf(skill);
     const fits = Array.from({ length: TRIES }, (_, i) => generateQuestion(skill.id, level, request.seed + i)).some(onPaper);
     if (fits) usable.push(skill);
     else left.push({ skill, why: 'it is answered by listening, and a sheet of paper cannot speak' });
   }
 
-  // The Your turn questions are shared out between the skills, the first skills taking any left over.
+  // A made sheet shares the Your turn questions out between the skills, the first skills taking any left over.
+  // Today's plan names each skill's exact count, kind and part, in plan order.
   const share = (index: number): number => Math.floor(request.count / usable.length) + (index < request.count % usable.length ? 1 : 0);
+  const entries: { skill: Skill; count: number; kind: SheetKind; part: string }[] = request.sections
+    ? request.sections.flatMap((entry) => {
+        const skill = usable.find((each) => each.id === entry.skillId);
+        return skill && entry.count > 0 ? [{ skill, count: entry.count, kind: entry.kind, part: entry.part }] : [];
+      })
+    : usable.map((skill, index) => ({ skill, count: share(index), kind: 'custom' as const, part: '' }));
   const seen = new Set<string>();
   const sections: SheetSection[] = [];
   const items: SheetItem[] = [];
-  usable.forEach((skill, index) => {
+  entries.forEach(({ skill, count, kind, part }, index) => {
     const level = levelOf(skill);
-    const wanted = 1 + share(index); // Try with me, then Your turn
+    const wanted = 1 + count; // Try with me, then Your turn
     const questions: Question[] = [];
     const base = request.seed + index * 1009;
     for (let n = 0; questions.length < wanted && n < wanted * TRIES; n += 1) {
@@ -223,7 +247,7 @@ export function buildSheet(skills: readonly Skill[], states: readonly SkillState
       example = { question: worked, form, prompt: paperPrompt(worked), answer: paperAnswer(worked, form), steps: worked.explanation.steps };
       break;
     }
-    sections.push({ skill, example, items: sectionItems, traceRow: traceRowFor(sectionItems, request.grade) });
+    sections.push({ skill, kind, part, example, items: sectionItems, traceRow: traceRowFor(sectionItems, request.grade) });
   });
   return { sections, items, left, young: isYoung(request.grade) };
 }

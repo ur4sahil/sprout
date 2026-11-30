@@ -152,6 +152,36 @@ export const sessionSchema = z.object({
 });
 export type Session = z.infer<typeof sessionSchema>;
 
+// A printed worksheet (plan section 21, W2): everything needed to build the same sheet again, and once a grown-up
+// has marked it, which numbered questions were wrong. An unmarked sheet counts for nothing.
+export const sheetKindSchema = z.enum(['review', 'practice', 'new', 'mixed', 'custom']);
+export type SheetKind = z.infer<typeof sheetKindSchema>;
+export const sheetRequestSchema = z.object({
+  skillIds: z.array(z.string()),
+  count: z.number().int().min(0), // the Your turn questions on the whole sheet, when the sheet has no sections
+  shift: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
+  seed: z.number().int().min(0),
+  grade: gradeSchema,
+  // Today's plan on paper: one entry for each skill in plan order, with its exact Your turn count and its part.
+  sections: z.array(z.object({ skillId: z.string().min(1), count: z.number().int().min(0), kind: sheetKindSchema, part: z.string().default('') })).optional(),
+  // The level each skill was asked at when it was printed, so the sheet is the same whatever the scores are now.
+  levels: z.record(z.string(), levelSchema).optional(),
+});
+export const printedSheetSchema = z.object({
+  id: z.string().min(1),
+  childId: z.string().min(1),
+  day, // the local day it was printed for: its answers count for this day, whenever they are marked
+  title: z.string().default('Worksheet'),
+  request: sheetRequestSchema,
+  createdAt: iso,
+  updatedAt: iso,
+  markedAt: iso.nullable().default(null),
+  wrong: z.array(z.number().int().min(1)).default([]), // the question numbers marked wrong
+  right: z.number().int().min(0).default(0), // counted questions right, once marked
+  counted: z.number().int().min(0).default(0), // counted questions (Try with me is not counted), once marked
+});
+export type PrintedSheet = z.infer<typeof printedSheetSchema>;
+
 export const awardEarnedSchema = z.object({ childId: z.string().min(1), awardId: z.string().min(1), earnedAt: iso });
 export type AwardEarned = z.infer<typeof awardEarnedSchema>;
 
