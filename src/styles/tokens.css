@@ -157,13 +157,15 @@
   --size-write-box: 3.25rem;
   --size-trace: 3.5rem;
   --size-trace-small: 2rem;
-  --size-how: 1.75rem;
+  --size-how: 3rem;
+  --size-number: 2.25rem;
   --trace-stroke: 0.035;
   --trace-dash: 0.07 0.055;
-  --how-stroke: 1.6;
-  --how-text: 11px;
-  --trace-stroke-how: 0.6;
-  --trace-dash-how: 1.2 1;
+  --how-stroke: 2.2;
+  --how-text: 13px;
+  --how-dots-text: 21px;
+  --trace-stroke-how: 1;
+  --trace-dash-how: 1.6 1.1;
   /* Paper-only practice (plan section 21, W5). Glyph sizes are in the stroke drawings' own units (a letter is 150 tall). */
   --glyph-stroke: 7;
   --glyph-trace-stroke: 5;
@@ -171,7 +173,7 @@
   --glyph-line: 2;
   --glyph-line-dash: 10 8;
   --glyph-arrow: 3;
-  --glyph-number-text: 17px;
+  --glyph-number-text: 14px;
   --colour-line: 2;
   --colour-number-text: 12px;
   --size-swatch: 1.75rem;
@@ -385,4 +387,15 @@ button {
 :focus-visible {
   outline: var(--border-thick) solid var(--color-focus);
   outline-offset: var(--border);
+}
+
+/* Printing (a worksheet or a certificate): the app's screen-high frame must not clip the paper to one page. */
+@media print {
+  html,
+  body,
+  #root {
+    height: auto;
+    overflow: visible;
+    background: none;
+  }
 }

@@ -274,3 +274,28 @@ describe('the worksheet pages', () => {
     expect(recentErrors()).toEqual([]);
   });
 });
+
+// The owner's edits after seeing the printed samples (Nov 30, 2026).
+describe('the printed sheet after the owner looked at it', () => {
+  it('shows every question\'s number, writes a sum\'s answer in the sum\'s own box, and has one grown-up note', async () => {
+    await setUp('1');
+    openApp('/parent/worksheet?child=kid-1&skills=M-1-B1&n=4&shift=0&seed=4242');
+    const sheet = await screen.findByRole('article', { name: 'Worksheet' });
+    await waitFor(() => expect(sheet.querySelectorAll('li[data-question]')).toHaveLength(5));
+    for (const li of sheet.querySelectorAll('li[data-question]')) {
+      expect(li.firstElementChild?.textContent).toBe(li.getAttribute('data-question'));
+      // A written sum: one box to write in, inside the sum, and no second box under it.
+      if (li.querySelector('[data-paper-form="write"] [data-paper-sum]')) expect(li.querySelectorAll('[data-write-here]').length + li.querySelectorAll('[class*="writeBox"]').length).toBe(1);
+    }
+    expect(sheet.querySelectorAll('[data-paper-sum]').length).toBeGreaterThan(0);
+  });
+
+  it('a young read-aloud sheet has one note for the grown-up, not two', async () => {
+    await setUp('K');
+    openApp('/parent/worksheet?child=kid-1&skills=E-PK-A1,M-K-C2&n=4&shift=0&seed=77');
+    const sheet = await screen.findByRole('article', { name: 'Worksheet' });
+    await waitFor(() => expect(sheet.querySelectorAll('li[data-question]').length).toBeGreaterThan(0));
+    const notes = sheet.querySelectorAll('[data-grown-up], [data-read-aloud-note]');
+    expect(new Set(notes).size).toBe(1);
+  });
+});

@@ -15,3 +15,12 @@
   justify-content: center;
   font-size: var(--text-xxl);
 }
+
+/* On paper the frame grows with its page, so every printed page comes out (plan section 21). */
+@media print {
+  .shell {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+}

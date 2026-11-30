@@ -7,8 +7,10 @@ import styles from '../Worksheet.module.css';
 // trace: dashed strokes to go over, with a start dot on each. dots: only the first start dot, to write from.
 export type GlyphMode = 'model' | 'trace' | 'dots';
 
-const NUMBER_GAP = 17;
-const ARROW_SIDE = 11;
+// On the model, numbers sit further from the start and arrows further to its side, so they never crowd.
+const NUMBER_GAP = 26;
+const NUMBER_CLASH = 20;
+const ARROW_SIDE = 15;
 const ARROW_LENGTH = 22;
 const HEAD = 6;
 
@@ -19,7 +21,7 @@ export default function StrokeGlyph({ glyph, x, mode }: { glyph: Glyph; x: numbe
   for (const { x: sx, y: sy, dx, dy } of starts) {
     // Behind the start, against the way it goes; to one side when an earlier number is already there.
     let spot: [number, number] = [sx - dx * NUMBER_GAP, sy - dy * NUMBER_GAP];
-    if (numberAt.some(([px, py]) => Math.hypot(px - spot[0], py - spot[1]) < 14)) spot = [sx + dy * NUMBER_GAP, sy - dx * NUMBER_GAP];
+    if (numberAt.some(([px, py]) => Math.hypot(px - spot[0], py - spot[1]) < NUMBER_CLASH)) spot = [sx + dy * NUMBER_GAP, sy - dx * NUMBER_GAP];
     numberAt.push(spot);
   }
   return (

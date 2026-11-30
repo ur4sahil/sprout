@@ -19,7 +19,10 @@ export default function PaperSection({ section }: { section: SheetSection }) {
         <div className={styles.together} data-together="">
           <p className={styles.stage}>Try with me</p>
           <ol className={styles.items} start={together.number}>
-            <li className={styles.item} data-question={together.number}>
+            <li className={styles.numbered} data-question={together.number}>
+              <span className={styles.number} aria-hidden="true">
+                {together.number}
+              </span>
               <PaperQuestion question={together.question} form={together.form} prompt={together.prompt} show="faint" readAloud={together.readAloud} />
             </li>
           </ol>
@@ -30,7 +33,10 @@ export default function PaperSection({ section }: { section: SheetSection }) {
           <p className={styles.stage}>Your turn</p>
           <ol className={styles.items} start={yours[0]?.number}>
             {yours.map((item) => (
-              <li key={item.number} className={styles.item} data-question={item.number}>
+              <li key={item.number} className={styles.numbered} data-question={item.number}>
+                <span className={styles.number} aria-hidden="true">
+                  {item.number}
+                </span>
                 <PaperQuestion question={item.question} form={item.form} prompt={item.prompt} readAloud={item.readAloud} />
               </li>
             ))}

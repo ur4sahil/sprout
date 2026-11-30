@@ -5,6 +5,7 @@ import VisualView from '../../../visuals/VisualView';
 import styles from '../Worksheet.module.css';
 import PaperHow from './PaperHow';
 import PaperOwnAnswer from './PaperOwnAnswer';
+import PaperEquation from './PaperEquation';
 import TraceText from './TraceText';
 
 const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -28,11 +29,14 @@ export default function PaperQuestion({ question, form, prompt, show, readAloud 
   const ring = show === 'worked' ? styles.ringInk : styles.ringFaint;
   const marked = (i: number): string => (show !== undefined && isRight(i) ? `${styles.option} ${ring}` : (styles.option ?? ''));
   const answerText = writtenAnswer(question);
+  // A written answer to a sum goes in the sum's own blank: one box, never a second one underneath.
+  const stimulus = question.stimulus;
+  const sumToWrite = form === 'write' && stimulus?.kind === 'equation' && stimulus.parts.includes('blank') ? stimulus : null;
   const words = (text: string): string => pageWords(text, question);
   return (
     <div className={styles.question} data-paper-type={question.type} data-paper-form={form} data-read-aloud={readAloud ? '' : undefined}>
       {readAloud ? <PaperHow picture="listen" words={prompt} /> : <p className={styles.prompt}>{prompt}</p>}
-      {question.stimulus && <VisualView visual={question.stimulus} />}
+      {question.stimulus && (sumToWrite ? <PaperEquation visual={sumToWrite} answer={answerText} {...(show ? { show } : {})} /> : <VisualView visual={question.stimulus} />)}
       {question.type === 'columnSum' && <VisualView visual={{ kind: 'text', value: `${question.top} ${question.op === '+' ? '+' : '−'} ${question.bottom}`, size: 'l' }} />}
       {form === 'own' && <PaperOwnAnswer question={question} />}
       {form === 'circle' && (question.type === 'choice' || question.type === 'multiSelect') && (
@@ -51,7 +55,7 @@ export default function PaperQuestion({ question, form, prompt, show, readAloud 
       {form === 'write' && (
         <>
           <PaperHow picture="write" words={words('Write the answer in the box.')} />
-          <span className={styles.writeBox}>{show === 'worked' ? <strong className={styles.inkAnswer}>{answerText}</strong> : show === 'faint' ? <TraceText text={answerText} faint /> : null}</span>
+          {!sumToWrite && <span className={styles.writeBox}>{show === 'worked' ? <strong className={styles.inkAnswer}>{answerText}</strong> : show === 'faint' ? <TraceText text={answerText} faint /> : null}</span>}
         </>
       )}
       {form === 'tracePick' && question.type === 'choice' && (

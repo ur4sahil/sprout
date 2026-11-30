@@ -107,14 +107,11 @@ export default function Worksheet() {
                 Left off: {found.sheet.left.map(({ skill }) => skill.name).join(', ')}, because {found.sheet.left.length === 1 ? 'it is' : 'they are'} answered by listening, with nothing for a grown-up to read aloud.
               </p>
             )}
-            {found.sheet.readAloud && (
-              <p className={styles.grownUp} data-read-aloud-note="">
-                Grown-up: a question with the ear is read aloud. Say the words for its number from Read aloud, on the answer key page, then the child circles or traces the answer.
-              </p>
-            )}
-            {found.sheet.young && (
-              <p className={styles.grownUp} data-grown-up="">
-                Grown-up: read each question aloud. The little picture by each one shows what to do: circle, write, trace, or draw a line.
+            {(found.sheet.young || found.sheet.readAloud) && (
+              <p className={styles.grownUp} data-grown-up={found.sheet.young ? '' : undefined} data-read-aloud-note={found.sheet.readAloud ? '' : undefined}>
+                Grown-up: {found.sheet.young ? 'read each question aloud. ' : ''}
+                {found.sheet.readAloud ? 'For a question with the ear, say the words under its number in Read aloud, on the answer key page. ' : ''}
+                The little picture by each question shows what to do.
               </p>
             )}
             {found.sheet.sections.map((section, index) => (

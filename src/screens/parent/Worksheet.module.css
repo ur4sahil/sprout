@@ -156,6 +156,8 @@
 
 @media print {
   .page {
+    display: block;
+    min-height: auto;
     padding: 0;
     background: none;
     overflow: visible;
@@ -362,7 +364,7 @@
 
 .howDots {
   fill: none;
-  stroke: var(--color-ink-soft);
+  stroke: var(--color-ink);
   stroke-width: var(--trace-stroke-how);
   stroke-dasharray: var(--trace-dash-how);
 }
@@ -560,4 +562,56 @@
 
 .cutPicture {
   font-size: var(--text-xl);
+}
+
+/* Each question's number, drawn beside it, so the sheet can be marked against the key (owner's edit, Nov 30, 2026). */
+.items {
+  list-style: none;
+  padding-left: 0;
+}
+
+.numbered {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  break-inside: avoid;
+}
+
+.number {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-number);
+  height: var(--size-number);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-round);
+  background: var(--color-brand);
+  color: var(--color-brand-ink);
+  font-weight: var(--weight-display);
+}
+
+/* The blank of a sum to write in: a solid box the size of a digit or two. */
+.sumBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6em;
+  height: 1.3em;
+  border: var(--border-thick) solid var(--color-ink);
+  border-radius: var(--radius-s);
+}
+
+.sumBox .traceSmall {
+  height: 1em;
+}
+
+/* The key's numbers reach two digits: room for them (owner's edit, Nov 30, 2026). */
+.answers {
+  padding-left: var(--space-6);
+}
+
+/* The dotted 3 in the trace picture, big enough to read as dots. */
+.howDots {
+  font-size: var(--how-dots-text);
 }
