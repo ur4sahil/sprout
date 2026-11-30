@@ -361,3 +361,198 @@
   stroke-width: var(--trace-stroke-how);
   stroke-dasharray: var(--trace-dash-how);
 }
+
+/* Paper-only practice (plan section 21, W5): writing rows, strokes, colour by number, cut and glue. */
+.practiceBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  break-inside: avoid;
+}
+
+.writingRow {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rowLine,
+.rowMiddle {
+  fill: none;
+  stroke: var(--color-ink-soft);
+  stroke-width: var(--glyph-line);
+}
+
+.rowMiddle {
+  stroke: var(--color-line);
+  stroke-dasharray: var(--glyph-line-dash);
+}
+
+.glyphInk,
+.glyphTrace,
+.strokeArrow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glyphInk {
+  stroke: var(--color-ink);
+  stroke-width: var(--glyph-stroke);
+}
+
+.glyphTrace {
+  stroke: var(--color-ink-soft);
+  stroke-width: var(--glyph-trace-stroke);
+  stroke-dasharray: var(--glyph-trace-dash);
+}
+
+.glyphDot {
+  fill: var(--color-ink);
+}
+
+.glyphTraceDot {
+  fill: var(--color-ink-soft);
+}
+
+.startDot {
+  fill: var(--color-brand);
+}
+
+.strokeArrow {
+  stroke: var(--color-brand);
+  stroke-width: var(--glyph-arrow);
+}
+
+.strokeNumber {
+  fill: var(--color-brand-deep);
+  font-size: var(--glyph-number-text);
+  font-weight: var(--weight-display);
+}
+
+.copySentence {
+  margin: 0;
+  font-size: var(--text-copy);
+  font-weight: var(--weight-display);
+}
+
+.countBoxes,
+.sequence,
+.swatches,
+.cutRow {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.countBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: var(--size-count-box);
+  padding: var(--space-2);
+  border: var(--border) solid var(--color-ink);
+  border-radius: var(--radius-m);
+}
+
+.countPictures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+  font-size: var(--text-l);
+}
+
+.sequenceCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-sequence-cell);
+  height: var(--size-sequence-cell);
+  border: var(--border) solid var(--color-ink);
+  border-radius: var(--radius-s);
+  font-size: var(--text-l);
+  font-weight: var(--weight-display);
+}
+
+.swatchItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.swatchNumber {
+  font-size: var(--text-l);
+}
+
+.swatch {
+  width: var(--size-swatch);
+  height: var(--size-swatch);
+}
+
+.swatchEdge,
+.colourRegion,
+.colourDetail {
+  stroke: var(--color-ink);
+  stroke-width: var(--colour-line);
+  stroke-linejoin: round;
+}
+
+.colourDetail {
+  fill: none;
+}
+
+.colourPicture {
+  width: 100%;
+  max-width: var(--size-colour-picture);
+  height: auto;
+  align-self: center;
+}
+
+.regionSum {
+  fill: var(--color-ink);
+  font-size: var(--colour-number-text);
+  font-weight: var(--weight-display);
+}
+
+.glueGroups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.glueBox {
+  flex: 1 1 var(--size-bin-basis);
+  min-height: var(--size-glue-box);
+  padding: var(--space-2);
+  border: var(--border-thick) solid var(--color-ink);
+  border-radius: var(--radius-m);
+}
+
+.glueLabel {
+  margin: 0;
+  font-size: var(--text-l);
+  font-weight: var(--weight-display);
+  text-align: center;
+}
+
+.cutBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: var(--size-cut-box);
+  height: var(--size-cut-box);
+  border: var(--border) dashed var(--color-ink);
+  font-weight: var(--weight-display);
+}
+
+.cutPicture {
+  font-size: var(--text-xl);
+}
