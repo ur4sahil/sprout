@@ -139,8 +139,9 @@ test.describe('Language Arts pre-K', () => {
     test.setTimeout(120_000);
     await start(page);
     await openFromSubject(page, LA, 'Word groups');
-    const asked = /Which one is (an? [a-z ]+)\?/.exec((await question(page).textContent()) ?? '')?.[1] ?? '';
-    const group = { 'an animal': 'animals', 'a food': 'food', 'a vehicle': 'vehicles', 'a piece of clothing': 'clothes' }[asked];
+    // Vehicles and clothes are asked for the way a small child knows them.
+    const asked = /Which one (is an animal|is a food|do you ride in|do you wear)\?/.exec((await question(page).textContent()) ?? '')?.[1] ?? '';
+    const group = { 'is an animal': 'animals', 'is a food': 'food', 'do you ride in': 'vehicles', 'do you wear': 'clothes' }[asked];
     expect(group, `asked for "${asked}"`).toBeDefined();
     const options = await optionWords(page);
     await answer(page, options.findIndex((option) => GROUP_WORDS.some((entry) => entry.word === option && entry.group === group)), 'index');
