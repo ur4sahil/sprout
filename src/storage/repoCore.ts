@@ -1,13 +1,13 @@
 import type { z } from 'zod';
 import { canonicalJson } from '../engine/canonical';
-import { isDead, laterWins, mergeChild, mergePrintedSheet, mergeSkillState, recount } from '../engine/merge';
+import { isDead, laterWins, mergeChild, mergeDayPlan, mergePrintedSheet, mergeSkillState, recount } from '../engine/merge';
 import { nowIso } from '../lib/clock';
 import { logError } from '../lib/errorLog';
 import type { Backend, StoreName } from './backend';
 import { CHILD_STORES } from './backend';
 import { EXPORT_FORMAT, EXPORT_VERSION, parseExportFile } from './exportFile';
 import type { ExportFile, ImportReport, Repo } from './repo';
-import type { Attempt, AwardEarned, Child, DeviceState, DiagnosticProgress, DiagnosticResult, FactState, Family, Flag, Plan, PrintedSheet, Session, SkillState } from './schema';
+import type { Attempt, AwardEarned, Child, DayPlan, DeviceState, DiagnosticProgress, DiagnosticResult, FactState, Family, Flag, Plan, PrintedSheet, Session, SkillState } from './schema';
 import {
   attemptSchema,
   audioClipSchema,
@@ -21,6 +21,7 @@ import {
   flagSchema,
   planSchema,
   printedSheetSchema,
+  dayPlanSchema,
   sessionSchema,
   skillStateSchema,
 } from './schema';
@@ -52,6 +53,7 @@ const madeAt: Record<string, (row: never) => string> = {
   diagnosticProgress: (row: DiagnosticProgress) => row.updatedAt,
   factStates: (row: FactState) => row.updatedAt,
   printedSheets: (row: PrintedSheet) => row.createdAt,
+  dayPlans: (row: DayPlan) => row.updatedAt,
 };
 
 function timeOf(store: StoreName, row: unknown): string {
@@ -234,6 +236,21 @@ export function makeRepo(backend: Backend): Repo {
       puts.push({ store: 'printedSheets', key: sheet.id, value: printedSheetSchema.parse(sheet) });
       await save(puts);
     },
+    async getDayPlan(childId) {
+      return (await alive('dayPlans', dayPlanSchema, childId))[0] ?? null;
+    },
+    saveDayPlan(plan) {
+      return inTurn(async () => {
+        const next = dayPlanSchema.parse(plan);
+        const raw = await backend.get('dayPlans', next.childId);
+        const kept = raw === undefined ? null : dayPlanSchema.safeParse(raw);
+        const resetAt = (await resetTimes()).get(next.childId) ?? null;
+        const merged = kept?.success && !isDead(kept.data.updatedAt, resetAt) ? mergeDayPlan(kept.data, next) : next;
+        if (kept?.success && canonicalJson(kept.data) === canonicalJson(merged)) return merged;
+        await backend.write({ puts: [{ store: 'dayPlans', key: merged.childId, value: merged }] });
+        return merged;
+      });
+    },
     // Voice clips and the device record stay on the device.
     async getClip(key) {
       const raw = await backend.get('clips', key);
@@ -288,6 +305,7 @@ export function makeRepo(backend: Backend): Repo {
         diagnosticProgress: await alive('diagnosticProgress', diagnosticProgressSchema),
         factStates: await alive('factStates', factStateSchema),
         printedSheets: await alive('printedSheets', printedSheetSchema),
+        dayPlans: await alive('dayPlans', dayPlanSchema),
         family: await repo.getFamily(),
         quarantined: await backend.quarantined(),
       };
@@ -431,6 +449,26 @@ export function makeRepo(backend: Backend): Repo {
           puts.push({ store: 'printedSheets', key: incoming.id, value: incoming });
           report.updated += 1;
         } else report.skipped += 1;
+      }
+
+      // A day's remembered plan: one a child, a later day replacing an earlier one, each choice of the same day
+      // settled on its own (mergeDayPlan).
+      const localDayPlans = new Map((await readAll('dayPlans', dayPlanSchema)).filter((p) => !dead('dayPlans', p)).map((p) => [p.childId, p]));
+      for (const incoming of file.dayPlans) {
+        const local = localDayPlans.get(incoming.childId);
+        if (dead('dayPlans', incoming)) {
+          report.skipped += 1;
+          continue;
+        }
+        const merged = local ? mergeDayPlan(local, incoming) : incoming;
+        if (local && same(local, merged)) {
+          report.skipped += 1;
+          continue;
+        }
+        localDayPlans.set(incoming.childId, merged);
+        puts.push({ store: 'dayPlans', key: merged.childId, value: merged });
+        if (local) report.updated += 1;
+        else report.added += 1;
       }
 
       const family: Family = await repo.getFamily();

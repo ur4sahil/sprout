@@ -9,7 +9,7 @@ import { mixedBagOrder } from './mixedBag';
 import type { PlanPart } from './todaysPlan';
 import { KEEP_GOING_QUESTIONS, NEW_QUESTIONS } from './todaysPlan';
 import type { SheetRequest } from './worksheet';
-import { sheetLevels } from './worksheet';
+import { buildSheet, sheetLevels } from './worksheet';
 
 // Today's plan on paper (plan section 21, W2): one sheet holding the whole of the child's plan for today, in plan
 // order. Review: 3 questions on each skill still due. Practice and the new skill: the answers the part still needs
@@ -84,7 +84,19 @@ export function printedSheetFor(child: Child, request: SheetRequest, states: rea
     right: 0,
     counted: 0,
     photoJob: null,
+    mixedSize: null,
   };
+}
+
+// The record kept when today's plan is printed. It also holds the size the day's Mixed bag stays at from now on (the
+// owner's choice, Nov 30, 2026): the bag answers already given today and the bag questions this sheet really holds,
+// counted on the sheet as it is built, so a marked sheet reads "10 of 10" whatever topics the day's answers open.
+export function printedPlanFor(child: Child, plan: readonly PlanPart[], request: SheetRequest, states: readonly SkillState[]): PrintedSheet {
+  const record = printedSheetFor(child, request, states, PLAN_SHEET_TITLE);
+  const built = buildSheet(requestSkills(record.request), states, record.request);
+  const onPaper = built.sections.filter((section) => section.kind === 'mixed').reduce((sum, section) => sum + section.items.filter((item) => !item.together).length, 0);
+  const answered = plan.find((part) => part.kind === 'mixed')?.answered ?? 0;
+  return { ...record, mixedSize: onPaper > 0 ? answered + onPaper : null };
 }
 
 // A seed for a new sheet, printed on it.

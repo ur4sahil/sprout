@@ -2,6 +2,7 @@ import Art from '../../visuals/Art';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { hasPass } from '../../app/pin';
+import { planChanged } from '../../app/dayPlan';
 import Gate from './Gate';
 import { CHECK_IN_SUBJECTS, SUBJECT_NAME } from '../../app/checkIn';
 import { useAppStore } from '../../app/store';
@@ -68,7 +69,10 @@ export default function Settings() {
 
   async function save(next: Child): Promise<void> {
     try {
-      await (await openRepo()).repo.saveChild({ ...next, updatedAt: now().toISOString() });
+      const { repo } = await openRepo();
+      await repo.saveChild({ ...next, updatedAt: now().toISOString() });
+      // Parts of today's plan not started yet are chosen again from the new settings.
+      await planChanged(repo, [next.id]);
       setMessage('Saved.');
       reload();
     } catch (error) {

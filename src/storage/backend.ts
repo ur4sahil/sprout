@@ -15,6 +15,7 @@ export const STORES = [
   'diagnosticProgress',
   'factStates',
   'printedSheets', // worksheets printed for a child, and how each was marked (plan section 21)
+  'dayPlans', // the plan each child's day was given when it was first made (plan section 18)
   'clips',
   'family',
   'device',
@@ -23,7 +24,7 @@ export const STORES = [
 export type StoreName = (typeof STORES)[number];
 
 // Stores whose rows belong to one child, and carry a childId.
-export const CHILD_STORES: readonly StoreName[] = ['skillStates', 'attempts', 'sessions', 'awards', 'diagnostics', 'flags', 'diagnosticProgress', 'factStates', 'printedSheets'];
+export const CHILD_STORES: readonly StoreName[] = ['skillStates', 'attempts', 'sessions', 'awards', 'diagnostics', 'flags', 'diagnosticProgress', 'factStates', 'printedSheets', 'dayPlans'];
 
 export interface Row {
   key: string;

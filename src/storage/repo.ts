@@ -12,6 +12,7 @@ import type {
   Flag,
   Plan,
   PrintedSheet,
+  DayPlan,
   Session,
   SkillState,
 } from './schema';
@@ -42,6 +43,7 @@ export interface ExportFile {
   diagnosticProgress: DiagnosticProgress[];
   factStates: FactState[];
   printedSheets: PrintedSheet[];
+  dayPlans: DayPlan[];
   family: Family;
   quarantined: QuarantinedItem[];
 }
@@ -84,6 +86,11 @@ export interface Repo {
   // A printed sheet marked by a grown-up: every answer it turns into, the skill states and sessions they change, and the
   // sheet itself with its marks, saved together in one step. Refuses a sheet that is already marked.
   saveMarking(parts: { sheet: PrintedSheet; attempts: Attempt[]; states: SkillState[]; sessions: Session[] }): Promise<void>;
+  // The plan a child's day was given when it was first made (plan section 18), or null when none is kept.
+  getDayPlan(childId: string): Promise<DayPlan | null>;
+  // Joins the plan with the copy already kept (mergeDayPlan), so a choice that arrived from another device in the
+  // meantime is never written over. Gives the plan as it is now kept.
+  saveDayPlan(plan: DayPlan): Promise<DayPlan>;
   getClip(key: string): Promise<AudioClip | null>;
   saveClip(c: AudioClip): Promise<void>;
   deleteClip(key: string): Promise<void>;

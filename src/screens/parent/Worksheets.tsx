@@ -5,7 +5,7 @@ import { listSkills } from '../../app/awardsRun';
 import { SUBJECT_NAMES } from '../../content/catalogue';
 import { loadChildDay } from '../../app/childDay';
 import { GRADE_NAME, troubleSpots } from '../../app/parentData';
-import { PLAN_SHEET_TITLE, newSheetSeed, planSheetRequest, printedSheetFor, requestSkills } from '../../app/planSheet';
+import { newSheetSeed, planSheetRequest, printedPlanFor, requestSkills } from '../../app/planSheet';
 import { useAppStore } from '../../app/store';
 import BigButton from '../../components/BigButton';
 import Icon from '../../components/Icon';
@@ -103,7 +103,7 @@ export default function Worksheets() {
         setBusy(false);
         return;
       }
-      const record = printedSheetFor(me, request, states, PLAN_SHEET_TITLE);
+      const record = printedPlanFor(me, day.plan, request, states);
       await repo.savePrintedSheet(record);
       open(record.id);
     } catch (error) {

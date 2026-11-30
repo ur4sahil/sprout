@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { KEEP_GOING_QUESTIONS, MIXED_QUESTIONS, NEW_QUESTIONS, moreAfter, nextPart, partPath, partRunPath, partSize, planProgress, todaysPlan } from '../../src/app/todaysPlan';
+import { KEEP_GOING_QUESTIONS, MIXED_QUESTIONS, NEW_QUESTIONS, moreAfter, nextPart, partPath, partRunPath, partSize, planProgress, planToday, todaysPlan } from '../../src/app/todaysPlan';
 import type { PlanPart } from '../../src/app/todaysPlan';
 import { REVIEW_QUESTIONS } from '../../src/engine/review';
 import type { TodayPick } from '../../src/engine/recommend';
-import type { Attempt, Child, Session, SkillState } from '../../src/storage/schema';
+import type { Attempt, Child, DayPlan, PrintedSheet, Session, SkillState } from '../../src/storage/schema';
 import { defaultSettings, newSkillState } from '../../src/storage/schema';
 
 // Today's plan (plan section 18).
@@ -135,3 +135,210 @@ describe("today's plan", () => {
   });
 });
 
+
+// The plan is remembered, a short part on paper counts as done, and the Mixed bag stays at its printed size (the
+// owner's three choices, Nov 30, 2026).
+const LATER = `${TODAY}T18:00:00.000Z`;
+// A skill first answered today, as every skill is on a child's first day.
+const startedToday = (skillId: string, answers: number): SkillState => ({ ...newSkillState('kid-1', skillId, NOW), attempts: answers, correct: answers, score: 20, lastPracticedAt: NOW });
+const answers = (skillId: string, count: number, sessionId = 's1'): Attempt[] => Array.from({ length: count }, () => answer(skillId, sessionId));
+const kindOf = (plan: PlanPart[], kind: 'new' | 'mixed'): PlanPart | undefined => plan.find((part) => part.kind === kind);
+const practiceOf = (plan: PlanPart[], subject: string): PlanPart | undefined => plan.find((part) => part.kind === 'keepGoing' && part.subject === subject);
+const kept = (made: { remember: DayPlan | null }): DayPlan => {
+  if (!made.remember) throw new Error('nothing to remember');
+  return made.remember;
+};
+// A printed plan sheet, and the paper answers a marked one turns into.
+const sheet = (id: string, sections: NonNullable<PrintedSheet['request']['sections']>, change: Partial<PrintedSheet> = {}): PrintedSheet => ({
+  id,
+  childId: 'kid-1',
+  day: TODAY,
+  title: "Today's plan",
+  request: { skillIds: sections.map((entry) => entry.skillId), count: 0, shift: 0, seed: 1, grade: 'K', sections },
+  createdAt: NOW,
+  updatedAt: NOW,
+  markedAt: null,
+  wrong: [],
+  right: 0,
+  counted: 0,
+  photoJob: null,
+  mixedSize: null,
+  ...change,
+});
+const onPaper = (sheetId: string, skillId: string, count: number, from = 1, sessionId = 'paper'): Attempt[] =>
+  Array.from({ length: count }, (_, i) => ({ ...answer(skillId, sessionId), id: `paper-${sheetId}-${from + i}`, source: 'paper' as const, response: null }));
+
+describe('the plan is remembered', () => {
+  const firstDay = { ...base, child: child({ planMixed: false }), picks: [next('M-K-A1'), next('M-K-B1'), next('E-K-A1'), next('R-A1')] };
+
+  it("the day's first plan gives what to keep: the new skill and each subject's Practice skill, with the time", () => {
+    const made = planToday({ ...firstDay, states: [], nowIso: NOW });
+    expect(made.remember).toEqual({
+      childId: 'kid-1',
+      day: TODAY,
+      newSkill: { skillId: 'M-K-A1', at: NOW },
+      practice: { math: { skillId: 'M-K-B1', at: NOW }, ela: { skillId: 'E-K-A1', at: NOW }, reasoning: { skillId: 'R-A1', at: NOW } },
+      changedAt: null,
+      updatedAt: NOW,
+    });
+    // Asked again with what was kept, the plan is the same and there is nothing new to keep.
+    const again = planToday({ ...firstDay, states: [], remembered: made.remember, nowIso: LATER });
+    expect(again.plan).toEqual(made.plan);
+    expect(again.remember).toBeNull();
+  });
+
+  it('on a first day the new skill stays the new skill after app practice on a Practice skill', () => {
+    const made = planToday({ ...firstDay, states: [], nowIso: NOW });
+    // The child does Math practice first. Its skill was started today, as every skill is on a first day.
+    const day = { ...firstDay, states: [startedToday('M-K-B1', KEEP_GOING_QUESTIONS)], attempts: answers('M-K-B1', KEEP_GOING_QUESTIONS) };
+    // With nothing remembered the old guess takes it for the new skill, and Math practice starts again on another.
+    const guessed = todaysPlan(day);
+    expect(kindOf(guessed, 'new')).toMatchObject({ skillId: 'M-K-B1' });
+    expect(practiceOf(guessed, 'math')).toMatchObject({ skillId: 'M-K-A1', answered: 0, done: false });
+    // Remembered: every part is where it was.
+    const after = planToday({ ...day, remembered: made.remember, nowIso: LATER });
+    expect(after.remember).toBeNull();
+    expect(practiceOf(after.plan, 'math')).toMatchObject({ skillId: 'M-K-B1', answered: KEEP_GOING_QUESTIONS, done: true });
+    expect(kindOf(after.plan, 'new')).toMatchObject({ skillId: 'M-K-A1', answered: 0, done: false });
+    expect(after.plan.map((part) => part.kind)).toEqual(made.plan.map((part) => part.kind));
+  });
+
+  it('on a first day the new skill done first never becomes its subject\'s Practice skill', () => {
+    const made = planToday({ ...firstDay, states: [], nowIso: NOW });
+    const after = planToday({ ...firstDay, states: [startedToday('M-K-A1', NEW_QUESTIONS)], attempts: answers('M-K-A1', NEW_QUESTIONS), remembered: made.remember, nowIso: LATER });
+    expect(after.remember).toBeNull();
+    expect(kindOf(after.plan, 'new')).toMatchObject({ skillId: 'M-K-A1', answered: NEW_QUESTIONS, done: true });
+    expect(practiceOf(after.plan, 'math')).toMatchObject({ skillId: 'M-K-B1', answered: 0 });
+  });
+
+  it("a plan kept for another day, or another child, is not read", () => {
+    const made = kept(planToday({ ...firstDay, states: [], nowIso: NOW }));
+    const yesterday = { ...made, day: '2026-03-08', newSkill: { skillId: 'M-K-C1', at: NOW } };
+    expect(kept(planToday({ ...firstDay, states: [], remembered: yesterday, nowIso: LATER })).newSkill).toEqual({ skillId: 'M-K-A1', at: LATER });
+    expect(kept(planToday({ ...firstDay, states: [], remembered: { ...yesterday, day: TODAY, childId: 'kid-2' }, nowIso: LATER })).newSkill).toEqual({ skillId: 'M-K-A1', at: LATER });
+  });
+
+  it('a Practice part not started follows the child to another skill of its subject; a started one stays', () => {
+    const made = planToday({ ...firstDay, states: [], nowIso: NOW });
+    // The child opens another Math skill from the Math page: it becomes Math practice, and that is kept.
+    const other = { ...firstDay, states: [startedToday('M-K-C1', 3)], attempts: answers('M-K-C1', 3) };
+    const moved = planToday({ ...other, remembered: made.remember, nowIso: LATER });
+    expect(practiceOf(moved.plan, 'math')).toMatchObject({ skillId: 'M-K-C1', answered: 3 });
+    expect(kept(moved).practice.math).toEqual({ skillId: 'M-K-C1', at: LATER });
+    expect(kindOf(moved.plan, 'new')).toMatchObject({ skillId: 'M-K-A1' });
+    // Once Math practice has an answer of its own, practice elsewhere does not move it.
+    const both = { ...firstDay, states: [startedToday('M-K-B1', 1), startedToday('M-K-C1', 6)], attempts: [...answers('M-K-B1', 1), ...answers('M-K-C1', 6)] };
+    const stayed = planToday({ ...both, remembered: made.remember, nowIso: LATER });
+    expect(stayed.remember).toBeNull();
+    expect(practiceOf(stayed.plan, 'math')).toMatchObject({ skillId: 'M-K-B1', answered: 1 });
+    // Nor does it move once it is on a plan sheet printed today: the paper in hand still matches the plan.
+    const printed = planToday({ ...other, remembered: made.remember, sheets: [sheet('p1', [{ skillId: 'M-K-B1', count: 10, kind: 'practice', part: 'Math practice' }])], nowIso: LATER });
+    expect(printed.remember).toBeNull();
+    expect(practiceOf(printed.plan, 'math')).toMatchObject({ skillId: 'M-K-B1', answered: 0 });
+  });
+
+  it('a kept skill gives way when it can no longer be asked, and a subject added during the day gets a skill', () => {
+    const made = kept(planToday({ ...firstDay, states: [], nowIso: NOW }));
+    // Reasoning turned off in the plan settings: its part goes. Turned on again, it is back.
+    const off = planToday({ ...firstDay, child: child({ planMixed: false, planPractice: ['math', 'ela'] }), states: [], remembered: made, nowIso: LATER });
+    expect(off.plan.map((part) => (part.kind === 'keepGoing' ? part.subject : part.kind))).toEqual(['math', 'ela', 'new']);
+    // Placed past before any answer (a skip test, the check-in): Math practice moves on, and the new choice is kept.
+    const placed = planToday({ ...firstDay, picks: [next('M-K-A1'), next('M-K-C1'), next('E-K-A1'), next('R-A1')], states: [{ ...newSkillState('kid-1', 'M-K-B1', NOW), score: 80, placedOut: true }], remembered: made, nowIso: LATER });
+    expect(practiceOf(placed.plan, 'math')).toMatchObject({ skillId: 'M-K-C1' });
+    expect(kept(placed)).toEqual({ ...made, practice: { ...made.practice, math: { skillId: 'M-K-C1', at: LATER } }, updatedAt: LATER });
+    // A skill no longer offered to the child (a word puzzle, once the child is put back in kindergarten).
+    const older = { ...made, practice: { ...made.practice, reasoning: { skillId: 'R-A15', at: NOW } } };
+    expect(practiceOf(planToday({ ...firstDay, child: { ...child({ planMixed: false }), grade: '1' }, states: [], remembered: older, nowIso: LATER }).plan, 'reasoning')).toMatchObject({ skillId: 'R-A15' });
+    expect(practiceOf(planToday({ ...firstDay, states: [], remembered: older, nowIso: LATER }).plan, 'reasoning')).toMatchObject({ skillId: 'R-A1' });
+    // A subject added during the day: it gets a skill, which is kept; the others keep theirs and their times.
+    const mathOnly = kept(planToday({ ...firstDay, child: child({ planMixed: false, planPractice: ['math'] }), states: [], nowIso: NOW }));
+    expect(Object.keys(mathOnly.practice)).toEqual(['math']);
+    const added = planToday({ ...firstDay, child: child({ planMixed: false, planPractice: ['math', 'ela'] }), states: [], remembered: mathOnly, nowIso: LATER });
+    expect(kept(added).practice).toEqual({ math: { skillId: 'M-K-B1', at: NOW }, ela: { skillId: 'E-K-A1', at: LATER } });
+    expect(kept(added).newSkill).toEqual(mathOnly.newSkill);
+  });
+
+  it("a grown-up's change: parts with no answers yet are chosen again, parts already started stay", () => {
+    const made = kept(planToday({ ...firstDay, states: [], nowIso: NOW }));
+    // A grown-up made a skill plan at 5 pm: Sprout now offers its skills first. ELA already has an answer today.
+    const changed: DayPlan = { ...made, changedAt: `${TODAY}T17:00:00.000Z` };
+    const picks: TodayPick[] = [{ skillId: 'M-K-C1', reason: 'plan' }, { skillId: 'E-K-B1', reason: 'plan' }, ...firstDay.picks];
+    const day = { ...firstDay, picks, states: [startedToday('E-K-A1', 2)], attempts: answers('E-K-A1', 2) };
+    const after = planToday({ ...day, remembered: changed, nowIso: LATER });
+    expect(practiceOf(after.plan, 'math')).toMatchObject({ skillId: 'M-K-C1', answered: 0 });
+    expect(practiceOf(after.plan, 'ela')).toMatchObject({ skillId: 'E-K-A1', answered: 2 });
+    expect(kept(after).practice.math).toEqual({ skillId: 'M-K-C1', at: LATER });
+    expect(kept(after).practice.ela).toEqual(made.practice.ela);
+    // Asked again, nothing more changes. Without the grown-up's change the kept Math skill would have stayed.
+    expect(planToday({ ...day, remembered: kept(after), nowIso: LATER }).remember).toBeNull();
+    expect(practiceOf(planToday({ ...day, remembered: made, nowIso: LATER }).plan, 'math')).toMatchObject({ skillId: 'M-K-B1' });
+    // A device whose clock is behind still keeps its new choice with a time after the change, so it is made once.
+    const slow = planToday({ ...day, remembered: changed, nowIso: NOW });
+    expect(kept(slow).practice.math?.at).toBe(`${TODAY}T17:00:00.001Z`);
+    expect(planToday({ ...day, remembered: kept(slow), nowIso: NOW }).remember).toBeNull();
+  });
+});
+
+describe('a short part on paper counts as done', () => {
+  // "ABC order" has too few different questions at its first level for 10 to answer: its part prints 7.
+  const day = { ...base, child: child({ planPractice: ['ela'], planMixed: false }), states: [going('E-K-A1')], picks: [next('M-K-A1')] };
+  const sections = [
+    { skillId: 'E-K-A1', count: KEEP_GOING_QUESTIONS, kind: 'practice' as const, part: 'Language Arts practice' },
+    { skillId: 'M-K-A1', count: NEW_QUESTIONS, kind: 'new' as const, part: 'New skill' },
+  ];
+  const paper = [answer('E-K-A1', 's0', '2026-03-08'), ...onPaper('p1', 'E-K-A1', 7), ...onPaper('p1', 'M-K-A1', 3, 8)];
+
+  it('every question printed for a part is marked: the part is ticked and counts in full in the goal', () => {
+    const plan = todaysPlan({ ...day, attempts: paper, states: [going('E-K-A1'), startedToday('M-K-A1', 3)], sheets: [sheet('p1', sections, { markedAt: LATER })] });
+    expect(practiceOf(plan, 'ela')).toMatchObject({ answered: 7, done: true });
+    expect(kindOf(plan, 'new')).toMatchObject({ skillId: 'M-K-A1', answered: 3, done: true });
+    expect(planProgress(plan)).toEqual({ done: KEEP_GOING_QUESTIONS + NEW_QUESTIONS, goal: KEEP_GOING_QUESTIONS + NEW_QUESTIONS });
+    expect(nextPart(plan)).toBeNull();
+  });
+
+  it('an unmarked sheet ticks nothing, and neither do 7 answers in the app or on another kind of sheet', () => {
+    const unmarked = todaysPlan({ ...day, sheets: [sheet('p1', sections)] });
+    expect(unmarked.map((part) => [part.answered, part.done])).toEqual([[0, false], [0, false]]);
+    expect(planProgress(unmarked).done).toBe(0);
+    // In the app the child can always keep answering: 7 of 10 is 7 of 10.
+    const inApp = todaysPlan({ ...day, attempts: [answer('E-K-A1', 's0', '2026-03-08'), ...answers('E-K-A1', 7)], sheets: [sheet('p1', sections, { markedAt: LATER })] });
+    expect(practiceOf(inApp, 'ela')).toMatchObject({ answered: 7, done: false });
+    // A made worksheet on the same skill is not the plan's part, and a plan sheet of another day is not today's.
+    const made = sheet('w1', [], { markedAt: LATER });
+    const other = todaysPlan({ ...day, attempts: [answer('E-K-A1', 's0', '2026-03-08'), ...onPaper('w1', 'E-K-A1', 7)], sheets: [{ ...made, request: { ...made.request, sections: undefined } }, sheet('p0', sections, { markedAt: LATER, day: '2026-03-08' })] });
+    expect(practiceOf(other, 'ela')).toMatchObject({ answered: 7, done: false });
+    // Answers from the sheet's Mixed bag section on the same skill are the bag's, not the part's.
+    const bagOnly = todaysPlan({ ...day, attempts: onPaper('p1', 'E-K-A1', 5, 1, 'mix'), sessions: [session('mix', true)], sheets: [sheet('p1', sections, { markedAt: LATER })] });
+    expect(practiceOf(bagOnly, 'ela')).toMatchObject({ answered: 0, done: false });
+  });
+});
+
+describe('the Mixed bag stays at its printed size', () => {
+  const bagChild = child({ planPractice: [], planNew: false });
+  // Two topics when the plan was printed (a bag of 10); four by the time the sheet is marked (a bag of 20).
+  const two = [going('M-K-C1'), going('E-K-B1')];
+  const four = [...two, going('M-K-B1'), going('R-A1')];
+
+  it('without a printed plan the bag grows with the topics, as before', () => {
+    expect(kindOf(todaysPlan({ ...base, child: bagChild, states: two, picks: [] }), 'mixed')).toMatchObject({ size: 10 });
+    expect(kindOf(todaysPlan({ ...base, child: bagChild, states: four, picks: [] }), 'mixed')).toMatchObject({ size: 20 });
+  });
+
+  it('once the plan is printed the bag keeps that size, so the marked sheet reads 10 of 10', () => {
+    const printed = sheet('p1', [{ skillId: 'M-K-C1', count: 5, kind: 'mixed', part: 'Mixed bag' }, { skillId: 'E-K-B1', count: 5, kind: 'mixed', part: 'Mixed bag' }], { mixedSize: 10 });
+    expect(kindOf(todaysPlan({ ...base, child: bagChild, states: four, picks: [], sheets: [printed] }), 'mixed')).toEqual({ kind: 'mixed', answered: 0, size: 10, done: false, locked: false });
+    const marked = todaysPlan({ ...base, child: bagChild, states: four, picks: [], sheets: [{ ...printed, markedAt: LATER }], attempts: [...onPaper('p1', 'M-K-C1', 5, 1, 'mix'), ...onPaper('p1', 'E-K-B1', 5, 6, 'mix')], sessions: [session('mix', true)] });
+    expect(kindOf(marked, 'mixed')).toEqual({ kind: 'mixed', answered: 10, size: 10, done: true, locked: false });
+  });
+
+  it('bag answers given in the app before printing are part of the size; the first sheet printed decides', () => {
+    // 4 answered in the app, then 6 printed: the bag is 10 for the day. A second print later does not change it.
+    const first = sheet('p1', [{ skillId: 'M-K-C1', count: 3, kind: 'mixed', part: 'Mixed bag' }, { skillId: 'E-K-B1', count: 3, kind: 'mixed', part: 'Mixed bag' }], { mixedSize: 10 });
+    const second = sheet('p2', [{ skillId: 'M-K-B1', count: 5, kind: 'mixed', part: 'Mixed bag' }], { mixedSize: 15, createdAt: LATER });
+    const plan = todaysPlan({ ...base, child: bagChild, states: four, picks: [], sheets: [second, first], attempts: answers('M-K-C1', 4, 'mix'), sessions: [session('mix', true)] });
+    expect(kindOf(plan, 'mixed')).toMatchObject({ answered: 4, size: 10, done: false });
+    // A plan sheet of another day, and a sheet with no bag on it, freeze nothing.
+    const others = [{ ...first, day: '2026-03-08' }, sheet('p3', [{ skillId: 'M-K-C1', count: 10, kind: 'practice', part: 'Math practice' }])];
+    expect(kindOf(todaysPlan({ ...base, child: bagChild, states: four, picks: [], sheets: others }), 'mixed')).toMatchObject({ size: 20 });
+  });
+});

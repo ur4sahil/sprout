@@ -204,8 +204,28 @@ export const printedSheetSchema = z.object({
   counted: z.number().int().min(0).default(0), // counted questions (Try with me is not counted), once marked
   // Photo marking (W6): the job its photos were sent as, so the marking page picks it up again when it opens.
   photoJob: z.string().nullable().default(null),
+  // Today's plan on paper: the size the day's Mixed bag is held at once this sheet is printed (the bag answers already
+  // given that day, and the bag questions on this sheet). Null on any other sheet, and on a plan sheet with no bag.
+  mixedSize: z.number().int().min(1).nullable().default(null),
 });
 export type PrintedSheet = z.infer<typeof printedSheetSchema>;
+
+// The plan a child's day was given when it was first made (plan section 18, "The plan is remembered"): which skill is
+// the new one and which skill each subject practises. One record a child, replaced when a new day's plan is made.
+// Each choice carries the time it was made: two devices settle on the later one (mergeDayPlan). changedAt is when a
+// grown-up last changed the child's settings or a skill plan that day: a choice made before it, with no answers yet,
+// is made again.
+const plannedSkillSchema = z.object({ skillId: z.string().min(1), at: iso });
+export type PlannedSkill = z.infer<typeof plannedSkillSchema>;
+export const dayPlanSchema = z.object({
+  childId: z.string().min(1),
+  day, // the local day this plan is for
+  newSkill: plannedSkillSchema.nullable().default(null),
+  practice: z.record(z.string(), plannedSkillSchema).default({}), // by subject
+  changedAt: iso.nullable().default(null),
+  updatedAt: iso,
+});
+export type DayPlan = z.infer<typeof dayPlanSchema>;
 
 export const awardEarnedSchema = z.object({ childId: z.string().min(1), awardId: z.string().min(1), earnedAt: iso });
 export type AwardEarned = z.infer<typeof awardEarnedSchema>;

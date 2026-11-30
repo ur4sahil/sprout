@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { listSkills } from '../../app/awardsRun';
+import { planChanged } from '../../app/dayPlan';
 import { GRADE_NAME } from '../../app/parentData';
 import { moveSkill, newPlan, reasoningTemplate } from '../../app/plans';
 import BigButton from '../../components/BigButton';
@@ -47,7 +48,10 @@ export default function Plans() {
 
   async function save(plan: Plan, said: string): Promise<void> {
     try {
-      await (await openRepo()).repo.savePlan({ ...plan, updatedAt: now().toISOString() });
+      const { repo } = await openRepo();
+      await repo.savePlan({ ...plan, updatedAt: now().toISOString() });
+      // Any child may be on the plan, or have just been taken off it: today's parts not started yet are chosen again.
+      await planChanged(repo, (await repo.listChildren()).map((child) => child.id));
       setDraft(null);
       setMessage(said);
       setRound(round + 1);

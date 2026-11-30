@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { listSkills } from '../../app/awardsRun';
+import { planChanged } from '../../app/dayPlan';
 import type { TroubleSpot } from '../../app/parentData';
 import { redraw, troubleSpots } from '../../app/parentData';
 import { addToExtraPractice, EXTRA_PRACTICE } from '../../app/plans';
@@ -39,7 +40,10 @@ export default function Trouble() {
     try {
       const { repo } = await openRepo();
       const plan = addToExtraPractice(await repo.listPlans(), child.id, spot.skill.id, now().toISOString());
-      if (plan) await repo.savePlan(plan);
+      if (plan) {
+        await repo.savePlan(plan);
+        await planChanged(repo, [child.id]);
+      }
       setMessage(plan ? `${spot.skill.name} is now on ${child.name}'s "${EXTRA_PRACTICE}" plan. It will come up in today's picks.` : `${spot.skill.name} is already on the "${EXTRA_PRACTICE}" plan.`);
     } catch (error) {
       logError(error);

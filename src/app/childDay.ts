@@ -3,6 +3,7 @@ import { isMuted } from '../audio/mute';
 import { isSpeechAvailable } from '../audio/speech';
 import type { Skill } from '../content/catalogue';
 import { CATALOGUE } from '../content/catalogue';
+import { canonicalJson } from '../engine/canonical';
 import { LADDERS } from '../content/ladders';
 import { allGenerators, generateQuestion } from '../content/registry';
 import type { TodayPick } from '../engine/recommend';
@@ -14,11 +15,11 @@ import { lastWasMiss, levelToAsk } from '../engine/skillscore';
 import { addDays, localDay, now } from '../lib/clock';
 import { logError } from '../lib/errorLog';
 import { openRepo } from '../storage/index';
-import type { Attempt, Child, DiagnosticResult, Plan, Session, SkillState } from '../storage/schema';
+import type { Attempt, Child, DayPlan, DiagnosticResult, Plan, PrintedSheet, Session, SkillState } from '../storage/schema';
 import type { BothProgress, SchoolSubject } from './checkIn';
 import { checkInToday, isFirstVisit, latestPlacements } from './checkIn';
 import type { PlanPart } from './todaysPlan';
-import { todaysPlan } from './todaysPlan';
+import { planToday } from './todaysPlan';
 
 // What a child's home screen needs to know about today: picks, the daily goal, reviews due and minutes used.
 
@@ -32,6 +33,7 @@ export interface ChildDay {
   checkIn: SchoolSubject | null; // the check-in sitting offered today, if any
   firstVisit: boolean; // the child has never opened the check-in
   plan: PlanPart[]; // today's plan (plan section 18)
+  remember: DayPlan | null; // the plan to keep for today, when it has a choice not kept yet (loadChildDay saves it)
 }
 
 const READY = (): Set<string> => new Set(allGenerators().map((generator) => generator.skillId));
@@ -53,6 +55,8 @@ export function summariseDay(input: {
   progress?: BothProgress; // left out: nothing to check in on
   canListen: boolean;
   skills?: readonly Skill[];
+  dayPlan?: DayPlan | null; // the plan kept for this child's day, if any
+  sheets?: readonly PrintedSheet[]; // the child's printed sheets
 }): ChildDay {
   const { child, nowIso, states, attempts, sessions, plans, diagnostics, canListen } = input;
   const skills = input.skills ?? CATALOGUE;
@@ -99,6 +103,7 @@ export function summariseDay(input: {
   const reviewsDue = dueForReview(states, nowIso)
     .map((state) => state.skillId)
     .filter((skillId) => ready.has(skillId) && offered(skillId));
+  const planned = planToday({ child, today, states, picks: rankCandidates(recommendInput), reviewsDue, attempts, sessions, remembered: input.dayPlan ?? null, sheets: input.sheets ?? [], nowIso });
   return {
     states,
     picks,
@@ -109,14 +114,18 @@ export function summariseDay(input: {
     reviewsDue,
     checkIn: input.progress ? checkInToday(child.grade, input.progress, today) : null,
     firstVisit: input.progress ? isFirstVisit(child.grade, input.progress) : false,
-    plan: todaysPlan({ child, today, states, picks: rankCandidates(recommendInput), reviewsDue, attempts, sessions }),
+    plan: planned.plan,
+    remember: planned.remember,
   };
 }
 
+// The one place a child's day is loaded, and so the one place the day's plan is kept: a choice the plan made just now
+// (the day's first plan, a subject added, a skill that gave way) is saved before the day is handed back, through the
+// Repo, so it reaches the other devices. A failed save fails the load, which every screen shows.
 export async function loadChildDay(child: Child): Promise<ChildDay> {
   const { repo } = await openRepo();
   const nowIso = now().toISOString();
-  const [states, attempts, sessions, plans, diagnostics, math, ela] = await Promise.all([
+  const [states, attempts, sessions, plans, diagnostics, math, ela, dayPlan, sheets] = await Promise.all([
     repo.getSkillStates(child.id),
     repo.listAttempts(child.id, { since: addDays(nowIso, -14) }),
     repo.listSessions(child.id, addDays(nowIso, -14)),
@@ -124,8 +133,16 @@ export async function loadChildDay(child: Child): Promise<ChildDay> {
     repo.listDiagnostics(child.id),
     repo.getDiagnosticProgress(child.id, 'math'),
     repo.getDiagnosticProgress(child.id, 'ela'),
+    repo.getDayPlan(child.id),
+    repo.listPrintedSheets(child.id),
   ]);
-  return summariseDay({ child, nowIso, states, attempts, sessions, plans, diagnostics, progress: { math, ela }, canListen: !isMuted() && isSpeechAvailable() });
+  const input = { child, nowIso, states, attempts, sessions, plans, diagnostics, progress: { math, ela }, canListen: !isMuted() && isSpeechAvailable(), sheets };
+  const day = summariseDay({ ...input, dayPlan });
+  if (!day.remember) return day;
+  // Kept joined with whatever arrived from another device meanwhile; if that changed a choice, the day is worked out
+  // once more from the plan as it is now kept.
+  const kept = await repo.saveDayPlan(day.remember);
+  return canonicalJson(kept) === canonicalJson(day.remember) ? { ...day, remember: null } : { ...summariseDay({ ...input, dayPlan: kept }), remember: null };
 }
 
 // Loads the child's day once for a screen. `failed` means saved data could not be read.

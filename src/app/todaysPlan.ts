@@ -2,7 +2,7 @@ import { skillById } from '../content/catalogue';
 import { LADDERS } from '../content/ladders';
 import type { Skill } from '../content/catalogue';
 import type { TodayPick } from '../engine/recommend';
-import type { Attempt, Child, Session, SkillState } from '../storage/schema';
+import type { Attempt, Child, DayPlan, PlannedSkill, PrintedSheet, Session, SkillState } from '../storage/schema';
 import { offeredToChild, subjectOffered } from '../engine/grades';
 import { REVIEW_QUESTIONS } from '../engine/review';
 import { inProgress, mixedBagOrder } from './mixedBag';
@@ -27,7 +27,7 @@ export type PlanPart =
   | { kind: 'new'; skillId: string; answered: number; done: boolean }
   | { kind: 'mixed'; answered: number; size: number; done: boolean; locked: boolean }; // size: the questions this bag asks; locked: nothing to mix yet
 
-export function todaysPlan(input: {
+export interface PlanInput {
   child: Child;
   today: string; // the local day
   states: readonly SkillState[];
@@ -35,7 +35,20 @@ export function todaysPlan(input: {
   reviewsDue: readonly string[];
   attempts: readonly Attempt[]; // recent attempts; today's are picked out by day
   sessions: readonly Session[]; // recent sessions; tells which answers were in a Mixed bag
-}): PlanPart[] {
+  remembered?: DayPlan | null; // the plan kept for this child; one for another day is not read
+  sheets?: readonly PrintedSheet[]; // the child's printed sheets; today's plan sheets are picked out
+  nowIso?: string; // the time a choice made now is kept with; left out, the start of time (a plan nobody keeps)
+}
+
+// The plan is remembered (the owner's choice, Nov 30, 2026). The first time a day's plan is made, the new skill and
+// each subject's Practice skill are kept (DayPlan), and they stay for that day: nothing is guessed again from what was
+// answered, so marking a sheet or practising cannot move a part to another skill. A part is started once it has an
+// answer today or is on a plan sheet printed today, and a started part never moves. One not started gives way when its
+// skill can no longer be asked (retired, not offered to the child, placed past), when a grown-up changed the child's
+// settings or a skill plan after it was chosen, or (a Practice part only) when the child practised another skill of
+// that subject today. A subject turned on during the day gets a skill, which is kept too.
+// `remember` is the plan to keep, or null when nothing changed: the one place that loads a child's day saves it.
+export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPlan | null } {
   const { child, today, states, picks, reviewsDue } = input;
   const settings = child.settings;
   const mixedSessions = new Set(input.sessions.filter((session) => session.mixed).map((session) => session.id));
@@ -49,59 +62,138 @@ export function todaysPlan(input: {
   };
   const parts: PlanPart[] = [];
 
+  // Paper (the owner's choice, Nov 30, 2026): a sheet never repeats a question, so a skill with few different
+  // questions prints fewer than its part asks for. Once that sheet is marked, every question printed for the part is
+  // answered, and the part is ticked. An unmarked sheet counts for nothing.
+  // Today's plan sheets: printed for today, with a section for each part.
+  const planSheets = (input.sheets ?? []).filter((sheet) => sheet.day === today && sheet.childId === child.id && (sheet.request.sections ?? []).length > 0);
+  const markedOnPaper = (skillId: string, kind: 'practice' | 'new'): boolean =>
+    planSheets.some(
+      (sheet) =>
+        sheet.markedAt !== null &&
+        (sheet.request.sections ?? []).some((entry) => entry.skillId === skillId && entry.kind === kind) &&
+        todays.some((attempt) => attempt.skillId === skillId && attempt.kind === 'practice' && attempt.source === 'paper' && !mixedSessions.has(attempt.sessionId) && attempt.id.startsWith(`paper-${sheet.id}-`)),
+    );
+
+  // What is kept for today, and whether a kept choice still stands.
+  const kept = input.remembered && input.remembered.day === today && input.remembered.childId === child.id ? input.remembered : null;
+  const changedAt = kept?.changedAt ?? null;
+  // Started: answered today, or on a plan sheet printed today (the paper in hand must still match the plan).
+  const started = (skillId: string): boolean =>
+    practisedToday(skillId) > 0 || planSheets.some((sheet) => (sheet.request.sections ?? []).some((entry) => entry.skillId === skillId && (entry.kind === 'practice' || entry.kind === 'new')));
+  const stands = (choice: PlannedSkill | null | undefined): choice is PlannedSkill => {
+    if (!choice || !usable(choice.skillId)) return false;
+    if (started(choice.skillId)) return true;
+    if (stateOf(choice.skillId)?.placedOut) return false; // placed past since (a skip test, the check-in)
+    return changedAt === null || choice.at >= changedAt;
+  };
+  // A choice made now is kept with a time after the one it replaces and after the grown-up's change, whatever this
+  // device's clock says, so it is not taken for an old one and made yet again.
+  const nowIso = input.nowIso ?? EPOCH;
+  const choiceAt = (replaced: PlannedSkill | null | undefined): string => [nowIso, justAfter(replaced?.at ?? null), justAfter(changedAt)].sort().at(-1) as string;
+  const remember: DayPlan = kept ? { ...kept, practice: { ...kept.practice } } : { childId: child.id, day: today, newSkill: null, practice: {}, changedAt: null, updatedAt: nowIso };
+  let changed = false;
+
   // 1. Review: shown while reviews are due, and ticked once today's are all done.
   const reviewAnswers = todays.filter((attempt) => attempt.kind === 'review').length;
   if (reviewsDue.length > 0 || reviewAnswers > 0) parts.push({ kind: 'review', skillIds: [...reviewsDue], answered: reviewAnswers, done: reviewsDue.length === 0 });
 
-  // 3, chosen first so "Keep going" leaves it out: the new skill. One started today stays the new skill all day.
+  // 2, the kept ones first: a subject's Practice skill that still stands is never taken for the new skill.
+  const subjects = SUBJECTS.filter((subject) => settings.planPractice.includes(subject) && subjectOffered(subject, child));
+  // One not started yet gives way to another skill of its subject the child has practised today (the plan follows
+  // the child, as it always has), but never to the kept new skill.
+  const keptNew = kept?.newSkill;
+  const keptNewId = settings.planNew && stands(keptNew) ? keptNew.skillId : null;
+  const practisedInstead = (subject: Skill['subject'], skillId: string): boolean =>
+    states.some((state) => state.skillId !== skillId && state.skillId !== keptNewId && skillById(state.skillId)?.subject === subject && usable(state.skillId) && practisedToday(state.skillId) > 0 && (inProgress(state) || masteredToday(state.skillId)));
+  const keptPractice = new Map<Skill['subject'], string>();
+  for (const subject of subjects) {
+    const choice = kept?.practice[subject];
+    if (!stands(choice) || skillById(choice.skillId)?.subject !== subject || choice.skillId === keptNewId) continue;
+    if (!started(choice.skillId) && practisedInstead(subject, choice.skillId)) continue;
+    keptPractice.set(subject, choice.skillId);
+  }
+  const taken = new Set(keptPractice.values());
+
+  // 3, chosen before the other Practice skills so they leave it out: the new skill. The kept one stays all day. With
+  // none kept (the day's first plan, or a choice that gave way): a skill started today, else Sprout's next pick.
   let fresh: string | null = null;
   if (settings.planNew) {
-    const startedToday = states.find((state) => state.attempts > 0 && usable(state.skillId) && !input.attempts.some((attempt) => attempt.skillId === state.skillId && attempt.day < today) && practisedToday(state.skillId) > 0);
-    fresh = startedToday?.skillId ?? picks.find((pick) => pick.reason === 'next' && (stateOf(pick.skillId)?.attempts ?? 0) === 0 && usable(pick.skillId))?.skillId ?? null;
+    if (keptNewId) fresh = keptNewId;
+    else {
+      const startedToday = states.find((state) => state.attempts > 0 && usable(state.skillId) && !taken.has(state.skillId) && !input.attempts.some((attempt) => attempt.skillId === state.skillId && attempt.day < today) && practisedToday(state.skillId) > 0);
+      fresh = startedToday?.skillId ?? picks.find((pick) => pick.reason === 'next' && (stateOf(pick.skillId)?.attempts ?? 0) === 0 && usable(pick.skillId) && !taken.has(pick.skillId))?.skillId ?? null;
+      if (fresh) {
+        remember.newSkill = { skillId: fresh, at: choiceAt(keptNew) };
+        changed = true;
+      }
+    }
   }
 
-  // 2. Practice: one skill for each subject picked. In a subject: a skill practised today first (so a tick does not
-  // move), then a grown-up's plan, trouble spots and Sprout's "continue" picks, then the most recently practised skill
+  // 2. Practice: one skill for each subject picked. The kept skill; with none, in a subject: a skill practised today
+  // first, then a grown-up's plan, trouble spots and Sprout's "continue" picks, then the most recently practised skill
   // in progress, then Sprout's next pick. Today's new skill is never also a Practice skill.
   const chosen = new Set<string>();
-  for (const subject of SUBJECTS) {
-    if (!settings.planPractice.includes(subject) || !subjectOffered(subject, child)) continue;
+  for (const subject of subjects) {
     const mine = (skillId: string): boolean => skillById(skillId)?.subject === subject && skillId !== fresh && !chosen.has(skillId) && usable(skillId);
-    const today = states
-      .filter((state) => mine(state.skillId) && practisedToday(state.skillId) > 0 && (inProgress(state) || masteredToday(state.skillId)))
-      .sort((a, b) => practisedToday(b.skillId) - practisedToday(a.skillId) || a.skillId.localeCompare(b.skillId))[0]?.skillId;
-    const picked = picks.find((pick) => pick.reason !== 'review' && pick.reason !== 'next' && mine(pick.skillId) && (stateOf(pick.skillId)?.masteredAt ?? null) === null)?.skillId;
-    const going = states
-      .filter((state) => mine(state.skillId) && inProgress(state))
-      .sort((a, b) => (b.lastPracticedAt ?? '').localeCompare(a.lastPracticedAt ?? ''))[0]?.skillId;
-    const next = picks.find((pick) => pick.reason === 'next' && mine(pick.skillId))?.skillId;
-    const skillId = today ?? picked ?? going ?? next;
+    const choose = (): string | undefined => {
+      const today = states
+        .filter((state) => mine(state.skillId) && practisedToday(state.skillId) > 0 && (inProgress(state) || masteredToday(state.skillId)))
+        .sort((a, b) => practisedToday(b.skillId) - practisedToday(a.skillId) || a.skillId.localeCompare(b.skillId))[0]?.skillId;
+      const picked = picks.find((pick) => pick.reason !== 'review' && pick.reason !== 'next' && mine(pick.skillId) && (stateOf(pick.skillId)?.masteredAt ?? null) === null)?.skillId;
+      const going = states
+        .filter((state) => mine(state.skillId) && inProgress(state))
+        .sort((a, b) => (b.lastPracticedAt ?? '').localeCompare(a.lastPracticedAt ?? ''))[0]?.skillId;
+      const next = picks.find((pick) => pick.reason === 'next' && mine(pick.skillId))?.skillId;
+      return today ?? picked ?? going ?? next;
+    };
+    const skillId = keptPractice.get(subject) ?? choose();
     if (!skillId) continue;
+    if (!keptPractice.has(subject)) {
+      remember.practice[subject] = { skillId, at: choiceAt(kept?.practice[subject]) };
+      changed = true;
+    }
     chosen.add(skillId);
     const answered = practisedToday(skillId);
-    parts.push({ kind: 'keepGoing', subject, skillId, answered, done: answered >= KEEP_GOING_QUESTIONS || masteredToday(skillId) });
+    parts.push({ kind: 'keepGoing', subject, skillId, answered, done: answered >= KEEP_GOING_QUESTIONS || masteredToday(skillId) || markedOnPaper(skillId, 'practice') });
   }
 
   if (fresh) {
     const answered = practisedToday(fresh);
-    parts.push({ kind: 'new', skillId: fresh, answered, done: answered >= NEW_QUESTIONS });
+    parts.push({ kind: 'new', skillId: fresh, answered, done: answered >= NEW_QUESTIONS || markedOnPaper(fresh, 'new') });
   }
 
   // 4. The Mixed bag: open whenever it has two topics to mix, which takes each topic's next skill when its skills are
   // all mastered, and topics not yet practised (the owner's choice, Nov 19, 2026). Greyed out only with nothing to mix.
   if (settings.planMixed) {
     const answered = todays.filter((attempt) => mixedSessions.has(attempt.sessionId)).length;
-    // Its size is the bag's own length (10, 15 or 20 for 2, 3 or 4 topics), so the card counts what the bag asks.
-    // A bag that shrank during the day (its skills mastered) still counts what was answered in it.
+    // Once today's plan is printed the bag stays the size it was printed at (the owner's choice, Nov 30, 2026), so a
+    // marked sheet reads 10 of 10 even when the day's other answers opened new topics. The first sheet printed decides.
+    const frozen = planSheets
+      .filter((sheet) => sheet.mixedSize !== null)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))[0]?.mixedSize;
+    // Otherwise its size is the bag's own length (10, 15 or 20 for 2, 3 or 4 topics), so the card counts what the bag
+    // asks. A bag that shrank during the day (its skills mastered) still counts what was answered in it.
     const bag = Math.min(mixedBagOrder(states, LADDERS, child).length, MIXED_QUESTIONS);
-    const size = Math.max(bag, Math.min(answered, MIXED_QUESTIONS));
+    const size = frozen ?? Math.max(bag, Math.min(answered, MIXED_QUESTIONS));
     const locked = size === 0;
     parts.push({ kind: 'mixed', answered, size, done: !locked && answered >= size, locked });
   }
-  return parts;
+  return { plan: parts, remember: changed ? { ...remember, updatedAt: [nowIso, remember.updatedAt].sort().at(-1) as string } : null };
 }
 
-// How many questions a part asks. A review asks REVIEW_QUESTIONS on each skill: the ones reviewed today, and the
+// Today's plan as a list of parts. With nothing remembered given, it is the plan as it is first made.
+export function todaysPlan(input: PlanInput): PlanPart[] {
+  return planToday(input).plan;
+}
+
+const EPOCH = '1970-01-01T00:00:00.000Z';
+// One millisecond after a saved time, or the start of time for none.
+function justAfter(iso: string | null): string {
+  return iso === null ? EPOCH : new Date(new Date(iso).getTime() + 1).toISOString();
+}
+
+// How many questions a part asks, for the day's goal. A review asks REVIEW_QUESTIONS on each skill: the ones reviewed today, and the
 // ones still due (a skill half reviewed is still due, so it is not counted twice).
 export function partSize(part: PlanPart): number {
   switch (part.kind) {
@@ -120,7 +212,8 @@ export function partSize(part: PlanPart): number {
 }
 
 // The day's goal: the plan's questions added up, and how many of them are answered. Answers past a part's size, or on
-// skills outside the plan, do not count; a part ticked off early (a skill mastered today) counts in full.
+// skills outside the plan, do not count; a part ticked off early (a skill mastered today, or a marked sheet that held
+// fewer questions than the part asks for) counts in full.
 export function planProgress(plan: readonly PlanPart[]): { done: number; goal: number } {
   let done = 0;
   let goal = 0;

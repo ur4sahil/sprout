@@ -1,4 +1,4 @@
-import type { Attempt, Child, PrintedSheet, SkillState } from '../storage/schema';
+import type { Attempt, Child, DayPlan, PlannedSkill, PrintedSheet, SkillState } from '../storage/schema';
 import { withHindi } from '../storage/schema';
 
 // Merging two copies of one record (plan section 4). Used by import and by sync.
@@ -21,6 +21,33 @@ export function mergePrintedSheet(local: PrintedSheet, incoming: PrintedSheet): 
   const incomingMarked = incoming.markedAt !== null;
   if (localMarked !== incomingMarked) return incomingMarked ? incoming : local;
   return laterWins(local, incoming);
+}
+
+// A day's remembered plan (app/todaysPlan.ts). A later day replaces an earlier one. For the same day each choice is
+// settled on its own: the one made later wins, and two made at the same instant settle on the skill id that sorts
+// first, so two devices that each made a plan end with the same one whichever way round they meet. Nothing is ever
+// taken away within a day, so merging the same copies again changes nothing.
+function laterChoice(a: PlannedSkill | null | undefined, b: PlannedSkill | null | undefined): PlannedSkill | null {
+  if (!a) return b ?? null;
+  if (!b) return a;
+  if (a.at !== b.at) return a.at > b.at ? a : b;
+  return a.skillId <= b.skillId ? a : b;
+}
+export function mergeDayPlan(local: DayPlan, incoming: DayPlan): DayPlan {
+  if (local.day !== incoming.day) return incoming.day > local.day ? incoming : local;
+  const practice: DayPlan['practice'] = {};
+  for (const subject of [...new Set([...Object.keys(local.practice), ...Object.keys(incoming.practice)])].sort()) {
+    const choice = laterChoice(local.practice[subject], incoming.practice[subject]);
+    if (choice) practice[subject] = choice;
+  }
+  return {
+    childId: local.childId,
+    day: local.day,
+    newSkill: laterChoice(local.newSkill, incoming.newSkill),
+    practice,
+    changedAt: later(local.changedAt, incoming.changedAt),
+    updatedAt: incoming.updatedAt > local.updatedAt ? incoming.updatedAt : local.updatedAt,
+  };
 }
 
 // Children: the later copy wins, and resetAt is the later of the two.
