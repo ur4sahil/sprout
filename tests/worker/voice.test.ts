@@ -74,7 +74,7 @@ describe('POST /api/voice', () => {
     expect(pip.status).toBe(200);
     await h.flush();
     expect(voices).toEqual([WHO_VOICE.sprout, WHO_VOICE.pip]);
-    expect(new Set(Object.values(WHO_VOICE)).size).toBe(4);
+    expect(new Set(Object.values(WHO_VOICE)).size).toBe(5);
     // Sprout's files stay where they were; Pip's go in a folder named for his voice.
     expect(await voiceKey('Great counting!', 'normal', 'sprout')).toBe(await voiceKey('Great counting!'));
     expect((await voiceKey('Great counting!', 'normal', 'pip')).startsWith(`kokoro-${WHO_VOICE.pip}-0.9/`)).toBe(true);

@@ -4,13 +4,21 @@ import { ROWS as H2_ROWS } from './waves/h2/catalogue';
 import { ROWS as H3_ROWS } from './waves/h3/catalogue';
 import { ROWS as H4_ROWS } from './waves/h4/catalogue';
 import { ROWS as H5_ROWS } from './waves/h5/catalogue';
+import type { HindiLevel, HindiTrack } from './hindiLevels';
+import { HINDI_ROWS } from './generators/hindi/catalogue';
 
 
 // Every skill row (plan section 8). Screens read skills from here.
 
+export type Subject = 'math' | 'ela' | 'reasoning' | 'hindi';
+
+// What each subject is called, everywhere it is named. Listed in the order subjects are shown.
+export const SUBJECT_NAMES: Record<Subject, string> = { math: 'Math', ela: 'Language Arts', reasoning: 'Reasoning', hindi: 'Hindi' };
+export const SUBJECT_IDS = Object.keys(SUBJECT_NAMES) as Subject[];
+
 export interface Skill {
-  id: string; // 'M-K-C4' = Math, Kindergarten, category C, skill 4
-  subject: 'math' | 'ela' | 'reasoning';
+  id: string; // 'M-K-C4' = Math, Kindergarten, category C, skill 4. Hindi: 'H-1E2' = Hindi level 1, ear track, skill 2
+  subject: Subject;
   grade: SkillGrade;
   category: string; // 'C. Adding and subtracting'
   code: string; // 'C.4', shown to the child and parent
@@ -26,13 +34,15 @@ export interface Skill {
   retired?: true; // hidden from children, history kept
   fromGrade?: Exclude<SkillGrade, 'all'>; // offered only from this grade up (offeredTo in engine/grades.ts)
   youngMaxLevel?: Level; // the highest level a pre-K or kindergarten child is asked (maxLevelFor in engine/grades.ts)
+  // Hindi only (plan section 22): the Hindi level, 1 to 7, and the track. Read through hindiPlace in content/hindiLevels.ts.
+  hindi?: { level: HindiLevel; track: HindiTrack };
   ccss?: string; // Common Core code where one applies
   vaSol?: string; // Virginia SOL code, filled in a later content pass
   video?: { youtubeId: string; title: string; source: string; seconds: number };
 }
 
 // Raised by one in every content phase (plan section 7, Catalogue growth).
-export const CATALOGUE_VERSION = 25;
+export const CATALOGUE_VERSION = 26;
 
 const BASE: readonly Skill[] = [
   {
@@ -3618,7 +3628,8 @@ function slotted(base: readonly Skill[], extra: readonly Skill[]): Skill[] {
   return out;
 }
 
-export const CATALOGUE: readonly Skill[] = slotted(BASE, [...H1_ROWS, ...H2_ROWS, ...H3_ROWS, ...H4_ROWS, ...H5_ROWS]);
+// Hindi's rows come last, after every other subject, in level and track order (plan section 22).
+export const CATALOGUE: readonly Skill[] = [...slotted(BASE, [...H1_ROWS, ...H2_ROWS, ...H3_ROWS, ...H4_ROWS, ...H5_ROWS]), ...HINDI_ROWS];
 
 export function skillById(id: string): Skill | undefined {
   return CATALOGUE.find((skill) => skill.id === id);

@@ -2,7 +2,7 @@ import type { Skill } from '../content/catalogue';
 import type { Say } from '../engine/types';
 import type { SkillState } from '../storage/schema';
 import type { AreaPlace, Subject } from './layout';
-import { SUBJECT_ORDER, stageOf } from './layout';
+import { stageOf } from './layout';
 
 // Visitors (game feel, phase 7): as an area of the garden fills with flowers in full bloom, animals move in.
 // At 5, 15 and 30 blooms one more animal comes to stay, each area with its own three. Like everything in the
@@ -16,7 +16,10 @@ export type VisitorKind = 'rabbit' | 'hedgehog' | 'deer' | 'snail' | 'squirrel' 
 
 // Who moves into which area, in the order they arrive. Number Meadow (math) has the field animals, Word Woods
 // (Language Arts) the woodland ones, Puzzle Pond (Reasoning) the water birds and a turtle.
-export const AREA_VISITORS: Readonly<Record<Subject, readonly [VisitorKind, VisitorKind, VisitorKind]>> = {
+// Hindi's grove has no visitors: no new animal is added with Hindi (plan section 22 adds no collectables).
+export type VisitorArea = Exclude<Subject, 'hindi'>;
+export const VISITOR_AREAS: readonly VisitorArea[] = ['math', 'ela', 'reasoning'];
+export const AREA_VISITORS: Readonly<Record<VisitorArea, readonly [VisitorKind, VisitorKind, VisitorKind]>> = {
   math: ['rabbit', 'hedgehog', 'deer'],
   ela: ['snail', 'squirrel', 'fox'],
   reasoning: ['ducks', 'turtle', 'swan'],
@@ -38,7 +41,7 @@ export const VISITOR_NAME: Readonly<Record<VisitorKind, { one: string; arrives: 
 export interface Visitor {
   id: string; // 'math:5': the area and the number of blooms that brought it. Steady, so it can be remembered
   kind: VisitorKind;
-  subject: Subject; // the area it lives in
+  subject: VisitorArea; // the area it lives in
   at: VisitorStep; // the blooms it came at
   slot: 0 | 1 | 2; // first, second or third to arrive: where it stands (see `visitorSpot`)
   name: string; // "a hedgehog"
@@ -46,7 +49,7 @@ export interface Visitor {
 }
 
 export interface AreaVisitors {
-  subject: Subject;
+  subject: VisitorArea;
   blooms: number; // plants of this area in full bloom
   visitors: Visitor[]; // the animals living here now, first arrival first
   next: { kind: VisitorKind; at: VisitorStep; more: number } | null; // who comes next, and how many more blooms it takes
@@ -57,7 +60,7 @@ export interface Visitors {
   visitors: Visitor[]; // every animal living in the garden, area by area
 }
 
-function visitorAt(subject: Subject, slot: 0 | 1 | 2): Visitor {
+function visitorAt(subject: VisitorArea, slot: 0 | 1 | 2): Visitor {
   const kind = AREA_VISITORS[subject][slot];
   const at = VISITOR_STEPS[slot];
   return { id: `${subject}:${at}`, kind, subject, at, slot, name: VISITOR_NAME[kind].one, say: [VISITOR_NAME[kind].arrives] };
@@ -68,7 +71,7 @@ function visitorAt(subject: Subject, slot: 0 | 1 | 2): Visitor {
 // not count.
 export function visitors(states: readonly SkillState[], skills: readonly Skill[]): Visitors {
   const stateById = new Map(states.map((state) => [state.skillId, state]));
-  const areas = SUBJECT_ORDER.map((subject): AreaVisitors => {
+  const areas = VISITOR_AREAS.map((subject): AreaVisitors => {
     const blooms = skills.filter((skill) => !skill.retired && skill.subject === subject && stageOf(stateById.get(skill.id)) === 4).length;
     const living = ([0, 1, 2] as const).filter((slot) => blooms >= VISITOR_STEPS[slot]).map((slot) => visitorAt(subject, slot));
     const nextSlot = ([0, 1, 2] as const).find((slot) => blooms < VISITOR_STEPS[slot]);

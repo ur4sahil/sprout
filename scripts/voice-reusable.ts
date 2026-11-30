@@ -12,7 +12,7 @@ import { LINES as CAST_LINES } from '../src/cast/lines';
 import { PRAISE } from '../src/audio/say';
 import type { Pace } from '../src/audio/voice';
 import { voicePieces, voiceText } from '../src/audio/voice';
-import { CATALOGUE } from '../src/content/catalogue';
+import { CATALOGUE, SUBJECT_NAMES } from '../src/content/catalogue';
 import { exampleQuestion, generatorFor } from '../src/content/registry';
 import { FACT_SETS } from '../src/engine/facts';
 import { allLessons } from '../src/lessons';
@@ -49,7 +49,7 @@ const groups: Record<string, Say[]> = {
     ['Mixed bag: questions from lots of topics.'],
     ['Mixed bag. It opens after you practice two topics.'],
     ...CATALOGUE.flatMap((skill) => [
-      [`${{ math: 'Math', ela: 'Language Arts', reasoning: 'Reasoning' }[skill.subject]} practice:`, ...skill.speakName],
+      [`${SUBJECT_NAMES[skill.subject]} practice:`, ...skill.speakName],
       ['A new skill:', ...skill.speakName],
     ]),
   ],

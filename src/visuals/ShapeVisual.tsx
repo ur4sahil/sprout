@@ -1,4 +1,4 @@
-import { colorHex } from '../content/data/colors';
+import { shapeHex } from './palette';
 import { describeVisual } from '../engine/describe';
 import type { Visual } from '../engine/types';
 import { INK, SHAPES, shapeTransform } from './geometry';
@@ -11,8 +11,8 @@ const WIDTH = { s: 56, m: 92, l: 136 };
 // A flat shape. It always has a dark outline, so it never relies on colour alone.
 export default function ShapeVisual({ visual }: Props) {
   const outline = SHAPES[visual.shape];
-  const fill = visual.open ? 'none' : colorHex(visual.color);
-  const stroke = visual.open ? colorHex(visual.color) : INK;
+  const fill = visual.open ? 'none' : shapeHex(visual.color);
+  const stroke = visual.open ? shapeHex(visual.color) : INK;
   // An open shape is an outline with a gap in it.
   const common = {
     fill,
@@ -31,7 +31,7 @@ export default function ShapeVisual({ visual }: Props) {
         {outline.type === 'flag' && (
           <>
             <line x1="26" y1="8" x2="26" y2="94" stroke={INK} strokeWidth="6" strokeLinecap="round" />
-            <polygon points="29,12 86,30 29,50" fill={colorHex(visual.color)} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+            <polygon points="29,12 86,30 29,50" fill={shapeHex(visual.color)} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
           </>
         )}
       </g>

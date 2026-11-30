@@ -24,7 +24,10 @@ import SproutSays from '../../components/SproutSays';
 import GardenStrip from '../../garden/GardenStrip';
 import { nextPart, partPath, planProgress } from '../../app/todaysPlan';
 import Notice from '../../components/Notice';
-import { CATALOGUE } from '../../content/catalogue';
+import type { Skill, Subject } from '../../content/catalogue';
+import { CATALOGUE, SUBJECT_NAMES } from '../../content/catalogue';
+import { subjectOffered } from '../../engine/grades';
+import type { Child } from '../../storage/schema';
 import { allGenerators } from '../../content/registry';
 import type { AwardDef } from '../../engine/awards';
 import type { Say } from '../../engine/types';
@@ -36,11 +39,18 @@ import DailyLimit from './DailyLimit';
 import styles from './Home.module.css';
 
 
-export const SUBJECTS: { id: 'math' | 'ela' | 'reasoning'; label: string; icon: IconName }[] = [
-  { id: 'math', label: 'Math', icon: 'math' },
-  { id: 'ela', label: 'Language Arts', icon: 'book' },
-  { id: 'reasoning', label: 'Reasoning', icon: 'shapes' },
+export const SUBJECTS: { id: Subject; label: string; icon: IconName }[] = [
+  { id: 'math', label: SUBJECT_NAMES.math, icon: 'math' },
+  { id: 'ela', label: SUBJECT_NAMES.ela, icon: 'book' },
+  { id: 'reasoning', label: SUBJECT_NAMES.reasoning, icon: 'shapes' },
+  { id: 'hindi', label: SUBJECT_NAMES.hindi, icon: 'chat' },
 ];
+
+// The subjects a child's home shows: those with a skill ready, and Hindi only while it is on for the child
+// (subjectOffered). Home, the garden's signpost and every other menu of subjects read this.
+export function subjectsFor(child: Pick<Child, 'grade' | 'settings'>, ready: readonly Pick<Skill, 'subject' | 'retired'>[]): typeof SUBJECTS {
+  return SUBJECTS.filter((subject) => subjectOffered(subject.id, child) && ready.some((skill) => skill.subject === subject.id && !skill.retired));
+}
 
 export const GRADE_NAME: Record<string, string> = { PK: 'Pre-K', K: 'Kindergarten', '1': 'Grade 1', '2': 'Grade 2', '3': 'Grade 3', all: 'All' };
 
@@ -105,7 +115,7 @@ export default function Home() {
   const goal = day ? planProgress(day.plan) : { done: 0, goal: 0 };
   // Today's story (game feel, phase 7): once the plan is done, at most one new story a day.
   const storyWaits = !!day && day.plan.length > 0 && nextPart(day.plan) === null && storyForToday(EPISODES, child.storiesRead, true, localDay()) !== null;
-  const subjects = SUBJECTS.filter((subject) => readySkills.some((skill) => skill.subject === subject.id && !skill.retired));
+  const subjects = subjectsFor(child, readySkills);
   const factsOpen = openSets(child.grade, child.settings.factSets).length > 0;
   const asGarden = child.settings.homeView !== 'list';
   // What Sprout says over the cards: the next part, or that the plan is done.
@@ -151,7 +161,7 @@ export default function Home() {
       {failed && <Notice role="alert">Your scores could not be read. Close the app and open it again.</Notice>}
       {day && asGarden && (
         <div className={styles.page} data-home-view="cards">
-          <GardenStrip grade={child.grade} day={day} skills={readySkills} onOpen={() => go('/garden')} />
+          <GardenStrip grade={child.grade} hindi={child.settings.hindi} day={day} skills={readySkills} onOpen={() => go('/garden')} />
           {sproutWords && (
             <SproutSays words={sproutWords} mood={next ? 'point' : 'cheer'} onHear={() => say(sproutSay)} />
           )}

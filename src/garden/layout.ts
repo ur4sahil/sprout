@@ -2,7 +2,7 @@ import type { PlanPart } from '../app/todaysPlan';
 import { nextPart, planProgress } from '../app/todaysPlan';
 import type { Skill } from '../content/catalogue';
 import type { Ladder } from '../content/ladders';
-import { offeredTo } from '../engine/grades';
+import { offeredToChild, subjectOffered } from '../engine/grades';
 import type { Grade, SkillState } from '../storage/schema';
 import type { GrowthStage } from '../worlds/types';
 import { growthStage } from '../worlds/types';
@@ -13,7 +13,8 @@ import { growthStage } from '../worlds/types';
 // tall and as wide as it needs to be, and the screen scales it to fit.
 
 export type Subject = Skill['subject'];
-export const SUBJECT_ORDER: readonly Subject[] = ['math', 'ela', 'reasoning'];
+// Hindi's area comes last, and is in the garden only for a child with Hindi on (plan section 22).
+export const SUBJECT_ORDER: readonly Subject[] = ['math', 'ela', 'reasoning', 'hindi'];
 
 export const SCENE_HEIGHT = 100;
 export const SLOT = 12; // the square of ground one plant owns, and the square a finger taps
@@ -99,6 +100,7 @@ export interface GardenLayout {
 
 export interface GardenInput {
   grade: Grade;
+  hindi?: boolean; // Hindi is on for the child. Left out: off, and the garden has no trace of Hindi
   states: readonly SkillState[];
   skills: readonly Skill[];
   ladders: readonly Ladder[];
@@ -127,14 +129,16 @@ function steady(text: string): number {
 
 // The skills that are plants in this child's garden: every skill of the child's grade (Reasoning has no grade,
 // so all of it), every skill already started whatever its grade, and any skill today's plan leads to.
-// A retired skill is never shown, nor one the child's grade is not offered (offeredTo: the word puzzles before grade 1).
-export function gardenSkills(input: Pick<GardenInput, 'grade' | 'states' | 'skills' | 'plan'>): Skill[] {
+// A retired skill is never shown, nor one the child is not offered (offeredToChild: the word puzzles before grade 1,
+// Hindi while it is off).
+export function gardenSkills(input: Pick<GardenInput, 'grade' | 'hindi' | 'states' | 'skills' | 'plan'>): Skill[] {
+  const learner = { grade: input.grade, hindi: input.hindi === true };
   const started = new Set(input.states.filter((state) => isStarted(state)).map((state) => state.skillId));
   const planned = new Set<string>();
   for (const part of input.plan) {
     if (part.kind === 'keepGoing' || part.kind === 'new') planned.add(part.skillId);
   }
-  return input.skills.filter((skill) => !skill.retired && offeredTo(skill, input.grade) && (skill.grade === input.grade || skill.grade === 'all' || started.has(skill.id) || planned.has(skill.id)));
+  return input.skills.filter((skill) => !skill.retired && offeredToChild(skill, learner) && (skill.grade === input.grade || skill.grade === 'all' || started.has(skill.id) || planned.has(skill.id)));
 }
 
 // How many rows deep a bed of n plants is: small beds stay shallow so they look like beds, not columns.
@@ -274,6 +278,7 @@ export function layoutGarden(input: GardenInput): GardenLayout {
   const areas: AreaPlace[] = [];
   let x = ENTRANCE;
   for (const subject of SUBJECT_ORDER) {
+    if (!subjectOffered(subject, { grade: input.grade, hindi: input.hindi === true })) continue;
     const mine = shown.filter((skill) => skill.subject === subject);
     // One bed for each topic, in the order the ladders are listed; a skill on no listed ladder gets a bed
     // named after the ladder its catalogue row gives, after the others.

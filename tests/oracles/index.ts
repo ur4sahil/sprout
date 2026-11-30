@@ -6,6 +6,7 @@ import { WAVE as H4 } from './waves/h4';
 import { WAVE as H5 } from './waves/h5';
 
 import { add } from './add';
+import { hindiWord } from './hindi';
 import { analogy } from './analogy';
 import { attribute } from './attribute';
 import { compare } from './compare';
@@ -57,6 +58,7 @@ import { wordSet } from './wordSet';
 // The oracles written so far. A content phase adds the ones it needs before its first generator.
 export const ORACLES: Partial<Record<OracleId, Oracle>> = {
   ...H1, ...H2, ...H3, ...H4, ...H5,
+  hindiWord,
   numberName,
   fractionValue,
   elapsed,

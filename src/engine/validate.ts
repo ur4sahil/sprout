@@ -3,6 +3,7 @@ import { canonicalJson, canonicalVisual, questionKey } from './canonical';
 import { sayText } from './describe';
 import { FIGURES } from './figures';
 import { givesAway } from './giveaway';
+import { hasDevanagari, isHindiText, sayLang } from './lang';
 import { isSoundKey } from './letterSounds';
 import type { OracleId, Question, Say, SkillGrade, Visual } from './types';
 import { ORACLE_FACTS } from './types';
@@ -17,6 +18,16 @@ export interface ValidateOptions {
 }
 
 const BANNED_IN_SPEECH = /[0-9+=□<>_]/;
+// Hindi speech (plan section 22) spells its numbers out too: no Devanagari digit inside a Hindi part.
+const HINDI_DIGIT = /[\u0966-\u096F]/;
+const LATIN = /[A-Za-z]/;
+
+// The words of a text, lower case. English words are runs of a to z and the apostrophe, as ever; a text with
+// Devanagari in it also keeps its Hindi words whole, so the rules below read a Hindi word as a word, not as nothing.
+function wordsOf(text: string): string[] {
+  const lower = text.toLowerCase().normalize('NFC');
+  return lower.split(hasDevanagari(lower) ? /[^a-z'\u0900-\u0963\u0966-\u097F]+/ : /[^a-z']+/).filter((word) => word.length > 0);
+}
 
 export function isSay(value: unknown): value is Say {
   return Array.isArray(value);
@@ -24,12 +35,20 @@ export function isSay(value: unknown): value is Say {
 
 function checkSay(say: Say, where: string, problems: string[]): void {
   if (say.length === 0) problems.push(`1: ${where} is empty`);
+  // Speech in a question is one language: all Hindi parts, or none. (The app joins the two only at run time, and
+  // then says each run with its own voice.)
+  if (sayLang(say) === 'mixed') problems.push(`1: ${where} mixes Hindi and English in one line`);
   for (const part of say) {
     if (typeof part === 'string') {
       if (part.trim().length === 0) problems.push(`1: ${where} has an empty string part`);
       if (BANNED_IN_SPEECH.test(part)) {
         problems.push(`1: ${where} has a digit or symbol in plain words: "${part}"`);
       }
+      // Plain words go to an English voice. Hindi must be a { lang: 'hi' } part, which never does.
+      if (hasDevanagari(part)) problems.push(`1: ${where} has Hindi in plain words, which an English voice would read: "${part}"`);
+    } else if ('lang' in part) {
+      if (part.lang !== 'hi' || typeof part.text !== 'string' || !isHindiText(part.text)) problems.push(`1: ${where} has a Hindi part that is not Devanagari words`);
+      else if (HINDI_DIGIT.test(part.text)) problems.push(`1: ${where} has a digit in Hindi words: "${part.text}"`);
     } else if ('letter' in part) {
       if (!/^[A-Za-z]$/.test(part.letter)) problems.push(`1: ${where} has a letter part that is not one letter`);
     } else if ('word' in part) {
@@ -125,8 +144,8 @@ function coversOnce(list: number[], size: number): boolean {
 function sayWords(say: Say): string[] {
   const words: string[] = [];
   for (const part of say) {
-    const text = typeof part === 'string' ? part : 'word' in part ? part.word : '';
-    words.push(...text.toLowerCase().split(/[^a-z']+/).filter((word) => word.length > 0));
+    const text = typeof part === 'string' ? part : 'word' in part ? part.word : 'lang' in part ? part.text : '';
+    words.push(...wordsOf(text));
   }
   return words;
 }
@@ -345,11 +364,15 @@ export function validateQuestion(question: Question, options: ValidateOptions = 
       const shown = q.prompt.text.toLowerCase();
       const word = String(target).toLowerCase();
       const pattern = new RegExp(`(^|[^a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`);
-      if (pattern.test(shown)) problems.push('14: the on-screen prompt of a listen question shows the target');
+      // A Hindi target is looked for as written, anywhere in the line and in one normal spelling: Hindi words take
+      // endings, so the target inside a longer word still shows it.
+      const hindiTarget = hasDevanagari(word) ? word.normalize('NFC') : null;
+      const shows = (text: string): boolean => (hindiTarget !== null ? text.normalize('NFC').includes(hindiTarget) : pattern.test(text));
+      if (shows(shown)) problems.push('14: the on-screen prompt of a listen question shows the target');
       // Words printed under a picture, or over a graph, are on screen too.
       for (const visual of seen) {
         const printed = visual.kind === 'text' ? undefined : printedWords(visual);
-        if (printed !== undefined && pattern.test(printed.toLowerCase())) problems.push(`14: a picture's printed words show the target of a listen question: "${printed}"`);
+        if (printed !== undefined && shows(printed.toLowerCase())) problems.push(`14: a picture's printed words show the target of a listen question: "${printed}"`);
       }
     }
     if (seen.some((visual) => visual.speak !== undefined)) problems.push('14: a listen question has a visual with a spoken label');
@@ -360,19 +383,19 @@ export function validateQuestion(question: Question, options: ValidateOptions = 
   if (q.mode === 'read') {
     const toRead = stringList(facts && typeof facts === 'object' ? facts.read : undefined).map((word) => word.toLowerCase());
     if (toRead.length === 0) problems.push('15: a read question needs facts.read');
-    const readWords = new Set(toRead.flatMap((text) => text.split(/[^a-z']+/).filter((word) => word.length > 0)));
+    const readWords = new Set(toRead.flatMap((text) => wordsOf(text)));
     for (const visual of seen) {
       // A text picture, or a picture with words printed under it, that speaks on tap.
       const printed = printedWords(visual);
       if (printed === undefined || visual.kind === 'graph' || visual.speak === undefined) continue;
       const shown = printed.toLowerCase();
-      if (toRead.includes(shown) || shown.split(/[^a-z']+/).some((word) => readWords.has(word))) {
+      if (toRead.includes(shown) || wordsOf(shown).some((word) => readWords.has(word))) {
         problems.push(`15: the words to read are spoken on tap: "${printed}"`);
       }
     }
     const spoken = sayWords(q.prompt.speak);
     for (const text of toRead) {
-      const words = text.split(/[^a-z']+/).filter((word) => word.length > 0);
+      const words = wordsOf(text);
       const whole = words.length > 0 && words.every((word) => spoken.includes(word));
       // One-word targets must not be spoken at all. A sentence must not be spoken in full.
       if (whole) problems.push(`15: the spoken prompt says the words to read: "${text}"`);
@@ -399,13 +422,17 @@ export function validateQuestion(question: Question, options: ValidateOptions = 
     });
   }
   steps.forEach((step, i) => {
-    if ((stepsSay?.[i] ?? null) === null && stepSay(step) === null) problems.push(`18: step ${i + 1} cannot be read aloud, so it needs explanation.stepsSay[${i}]: "${step}"`);
+    const own = stepsSay?.[i] ?? null;
+    if (own === null && stepSay(step) === null) problems.push(`18: step ${i + 1} cannot be read aloud, so it needs explanation.stepsSay[${i}]: "${step}"`);
+    // A step written in Hindi is said in Hindi, by its own entry: stepSay reads English only.
+    else if (hasDevanagari(step) && (own === null || sayLang(own) !== 'hi')) problems.push(`18: step ${i + 1} is written in Hindi, so explanation.stepsSay[${i}] must say it in Hindi: "${step}"`);
   });
   if (hint !== undefined) {
     if (typeof hint.text !== 'string' || hint.text.trim().length === 0) problems.push('18: explanation.hint.text is empty');
     else {
       if (hint.say !== undefined) checkSay(hint.say, 'explanation.hint.say', problems);
       else if (stepSay(hint.text) === null) problems.push(`18: the hint cannot be read aloud, so it needs hint.say: "${hint.text}"`);
+      if (hasDevanagari(hint.text) && (hint.say === undefined || sayLang(hint.say) !== 'hi')) problems.push(`18: the hint is written in Hindi, so hint.say must say it in Hindi: "${hint.text}"`);
       if (givesAway(q, hint.text, hint.say ? sayText(hint.say) : null)) problems.push(`18: the hint gives the answer away: "${hint.text}"`);
     }
   }
@@ -421,6 +448,19 @@ export function validateQuestion(question: Question, options: ValidateOptions = 
     if (!numbers.every((value) => Number.isInteger(value) && value >= 0 && value <= 1000)) problems.push('19: a pairs picture has a number that is not a whole number from 0 to 1,000');
     if (visual.pairs.some((pair, i) => pair.to === 'blank' && i !== visual.pairs.length - 1)) problems.push('19: a pairs picture has a blank before its last pair');
     if (visual.dots && numbers.some((value) => value > 10)) problems.push('19: a pairs picture has dots under a number bigger than 10');
+  }
+
+  // 20: a Hindi question (plan section 22). One whose prompt is said in Hindi shows a child no English letters: not
+  // in its prompt, its steps or its hint, and its speech is Hindi throughout. The one English line is
+  // explanation.english, which only a child in grade 1 or above may be shown. No other question may carry one.
+  const english = q.explanation?.english;
+  if (isSay(q.prompt?.speak) && sayLang(q.prompt.speak) === 'hi') {
+    const shown: [string, string][] = [['prompt.text', q.prompt.text], ...steps.map((step, i): [string, string] => [`explanation.steps[${i}]`, step]), ...(hint ? ([['explanation.hint.text', hint.text]] as [string, string][]) : [])];
+    for (const [where, text] of shown) if (typeof text === 'string' && LATIN.test(text)) problems.push(`20: a Hindi question shows English letters in ${where}: "${text}"`);
+    if (isSay(q.explanation?.speak) && sayLang(q.explanation.speak) !== 'hi') problems.push('20: a Hindi question explains itself in English: explanation.speak');
+    if (english !== undefined && (english.trim().length === 0 || hasDevanagari(english))) problems.push('20: explanation.english must be one line of English');
+  } else if (english !== undefined) {
+    problems.push('20: explanation.english is for Hindi questions only');
   }
 
   return problems;

@@ -202,7 +202,10 @@ export async function voiceAhead(options: { seeds?: number } = {}): Promise<Ahea
     };
 
     // The skills that are built and not retired: the ones home, the subject pages and the sticker book show.
-    const skills = awardSkills();
+    // Hindi is left out (plan section 22): this list is for the English Piper voices, and Hindi is said by its own
+    // voice machine, which is recorded apart. English said on a Hindi screen is Sprout's recording (recordedWho in
+    // src/audio/voice.ts), made the first time it is heard.
+    const skills = awardSkills().filter((skill) => skill.subject !== 'hindi');
     const skillById = new Map(skills.map((skill) => [skill.id, skill]));
     const subjects = unique(skills.map((skill) => skill.subject));
     const firstQuestion = (subject: (typeof subjects)[number]): Question => {

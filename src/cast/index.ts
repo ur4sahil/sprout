@@ -13,10 +13,10 @@ export { useLoudness } from './useLoudness';
 export { MOUTHS, WHO } from './types';
 export type { MouthShape, Who } from './types';
 
-const FRIENDS: Record<Skill['subject'], Who> = { math: 'pip', ela: 'olive', reasoning: 'finn' };
+const FRIENDS: Record<Skill['subject'], Who> = { math: 'pip', ela: 'olive', reasoning: 'finn', hindi: 'mithu' };
 
 // The friend who belongs to a subject: Pip the ladybug for Math, Olive the owl for Language Arts, Finn the frog
-// for Reasoning.
+// for Reasoning, Mithu the parrot for Hindi.
 export function castFor(subject: Skill['subject']): Who {
   return FRIENDS[subject];
 }
@@ -28,4 +28,4 @@ export function voiceFor(subject: Skill['subject']): Who {
 }
 
 // The name a child knows each friend by.
-export const CAST_NAMES: Record<Who, string> = { sprout: 'Sprout', pip: 'Pip', olive: 'Olive', finn: 'Finn' };
+export const CAST_NAMES: Record<Who, string> = { sprout: 'Sprout', pip: 'Pip', olive: 'Olive', finn: 'Finn', mithu: 'Mithu' };

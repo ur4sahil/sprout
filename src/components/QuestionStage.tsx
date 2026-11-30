@@ -3,6 +3,7 @@ import { TIMING } from '../app/timing';
 import { playSound } from '../audio/sounds';
 import type { Who } from '../cast';
 import type { Question, Response, Say } from '../engine/types';
+import type { Grade } from '../storage/schema';
 import QuestionView from '../items/QuestionView';
 import type { ParticleKind } from '../worlds';
 import BigButton from './BigButton';
@@ -28,6 +29,8 @@ interface Props {
   // The subject's friend, drawn beside the question line (plan section 20, phase 2), and the voice that speaks for
   // it here. Left out: no friend.
   friend?: { who: Who; voice: Who };
+  // The child's grade, for the explanation after a miss: a Hindi answer's English line shows only from grade 1.
+  grade?: Grade;
 }
 
 // A run's bigger moments (plan section 19, phase 2): 5 in a row throws stars, 10 throws confetti. Null: the
@@ -41,7 +44,7 @@ function runParticles(run: number): ParticleKind | undefined {
 // One question from asking to feedback. A right answer pops and glows, sparkles, and sends a star to the score.
 // A miss is never a loss: the child's answer wobbles in a soft amber for a moment, then the steps show.
 // Practice and review both use it.
-export default function QuestionStage({ question, phase, response, lastResponse, saveError, run = 0, onChange, onSubmit, onGotIt, onSpeak, friend }: Props) {
+export default function QuestionStage({ question, phase, response, lastResponse, saveError, run = 0, onChange, onSubmit, onGotIt, onSpeak, friend, grade }: Props) {
   // After a miss the answer stays up for a moment before the explanation takes its place.
   const [looked, setLooked] = useState(false);
   const missed = phase === 'wrong';
@@ -65,7 +68,7 @@ export default function QuestionStage({ question, phase, response, lastResponse,
   const card =
     missed && lastResponse && (looked || TIMING.missLookMs === 0) ? (
       <div className={styles.question} data-arrive="">
-        <ExplanationPanel question={question} response={lastResponse} onDone={onGotIt} onSpeak={onSpeak} />
+        <ExplanationPanel question={question} response={lastResponse} onDone={onGotIt} onSpeak={onSpeak} grade={grade} />
       </div>
     ) : (
       <div key={question.key} className={`${styles.question} ${phase === 'correct' ? styles.correct : ''} ${missed ? styles.missed : ''}`} data-phase={phase} data-run={run} data-arrive="">

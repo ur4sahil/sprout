@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { awardSkills } from '../../app/awardsRun';
+import { listSkills } from '../../app/awardsRun';
 import type { ScoreRow, ScoreSort } from '../../app/parentData';
 import { categoryComplete, GRADE_NAME, STAGE_NAME, scoreRows, sortRows } from '../../app/parentData';
 import LinkButton from '../../components/LinkButton';
 import Notice from '../../components/Notice';
 import Tabs from '../../components/Tabs';
 import { videoFor, VIDEOS_ENABLED } from '../../content/videos';
-import { offeredTo } from '../../engine/grades';
+import { offeredToChild } from '../../engine/grades';
 import { localDayOf, now } from '../../lib/clock';
 import { logError } from '../../lib/errorLog';
 import { openRepo } from '../../storage/index';
@@ -60,7 +60,7 @@ export default function Scores() {
     void (async () => {
       const { repo } = await openRepo();
       const [states, attempts] = await Promise.all([repo.getSkillStates(child.id), repo.listAttempts(child.id, {})]);
-      if (alive) setRows(scoreRows(awardSkills(), states, attempts));
+      if (alive) setRows(scoreRows(listSkills(child), states, attempts));
     })().catch(logError);
     return () => {
       alive = false;
@@ -69,8 +69,9 @@ export default function Scores() {
 
   const shown = rows ? sortRows(rows, sort) : [];
   // Every skill is listed, but a group is finished, for its certificate, when the skills this child is offered are
-  // mastered (offeredTo: a pre-K or kindergarten child is never offered the word puzzles).
-  const offered = rows && child ? rows.filter((row) => offeredTo(row.skill, child.grade)) : null;
+  // mastered (offeredToChild: a pre-K or kindergarten child is never offered the word puzzles). Hindi's skills are
+  // listed only for a child with Hindi on (listSkills).
+  const offered = rows && child ? rows.filter((row) => offeredToChild(row.skill, child)) : null;
   const groupOf = (row: ScoreRow): string => `${SUBJECTS.find((subject) => subject.id === row.skill.subject)?.label ?? ''}, ${GRADE_NAME[row.skill.grade] ?? row.skill.grade}, ${row.skill.category}`;
   return (
     <ParentArea page="scores" title="Scores">

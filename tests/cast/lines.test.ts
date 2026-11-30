@@ -65,9 +65,10 @@ describe('who goes with which subject', () => {
     expect(castFor('math')).toBe('pip');
     expect(castFor('ela')).toBe('olive');
     expect(castFor('reasoning')).toBe('finn');
+    expect(castFor('hindi')).toBe('mithu');
   });
 
   it('every friend has a name', () => {
-    expect(WHO.map((who) => CAST_NAMES[who])).toEqual(['Sprout', 'Pip', 'Olive', 'Finn']);
+    expect(WHO.map((who) => CAST_NAMES[who])).toEqual(['Sprout', 'Pip', 'Olive', 'Finn', 'Mithu']);
   });
 });

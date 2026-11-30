@@ -123,6 +123,7 @@ export default function ReviewSession({ child, skills, doneLabel, onDone, onLeav
           onGotIt={review.gotIt}
           onSpeak={say}
           friend={review.skill ? { who: castFor(review.skill.subject), voice } : undefined}
+          grade={child.grade}
         />
       )}
       {hinting && question && <HintPanel question={question} who={voice} onClose={closeHint} onSpeak={say} />}

@@ -8,12 +8,13 @@ describe('ladders', () => {
   const all = LADDERS.flatMap((ladder) => ladder.skillIds);
 
   it('hold every skill built so far, each on exactly one ladder', () => {
-    expect(all).toHaveLength(362);
-    expect(new Set(all).size).toBe(362);
+    expect(all).toHaveLength(365);
+    expect(new Set(all).size).toBe(365);
     const count = (prefix: string): number => all.filter((id) => id.startsWith(prefix)).length;
     expect([count('M-PK-'), count('M-K-'), count('M-1-'), count('M-2-'), count('M-3-')]).toEqual([32, 51, 47, 46, 47]);
     expect([count('E-PK-'), count('E-K-'), count('E-1-'), count('E-2-')]).toEqual([22, 36, 31, 33]);
     expect(count('R-')).toBe(17);
+    expect(count('H-')).toBe(3);
   });
 
   it('are the ladders in the plan, in its order', () => {
@@ -21,15 +22,16 @@ describe('ladders', () => {
       'counting', 'comparing', 'add-subtract', 'place-value', 'shapes', 'length', 'patterns', 'data', 'time', 'money', 'fractions', 'multiply-divide', 'measures',
       'letters', 'sounds', 'phonics', 'sight-words', 'grammar', 'vocabulary', 'reading',
       'figures', 'words-numbers',
+      'hindi-ear', 'hindi-letters',
     ]);
-    expect(LADDERS.map((ladder) => ladder.skillIds.length)).toEqual([33, 15, 57, 14, 20, 18, 13, 10, 9, 5, 11, 17, 1, 12, 15, 18, 6, 23, 23, 25, 9, 8]);
+    expect(LADDERS.map((ladder) => ladder.skillIds.length)).toEqual([33, 15, 57, 14, 20, 18, 13, 10, 9, 5, 11, 17, 1, 12, 15, 18, 6, 23, 23, 25, 9, 8, 3, 0]);
   });
 
   it('never go down a grade', () => {
     for (const ladder of LADDERS) {
       const ranks = ladder.skillIds.map((id) => gradeRank(gradeOfSkillId(id)));
       expect(ranks, ladder.id).toEqual(ranks.slice().sort((a, b) => a - b));
-      expect(ladder.skillIds.every((id) => id.startsWith(ladder.subject === 'math' ? 'M-' : ladder.subject === 'ela' ? 'E-' : 'R-'))).toBe(true);
+      expect(ladder.skillIds.every((id) => id.startsWith(ladder.subject === 'math' ? 'M-' : ladder.subject === 'ela' ? 'E-' : ladder.subject === 'hindi' ? 'H-' : 'R-'))).toBe(true);
     }
   });
 
@@ -59,7 +61,7 @@ describe('ladders', () => {
   });
 
   it('read the grade from a skill id', () => {
-    expect(['M-PK-A1', 'E-K-B2', 'M-1-C3', 'M-2-D4', 'R-A9'].map(gradeOfSkillId)).toEqual(['PK', 'K', '1', '2', 'all']);
+    expect(['M-PK-A1', 'E-K-B2', 'M-1-C3', 'M-2-D4', 'R-A9', 'H-1E2', 'H-7L12'].map(gradeOfSkillId)).toEqual(['PK', 'K', '1', '2', 'all', 'all', 'all']);
     expect(() => gradeOfSkillId('M-X-A1')).toThrow();
   });
 

@@ -1,4 +1,6 @@
 import type { SkillGrade } from '../engine/types';
+import type { Subject } from './catalogue';
+import { HINDI_LADDERS } from './hindiLevels';
 import { LADDER_STEPS as H1_STEPS } from './waves/h1/ladders';
 import { LADDER_STEPS as H2_STEPS } from './waves/h2/ladders';
 import { LADDER_STEPS as H3_STEPS } from './waves/h3/ladders';
@@ -18,7 +20,7 @@ export interface LadderStep {
 
 export interface Ladder {
   id: string;
-  subject: 'math' | 'ela' | 'reasoning';
+  subject: Subject;
   skillIds: string[];
 }
 
@@ -52,6 +54,10 @@ const BASE_LADDERS: Ladder[] = [
   { id: 'reading', subject: 'ela', skillIds: [...run(E.K, 'E', 1, 3), ...run(E.G1, 'D', 1, 5), ...run(E.G2, 'D', 1, 6)] },
   { id: 'figures', subject: 'reasoning', skillIds: [...run('R', 'A', 1, 7), 'R-A12', 'R-A13'] },
   { id: 'words-numbers', subject: 'reasoning', skillIds: ['R-A9', 'R-A14', 'R-A15', 'R-A16', 'R-A8', 'R-A10', 'R-A11', 'R-A17'] },
+  // Hindi (plan section 22): one ladder for each track, in level order. A track with nothing built yet is an empty
+  // ladder: every reader of LADDERS copes with one, and the check-in leaves it out (diagnosticLadders).
+  { id: HINDI_LADDERS.ear, subject: 'hindi', skillIds: ['H-1E1', 'H-1E2', 'H-1E3'] },
+  { id: HINDI_LADDERS.letters, subject: 'hindi', skillIds: [] },
 ];
 
 // Each wave's steps, in wave order. A step whose ladder or anchor is missing stops the app at once in tests.
@@ -68,10 +74,12 @@ function withSteps(ladders: Ladder[], steps: readonly LadderStep[]): Ladder[] {
 
 export const LADDERS: readonly Ladder[] = withSteps(BASE_LADDERS, [...H1_STEPS, ...H2_STEPS, ...H3_STEPS, ...H4_STEPS, ...H5_STEPS]);
 
-// The grade written into a skill id: 'M-K-C4' is K, 'R-A4' is all.
+// The grade written into a skill id: 'M-K-C4' is K, 'R-A4' and 'H-1E2' are all.
 export function gradeOfSkillId(skillId: string): SkillGrade {
   const parts = skillId.split('-');
   if (parts[0] === 'R') return 'all';
+  // Hindi has its own levels, the same for every grade: 'H-1E2' is all.
+  if (parts[0] === 'H' && /^[1-7][EL][1-9][0-9]*$/.test(parts[1] ?? '') && parts.length === 2) return 'all';
   const grade = parts[1];
   if (grade === 'PK' || grade === 'K' || grade === '1' || grade === '2' || grade === '3') return grade;
   throw new Error(`Skill id ${skillId} has no grade part`);

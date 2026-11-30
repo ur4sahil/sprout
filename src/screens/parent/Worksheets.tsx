@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { awardSkills } from '../../app/awardsRun';
+import { listSkills } from '../../app/awardsRun';
+import { SUBJECT_NAMES } from '../../content/catalogue';
 import { loadChildDay } from '../../app/childDay';
 import { GRADE_NAME, troubleSpots } from '../../app/parentData';
 import { PLAN_SHEET_TITLE, newSheetSeed, planSheetRequest, printedSheetFor } from '../../app/planSheet';
@@ -26,7 +27,7 @@ const SOURCES: { value: Source; label: string }[] = [
   { value: 'trouble', label: 'Trouble spots' },
   { value: 'choose', label: 'Choose skills' },
 ];
-const SUBJECT_WORD: Record<string, string> = { math: 'Math', ela: 'Language Arts', reasoning: 'Reasoning' };
+const SUBJECT_WORD: Record<string, string> = SUBJECT_NAMES;
 
 // /parent/worksheets/:childId: one child's worksheets (plan section 21, W2), opened from the Worksheets item in that
 // child's own home menu, behind the PIN. Print today's plan, make a sheet from chosen skills, and the child's printed
@@ -46,7 +47,7 @@ export default function Worksheets() {
   const [group, setGroup] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ alert: boolean; text: string } | null>(null);
-  const skills = awardSkills();
+  const skills = listSkills(loaded === 'missing' ? null : loaded);
   const groups = [...new Set(skills.map((skill) => `${skill.subject}|${skill.grade}`))];
 
   useEffect(() => {
@@ -60,10 +61,11 @@ export default function Worksheets() {
         return;
       }
       setLoaded(mine);
-      setGroup(skills.some((skill) => skill.subject === 'math' && skill.grade === mine.grade) ? `math|${mine.grade}` : (groups[0] ?? ''));
+      const own = listSkills(mine);
+      setGroup(own.some((skill) => skill.subject === 'math' && skill.grade === mine.grade) ? `math|${mine.grade}` : (own[0] ? `${own[0].subject}|${own[0].grade}` : ''));
       const [day, states, recent, sheets] = await Promise.all([loadChildDay(mine), repo.getSkillStates(mine.id), repo.listAttempts(mine.id, { since: addDays(now().toISOString(), -14) }), repo.listPrintedSheets(mine.id)]);
       if (!alive) return;
-      setFound({ picks: day.picks.map((each) => each.skillId), trouble: troubleSpots(skills, states, recent).map((spot) => spot.skill.id) });
+      setFound({ picks: day.picks.map((each) => each.skillId), trouble: troubleSpots(own, states, recent).map((spot) => spot.skill.id) });
       setPrinted(sheets);
     })().catch((error: unknown) => {
       logError(error);
@@ -72,7 +74,7 @@ export default function Worksheets() {
     return () => {
       alive = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each child, and again when records arrive
+    // Once for each child, and again when records arrive.
   }, [childId, dataVersion]);
 
   const child = loaded && loaded !== 'missing' ? loaded : null;

@@ -3,6 +3,7 @@ import type { CSSProperties, FunctionComponent } from 'react';
 import { PALETTE } from '../visuals/palette';
 import styles from './Character.module.css';
 import FinnArt from './FinnArt';
+import MithuArt from './MithuArt';
 import { MOOD_POSES, armAngles, mouthFor } from './moods';
 import type { Mood } from './moods';
 import OliveArt from './OliveArt';
@@ -12,7 +13,7 @@ import { SHEET_H, SHEET_W } from './types';
 import type { ArtProps, Look, MouthShape, Who } from './types';
 import { useStill } from './useStill';
 
-// One of the four friends (plan section 19, phase 3), drawn as separate parts that the styles move: it breathes,
+// One of the friends (plan section 19, phase 3; Mithu the parrot joined with Hindi, plan section 22), drawn as separate parts that the styles move: it breathes,
 // blinks, sways its signature part, and takes the pose of its mood. In Calm mode, or with the device's Reduce
 // Motion on, every mood is a still pose and nothing loops.
 export interface CharacterProps {
@@ -32,7 +33,7 @@ export interface CharacterProps {
   className?: string;
 }
 
-const ART: Record<Who, FunctionComponent<ArtProps>> = { sprout: SproutArt, pip: PipArt, olive: OliveArt, finn: FinnArt };
+const ART: Record<Who, FunctionComponent<ArtProps>> = { sprout: SproutArt, pip: PipArt, olive: OliveArt, finn: FinnArt, mithu: MithuArt };
 const AHEAD: Look = { x: 0, y: 0 };
 
 export default function Character({ who, mood = 'idle', lookAt = null, talking, size, flip = false, label, className }: CharacterProps) {

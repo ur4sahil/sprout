@@ -114,7 +114,7 @@ export function useMixedBag(child: Child): MixedBag {
       try {
         const { repo } = await openRepo();
         const states = await repo.getSkillStates(child.id);
-        const order = mixedBagOrder(states, LADDERS, child.grade);
+        const order = mixedBagOrder(states, LADDERS, child);
         if (!self.alive) return;
         if (order.length === 0) {
           setPhase('none');

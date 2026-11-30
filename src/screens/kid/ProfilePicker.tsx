@@ -12,6 +12,7 @@ import Notice from '../../components/Notice';
 import ProfileCard from '../../components/ProfileCard';
 import { loadChildDay } from '../../app/childDay';
 import type { ProfilePlant } from '../../app/profileGarden';
+import { awardSkills } from '../../app/awardsRun';
 import { profilePlants } from '../../app/profileGarden';
 import type { SunnyDays } from '../../app/sunnyDays';
 import { answersByDay, sunnyDays } from '../../app/sunnyDays';
@@ -58,7 +59,7 @@ export default function ProfilePicker() {
         const counts: Record<string, { done: number; goal: number; plants: ProfilePlant[] }> = {};
         for (const child of list) {
           const day = await loadChildDay(child);
-          counts[child.id] = { ...planProgress(day.plan), plants: profilePlants(day.states, day.plan) };
+          counts[child.id] = { ...planProgress(day.plan), plants: profilePlants(day.states, day.plan, awardSkills(child)) };
         }
         if (!alive) return;
         setChildren(list);

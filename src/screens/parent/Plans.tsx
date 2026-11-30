@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { awardSkills } from '../../app/awardsRun';
+import { listSkills } from '../../app/awardsRun';
 import { GRADE_NAME } from '../../app/parentData';
 import { moveSkill, newPlan, reasoningTemplate } from '../../app/plans';
 import BigButton from '../../components/BigButton';
@@ -28,7 +28,8 @@ export default function Plans() {
   const [draft, setDraft] = useState<Plan | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [round, setRound] = useState(0);
-  const skills = awardSkills();
+  // Hindi's skills can go in a plan once Hindi is on for one of the children.
+  const skills = listSkills(children);
   const byId = new Map(skills.map((skill) => [skill.id, skill]));
 
   useEffect(() => {

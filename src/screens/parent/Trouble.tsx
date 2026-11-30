@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { awardSkills } from '../../app/awardsRun';
+import { listSkills } from '../../app/awardsRun';
 import type { TroubleSpot } from '../../app/parentData';
 import { redraw, troubleSpots } from '../../app/parentData';
 import { addToExtraPractice, EXTRA_PRACTICE } from '../../app/plans';
@@ -27,7 +27,7 @@ export default function Trouble() {
     void (async () => {
       const { repo } = await openRepo();
       const [states, recent] = await Promise.all([repo.getSkillStates(child.id), repo.listAttempts(child.id, { since: addDays(now().toISOString(), -14) })]);
-      if (alive) setSpots(troubleSpots(awardSkills(), states, recent));
+      if (alive) setSpots(troubleSpots(listSkills(child), states, recent));
     })().catch(logError);
     return () => {
       alive = false;

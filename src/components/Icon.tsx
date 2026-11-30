@@ -110,6 +110,13 @@ const DRAWINGS = {
   plus: <path d="M12 5v14M5 12h14" />,
   bolt: <path d="M13 2L4 14h7l-1 8 9-12h-7z" />,
   minus: <path d="M5 12h14" />,
+  // A speech bubble: Hindi, the subject a child listens to and talks in.
+  chat: (
+    <>
+      <path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />
+      <path d="M8 11h.01M12 11h.01M16 11h.01" />
+    </>
+  ),
   flag: <path d="M5 21V4M5 4h11l-2 4 2 4H5" />,
   // A bag with a handle, for the Mixed bag.
   bag: <path d="M5 8h14l-1.2 12H6.2zM9 8V6.5a3 3 0 0 1 6 0V8" />,

@@ -1,7 +1,7 @@
 import type { PlanPart } from '../app/todaysPlan';
 import { KEEP_GOING_QUESTIONS, NEW_QUESTIONS, nextPart, partSize } from '../app/todaysPlan';
 import { CAST_NAMES, Character, castFor } from '../cast';
-import { skillById } from '../content/catalogue';
+import { SUBJECT_NAMES, skillById } from '../content/catalogue';
 import type { Say } from '../engine/types';
 import type { IconName } from './Icon';
 import Icon from './Icon';
@@ -16,7 +16,7 @@ interface Props {
 }
 
 // Today's plan (plan section 18): one row for each part, in order, ticked when done. Each row opens its part.
-const SUBJECT_WORD = { math: 'Math', ela: 'Language Arts', reasoning: 'Reasoning' } as const;
+const SUBJECT_WORD = SUBJECT_NAMES;
 
 function words(part: PlanPart): { icon: IconName; title: string; detail: string; say: Say } {
   const name = (skillId: string): string => skillById(skillId)?.name ?? '';

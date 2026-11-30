@@ -302,7 +302,8 @@ describe('the grown-up pages', () => {
       if (!found) throw new Error('no rows yet');
       return found;
     });
-    expect(document.querySelectorAll('[data-skill-row]')).toHaveLength(CATALOGUE.length);
+    // Every skill but Hindi's, which are listed only for a child with Hindi on (tests/app/hindi.test.tsx).
+    expect(document.querySelectorAll('[data-skill-row]')).toHaveLength(CATALOGUE.filter((skill) => skill.subject !== 'hindi').length);
     expect([...row.querySelectorAll('td')].map((cell) => cell.textContent)).toEqual(['C.4 Add to 10', '100', '5', '100%', '3', localDay(NOW), 'Mastered', 'Remove']);
     expect(document.querySelector('[data-group]')?.textContent).toBe('Math, Pre-K, A. Counting');
     await user.click(screen.getByRole('button', { name: 'Score' }));

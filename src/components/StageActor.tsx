@@ -22,6 +22,7 @@ const ARM: Record<Who, { arm: string; hand: string }> = {
   pip: { arm: PALETTE.pipDark, hand: PALETTE.pipShell },
   olive: { arm: PALETTE.oliveDark, hand: PALETTE.oliveBody },
   finn: { arm: PALETTE.finnShade, hand: PALETTE.finnBody },
+  mithu: { arm: PALETTE.mithuDark, hand: PALETTE.mithuBody },
 };
 
 interface BodyProps {

@@ -1,4 +1,4 @@
-import { skillById } from '../content/catalogue';
+import { SUBJECT_NAMES, skillById } from '../content/catalogue';
 import type { Skill } from '../content/catalogue';
 import { LADDERS } from '../content/ladders';
 import { REVIEW_QUESTIONS } from '../engine/review';
@@ -16,7 +16,7 @@ import { sheetLevels } from './worksheet';
 // (10 and 5 when nothing is done yet). The Mixed bag: what is left of its size, dealt over its topics as the app's bag
 // is. Parts already done, and a locked bag, are left off.
 
-const SUBJECT_WORD = { math: 'Math', ela: 'Language Arts', reasoning: 'Reasoning' } as const;
+const SUBJECT_WORD = SUBJECT_NAMES;
 export const PLAN_SHEET_TITLE = "Today's plan";
 
 type Entry = NonNullable<SheetRequest['sections']>[number];
@@ -38,7 +38,7 @@ export function planSheetSections(child: Child, plan: readonly PlanPart[], state
       case 'mixed': {
         if (part.locked) break;
         // The bag's own order, as the app deals it, cut to what is left of its size; one section a skill.
-        const order = mixedBagOrder(states, LADDERS, child.grade).slice(0, Math.max(part.size - part.answered, 0));
+        const order = mixedBagOrder(states, LADDERS, child).slice(0, Math.max(part.size - part.answered, 0));
         const counts = new Map<string, number>();
         for (const skillId of order) counts.set(skillId, (counts.get(skillId) ?? 0) + 1);
         for (const [skillId, count] of counts) entries.push({ skillId, count, kind: 'mixed', part: 'Mixed bag' });

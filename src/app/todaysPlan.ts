@@ -3,18 +3,19 @@ import { LADDERS } from '../content/ladders';
 import type { Skill } from '../content/catalogue';
 import type { TodayPick } from '../engine/recommend';
 import type { Attempt, Child, Session, SkillState } from '../storage/schema';
-import { offeredTo } from '../engine/grades';
+import { offeredToChild, subjectOffered } from '../engine/grades';
 import { REVIEW_QUESTIONS } from '../engine/review';
 import { inProgress, mixedBagOrder } from './mixedBag';
 
 // Today's plan (plan section 18): one list in order, each part ticked off when done.
 // 1. Review the mastered skills that are due. 2. Practice: one skill in each subject the grown-up picked (Math,
-// Language Arts, Reasoning; the owner's choice, Nov 18, 2026). 3. A new skill. 4. The Mixed bag, open whenever there
+// Language Arts, Reasoning; the owner's choice, Nov 18, 2026; and Hindi for a child with Hindi on, plan section 22). 3. A new skill. 4. The Mixed bag, open whenever there
 // are two topics to mix (mixedBag.ts).
 // Each part has a fixed size; a grown-up sets the parts for each child. The home screen's goal is the plan's
 // questions added up (the owner's choice, Nov 18, 2026), so there is one goal for the day, not two.
 
-const SUBJECTS: readonly Skill['subject'][] = ['math', 'ela', 'reasoning'];
+// Hindi's part comes after the others, and only for a child with Hindi on (its skills are not offered otherwise).
+const SUBJECTS: readonly Skill['subject'][] = ['math', 'ela', 'reasoning', 'hindi'];
 
 export const KEEP_GOING_QUESTIONS = 10; // answers today on a Practice skill to tick it off
 export const NEW_QUESTIONS = 5; // answers today on the new skill to tick it off
@@ -44,7 +45,7 @@ export function todaysPlan(input: {
   const masteredToday = (skillId: string): boolean => (stateOf(skillId)?.masteredAt ?? '').length > 0 && todays.some((attempt) => attempt.skillId === skillId);
   const usable = (skillId: string): boolean => {
     const skill = skillById(skillId);
-    return !!skill && !skill.retired && offeredTo(skill, child.grade);
+    return !!skill && !skill.retired && offeredToChild(skill, child);
   };
   const parts: PlanPart[] = [];
 
@@ -64,7 +65,7 @@ export function todaysPlan(input: {
   // in progress, then Sprout's next pick. Today's new skill is never also a Practice skill.
   const chosen = new Set<string>();
   for (const subject of SUBJECTS) {
-    if (!settings.planPractice.includes(subject)) continue;
+    if (!settings.planPractice.includes(subject) || !subjectOffered(subject, child)) continue;
     const mine = (skillId: string): boolean => skillById(skillId)?.subject === subject && skillId !== fresh && !chosen.has(skillId) && usable(skillId);
     const today = states
       .filter((state) => mine(state.skillId) && practisedToday(state.skillId) > 0 && (inProgress(state) || masteredToday(state.skillId)))
@@ -92,7 +93,7 @@ export function todaysPlan(input: {
     const answered = todays.filter((attempt) => mixedSessions.has(attempt.sessionId)).length;
     // Its size is the bag's own length (10, 15 or 20 for 2, 3 or 4 topics), so the card counts what the bag asks.
     // A bag that shrank during the day (its skills mastered) still counts what was answered in it.
-    const bag = Math.min(mixedBagOrder(states, LADDERS, child.grade).length, MIXED_QUESTIONS);
+    const bag = Math.min(mixedBagOrder(states, LADDERS, child).length, MIXED_QUESTIONS);
     const size = Math.max(bag, Math.min(answered, MIXED_QUESTIONS));
     const locked = size === 0;
     parts.push({ kind: 'mixed', answered, size, done: !locked && answered >= size, locked });

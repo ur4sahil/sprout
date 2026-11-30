@@ -85,6 +85,8 @@ function segmentOf(part: SayPart, alone: boolean): Segment {
   if ('number' in part) return { kind: 'clip', key: `number:${part.number}`, fallback: numberWords(part.number) };
   if ('time' in part) return { kind: 'voice', text: timeWords(part.time.hour, part.time.minute) };
   if ('sound' in part) return { kind: 'clip', key: soundClipKey(part.sound, alone), fallback: sayWords(soundFallback(part.sound)) };
+  // Hindi words, as written. speech.ts never hands them to an English voice (it speaks a Say one language at a time).
+  if ('lang' in part) return { kind: 'voice', text: part.text };
   return { kind: 'voice', text: centsWords(part.cents) };
 }
 

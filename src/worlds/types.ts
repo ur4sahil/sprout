@@ -62,17 +62,17 @@ export interface FlowerKind {
   centre: string;
 }
 
-// One of the three areas of the home scene, one for each subject.
+// One of the areas of the home scene, one for each subject. Hindi's is in the garden only while Hindi is on for the child.
 export interface HomeArea {
   name: string; // "Number Meadow"
   say: Say;
-  landmark: 'hay' | 'log' | 'pond'; // the one big thing that tells the area apart without reading
+  landmark: 'hay' | 'log' | 'pond' | 'perch'; // the one big thing that tells the area apart without reading
   kinds: readonly [FlowerKind, FlowerKind, FlowerKind, FlowerKind]; // so the beds of an area do not all look the same
 }
 
 export interface HomeScene {
   title: string; // what a screen reader calls the scene
-  areas: Readonly<Record<'math' | 'ela' | 'reasoning', HomeArea>>;
+  areas: Readonly<Record<'math' | 'ela' | 'reasoning' | 'hindi', HomeArea>>;
   // A skill's stage on its card, and the same words to say aloud.
   stages: readonly [string, string, string, string, string];
   stageSay: readonly [Say, Say, Say, Say, Say];
@@ -84,7 +84,7 @@ export interface HomeScene {
   stones: { review: string; practice: string; fresh: string; mixed: string; locked: string; done: string };
   sun: string; // "Today's sun"
   card: { practice: string; lesson: string; close: string; hear: string };
-  signpost: { open: string; close: string; math: string; ela: string; reasoning: string; stickers: string; facts: string; switch: string };
+  signpost: { open: string; close: string; math: string; ela: string; reasoning: string; hindi: string; stickers: string; facts: string; switch: string };
 }
 
 // A skill's stage from its score: not started, 1 to 24, 25 to 74, 75 to 99, mastered.

@@ -16,6 +16,7 @@ import styles from './GardenStrip.module.css';
 
 interface Props {
   grade: Grade;
+  hindi?: boolean; // Hindi is on for the child. Left out: off
   day: Pick<ChildDay, 'states' | 'plan' | 'reviewsDue'>;
   skills: readonly Skill[];
   ladders?: readonly Ladder[];
@@ -38,8 +39,8 @@ export function stripPlants(plants: readonly PlantPlace[], most: number = STRIP_
 
 // Home's strip of the garden (the owner's choice A, Nov 18, 2026): a band of sky and grass with the child's
 // plants in it and today's sun. One tap opens the whole garden.
-export default function GardenStrip({ grade, day, skills, ladders = LADDERS, onOpen }: Props) {
-  const layout = useMemo(() => layoutGarden({ grade, states: day.states, skills, ladders, plan: day.plan, reviewsDue: day.reviewsDue }), [grade, day.states, day.plan, day.reviewsDue, skills, ladders]);
+export default function GardenStrip({ grade, hindi = false, day, skills, ladders = LADDERS, onOpen }: Props) {
+  const layout = useMemo(() => layoutGarden({ grade, hindi, states: day.states, skills, ladders, plan: day.plan, reviewsDue: day.reviewsDue }), [grade, hindi, day.states, day.plan, day.reviewsDue, skills, ladders]);
   const plants = stripPlants(layout.beds.flatMap((bed) => bed.plants));
   const home: HomeScene = currentWorld().home ?? (GARDEN.home as HomeScene);
   const colours = PALETTE.garden;

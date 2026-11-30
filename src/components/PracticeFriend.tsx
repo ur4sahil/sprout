@@ -10,7 +10,7 @@ import styles from './PracticeFriend.module.css';
 // talking friends). It sits beside the question line on every device, smaller on a phone, and is plainly the one
 // talking: its mouth follows the voice, it points and looks at the question's picture while it reads, and at the
 // answers while it waits, with a small habit now and then (a glance, a little bounce, a tilt of the head). A right
-// answer gets its own big cheer (Pip flies a loop, Olive flaps her wings, Finn jumps, with sparkles), a miss a kind
+// answer gets its own big cheer (Pip flies a loop, Olive and Mithu flap their wings, Finn jumps, with sparkles), a miss a kind
 // nod. A tap on it says the question again. It never looks let down. In Calm mode and with Reduce Motion it holds
 // still poses and only its mouth moves; a slow device gets the light version (no loop, flap, jump or sparkles).
 
@@ -42,7 +42,7 @@ export function friendStep(before: FriendTrack, questionKey: string | null, phas
 
 // Each friend's own cheer for a right answer, as in the approved demo; and the kind nod after a miss.
 export type FriendReaction = 'loop' | 'flap' | 'jump' | 'nod';
-export const CHEERS: Record<Who, FriendReaction> = { pip: 'loop', olive: 'flap', finn: 'jump', sprout: 'jump' };
+export const CHEERS: Record<Who, FriendReaction> = { pip: 'loop', olive: 'flap', finn: 'jump', sprout: 'jump', mithu: 'flap' };
 
 export function reactionFor(who: Who, phase: string): FriendReaction | null {
   if (phase === 'correct') return CHEERS[who];

@@ -26,7 +26,8 @@ describe('the garden layout: which skills are plants', () => {
     const layout = layoutGarden(input());
     const shown = plants(layout).map((plant) => plant.skillId);
     // R-A15 and R-A16 are words only, so they start at grade 1 (the owner's choice, Nov 22, 2026).
-    const expected = CATALOGUE.filter((skill) => !skill.retired && (skill.grade === 'K' || skill.grade === 'all') && !['R-A15', 'R-A16'].includes(skill.id)).map((skill) => skill.id);
+    // Hindi's skills have no grade either, but they are plants only for a child with Hindi on (tests/app/hindi.test.tsx).
+    const expected = CATALOGUE.filter((skill) => !skill.retired && skill.subject !== 'hindi' && (skill.grade === 'K' || skill.grade === 'all') && !['R-A15', 'R-A16'].includes(skill.id)).map((skill) => skill.id);
     expect([...shown].sort()).toEqual([...expected].sort());
     expect(shown).not.toContain('R-A15');
     expect(plants(layoutGarden(input({ grade: '1' }))).map((plant) => plant.skillId)).toEqual(expect.arrayContaining(['R-A15', 'R-A16']));
@@ -381,7 +382,7 @@ describe('the garden world pack', () => {
   const home = GARDEN.home;
   it('names three areas, four flower kinds in each, and a word for every stage', () => {
     expect(home).toBeDefined();
-    expect(Object.keys(home?.areas ?? {}).sort()).toEqual(['ela', 'math', 'reasoning']);
+    expect(Object.keys(home?.areas ?? {}).sort()).toEqual(['ela', 'hindi', 'math', 'reasoning']);
     for (const area of Object.values(home?.areas ?? {})) {
       expect(area.kinds).toHaveLength(KINDS_PER_AREA);
       expect(new Set(area.kinds.map((kind) => kind.id)).size).toBe(KINDS_PER_AREA);

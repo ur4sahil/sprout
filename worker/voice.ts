@@ -47,8 +47,10 @@ export const VOICE_ID = PACES.normal.id;
 // Each character of the cast has a voice of its own (the owner's choice, Nov 18, 2026: two girls and two boys).
 // Sprout is Bella, the teaching voice; a line with no speaker named is Sprout's. A different voice is a different
 // set of saved files, as a different speed is.
-export type Who = 'sprout' | 'pip' | 'olive' | 'finn';
-export const WHO_VOICE: Record<Who, string> = { sprout: VOICE_NAME, olive: 'af_sarah', pip: 'am_puck', finn: 'am_michael' };
+// Mithu the parrot is Hindi's friend (plan section 22). Mithu's voice is the Hindi voice, made by its own machine
+// (see Hindi, below): a request names Mithu only together with lang "hi", on either engine.
+export type Who = 'sprout' | 'pip' | 'olive' | 'finn' | 'mithu';
+export const WHO_VOICE: Record<Who, string> = { sprout: VOICE_NAME, olive: 'af_sarah', pip: 'am_puck', finn: 'am_michael', mithu: 'mithu' };
 const isWho = (value: unknown): value is Who => typeof value === 'string' && Object.hasOwn(WHO_VOICE, value);
 // The folder a sentence is kept in: the voice and its speed.
 function voiceId(pace: Pace, who: Who): string {
@@ -58,6 +60,11 @@ export const MAX_VOICE_TEXT = 300;
 // Plain words only: what the app's own sentences are made of.
 // The same characters the app sends (src/audio/voice.ts), quotation marks included.
 const SAFE_TEXT = /^[A-Za-z0-9 .,:;!?'’"“”-]+$/;
+// A Hindi sentence: Devanagari, the joiners that shape a conjunct, spaces and plain stops, with at least one letter.
+// The same rule as the app's (src/engine/lang.ts).
+const HINDI_TEXT = /^[\u0900-\u097F\u200C\u200D ,.!?-]+$/;
+const DEVANAGARI = /[\u0900-\u097F]/;
+export type Lang = 'en' | 'hi';
 
 // Makes the audio for one sentence, or gives null when it cannot just now.
 export interface VoiceMaker {
@@ -82,32 +89,41 @@ interface Ask {
   sentence: string;
   pace: Pace;
   who: Who;
+  lang: Lang;
 }
 
 async function readAsk(request: Request): Promise<Ask | Response> {
   let text: unknown;
   let asked: unknown;
   let speaker: unknown;
+  let lang: unknown;
   try {
-    const body = (await request.json()) as { text?: unknown; pace?: unknown; who?: unknown };
+    const body = (await request.json()) as { text?: unknown; pace?: unknown; who?: unknown; lang?: unknown };
     text = body.text;
     asked = body.pace ?? 'normal';
-    speaker = body.who ?? 'sprout';
+    lang = body.lang ?? 'en';
+    // Hindi is Mithu's; everything else is Sprout's unless it names a friend.
+    speaker = body.who ?? (lang === 'hi' ? 'mithu' : 'sprout');
   } catch {
     return json(400, { error: 'bad_request' });
   }
-  if (typeof text !== 'string' || (asked !== 'normal' && asked !== 'lesson') || !isWho(speaker)) return json(400, { error: 'bad_request' });
+  if (typeof text !== 'string' || (asked !== 'normal' && asked !== 'lesson') || !isWho(speaker) || (lang !== 'en' && lang !== 'hi')) return json(400, { error: 'bad_request' });
+  // Mithu's voice is the Hindi voice and no other: Hindi is never said by an English voice, nor English by Mithu's.
+  if ((lang === 'hi') !== (speaker === 'mithu')) return json(400, { error: 'bad_request' });
   const sentence = text.replace(/\s+/g, ' ').trim();
-  if (sentence.length === 0 || sentence.length > MAX_VOICE_TEXT || !SAFE_TEXT.test(sentence)) return json(400, { error: 'bad_text' });
-  return { sentence, pace: asked, who: speaker };
+  const safe = lang === 'hi' ? HINDI_TEXT.test(sentence) && DEVANAGARI.test(sentence) : SAFE_TEXT.test(sentence);
+  if (sentence.length === 0 || sentence.length > MAX_VOICE_TEXT || !safe) return json(400, { error: 'bad_text' });
+  return { sentence, pace: asked, who: speaker, lang };
 }
 
 // POST /api/voice { text, pace?, who? }: the sentence as speech, at the pace asked for (normal when left out), in
 // the voice of the character named (Sprout when left out). 503 when this server has no voice machine,
 // 502 when the machine did not answer: the app then uses the device's own voice.
-export async function voice(store: VoiceStore, maker: VoiceMaker | null, request: Request, defer: (work: Promise<void>) => void): Promise<Response> {
+// `hindi`: the Hindi voice machine, or null where there is none (see Hindi, below).
+export async function voice(store: VoiceStore, maker: VoiceMaker | null, request: Request, defer: (work: Promise<void>) => void, hindi: PiperMaker | null = null): Promise<Response> {
   const asked = await readAsk(request);
   if (asked instanceof Response) return asked;
+  if (asked.lang === 'hi') return hindiVoice(store, hindi, asked.sentence, defer);
   const { sentence, pace, who } = asked;
 
   const key = await voiceKey(sentence, pace, who);
@@ -144,12 +160,15 @@ export function remoteVoiceMaker(url: string, key: string, fetcher: typeof fetch
 
 // ---- Piper (plan section 20, the owner's choices of Nov 21 to 22, 2026) ----
 
-// One voice for each friend: Sprout Amy, Pip Ryan, Olive Kristin, Finn Joe. The voice machine applies the one slow
+// One voice for each English-speaking friend: Sprout Amy, Pip Ryan, Olive Kristin, Finn Joe. The voice machine applies the one slow
 // pace (Piper length 1.6) and makes Pip and Finn younger, so the Worker sends only the text and the voice. The app's
 // two paces are that one pace, so both are kept in one folder for each voice: piper-<voice>-1.6/<sha256>.mp3, with
 // the sentence's timing beside it as <sha256>.json. No Kokoro file is ever served for a Piper sentence.
-export type PiperVoice = 'amy' | 'ryan' | 'kristin' | 'joe';
-export const PIPER_VOICE: Record<Who, PiperVoice> = { sprout: 'amy', pip: 'ryan', olive: 'kristin', finn: 'joe' };
+// Mithu's key is `hi`: the Hindi voice, which the Hindi machine knows by the name "mithu" (PIPER_SENT).
+export type PiperVoice = 'amy' | 'ryan' | 'kristin' | 'joe' | 'hi';
+export const PIPER_VOICE: Record<Who, PiperVoice> = { sprout: 'amy', pip: 'ryan', olive: 'kristin', finn: 'joe', mithu: 'hi' };
+// The name each voice key is sent to its voice machine under: its own, except the Hindi voice.
+export const PIPER_SENT: Record<PiperVoice, string> = { amy: 'amy', ryan: 'ryan', kristin: 'kristin', joe: 'joe', hi: 'mithu' };
 export const PIPER_PACE = '1.6';
 
 export async function piperKey(text: string, who: Who = 'sprout'): Promise<string> {
@@ -212,12 +231,33 @@ async function keep(store: VoiceStore, key: string, body: ArrayBuffer, timing: s
 
 // POST /api/voice on a Worker whose VOICE_ENGINE is piper. The same request and replies as Kokoro's; every reply
 // that has a timing carries it in X-Timing. A timing that is missing or cannot be read never fails the audio.
-export async function piperVoice(store: VoiceStore, maker: PiperMaker | null, request: Request, defer: (work: Promise<void>) => void): Promise<Response> {
+export async function piperVoice(store: VoiceStore, maker: PiperMaker | null, request: Request, defer: (work: Promise<void>) => void, hindi: PiperMaker | null = null): Promise<Response> {
   const asked = await readAsk(request);
   if (asked instanceof Response) return asked;
+  if (asked.lang === 'hi') return hindiVoice(store, hindi, asked.sentence, defer);
   const { sentence, who } = asked; // the pace is checked, but there is one pace
+  return madeOrSaved(store, maker, await piperKey(sentence, who), sentence, PIPER_VOICE[who], defer);
+}
 
-  const key = await piperKey(sentence, who);
+// ---- Hindi (plan section 22) ----
+
+// Hindi sentences are made by a voice machine of their own, at the plain setting HINDI_VOICE_URL (beside VOICE_URL,
+// answering to the same VOICE_KEY), which speaks like Piper: { text, voice: "mithu" } in, an MP3 and its timing out.
+// They are kept under their own prefix in the voice bucket, apart from every English file. Until the setting
+// exists a Hindi request is answered 503 (a sentence kept before is still served), and the app then says the Hindi
+// with the device's own Hindi voice, or not at all; it never falls back to an English voice.
+export const HINDI_VOICE_ID = 'hindi-mithu-1';
+
+export async function hindiKey(text: string): Promise<string> {
+  return `${HINDI_VOICE_ID}/${await sha256Hex(text)}.mp3`;
+}
+
+async function hindiVoice(store: VoiceStore, maker: PiperMaker | null, sentence: string, defer: (work: Promise<void>) => void): Promise<Response> {
+  return madeOrSaved(store, maker, await hindiKey(sentence), sentence, PIPER_VOICE.mithu, defer);
+}
+
+// One sentence in one Piper-style voice: from the bucket when it was made before, else from the machine, then kept.
+async function madeOrSaved(store: VoiceStore, maker: PiperMaker | null, key: string, sentence: string, voice: PiperVoice, defer: (work: Promise<void>) => void): Promise<Response> {
   const savedTiming = async (): Promise<string | null> => {
     try {
       return await store.getJson(timingKey(key));
@@ -228,14 +268,15 @@ export async function piperVoice(store: VoiceStore, maker: PiperMaker | null, re
   const [saved, timing] = await Promise.all([store.get(key), savedTiming()]);
   if (saved) return audio(saved, 'saved', cleanTiming(timing));
   if (!maker) return json(503, { error: 'no_voice' });
-  const made = await maker.make(sentence, PIPER_VOICE[who]);
+  const made = await maker.make(sentence, voice);
   if (!made) return json(502, { error: 'voice_down' });
   const madeTiming = cleanTiming(made.timing);
   defer(keep(store, key, made.audio.slice(0), madeTiming));
   return audio(made.audio, 'made', madeTiming);
 }
 
-// The Piper voice machine, behind its own address, answering to the same shared key as Kokoro.
+// The Piper voice machine, behind its own address, answering to the same shared key as Kokoro. The Hindi voice
+// machine is reached the same way, at its own address.
 export function remotePiperMaker(url: string, key: string, fetcher: typeof fetch = fetch): PiperMaker {
   return {
     async make(text, voice) {
@@ -243,7 +284,7 @@ export function remotePiperMaker(url: string, key: string, fetcher: typeof fetch
         const reply = await fetcher(`${url.replace(/\/$/, '')}/tts`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-Voice-Key': key },
-          body: JSON.stringify({ text, voice }),
+          body: JSON.stringify({ text, voice: PIPER_SENT[voice] }),
           signal: AbortSignal.timeout(25_000),
         });
         if (!reply.ok || !(reply.headers.get('Content-Type') ?? '').startsWith('audio/')) return null;

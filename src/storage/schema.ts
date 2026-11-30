@@ -28,7 +28,9 @@ export const childSettingsSchema = z.object({
   factSets: z.array(z.string()).default([]),
   // Today's plan (plan section 18): the subjects with a Practice part each day (one skill each), and whether to add
   // something new and the Mixed bag.
-  planPractice: z.array(z.enum(['math', 'ela', 'reasoning'])).default(['math', 'ela', 'reasoning']),
+  // 'hindi' is in the list only while Hindi is on for the child: turning Hindi on adds it and turning it off takes it
+  // out (withHindi), and nothing else about a saved list changes.
+  planPractice: z.array(z.enum(['math', 'ela', 'reasoning', 'hindi'])).default(['math', 'ela', 'reasoning']),
   planNew: z.boolean().default(true),
   planMixed: z.boolean().default(true),
   // How the app feels (plan section 19). Calm mode: movement becomes short fades. The world: where its look comes from.
@@ -38,6 +40,9 @@ export const childSettingsSchema = z.object({
   homeView: z.enum(['garden', 'list']).default('garden'),
   // Soft music under the garden and practice (docs/GAME_FEEL.md, phase 8). The mute switch silences it too.
   music: z.boolean().default(true),
+  // Hindi, the fourth subject (plan section 22): off until a grown-up turns it on for this child. With it off the
+  // child sees no trace of Hindi (offeredToChild in engine/grades.ts).
+  hindi: z.boolean().default(false),
 });
 export type ChildSettings = z.infer<typeof childSettingsSchema>;
 
@@ -62,7 +67,15 @@ export function defaultSettings(grade: Grade): ChildSettings {
     world: 'garden',
     homeView: 'garden',
     music: true,
+    hindi: false,
   };
+}
+
+// The settings with Hindi turned on or off (plan section 22): the switch, and today's plan gains or loses its
+// "Hindi practice" part. Nothing else about the saved plan parts changes.
+export function withHindi(settings: ChildSettings, on: boolean): ChildSettings {
+  const others = settings.planPractice.filter((subject) => subject !== 'hindi');
+  return { ...settings, hindi: on, planPractice: on ? [...others, 'hindi'] : others };
 }
 
 export const childSchema = z.object({
@@ -200,7 +213,8 @@ export const planSchema = z.object({
 });
 export type Plan = z.infer<typeof planSchema>;
 
-export const diagnosticSubjectSchema = z.enum(['math', 'ela']);
+// Hindi has a check-in of its own (plan section 22), kept apart from the Math and Language Arts sittings.
+export const diagnosticSubjectSchema = z.enum(['math', 'ela', 'hindi']);
 export type DiagnosticSubject = z.infer<typeof diagnosticSubjectSchema>;
 
 export const diagnosticResultSchema = z.object({
