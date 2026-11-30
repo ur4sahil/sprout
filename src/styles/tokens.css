@@ -65,6 +65,10 @@
   --font-family: 'Nunito Variable', Nunito, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   /* headings, numerals and the words a child reads in a question */
   --font-display: 'Nunito Variable', Nunito, system-ui, -apple-system, sans-serif;
+  /* Hindi (plan section 22). The bundled Devanagari font holds only Devanagari (src/hindi/font.css), so English
+     letters and numerals inside Hindi text still come from Nunito. */
+  --font-hindi: 'Noto Sans Devanagari Variable', 'Nunito Variable', Nunito, 'Kohinoor Devanagari', system-ui, -apple-system, sans-serif;
+  --leading-hindi: 1.6; /* room for the signs above and below the line */
   --weight-display: 800;
   --text-xs: 0.78rem;
   --text-s: 0.9rem;
