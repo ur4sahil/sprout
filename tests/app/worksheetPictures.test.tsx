@@ -14,7 +14,8 @@ describe('the new pictures on a worksheet', () => {
     await (await openRepo()).repo.saveSkillState({ ...newSkillState('kid-1', 'M-2-C4', at), score: 95, bestScore: 95, attempts: 20, correct: 19 });
     openApp('/parent/worksheet?child=kid-1&skills=M-2-C4&n=10&shift=0&seed=11');
     const sheet = await screen.findByRole('article', { name: 'Worksheet' });
-    await waitFor(() => expect(sheet.querySelectorAll('[data-paper-type="buildBar"]')).toHaveLength(10));
+    // 10 to answer, one to do together and the worked example (plan section 21).
+    await waitFor(() => expect(sheet.querySelectorAll('[data-paper-type="buildBar"]')).toHaveLength(12));
     for (const item of sheet.querySelectorAll('[data-paper-type="buildBar"]')) expect(item.querySelector('[data-title]')?.textContent).toBe('Our favorite things');
   });
 
@@ -22,8 +23,9 @@ describe('the new pictures on a worksheet', () => {
     await setUp('3');
     openApp('/parent/worksheet?child=kid-1&skills=M-3-D1&n=6&shift=0&seed=3');
     const sheet = await screen.findByRole('article', { name: 'Worksheet' });
-    await waitFor(() => expect(sheet.querySelectorAll('[data-paper-type]')).toHaveLength(6));
-    expect(sheet.querySelectorAll('[data-visual="holders"]')).toHaveLength(6);
+    // 6 to answer and one to do together (plan section 21), each with its plates or baskets.
+    await waitFor(() => expect(sheet.querySelectorAll('li[data-question]')).toHaveLength(7));
+    for (const item of sheet.querySelectorAll('li[data-question]')) expect(item.querySelectorAll('[data-visual="holders"]')).toHaveLength(1);
     expect(sheet.querySelectorAll('[data-holder]').length).toBeGreaterThanOrEqual(12);
     // Empty on paper: the child draws the shares in.
     expect(sheet.querySelectorAll('[data-holder] [data-item]')).toHaveLength(0);

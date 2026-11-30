@@ -1,0 +1,21 @@
+import type { SheetExample } from '../../../app/worksheet';
+import styles from '../Worksheet.module.css';
+import PaperQuestion from './PaperQuestion';
+
+// Watch me: a worked example at the top of a section, its answer marked and its steps written out (plan section 21).
+export default function WatchMe({ example }: { example: SheetExample }) {
+  return (
+    <div className={styles.watch} data-watch-me="">
+      <p className={styles.stage}>Watch me</p>
+      <PaperQuestion question={example.question} form={example.form} prompt={example.prompt} show="worked" />
+      <p className={styles.workedAnswer}>
+        Answer: <strong>{example.answer}</strong>
+      </p>
+      <ol className={styles.steps}>
+        {example.steps.map((step, i) => (
+          <li key={i}>{step}</li>
+        ))}
+      </ol>
+    </div>
+  );
+}

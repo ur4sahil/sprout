@@ -29,8 +29,11 @@ test.describe('grown-ups: levels, fast facts and worksheets', () => {
     await form.getByRole('switch', { name: 'A.1 Count to 120' }).click({ timeout: 3000 }).catch(() => undefined);
     await form.getByRole('button', { name: /Make the worksheet/ }).click();
     const sheet = page.getByRole('article', { name: 'Worksheet' });
-    await expect(sheet.locator('[data-paper-type]')).toHaveCount(10);
-    await expect(page.getByRole('article', { name: 'Answer key' }).locator('[data-answer]')).toHaveCount(10);
+    // 10 to answer and one to do together for each skill chosen (plan section 21).
+    const sections = await sheet.locator('[data-sheet-section]').count();
+    await expect(sheet.locator('li[data-question]')).toHaveCount(10 + sections);
+    await expect(sheet.locator('[data-watch-me]')).toHaveCount(sections);
+    await expect(page.getByRole('article', { name: 'Answer key' }).locator('[data-answer]')).toHaveCount(10 + sections);
     await checkScreen(page, 'worksheet', 44);
     await page.emulateMedia({ media: 'print' });
     await expect(page.getByRole('button', { name: /Print/ })).toBeHidden();

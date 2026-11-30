@@ -175,3 +175,189 @@
     display: none;
   }
 }
+
+/* Plan section 21: sections by skill, Watch me, Try with me, Your turn, and the answer forms. */
+.grownUp {
+  composes: note;
+  padding: var(--space-2) var(--space-3);
+  border-left: var(--border-thick) solid var(--color-brand);
+  background: var(--color-brand-soft);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--text-m);
+  color: var(--color-brand-deep);
+  border-bottom: var(--border) solid var(--color-brand);
+}
+
+.stage {
+  margin: 0;
+  font-size: var(--text-s);
+  font-weight: var(--weight-display);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-ink-soft);
+}
+
+.watch,
+.together {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border) dashed var(--color-line);
+  border-radius: var(--radius-m);
+  break-inside: avoid;
+}
+
+.watch {
+  background: var(--color-brand-soft);
+  border-style: solid;
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.workedAnswer {
+  margin: 0;
+}
+
+.steps {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-s);
+}
+
+.ringInk,
+.ringFaint {
+  border-radius: var(--radius-round);
+  outline-offset: var(--space-1);
+}
+
+.ringInk {
+  outline: var(--border-thick) solid var(--color-brand);
+}
+
+.ringFaint {
+  outline: var(--border) dashed var(--color-ink-soft);
+}
+
+.writeBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-write-box);
+  min-height: var(--size-write-box);
+  border: var(--border) solid var(--color-ink);
+  border-radius: var(--radius-s);
+}
+
+.inkAnswer {
+  font-size: var(--text-xl);
+  color: var(--color-brand-deep);
+}
+
+.writeLine {
+  display: block;
+  width: 100%;
+  min-height: var(--size-write-box);
+  border-bottom: var(--border) solid var(--color-ink);
+  background: linear-gradient(to bottom, transparent 49%, var(--color-line) 49%, var(--color-line) 51%, transparent 51%);
+}
+
+.trace {
+  height: var(--size-trace);
+  width: auto;
+}
+
+.traceSmall {
+  height: var(--size-trace-small);
+  width: auto;
+}
+
+.traceLine,
+.traceFaint {
+  fill: none;
+  font-family: inherit;
+  font-weight: var(--weight-display);
+  stroke-width: var(--trace-stroke);
+  stroke-dasharray: var(--trace-dash);
+  stroke-linecap: round;
+}
+
+.traceLine {
+  stroke: var(--color-ink-soft);
+}
+
+.traceFaint {
+  stroke: var(--color-line);
+}
+
+.traceRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.how {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.howPicture {
+  flex: none;
+  width: var(--size-how);
+  height: var(--size-how);
+}
+
+.howPen,
+.howInk {
+  fill: none;
+  stroke-width: var(--how-stroke);
+}
+
+.howPen {
+  stroke: var(--color-brand);
+}
+
+.howInk {
+  stroke: var(--color-ink);
+}
+
+.howFill {
+  fill: var(--color-brand);
+}
+
+.howMark,
+.howPenText,
+.howDots {
+  font-size: var(--how-text);
+  font-weight: var(--weight-display);
+}
+
+.howMark {
+  fill: var(--color-ink);
+}
+
+.howPenText {
+  fill: var(--color-brand);
+}
+
+.howDots {
+  fill: none;
+  stroke: var(--color-ink-soft);
+  stroke-width: var(--trace-stroke-how);
+  stroke-dasharray: var(--trace-dash-how);
+}

@@ -107,15 +107,19 @@ describe('every place that chooses a level for a child reads the ceiling', () =>
     }
   });
 
-  it('a worksheet, even one harder', () => {
-    const sheet = (grade: Grade, shift: -1 | 0 | 1) => buildSheet([analogies()], [state(95)], { skillIds: ['R-A8'], count: 4, shift, seed: 3, grade }).items.map((item) => item.question.level);
+  it('a worksheet, even one harder, and its worked example', () => {
+    // 4 Your turn questions, the one done together and Watch me (plan section 21).
+    const sheet = (grade: Grade, shift: -1 | 0 | 1) => {
+      const made = buildSheet([analogies()], [state(95)], { skillIds: ['R-A8'], count: 4, shift, seed: 3, grade });
+      return [...made.items.map((item) => item.question.level), ...made.sections.map((section) => section.example?.question.level)];
+    };
     for (const grade of YOUNG) {
-      expect(sheet(grade, 1), grade).toEqual([1, 1, 1, 1]);
-      expect(sheet(grade, 0), grade).toEqual([1, 1, 1, 1]);
+      expect(sheet(grade, 1), grade).toEqual([1, 1, 1, 1, 1, 1]);
+      expect(sheet(grade, 0), grade).toEqual([1, 1, 1, 1, 1, 1]);
     }
     for (const grade of OLDER) {
-      expect(sheet(grade, 0), grade).toEqual([4, 4, 4, 4]);
-      expect(sheet(grade, -1), grade).toEqual([3, 3, 3, 3]);
+      expect(sheet(grade, 0), grade).toEqual([4, 4, 4, 4, 4, 4]);
+      expect(sheet(grade, -1), grade).toEqual([3, 3, 3, 3, 3, 3]);
     }
   });
 
