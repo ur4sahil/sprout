@@ -129,12 +129,21 @@ const DRAWINGS = {
       <path d="M11 12l8-8M16 7l2 2M14 9l2 2" />
     </>
   ),
+  // A microphone, for recording a voice (plan section 22).
+  mic: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7" />
+    </>
+  ),
+  // A square: stop recording.
+  stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof DRAWINGS;
 
 // These are filled shapes, not outlines.
-const SOLID: ReadonlySet<IconName> = new Set<IconName>(['play', 'skip']);
+const SOLID: ReadonlySet<IconName> = new Set<IconName>(['play', 'skip', 'stop']);
 
 export default function Icon({ name }: { name: IconName }) {
   return (

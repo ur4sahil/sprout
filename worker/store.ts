@@ -830,3 +830,96 @@ export function durableMarkerBell(namespace: HubNamespace): MarkerBell {
     },
   };
 }
+
+// ---- The family's own recordings (plan section 22): a parent's voice for Hindi letters and words ----
+
+// One object for each thing recorded, kept in the backups bucket under `recordings/<family>/<sha256 of the key>`.
+// The key itself (hi:word:...) is Devanagari, so the object is named by its hash and carries the key beside it.
+// A family reads and writes only under its own folder: recordings are never shared across families.
+export interface RecordingMeta {
+  key: string; // what was recorded, as the app names it
+  type: string; // the audio's mime type
+  seconds: number;
+}
+
+export interface RecordingStore {
+  // Saves (or replaces) a recording. Gives its version, which changes with every save.
+  put(family: string, name: string, body: ArrayBuffer, meta: RecordingMeta): Promise<string>;
+  get(family: string, name: string): Promise<{ body: ArrayBuffer; etag: string; meta: RecordingMeta } | null>;
+  list(family: string): Promise<{ key: string; etag: string; seconds: number }[]>;
+  remove(family: string, name: string): Promise<void>;
+}
+
+export const recordingObject = (family: string, name: string): string => `recordings/${encodeURIComponent(family)}/${name}`;
+
+export interface MemoryRecordingStore extends RecordingStore {
+  objects(): string[];
+}
+
+export function memoryRecordingStore(): MemoryRecordingStore {
+  const held = new Map<string, { body: ArrayBuffer; etag: string; meta: RecordingMeta }>();
+  let saves = 0;
+  return {
+    objects: () => [...held.keys()].sort(),
+    async put(family, name, body, meta) {
+      saves += 1;
+      const etag = `v${saves}`;
+      held.set(recordingObject(family, name), { body: body.slice(0), etag, meta: { ...meta } });
+      return etag;
+    },
+    async get(family, name) {
+      const found = held.get(recordingObject(family, name));
+      return found ? { body: found.body.slice(0), etag: found.etag, meta: { ...found.meta } } : null;
+    },
+    async list(family) {
+      const prefix = recordingObject(family, '');
+      return [...held.entries()].filter(([object]) => object.startsWith(prefix)).map(([, found]) => ({ key: found.meta.key, etag: found.etag, seconds: found.meta.seconds }));
+    },
+    async remove(family, name) {
+      held.delete(recordingObject(family, name));
+    },
+  };
+}
+
+// R2 custom metadata is plain text in a header, so the Devanagari key is kept percent-encoded.
+const recordingMeta = (custom: Record<string, string> | undefined, type: string | undefined): RecordingMeta | null => {
+  if (!custom || typeof custom.key !== 'string') return null;
+  try {
+    return { key: decodeURIComponent(custom.key), type: type ?? 'application/octet-stream', seconds: Number(custom.seconds) || 0 };
+  } catch {
+    return null;
+  }
+};
+
+export function r2RecordingStore(bucket: R2Bucket): RecordingStore {
+  return {
+    async put(family, name, body, meta) {
+      const saved = await bucket.put(recordingObject(family, name), body, { httpMetadata: { contentType: meta.type }, customMetadata: { key: encodeURIComponent(meta.key), seconds: String(meta.seconds) } });
+      return saved.etag;
+    },
+    async get(family, name) {
+      const object = await bucket.get(recordingObject(family, name));
+      if (!object) return null;
+      const meta = recordingMeta(object.customMetadata, object.httpMetadata?.contentType);
+      return meta ? { body: await object.arrayBuffer(), etag: object.etag, meta } : null;
+    },
+    async list(family) {
+      const found: { key: string; etag: string; seconds: number }[] = [];
+      let cursor: string | undefined;
+      // A listing that asks for metadata may come back in short pages: follow the cursor to the end.
+      for (let page = 0; page < 50; page += 1) {
+        const listed = await bucket.list({ prefix: recordingObject(family, ''), include: ['customMetadata'], ...(cursor ? { cursor } : {}) });
+        for (const object of listed.objects) {
+          const meta = recordingMeta(object.customMetadata, undefined);
+          if (meta) found.push({ key: meta.key, etag: object.etag, seconds: meta.seconds });
+        }
+        if (!listed.truncated) break;
+        cursor = listed.cursor;
+      }
+      return found;
+    },
+    async remove(family, name) {
+      await bucket.delete(recordingObject(family, name));
+    },
+  };
+}

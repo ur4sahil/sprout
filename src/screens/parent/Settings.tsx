@@ -156,6 +156,17 @@ export default function Settings() {
             checked={child.settings.hindi}
             onChange={(on) => void save({ ...child, settings: withHindi(child.settings, on) })}
           />
+          {/* The family's own voice for Hindi letters and words (plan section 22): listed once a child has Hindi on. */}
+          {(children ?? []).some((each) => each.settings.hindi) && (
+            <>
+              <p className={styles.soft}>Record the Hindi letters and words in your own voice, and the app says them your way. Until then the computer voice says them.</p>
+              <CenterRow>
+                <BigButton tone="quiet" data-hindi-record="" onClick={() => void navigate('/parent/hindi-record', { replace: true })}>
+                  Record Hindi in your voice
+                </BigButton>
+              </CenterRow>
+            </>
+          )}
           <h3>Check-in</h3>
           <CenterRow>
             {[...CHECK_IN_SUBJECTS, ...(child.settings.hindi ? (['hindi'] as const) : [])].map((subject) => (

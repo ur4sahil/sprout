@@ -1,0 +1,102 @@
+/* Record and compare: the picture, the word, and a row of round drawn buttons. */
+.sayIt {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.picture {
+  font-size: var(--emoji-celebrate);
+  line-height: 1;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+/* Every control is at least one tap target across. */
+.round {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-round);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-l);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.round:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* The microphone is the big one. */
+.mic {
+  width: var(--size-tile);
+  height: var(--size-tile);
+  border-color: var(--subject-hindi);
+  background: var(--subject-hindi);
+  color: var(--color-on-accent);
+  font-size: var(--text-xl);
+}
+
+/* While the child speaks, the microphone breathes. */
+.live {
+  animation: say-breathe var(--host-hop) var(--ease-settle) infinite alternate;
+}
+
+/* Both voices heard: the tick is the way on. */
+.go {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-brand-ink);
+}
+
+@keyframes say-breathe {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes say-glow {
+  from {
+    opacity: 0.6;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Calm mode and Reduce Motion: no movement, one short fade as recording starts. */
+:global(:root[data-calm]) .live {
+  animation: say-glow var(--t-calm) linear both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live {
+    animation: say-glow var(--t-calm) linear both;
+  }
+}
+
+/* A slow device: nothing animates. The square in the button still says it is recording. */
+:global(:root[data-lowfx]) .live {
+  animation: none;
+}

@@ -3,8 +3,8 @@ import type { ApiDeps } from '../../worker/index';
 import { handleApi } from '../../worker/index';
 import type { MemoryMailer } from '../../worker/mailer';
 import { memoryMailer } from '../../worker/mailer';
-import type { MemoryBackupStore, MemoryDataStore, MemoryMarkJobStore, MemoryMarkerBell, MemoryPackStore, MemoryPhotoStore, MemoryVoiceStore, Store } from '../../worker/store';
-import { memoryBackupStore, memoryDataStore, memoryMarkJobStore, memoryMarkerBell, memoryPackStore, memoryPhotoStore, memoryStore, memoryVoiceStore } from '../../worker/store';
+import type { MemoryBackupStore, MemoryDataStore, MemoryMarkJobStore, MemoryMarkerBell, MemoryPackStore, MemoryPhotoStore, MemoryRecordingStore, MemoryVoiceStore, Store } from '../../worker/store';
+import { memoryBackupStore, memoryDataStore, memoryMarkJobStore, memoryMarkerBell, memoryPackStore, memoryPhotoStore, memoryRecordingStore, memoryStore, memoryVoiceStore } from '../../worker/store';
 
 export const ORIGIN = 'https://sprout.test';
 export const PARENT = 'parent.one@example.com';
@@ -28,6 +28,7 @@ export interface Harness {
   backup: MemoryBackupStore;
   data: MemoryDataStore;
   voice: MemoryVoiceStore;
+  recordings: MemoryRecordingStore;
   markJobs: MemoryMarkJobStore;
   markPhotos: MemoryPhotoStore;
   markerBell: MemoryMarkerBell;
@@ -54,6 +55,7 @@ export function makeHarness(): Harness {
   const backup = memoryBackupStore();
   const data = memoryDataStore();
   const voice = memoryVoiceStore();
+  const recordings = memoryRecordingStore();
   const markJobs = memoryMarkJobStore();
   const markPhotos = memoryPhotoStore();
   const markerBell = memoryMarkerBell();
@@ -80,6 +82,7 @@ export function makeHarness(): Harness {
     backup,
     data,
     voice,
+    recordings,
     // As on the live app: Kokoro, until a test switches to Piper.
     voiceEngine: 'kokoro',
     voiceMaker: null,
@@ -134,6 +137,7 @@ export function makeHarness(): Harness {
     backup,
     data,
     voice,
+    recordings,
     markJobs,
     markPhotos,
     markerBell,

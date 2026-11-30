@@ -3,6 +3,9 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import { useAppStore } from '../src/app/store';
 import { setMarkPhotoApiForTests } from '../src/app/markPhotoApi';
 import { resetVoiceEngine } from '../src/audio/engine';
+import { resetRecordings } from '../src/audio/recordings';
+import { setRecordingsApiForTests } from '../src/audio/recordingsApi';
+import { setMicForTests } from '../src/audio/recordingsMic';
 import { clearErrors } from '../src/lib/errorLog';
 import { unfreezeClock } from '../src/lib/clock';
 import { setDataApiForTests, setRepoForTests } from '../src/storage/index';
@@ -23,6 +26,10 @@ afterEach(() => {
   // As at launch: the server has not said it speaks with the new voices.
   resetVoiceEngine();
   setMarkPhotoApiForTests(null);
+  // No family recordings, no stand-in server for them and no stand-in microphone.
+  resetRecordings();
+  setRecordingsApiForTests(null);
+  setMicForTests(null);
   unfreezeClock();
   vi.unstubAllGlobals();
   useAppStore.getState().setAccount({ status: 'checking' });

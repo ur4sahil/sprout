@@ -8,6 +8,8 @@ import type { DayBar } from '../../app/parentData';
 import { LADDER_NAME, dayBars, ladderLevel } from '../../app/parentData';
 import { useAppStore } from '../../app/store';
 import BigButton from '../../components/BigButton';
+import DailyPhrase from '../../components/DailyPhrase';
+import { hindiLevelOf } from '../../app/hindiSpeaking';
 import Notice from '../../components/Notice';
 import Postcard from '../../components/Postcard';
 import Tabs from '../../components/Tabs';
@@ -32,6 +34,7 @@ interface Summary {
   levels: { ladder: string; text: string }[];
   topics: TopicRow[];
   saveFailed: boolean;
+  hindiLevel: number; // for today's Hindi phrase (plan section 22)
   goal: { done: number; goal: number }; // today's plan: its questions, and how many are answered
 }
 
@@ -58,6 +61,7 @@ async function summarise(child: Child): Promise<Summary> {
   return {
     topics: topicRows(updated ?? child, levels, week),
     saveFailed,
+    hindiLevel: hindiLevelOf(states),
     bars: dayBars(attempts, nowIso),
     mastered: states.filter((state) => state.masteredAt !== null).length,
     goal: planProgress(day.plan),
@@ -177,6 +181,14 @@ export default function Dashboard() {
               <li data-fact="picks">Today's picks: {summary.picks.length > 0 ? summary.picks.join(', ') : 'none'}</li>
             </ul>
           </section>
+          {/* Today's "say this to someone" phrase, with how it is said and what it means, so a parent knows what to listen for. */}
+          {child.settings.hindi && (
+            <section className={styles.panel} aria-label="Hindi phrase of the day">
+              <h2>Today's Hindi phrase</h2>
+              <p className={styles.soft}>{child.name} sees this on home today, to say to someone. Nothing is ticked or scored: just listen for it.</p>
+              <DailyPhrase level={summary.hindiLevel} rate={child.settings.speechRate} grownUp />
+            </section>
+          )}
           {/* The weekly postcard (game feel, phase 7): only for a week with 4 or more sunny days. */}
           <Postcard key={child.id} child={child} />
           <section className={styles.panel} aria-label="Levels by topic">

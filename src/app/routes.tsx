@@ -31,6 +31,7 @@ import Log from '../screens/parent/Log';
 import MarkSheet from '../screens/parent/MarkSheet';
 import Plans from '../screens/parent/Plans';
 import Certificate from '../screens/parent/Certificate';
+import HindiRecord from '../screens/parent/HindiRecord';
 import Scores from '../screens/parent/Scores';
 import Settings from '../screens/parent/Settings';
 import SoundCheck from '../screens/parent/SoundCheck';
@@ -70,6 +71,7 @@ export const routes: RouteObject[] = [
   { path: '/parent/plans', element: <Plans /> },
   { path: '/parent/settings', element: <Settings /> },
   { path: '/parent/sound', element: <SoundCheck /> },
+  { path: '/parent/hindi-record', element: <HindiRecord /> },
   { path: '/parent/data', element: <Data /> },
   { path: '/signin', element: <SignIn /> },
   // Dev routes exist only in development builds.

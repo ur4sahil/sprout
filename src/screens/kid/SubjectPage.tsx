@@ -6,6 +6,9 @@ import { useHindiCheckIn } from '../../app/useHindiCheckIn';
 import { speak } from '../../audio/speech';
 import BigButton from '../../components/BigButton';
 import CenterRow from '../../components/CenterRow';
+import DailyPhrase from '../../components/DailyPhrase';
+import SayItCard from '../../components/SayItCard';
+import { hindiLevelOf } from '../../app/hindiSpeaking';
 import Icon from '../../components/Icon';
 import IconButton from '../../components/IconButton';
 import KidScreen from '../../components/KidScreen';
@@ -78,6 +81,9 @@ export default function SubjectPage() {
           </CenterRow>
         </section>
       )}
+      {/* Speaking (plan section 22): today's phrase to say to someone, and record and compare with Mithu. */}
+      {subject.id === 'hindi' && <DailyPhrase level={hindiLevelOf(day?.states ?? [])} rate={child.settings.speechRate} />}
+      {subject.id === 'hindi' && <SayItCard child={child} />}
       {grades.length > 1 && grade !== null && (
         <Tabs label="Grade" tabs={grades.map((id) => ({ id, label: GRADE_NAME[id] ?? id }))} current={grade} onPick={(id) => setPicked(id as SkillGrade)} />
       )}
