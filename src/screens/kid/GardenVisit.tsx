@@ -17,12 +17,12 @@ import Garden from '../../garden/Garden';
 import type { GardenPlace } from '../../garden/Signpost';
 import { now } from '../../lib/clock';
 import { currentWorld } from '../../worlds';
-import { SUBJECTS } from './Home';
+import { subjectsFor } from './Home';
 import titles from './SubjectPage.module.css';
 import styles from './GardenVisit.module.css';
 
 // Where each place on the garden's signpost leads: the same screens home's menu opens.
-const PLACE_PATH: Record<GardenPlace, string> = { 'subjects:math': '/subject/math', 'subjects:ela': '/subject/ela', 'subjects:reasoning': '/subject/reasoning', stickers: '/awards', facts: '/facts', switch: '/' };
+const PLACE_PATH: Record<GardenPlace, string> = { 'subjects:math': '/subject/math', 'subjects:ela': '/subject/ela', 'subjects:reasoning': '/subject/reasoning', 'subjects:hindi': '/subject/hindi', stickers: '/awards', facts: '/facts', switch: '/' };
 
 // /garden: the whole garden, a place to visit (the owner's choice A, Nov 18, 2026). Home shows today's plan as
 // cards with a strip of the garden over them; tapping the strip comes here. Every plant, the path of today's plan
@@ -41,7 +41,7 @@ export default function GardenVisit() {
 
   const go = (path: string): void => void navigate(path, { replace: true });
   const say = (text: Say): void => void speak(text, child.settings.speechRate);
-  const subjects = SUBJECTS.filter((subject) => readySkills.some((skill) => skill.subject === subject.id && !skill.retired));
+  const subjects = subjectsFor(child, readySkills);
   const factsOpen = openSets(child.grade, child.settings.factSets).length > 0;
   const places: GardenPlace[] = [...subjects.map((subject): GardenPlace => `subjects:${subject.id}`), 'stickers', ...(factsOpen ? (['facts'] as const) : []), 'switch'];
 
@@ -59,6 +59,7 @@ export default function GardenVisit() {
         <div className={styles.page} data-garden-visit="">
           <Garden
             grade={child.grade}
+            hindi={child.settings.hindi}
             day={day}
             skills={readySkills}
             places={places}

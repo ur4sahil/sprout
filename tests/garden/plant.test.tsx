@@ -87,7 +87,7 @@ describe('Plant', () => {
   });
 
   it('every flower kind of the world draws its own head in its own colours', () => {
-    expect(kinds).toHaveLength(12);
+    expect(kinds).toHaveLength(16);
     const heads = new Set<FlowerHead>();
     for (const kind of kinds) {
       const svg = draw(4, false, kind);

@@ -57,6 +57,18 @@ export const GARDEN: World = {
           { id: 'allium', head: 'puff', petal: C.petalBlue, centre: C.petalWhite },
         ],
       },
+      // Hindi (plan section 22): Mithu the parrot's corner, with a perch, and flowers a child may know from home.
+      hindi: {
+        name: 'Parrot Grove',
+        say: ['Parrot Grove'],
+        landmark: 'perch',
+        kinds: [
+          { id: 'marigold', head: 'puff', petal: C.petalOrange, centre: C.centreGold },
+          { id: 'jasmine', head: 'star', petal: C.petalWhite, centre: C.petalYellow },
+          { id: 'hibiscus', head: 'tulip', petal: C.petalRed, centre: C.petalYellow },
+          { id: 'lotus-pink', head: 'daisy', petal: C.petalPink, centre: C.centreCream },
+        ],
+      },
     },
     stages: ['A seed in the soil', 'A little sprout', 'A plant with a bud', 'A bud opening', 'In full bloom'],
     // Said straight after the skill's name: "Count to ten is a little sprout."
@@ -67,7 +79,7 @@ export const GARDEN: World = {
     stones: { review: 'Water your plants', practice: 'Practice', fresh: 'A new seed', mixed: 'The basket', locked: 'The basket opens when there is something to mix', done: 'Done' },
     sun: "Today's sun",
     card: { practice: 'Practice', lesson: 'Lesson', close: 'Close', hear: 'Hear it' },
-    signpost: { open: 'Places', close: 'Back to the garden', math: 'All Math skills', ela: 'All Language Arts skills', reasoning: 'All Reasoning skills', stickers: 'Stickers', facts: 'Fast facts', switch: 'Switch child' },
+    signpost: { open: 'Places', close: 'Back to the garden', math: 'All Math skills', ela: 'All Language Arts skills', reasoning: 'All Reasoning skills', hindi: 'All Hindi skills', stickers: 'Stickers', facts: 'Fast facts', switch: 'Switch child' },
   },
   sounds: { tap: 'tap', pick: 'pick', drop: 'drop', right: 'right', next: 'whoosh-in', open: 'open', close: 'close', star: 'star' },
   // The garden through the year (game feel, phase 8): only the scenery changes; every flower keeps its colours.

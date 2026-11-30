@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useChildDay } from '../../app/childDay';
 import { useAppStore } from '../../app/store';
+import { useHindiCheckIn } from '../../app/useHindiCheckIn';
 import { speak } from '../../audio/speech';
+import BigButton from '../../components/BigButton';
+import CenterRow from '../../components/CenterRow';
 import Icon from '../../components/Icon';
 import IconButton from '../../components/IconButton';
 import KidScreen from '../../components/KidScreen';
@@ -12,7 +15,7 @@ import Tabs from '../../components/Tabs';
 import TileGrid from '../../components/TileGrid';
 import { CATALOGUE } from '../../content/catalogue';
 import { allGenerators } from '../../content/registry';
-import { gradeRank, offeredTo } from '../../engine/grades';
+import { gradeRank, offeredToChild, subjectOffered } from '../../engine/grades';
 import type { Say, SkillGrade } from '../../engine/types';
 import { GRADE_NAME, SUBJECTS } from './Home';
 import styles from './SubjectPage.module.css';
@@ -26,13 +29,17 @@ export default function SubjectPage() {
   const { day, failed } = useChildDay(child);
   const [picked, setPicked] = useState<SkillGrade | null>(null);
   const subject = SUBJECTS.find((candidate) => candidate.id === subjectId);
+  // The Hindi check-in, offered on the Hindi page only (plan section 22).
+  const checkIn = useHindiCheckIn(child, subject?.id === 'hindi');
   if (!child) return <Navigate to="/" replace />;
-  if (!subject) return <Navigate to="/home" replace />;
+  // A subject the child is not offered has no page: Hindi while it is off for the child (subjectOffered).
+  if (!subject || !subjectOffered(subject.id, child)) return <Navigate to="/home" replace />;
 
   const ready = new Set(allGenerators().map((generator) => generator.skillId));
-  // A skill the child's grade is not offered (offeredTo) is not on the page: the page never locks a skill (one above
+  // A skill the child is not offered (offeredToChild) is not on the page: the page never locks a skill (one above
   // the child's grade sits under its own grade tab), and Reasoning has no grade tabs, so the word puzzles are left off.
-  const skills = CATALOGUE.filter((skill) => skill.subject === subject.id && !skill.retired && ready.has(skill.id) && offeredTo(skill, child.grade));
+  // Hindi has no grade tabs either: its page is one list, grouped by Hindi level and track (each a category).
+  const skills = CATALOGUE.filter((skill) => skill.subject === subject.id && !skill.retired && ready.has(skill.id) && offeredToChild(skill, child));
   const grades = [...new Set(skills.map((skill) => skill.grade))].sort((a, b) => gradeRank(a) - gradeRank(b));
   // Open on the child's own grade when the subject has it, otherwise on the nearest grade below, otherwise the first.
   const own = grades.filter((grade) => gradeRank(grade, child.grade) <= gradeRank(child.grade)).at(-1) ?? grades[0] ?? null;
@@ -54,6 +61,23 @@ export default function SubjectPage() {
       }
     >
       {failed && <Notice role="alert">Your scores could not be read. Close the app and open it again.</Notice>}
+      {checkIn.failed && <Notice role="alert">That could not be saved. Try again.</Notice>}
+      {checkIn.offer !== 'none' && (
+        <section className={styles.checkIn} aria-label="Hindi check-in" data-hindi-check-in={checkIn.offer}>
+          <h2 className={styles.heading}>Hindi check-in</h2>
+          <p className={styles.lead}>A few questions, so Mithu knows where to start.</p>
+          <CenterRow>
+            <BigButton size="kid" onClick={() => void navigate('/diagnostic?subject=hindi', { replace: true })}>
+              <Icon name="compass" />
+              {checkIn.offer === 'new' ? 'Start the check-in' : 'Carry on with the check-in'}
+            </BigButton>
+            <BigButton size="kid" tone="quiet" onClick={checkIn.skip}>
+              <Icon name="skip" />
+              Start from the beginning
+            </BigButton>
+          </CenterRow>
+        </section>
+      )}
       {grades.length > 1 && grade !== null && (
         <Tabs label="Grade" tabs={grades.map((id) => ({ id, label: GRADE_NAME[id] ?? id }))} current={grade} onPick={(id) => setPicked(id as SkillGrade)} />
       )}

@@ -102,8 +102,11 @@ export function answerForms(question: Question): string[] {
   return [...forms];
 }
 
+// English words are runs of a to z and the apostrophe, as ever. A text with Devanagari in it also keeps its Hindi
+// words whole (in one normal spelling), so a Hindi word to be read is a word here, not nothing.
 function wordsOf(text: string): string[] {
-  return text.toLowerCase().split(/[^a-z']+/).filter((word) => word.length > 0);
+  const lower = text.toLowerCase().normalize('NFC');
+  return lower.split(/[\u0900-\u097F]/.test(lower) ? /[^a-z'\u0900-\u0963\u0966-\u097F]+/ : /[^a-z']+/).filter((word) => word.length > 0);
 }
 
 // Whether a hint gives the answer away. `shown` is its text. `said` is its speech written out (sayText) when that

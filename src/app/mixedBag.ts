@@ -3,7 +3,8 @@ import { skillById } from '../content/catalogue';
 import type { Ladder } from '../content/ladders';
 import { gradeOfSkillId } from '../content/ladders';
 import { allGenerators, nextQuestion } from '../content/registry';
-import { maxLevelFor, offeredTo } from '../engine/grades';
+import type { Offered } from '../engine/grades';
+import { keptApart, learnerOf, maxLevelFor, offeredToChild } from '../engine/grades';
 import { seedFor } from '../engine/seed';
 import { lastWasMiss, levelToAsk } from '../engine/skillscore';
 import type { Question } from '../engine/types';
@@ -36,11 +37,12 @@ const withinGrade = (skillId: string, grade: Grade): boolean => {
   const own = gradeOfSkillId(skillId);
   return own === 'all' || (GRADE_RANK[own] ?? 99) <= (GRADE_RANK[grade] ?? -1);
 };
-// A skill the child's grade is not offered (offeredTo: the word puzzles before grade 1) is left out of the bag as if
-// it were not on its ladder: never asked, and never taken as started.
-const offeredAt = (skillId: string, grade: Grade): boolean => {
+// A skill the child is not offered (offeredToChild: the word puzzles before grade 1, Hindi while it is off) is left
+// out of the bag as if it were not on its ladder: never asked, and never taken as started. So is a subject that is
+// never mixed with the others (keptApart: Hindi, plan section 22), whoever the child is.
+const offeredAt = (skillId: string, who: Offered): boolean => {
   const skill = skillById(skillId);
-  return !!skill && offeredTo(skill, grade);
+  return !!skill && offeredToChild(skill, who) && !keptApart(skill);
 };
 
 // The order of skills for one Mixed bag: up to 4 topics (the most recently practised first), 5 turns each, dealt round
@@ -48,13 +50,14 @@ const offeredAt = (skillId: string, grade: Grade): boolean => {
 // progress; when none is (every one mastered), the topic's next skill up to the child's grade, started or not. When
 // fewer than two topics have anything, topics not yet practised fill in with their first skill in the child's grade,
 // so the bag is open from the start (the owner's choice, Nov 19, 2026). Empty only when nothing at all can be mixed.
-export function mixedBagOrder(states: readonly SkillState[], ladders: readonly Ladder[], grade: Grade): string[] {
+export function mixedBagOrder(states: readonly SkillState[], ladders: readonly Ladder[], who: Offered): string[] {
+  const { grade } = learnerOf(who);
   const stateOf = new Map(states.map((state) => [state.skillId, state]));
   const touched = (skillId: string): boolean => {
     const state = stateOf.get(skillId);
-    return !!state && (state.attempts > 0 || state.placedOut) && offeredAt(skillId, grade);
+    return !!state && (state.attempts > 0 || state.placedOut) && offeredAt(skillId, who);
   };
-  const canAsk = (skillId: string): boolean => mixable(stateOf.get(skillId) ?? { ...BLANK, skillId }) && withinGrade(skillId, grade) && offeredAt(skillId, grade);
+  const canAsk = (skillId: string): boolean => mixable(stateOf.get(skillId) ?? { ...BLANK, skillId }) && withinGrade(skillId, grade) && offeredAt(skillId, who);
   const lastPractised = (skillId: string): string => stateOf.get(skillId)?.lastPracticedAt ?? '';
   const topics: { ladder: string; skills: string[]; latest: string }[] = [];
   const untouched: { ladder: string; skills: string[]; latest: string }[] = [];

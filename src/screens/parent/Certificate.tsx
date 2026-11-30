@@ -36,7 +36,7 @@ export default function Certificate() {
     void (async () => {
       const { repo } = await openRepo();
       const child = (await repo.listChildren()).find((each) => each.id === childId) ?? null;
-      const rows = child ? scoreRows(awardSkills(child.grade), await repo.getSkillStates(child.id), []) : [];
+      const rows = child ? scoreRows(awardSkills(child), await repo.getSkillStates(child.id), []) : [];
       if (alive) setFound({ child, rows });
     })().catch(logError);
     return () => {
@@ -66,7 +66,7 @@ export default function Certificate() {
           <p className={styles.line}>This is to say that</p>
           <p className={styles.name}>{child.name}</p>
           <p className={styles.line}>has mastered every skill in</p>
-          <p className={styles.group}>{skill.category.replace(/^[A-Z]\. /, '')}</p>
+          <p className={styles.group}>{skill.category.replace(/^[0-9]?[A-Z]\. /, '')}</p>
           <p className={styles.line}>
             {[subject, grade].filter((each) => each.length > 0).join(', ')} · {categoryRows(rows, skill).length} skills
           </p>

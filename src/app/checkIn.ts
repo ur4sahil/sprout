@@ -1,8 +1,9 @@
 import { CATALOGUE } from '../content/catalogue';
+import type { Ladder } from '../content/ladders';
 import { LADDERS } from '../content/ladders';
 import { allGenerators } from '../content/registry';
 import type { DiagnosticLadder } from '../engine/diagnostic';
-import { applyPlacement, placementsOf, shouldWalk } from '../engine/diagnostic';
+import { applyPlacement, newProgress, placementsOf, shouldWalk } from '../engine/diagnostic';
 import { maxLevelFor } from '../engine/grades';
 import { newId } from '../lib/ids';
 import type { Repo } from '../storage/repo';
@@ -10,30 +11,67 @@ import type { Child, DiagnosticProgress, DiagnosticResult, DiagnosticSubject, Gr
 
 // The placement check-in (plan section 7), between the pure walk in engine/diagnostic.ts and the screens.
 
-export const CHECK_IN_SUBJECTS: readonly DiagnosticSubject[] = ['math', 'ela'];
-export const SUBJECT_NAME: Record<DiagnosticSubject, string> = { math: 'Math', ela: 'Language Arts' };
+// The school check-in's subjects, which take turns one sitting a day. Hindi's check-in is its own (below).
+export type SchoolSubject = Exclude<DiagnosticSubject, 'hindi'>;
+export const CHECK_IN_SUBJECTS: readonly SchoolSubject[] = ['math', 'ela'];
+export const SUBJECT_NAME: Record<DiagnosticSubject, string> = { math: 'Math', ela: 'Language Arts', hindi: 'Hindi' };
+
+// Hindi's check-in (plan section 22). Hindi has its own levels, the same for every child whatever the school grade,
+// so its ladders are walked as if every Hindi skill, and the child, were at the lowest grade: a walk starts at the
+// first skill and climbs. Each track is a ladder of its own (ear, letters), placed separately. A track is walked
+// once it has two skills built.
+const HINDI_WALK_GRADE = 'PK' satisfies Grade;
+const HINDI_WALK_FROM = 2;
+
+// The grade a subject's ladders are walked at: the child's own, except Hindi (above).
+export function walkGrade(subject: DiagnosticSubject, grade: Grade): Grade {
+  return subject === 'hindi' ? HINDI_WALK_GRADE : grade;
+}
 
 // A subject's ladders, holding only the skills that are built. Reasoning is never checked. With the child's grade,
 // each skill's top level is the one that child is asked (maxLevelFor), so a check-in never asks above it.
-export function diagnosticLadders(subject: DiagnosticSubject, grade?: Grade): DiagnosticLadder[] {
+export function diagnosticLadders(subject: DiagnosticSubject, grade?: Grade, ladders: readonly Ladder[] = LADDERS): DiagnosticLadder[] {
   const ready = new Set(allGenerators().map((generator) => generator.skillId));
   const rows = new Map(CATALOGUE.filter((skill) => !skill.retired && ready.has(skill.id)).map((skill) => [skill.id, skill]));
   // A ladder with no skill built yet is left out. Saving a placement on it would say the child had
   // passed a ladder that does not exist yet, and its skills would be skipped when they arrive.
-  return LADDERS.filter((ladder) => ladder.subject === subject)
-    .map((ladder) => ({
-      id: ladder.id,
-      skills: ladder.skillIds.flatMap((id) => {
-        const skill = rows.get(id);
-        return skill ? [{ id, grade: skill.grade, maxLevel: grade ? maxLevelFor(skill, grade) : skill.maxLevel }] : [];
+  return ladders
+    .filter((ladder) => ladder.subject === subject)
+    .map(
+      (ladder): DiagnosticLadder => ({
+        id: ladder.id,
+        skills: ladder.skillIds.flatMap((id) => {
+          const skill = rows.get(id);
+          return skill ? [{ id, grade: subject === 'hindi' ? HINDI_WALK_GRADE : skill.grade, maxLevel: grade ? maxLevelFor(skill, grade) : skill.maxLevel }] : [];
+        }),
+        ...(subject === 'hindi' ? { walkFrom: HINDI_WALK_FROM } : {}),
       }),
-    }))
+    )
     .filter((ladder) => ladder.skills.length > 0);
 }
 
 // Whether the subject has any ladder to ask this child questions on.
-export function hasWalk(subject: DiagnosticSubject, grade: Grade): boolean {
-  return diagnosticLadders(subject).some((ladder) => shouldWalk(ladder, grade));
+export function hasWalk(subject: DiagnosticSubject, grade: Grade, ladders: readonly Ladder[] = LADDERS): boolean {
+  return diagnosticLadders(subject, undefined, ladders).some((ladder) => shouldWalk(ladder, walkGrade(subject, grade)));
+}
+
+// What the Hindi page offers a child about the Hindi check-in today (plan section 22):
+// 'new': Hindi is on, there is something to walk and the child has no Hindi check-in record: offer the check-in, and
+// "Start from the beginning", which saves a record without walking (startFromBeginning).
+// 'unfinished': a check-in was begun and not finished, and no sitting was held today: offer to carry on.
+// 'none': nothing to offer. Hindi off, nothing built to walk, a finished record, or a sitting already held today.
+export type HindiCheckIn = 'none' | 'new' | 'unfinished';
+export function hindiCheckIn(child: Pick<Child, 'grade' | 'settings'>, progress: DiagnosticProgress | null, today: string, ladders: readonly Ladder[] = LADDERS): HindiCheckIn {
+  if (!child.settings.hindi || !hasWalk('hindi', child.grade, ladders)) return 'none';
+  if (progress === null) return 'new';
+  if (progress.done || progress.lastSittingDay === today) return 'none';
+  return 'unfinished';
+}
+
+// "Start from the beginning": the Hindi check-in record of a child who skips the walk. It is finished, places the
+// child nowhere, and so Hindi starts at the first skill of each track. A check-in already begun keeps what it settled.
+export function startFromBeginning(childId: string, progress: DiagnosticProgress | null, nowIso: string): DiagnosticProgress {
+  return { ...(progress ?? newProgress(childId, 'hindi', nowIso)), done: true, updatedAt: nowIso };
 }
 
 // The latest placement on each ladder. null means the child passed the whole ladder.
@@ -43,7 +81,7 @@ export function latestPlacements(results: readonly DiagnosticResult[]): Record<s
   return out;
 }
 
-type BothProgress = Readonly<Record<DiagnosticSubject, DiagnosticProgress | null>>;
+export type BothProgress = Readonly<Record<SchoolSubject, DiagnosticProgress | null>>;
 
 // A child who has never opened the math check-in starts with it (plan section 7, Short sittings).
 export function isFirstVisit(grade: Grade, progress: BothProgress): boolean {
@@ -52,7 +90,7 @@ export function isFirstVisit(grade: Grade, progress: BothProgress): boolean {
 
 // The check-in home offers today, if any: at most one sitting per local day, swapping between
 // math and Language Arts, until every walked ladder is placed.
-export function checkInToday(grade: Grade, progress: BothProgress, today: string): DiagnosticSubject | null {
+export function checkInToday(grade: Grade, progress: BothProgress, today: string): SchoolSubject | null {
   const open = CHECK_IN_SUBJECTS.filter((subject) => hasWalk(subject, grade) && progress[subject]?.done !== true);
   if (open.length === 0) return null;
   if (CHECK_IN_SUBJECTS.some((subject) => progress[subject]?.lastSittingDay === today)) return null;
@@ -79,12 +117,16 @@ export function settle(input: {
   const { child, subject, before, after, ladders, nowIso } = input;
   const out: Settled = { results: [], states: [] };
   let states = input.states.slice();
-  for (const placement of placementsOf(after, ladders, child.grade)) {
+  for (const placement of placementsOf(after, ladders, walkGrade(subject, child.grade))) {
     const ladder = ladders.find((candidate) => candidate.id === placement.ladderId);
     if (!ladder) continue;
     const newlyDone = placement.walked ? before.ladders[ladder.id]?.done !== true : after.done && !before.done;
     if (!newlyDone) continue;
-    out.results.push({
+    // Hindi's ladders are still being built. "Passed it all" is not saved as a placement there: it would say the
+    // child had passed levels that do not exist yet. The skills passed are still placed out below, and with no
+    // placement saved the next skill built on the track is the one offered.
+    const keep = subject !== 'hindi' || placement.placementSkillId !== null;
+    if (keep) out.results.push({
       id: newId(),
       childId: child.id,
       subject,

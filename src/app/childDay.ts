@@ -6,7 +6,7 @@ import { CATALOGUE } from '../content/catalogue';
 import { LADDERS } from '../content/ladders';
 import { allGenerators, generateQuestion } from '../content/registry';
 import type { TodayPick } from '../engine/recommend';
-import { maxLevelFor, offeredTo } from '../engine/grades';
+import { maxLevelFor, offeredToChild } from '../engine/grades';
 import { rankCandidates, recommend } from '../engine/recommend';
 import { dueForReview } from '../engine/review';
 import { seedFor } from '../engine/seed';
@@ -14,7 +14,8 @@ import { lastWasMiss, levelToAsk } from '../engine/skillscore';
 import { addDays, localDay, now } from '../lib/clock';
 import { logError } from '../lib/errorLog';
 import { openRepo } from '../storage/index';
-import type { Attempt, Child, DiagnosticProgress, DiagnosticResult, DiagnosticSubject, Plan, Session, SkillState } from '../storage/schema';
+import type { Attempt, Child, DiagnosticResult, Plan, Session, SkillState } from '../storage/schema';
+import type { BothProgress, SchoolSubject } from './checkIn';
 import { checkInToday, isFirstVisit, latestPlacements } from './checkIn';
 import type { PlanPart } from './todaysPlan';
 import { todaysPlan } from './todaysPlan';
@@ -28,7 +29,7 @@ export interface ChildDay {
   minutesToday: number;
   limitReached: boolean; // the parent's daily minutes are used up
   reviewsDue: string[]; // skill ids, at most one session's worth
-  checkIn: DiagnosticSubject | null; // the check-in sitting offered today, if any
+  checkIn: SchoolSubject | null; // the check-in sitting offered today, if any
   firstVisit: boolean; // the child has never opened the check-in
   plan: PlanPart[]; // today's plan (plan section 18)
 }
@@ -49,7 +50,7 @@ export function summariseDay(input: {
   sessions: Session[];
   plans: Plan[];
   diagnostics: DiagnosticResult[];
-  progress?: Readonly<Record<DiagnosticSubject, DiagnosticProgress | null>>; // left out: nothing to check in on
+  progress?: BothProgress; // left out: nothing to check in on
   canListen: boolean;
   skills?: readonly Skill[];
 }): ChildDay {
@@ -70,6 +71,7 @@ export function summariseDay(input: {
   const recommendInput = {
     childId: child.id,
     grade: child.grade,
+    hindi: child.settings.hindi,
     nowIso,
     skills,
     ladders: LADDERS,
@@ -89,10 +91,10 @@ export function summariseDay(input: {
 
   // Minutes are the sum of the day's answer times. Each is already capped at two minutes.
   const minutesToday = todays.reduce((sum, attempt) => sum + attempt.ms, 0) / 60_000;
-  // A skill the child's grade is not offered (offeredTo) is never reviewed either.
+  // A skill the child is not offered (offeredToChild) is never reviewed either.
   const offered = (skillId: string): boolean => {
     const skill = skills.find((row) => row.id === skillId);
-    return skill !== undefined && offeredTo(skill, child.grade);
+    return skill !== undefined && offeredToChild(skill, child);
   };
   const reviewsDue = dueForReview(states, nowIso)
     .map((state) => state.skillId)

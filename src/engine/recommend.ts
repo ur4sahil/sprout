@@ -4,7 +4,7 @@ import { ladderPrerequisite } from '../content/ladders';
 import { daysBetween } from '../lib/clock';
 import type { Grade, Plan, SkillState } from '../storage/schema';
 import { isPlacedPast } from './fastTrack';
-import { gradeRank, offeredTo } from './grades';
+import { gradeRank, offeredToChild } from './grades';
 import { isReviewDue } from './review';
 
 // Today's picks and trouble spots (plan section 7). Pure functions.
@@ -30,6 +30,7 @@ export function isTroubleSpot(state: Pick<SkillState, 'recent' | 'score'>, attem
 export interface RecommendInput {
   childId: string;
   grade: Grade;
+  hindi?: boolean; // Hindi is on for the child (plan section 22). Left out: off, and no Hindi skill is ever a pick
   nowIso: string;
   skills: readonly Skill[]; // the catalogue
   ladders: readonly Ladder[]; // in the order of the plan's table
@@ -51,7 +52,7 @@ export function rankCandidates(input: RecommendInput): TodayPick[] {
 
   const usable = (skillId: string): boolean => {
     const skill = skillById.get(skillId);
-    if (!skill || skill.retired || !offeredTo(skill, input.grade)) return false;
+    if (!skill || skill.retired || !offeredToChild(skill, { grade: input.grade, hindi: input.hindi === true })) return false;
     if (!input.hasGenerator(skillId)) return false;
     return input.canListen || !input.isListenNext(skillId);
   };

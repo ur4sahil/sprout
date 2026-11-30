@@ -14,6 +14,7 @@ import { mainIdeaGenerator, orderOfEventsGenerator, readStory2Generator } from '
 import { contractionsGenerator, homophonesGenerator, prefixesGenerator, suffixesGenerator, synonymsGenerator } from './generators/ela/g2/words';
 import { contextWordsGenerator, g1CharactersGenerator, g1FactsGenerator, g2FactsGenerator, kCharactersGenerator, kFactsGenerator, retell1Generator, retell2Generator, trueFalseGenerator } from './generators/ela/comprehension';
 import { numberGridsGenerator, oddWordGenerator, wordAnalogiesGenerator } from './generators/reasoning/verbal';
+import { findAnimalGenerator, findColourGenerator, findFoodGenerator } from './generators/hindi/firstWords';
 import { describingGenerator, endMarksGenerator, nounsAndVerbsGenerator, readStoryGenerator } from './generators/ela/g1/grammar';
 import { blendsGenerator, digraphsGenerator, shortOrLongGenerator, silentEGenerator, vowelTeamsGenerator } from './generators/ela/g1/phonics';
 import { compoundsGenerator, meaningsGenerator, sightWordsFourGenerator } from './generators/ela/g1/words';
@@ -283,6 +284,10 @@ const ALL: readonly SkillGenerator[] = [
   ...H3_GENERATORS,
   ...H4_GENERATORS,
   ...H5_GENERATORS,
+  // Hindi (plan section 22)
+  findAnimalGenerator,
+  findColourGenerator,
+  findFoodGenerator,
 ];
 
 const BY_ID = new Map<string, SkillGenerator>(ALL.map((generator) => [generator.skillId, generator]));

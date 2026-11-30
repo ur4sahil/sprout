@@ -1,4 +1,6 @@
 import type { MouthShape } from '../cast/types';
+import { hindiWords, isHindiText, langRuns, sayLang } from '../engine/lang';
+import type { Lang } from '../engine/lang';
 import type { Question, Say } from '../engine/types';
 import { playingClip } from './playing';
 import { loneSound, sayWords, soundClipKey, soundFallback } from './say';
@@ -21,10 +23,14 @@ const MAX_HELD = 150; // sentences kept in memory
 // Questions at the normal pace; lessons and their examples slower, each sentence on its own (worker/voice.ts PACES).
 export type Pace = 'normal' | 'lesson';
 // Whose voice says a line: each character of the cast has its own (worker/voice.ts WHO_VOICE). Sprout is the teaching voice.
-export type Who = 'sprout' | 'pip' | 'olive' | 'finn';
+export type Who = 'sprout' | 'pip' | 'olive' | 'finn' | 'mithu';
 
 let on = false; // turned on by the real app at launch. Tests and stories run without it
 let gone = false; // this server has no voice machine: stop asking
+// The Hindi voice machine is a different one (plan section 22), so it is given up on by itself: while it does not
+// exist the server answers 503 (or 404), the app stops asking for Hindi until the next launch, and English carries
+// on being asked for exactly as before.
+let goneHindi = false;
 const held = new Map<string, Promise<ArrayBuffer | null>>();
 let inFlight = 0;
 const queue: (() => void)[] = [];
@@ -107,6 +113,7 @@ export function setVoiceOn(value: boolean): void {
 export function resetVoice(): void {
   on = false;
   gone = false;
+  goneHindi = false;
   held.clear();
   inFlight = 0;
   queue.length = 0;
@@ -130,18 +137,39 @@ export function soundClipOf(piece: Say, alone: boolean): string | null {
   return hasSoundClip(key) ? key : null;
 }
 
-// The sentence as the voice machine is given it, or null when it cannot be sent.
+// The language a piece of speech is in. A piece is one language (voicePieces cuts a Say at every change).
+export function pieceLang(piece: Say): Lang {
+  return sayLang(piece) === 'hi' ? 'hi' : 'en';
+}
+
+// A Hindi piece as the Hindi voice is given it: Devanagari and plain stops only, or null when it cannot be sent.
+export function hindiVoiceText(say: Say): string | null {
+  if (sayLang(say) !== 'hi') return null;
+  const text = hindiWords(say);
+  return text.length > 0 && text.length <= MAX_TEXT && isHindiText(text) ? text : null;
+}
+
+// Whose recorded voice says a piece. Hindi is always the Hindi voice, Mithu's. English said inside Hindi (praise,
+// "Not quite") is Sprout's recording: the Hindi voice is never given English, and no English voice is Mithu's yet.
+export function recordedWho(who: Who, lang: Lang): Who {
+  if (lang === 'hi') return 'mithu';
+  return who === 'mithu' ? 'sprout' : who;
+}
+
+// The sentence as the voice machine is given it, or null when it cannot be sent. Speech with any Hindi in it is
+// never an English sentence: it gives null here, so it can never reach an English voice.
 export function voiceText(say: Say): string | null {
+  if (sayLang(say) !== 'en') return null;
   const text = recordedWords(say).replace(/\s+/g, ' ').trim();
   return text.length > 0 && text.length <= MAX_TEXT && SAFE_TEXT.test(text) ? text : null;
 }
 
 // Early asks wait for a free place; a sentence wanted now (`urgent`) goes straight away.
-async function ask(text: string, pace: Pace, urgent: boolean, who: Who): Promise<ArrayBuffer | null> {
+async function ask(text: string, pace: Pace, urgent: boolean, who: Who, lang: Lang = 'en'): Promise<ArrayBuffer | null> {
   if (!urgent && inFlight >= AT_ONCE) await new Promise<void>((resolve) => queue.push(resolve));
   inFlight += 1;
   try {
-    return await send(text, pace, who);
+    return await (lang === 'hi' ? sendHindi(text) : send(text, pace, who));
   } finally {
     inFlight -= 1;
     queue.shift()?.();
@@ -163,6 +191,24 @@ async function send(text: string, pace: Pace, who: Who): Promise<ArrayBuffer | n
   }
 }
 
+// One Hindi sentence from the server's Hindi voice. Any refusal (the machine does not exist yet: 503; a server that
+// does not know the route: 404) stops the app asking for Hindi until the next launch; any other failure gives null
+// for this sentence only. Either way speech.ts falls back to the device's own Hindi voice, or to silence.
+async function sendHindi(text: string): Promise<ArrayBuffer | null> {
+  try {
+    const reply = await fetch('/api/voice', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, who: 'mithu', lang: 'hi' }) });
+    if (reply.status === 503 || reply.status === 404) goneHindi = true;
+    if (!reply.ok) return null;
+    const body = await reply.arrayBuffer();
+    if (body.byteLength === 0) return null;
+    const timing = parseTiming(reply.headers.get('X-Timing'));
+    if (timing) keepTiming(body, timing);
+    return body;
+  } catch {
+    return null;
+  }
+}
+
 // The pieces a Say is recorded in: the whole of it when it fits, otherwise one piece for each sentence,
 // played one after another. A piece the voice cannot take is still returned; it is said by the device voice.
 // A lesson is always one piece for each sentence, so the app can pause between them.
@@ -170,6 +216,13 @@ async function send(text: string, pace: Pace, who: Who): Promise<ArrayBuffer | n
 // A letter sound with a recording on hand is a piece of its own, played from its recording, and the words around
 // it are recorded as before. One with no recording stays inside its sentence, said by its letters.
 export function voicePieces(say: Say, pace: Pace = 'normal'): Say[] {
+  // Speech with Hindi in it is cut at every change of language, and each Hindi part is a piece of its own (a part is
+  // a sentence). The English runs are cut as English always is. Speech with no Hindi takes the path below, untouched.
+  if (sayLang(say) !== 'en') return langRuns(say).flatMap((run) => (run.lang === 'hi' ? run.say.map((part): Say => [part]) : englishPieces(run.say, pace)));
+  return englishPieces(say, pace);
+}
+
+function englishPieces(say: Say, pace: Pace): Say[] {
   const alone = loneSound(say) !== null;
   const runs: Say[] = [];
   let run: Say = [];
@@ -230,13 +283,16 @@ function sentencePieces(say: Say, pace: Pace): Say[] {
 }
 
 function fetchVoice(say: Say, pace: Pace, urgent: boolean, who: Who = 'sprout'): Promise<ArrayBuffer | null> | null {
-  if (!on || gone) return null;
-  const text = voiceText(say);
+  if (!on) return null;
+  const lang = pieceLang(say);
+  if (lang === 'hi' ? goneHindi : gone) return null;
+  const text = lang === 'hi' ? hindiVoiceText(say) : voiceText(say);
   if (text === null) return null;
-  const id = who === 'sprout' ? `${pace}|${text}` : `${who}|${pace}|${text}`;
+  const voice = recordedWho(who, lang);
+  const id = lang === 'hi' ? `hi|${text}` : voice === 'sprout' ? `${pace}|${text}` : `${voice}|${pace}|${text}`;
   const known = held.get(id);
   if (known) return known;
-  const asked = ask(text, pace, urgent, who).then((bytes) => {
+  const asked = ask(text, pace, urgent, voice, lang).then((bytes) => {
     // A sentence that did not arrive is asked for again next time.
     if (bytes === null) held.delete(id);
     return bytes;
@@ -261,19 +317,24 @@ export function warm(say: Say, pace: Pace = 'normal', who: Who = 'sprout'): void
   }
 }
 
+// Whether the server has no voice for this speech, so nothing of it is asked for early: English once the voice
+// machine is gone, and speech that is all Hindi once the Hindi one is.
+function given(say: Say): boolean {
+  const lang = sayLang(say);
+  return lang === 'en' ? gone : lang === 'hi' ? goneHindi : gone && goneHindi;
+}
+
 // Starts fetching several sentences, in order, all said by `who`.
 export function warmAll(says: readonly Say[], pace: Pace = 'normal', who: Who = 'sprout'): void {
-  if (!on || gone) return;
-  for (const say of says) warm(say, pace, who);
+  if (!on) return;
+  for (const say of says) if (!given(say)) warm(say, pace, who);
 }
 
 // Everything a question may say: its prompt, "Not quite" with the first step, and each later step that is said.
 // `who`: the friend of the question's subject, who says all of it (plan section 20).
 export function warmQuestion(question: Question, who: Who = 'sprout'): void {
-  if (!on || gone) return;
-  warm(question.prompt.speak, 'normal', who);
-  warm(openingWords(question), 'normal', who);
-  for (const step of spokenSteps(question).slice(1)) if (step) warm(step, 'normal', who);
+  if (!on) return;
+  for (const say of [question.prompt.speak, openingWords(question), ...spokenSteps(question).slice(1)]) if (say && !given(say)) warm(say, 'normal', who);
 }
 
 // The recorded sentence if it arrives within `waitMs`, otherwise null (and it keeps arriving in the background).

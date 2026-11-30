@@ -1,4 +1,4 @@
-import { COLORS } from '../content/data/colors';
+import { COLORS, colorHex } from '../content/data/colors';
 
 // Every colour the pictures are drawn with, in one place.
 // Colours a child is asked about by name come from the colour list. The rest are named here.
@@ -68,6 +68,13 @@ export const PALETTE = {
   finnBody: '#3fae7d', // Finn the frog: a bluer green than Sprout, so the two are never mixed up
   finnShade: '#2c8a61', // his back legs, feet, arms and brows
   finnThroat: '#dff5c9',
+  mithuBody: '#8fce3c', // Mithu the parrot (Hindi): a yellow leaf green, lighter than Sprout and Finn
+  mithuDark: '#4f8f1f', // its wings, tail, crest and brows
+  mithuWing: '#2f7fd0', // the blue flash on each wing
+  mithuTummy: '#e6f5b8',
+  mithuRing: '#e8588a', // the rose ring round its neck
+  mithuBeak: '#e5484d',
+  mithuFeet: '#8c8f9a',
   // --- end of the cast ---
   // ---- the garden (game feel, phase 4): the home scene, its plants and its path ----
   garden: {
@@ -291,3 +298,10 @@ export const PALETTE = {
   },
   // ---- end of seasons ----
 } as const;
+
+// The colour a flat shape is filled with: a name from the colour list, or white. White is a swatch only (Hindi's
+// "सफ़ेद", plan section 22): it is drawn as the paper colour inside the shape's dark outline, and it is not one of the
+// colour names the other skills pick from, so the colour list is as it was.
+export function shapeHex(name: string): string {
+  return name === 'white' ? PALETTE.paper : colorHex(name);
+}

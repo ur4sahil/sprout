@@ -5,6 +5,7 @@ import { FACTS as H2_FACTS } from './oracleFacts/h2';
 import { FACTS as H3_FACTS } from './oracleFacts/h3';
 import { FACTS as H4_FACTS } from './oracleFacts/h4';
 import { FACTS as H5_FACTS } from './oracleFacts/h5';
+import { FACTS as HINDI_FACTS } from './oracleFacts/hindi';
 
 // Every question is plain data. Screens only draw it and report what the child tapped.
 
@@ -21,7 +22,10 @@ export type SayPart =
   | { cents: number }
   // A letter sound, from the one list in letterSounds.ts. Shown as /b/; said from its recording, or by its letters
   // until the recordings exist ("the sound of B"). Write it where "/b/" reads naturally: "Bat starts with /b/."
-  | { sound: SoundKey };
+  | { sound: SoundKey }
+  // Hindi words, in Devanagari (plan section 22). Never sent to an English voice: the Hindi voice says it, else the
+  // device's own Hindi voice, else nothing (src/audio/speech.ts). Shown as written.
+  | { lang: 'hi'; text: string };
 export type Say = SayPart[];
 
 export type ShapeName =
@@ -158,6 +162,9 @@ export interface Explanation {
   hint?: Hint;
   // How each step is said, one entry for each step. null, or left out, reads the step's text with stepSay.
   stepsSay?: (Say | null)[];
+  // Hindi only (plan section 22): one short English line a child in grade 1 or above may be shown under the steps.
+  // Never shown below grade 1, and never said.
+  english?: string;
 }
 
 export interface SortBin {
@@ -209,7 +216,7 @@ export type Response =
 
 export type OracleId = WaveOracleId | BaseOracleId;
 // Oracles added by the waves of plan section 15, named in src/engine/oracleFacts/.
-export type WaveOracleId = keyof typeof H1_FACTS | keyof typeof H2_FACTS | keyof typeof H3_FACTS | keyof typeof H4_FACTS | keyof typeof H5_FACTS;
+export type WaveOracleId = keyof typeof H1_FACTS | keyof typeof H2_FACTS | keyof typeof H3_FACTS | keyof typeof H4_FACTS | keyof typeof H5_FACTS | keyof typeof HINDI_FACTS;
 export type BaseOracleId =
   | 'count'
   | 'add'
@@ -331,7 +338,7 @@ const BASE_ORACLE_FACTS: Record<BaseOracleId, string[]> = {
   balance: ['left', 'right'],
   authored: ['id'],
 };
-export const ORACLE_FACTS: Record<OracleId, readonly string[]> = { ...BASE_ORACLE_FACTS, ...H1_FACTS, ...H2_FACTS, ...H3_FACTS, ...H4_FACTS, ...H5_FACTS };
+export const ORACLE_FACTS: Record<OracleId, readonly string[]> = { ...BASE_ORACLE_FACTS, ...H1_FACTS, ...H2_FACTS, ...H3_FACTS, ...H4_FACTS, ...H5_FACTS, ...HINDI_FACTS };
 
 export type LessonBeat = 'see' | 'watch' | 'try' | 'remember';
 

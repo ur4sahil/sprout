@@ -12,7 +12,7 @@ export interface AwardTotals {
 
 export interface AwardDef {
   id: string;
-  board: string; // 'math-PK', 'ela-K', 'reasoning' or 'milestones'
+  board: string; // 'math-PK', 'ela-K', 'reasoning', 'hindi' or 'milestones'
   family: 'mastered' | 'category' | 'questions' | 'days' | 'diagnostic';
   label: string;
 }
@@ -22,7 +22,8 @@ export const QUESTION_STEPS = [25, 50, 100, 250, 500, 1000] as const;
 export const DAY_STEPS = [3, 7, 14, 30] as const;
 
 export function boardOf(skill: Pick<Skill, 'subject' | 'grade'>): string {
-  return skill.subject === 'reasoning' ? 'reasoning' : `${skill.subject}-${skill.grade}`;
+  // Reasoning and Hindi have no grades: one board each.
+  return skill.subject === 'reasoning' || skill.subject === 'hindi' ? skill.subject : `${skill.subject}-${skill.grade}`;
 }
 
 function categoryLetter(skill: Pick<Skill, 'code'>): string {

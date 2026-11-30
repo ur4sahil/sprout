@@ -4,17 +4,27 @@ import { allGenerators } from '../content/registry';
 import type { AwardDef } from '../engine/awards';
 import { allAwards, evaluateAwards, isQuietAward } from '../engine/awards';
 import type { Repo } from '../storage/repo';
-import { offeredTo } from '../engine/grades';
-import type { AwardEarned, Child, Grade } from '../storage/schema';
+import type { Offered } from '../engine/grades';
+import { offeredToChild, subjectOffered } from '../engine/grades';
+import type { AwardEarned, Child } from '../storage/schema';
 
 // Awards between the pure rules in engine/awards.ts and the screens.
 
 // The skills that count toward awards: the ones a child can practise. Given the child's grade, only the skills that
 // grade is offered (offeredTo), so a sticker or certificate for every Reasoning skill never waits on a word puzzle a
 // pre-K or kindergarten child is not offered. Left out (a plan for several children, a list to choose from): all.
-export function awardSkills(grade?: Grade): Skill[] {
+// Hindi's skills count only for a child with Hindi on (offeredToChild): give the child, not just the grade.
+export function awardSkills(who?: Offered): Skill[] {
   const ready = new Set(allGenerators().map((generator) => generator.skillId));
-  return CATALOGUE.filter((skill) => !skill.retired && ready.has(skill.id) && (grade === undefined || offeredTo(skill, grade)));
+  return CATALOGUE.filter((skill) => !skill.retired && ready.has(skill.id) && (who === undefined || offeredToChild(skill, who)));
+}
+
+// The skills a grown-up's list shows: every ready skill, whatever the grade (a grown-up may choose from all of
+// them), but Hindi's only when Hindi is on for the child, or for one of the children, the list is for.
+export function listSkills(children: Child | readonly Child[] | null | undefined): Skill[] {
+  const kids = children === null || children === undefined ? [] : 'id' in children ? [children] : children;
+  const hindi = kids.some((child) => child.settings.hindi);
+  return awardSkills().filter((skill) => subjectOffered(skill.subject, { grade: 'PK', hindi }));
 }
 
 export interface AwardsNow {
@@ -26,7 +36,7 @@ export interface AwardsNow {
 // An award is never taken back: what was saved before stays. A category sticker earned only by
 // placing out of every skill in it is saved quietly.
 export async function syncAwards(repo: Repo, child: Child, nowIso: string): Promise<AwardsNow> {
-  const skills = awardSkills(child.grade);
+  const skills = awardSkills(child);
   const [states, attempts, saved, math, ela] = await Promise.all([
     repo.getSkillStates(child.id),
     repo.listAttempts(child.id, {}),

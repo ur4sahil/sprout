@@ -165,8 +165,8 @@ describe('the friend follows the recording that is playing', () => {
 
 describe('reactions', () => {
   it('each friend has its own cheer for a right answer: Pip flies a loop, Olive flaps, Finn jumps, with sparkles', () => {
-    expect(CHEERS).toEqual({ pip: 'loop', olive: 'flap', finn: 'jump', sprout: 'jump' });
-    for (const who of ['pip', 'olive', 'finn'] as const) {
+    expect(CHEERS).toEqual({ pip: 'loop', olive: 'flap', finn: 'jump', sprout: 'jump', mithu: 'flap' });
+    for (const who of ['pip', 'olive', 'finn', 'mithu'] as const) {
       const view = render(<PracticeFriend who={who} questionKey="q1" phase="asking" />);
       expect(box().dataset.friendReaction).toBeUndefined();
       view.rerender(<PracticeFriend who={who} questionKey="q1" phase="correct" />);

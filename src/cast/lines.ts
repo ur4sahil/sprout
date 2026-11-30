@@ -5,7 +5,7 @@ import { now } from '../lib/clock';
 import type { Who } from './types';
 
 // What the friends say (plan section 19, phase 3). Short and warm, and each friend sounds like itself: Sprout
-// talks of growing, Pip of spots and counting, Olive of words and stories, Finn of hops and puzzles.
+// talks of growing, Pip of spots and counting, Olive of words and stories, Finn of hops and puzzles, Mithu of listening and Hindi words.
 // No line ever speaks of a miss as a loss, of a missed day, or of hurrying.
 // Every line is a `Say` made of plain words only, so the recorded voice can say it.
 
@@ -44,6 +44,16 @@ export const LINES: Record<Who, Record<LineKind, readonly Say[]>> = {
     encourage: [['Good try! Let us look for a clue.'], ['Almost. Have another hop at it.'], ['Puzzles take a few tries. That is the fun.'], ['Let us look at it another way.'], ['I like how you are thinking.']],
     think: [['Hmm, a puzzle.'], ['Let me think. What changes?'], ['I spy a clue.'], ['Ooh, this is a good one.']],
     goodnight: [['Good night! Time for my lily pad.'], ['Sleep well, puzzle friend.'], ['Ribbit. See you tomorrow.'], ['The pond is quiet now. Sweet dreams.']],
+  },
+  // Mithu's own lines are in English for now, with the Hindi words a child already hears at home written as an
+  // English voice can say them. A later phase gives Mithu Hindi lines, said by the Hindi voice (plan section 22).
+  mithu: {
+    greet: [['Namaste! It is me, Mithu!'], ['Hello! Shall we talk in Hindi today?'], ['Mithu is here! Come and listen with me.'], ['Namaste, my friend! I am so glad to see you.'], ['Squawk! Hello, hello!']],
+    cheer: [['Shabash!'], ['Yes! You heard it!'], ['Very good!'], ['That is the one!'], ['What good ears you have!']],
+    cheerBig: [['Shabash! That was wonderful!'], ['Wow! You know so many words!'], ['My feathers are dancing! You did it!'], ['Hooray! Every single one!']],
+    encourage: [['Good try. Let us listen again.'], ['Nearly. Have another go.'], ['New words take a few tries. We will get there.'], ['Let us say it slowly together.'], ['I like how you listened.']],
+    think: [['Hmm, let me listen.'], ['Now, which one is it?'], ['Let us listen closely.'], ['Ooh, I know this word.']],
+    goodnight: [['Good night! Time to tuck in my wings.'], ['Sleep well, my friend.'], ['See you tomorrow for more Hindi.'], ['Shubh ratri. Sweet dreams.']],
   },
 };
 

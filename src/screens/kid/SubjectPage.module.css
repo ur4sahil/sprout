@@ -11,6 +11,15 @@
   gap: var(--space-3);
 }
 
+/* The Hindi check-in's offer, above the skills. */
+.checkIn {
+  composes: card from '../../components/shared.module.css';
+}
+
+.lead {
+  margin: 0;
+}
+
 .heading {
   margin: 0;
   font-size: var(--text-m);

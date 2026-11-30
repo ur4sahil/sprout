@@ -7,13 +7,14 @@ import LinkButton from '../../components/LinkButton';
 import Notice from '../../components/Notice';
 import TextField from '../../components/TextField';
 import TileButton from '../../components/TileButton';
+import ToggleField from '../../components/ToggleField';
 import { AVATARS } from '../../content/data/avatars';
 import { nowIso } from '../../lib/clock';
 import { logError } from '../../lib/errorLog';
 import { newId } from '../../lib/ids';
 import { openRepo } from '../../storage/index';
 import type { Child, Grade } from '../../storage/schema';
-import { defaultSettings } from '../../storage/schema';
+import { defaultSettings, withHindi } from '../../storage/schema';
 import styles from './ChildSetup.module.css';
 
 interface Props {
@@ -35,6 +36,7 @@ export default function ChildSetup({ onDone, onCancel }: Props) {
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState<string>(AVATARS[0]?.emoji ?? '🐶');
   const [grade, setGrade] = useState<Grade | null>(null);
+  const [hindi, setHindi] = useState(false); // off unless the grown-up turns it on (plan section 22)
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -59,7 +61,7 @@ export default function ChildSetup({ onDone, onCancel }: Props) {
     setMessage(null);
     try {
       const at = nowIso();
-      const child: Child = { id: newId(), name: name.trim(), avatar, grade, settings: defaultSettings(grade), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], createdAt: at, updatedAt: at, deletedAt: null };
+      const child: Child = { id: newId(), name: name.trim(), avatar, grade, settings: withHindi(defaultSettings(grade), hindi), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], createdAt: at, updatedAt: at, deletedAt: null };
       await (await openRepo()).repo.saveChild(child);
       onDone(child);
     } catch (error) {
@@ -99,6 +101,7 @@ export default function ChildSetup({ onDone, onCancel }: Props) {
           </TileButton>
         ))}
       </div>
+      <ToggleField label="Hindi" hint="Add Hindi as a fourth subject. It can be turned on or off later in Settings." checked={hindi} onChange={setHindi} />
       {message && <Notice role="alert">{message}</Notice>}
       <BigButton type="submit" disabled={busy}>
         {busy ? 'Saving…' : 'Save'}

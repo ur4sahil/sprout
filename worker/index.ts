@@ -53,6 +53,8 @@ export interface Env {
   VOICE_KEY?: string;
   // Which voice machine is at VOICE_URL: "kokoro" (when left out) or "piper" (plan section 20).
   VOICE_ENGINE?: string;
+  // The Hindi voice machine (plan section 22). Until it is set, a request for the Hindi voice is answered 503.
+  HINDI_VOICE_URL?: string;
   // Photo marking (plan section 21, W6): the marking computer's secret key, and its doorbell.
   MARKER_KEY?: string;
   MARKER_HUB?: HubNamespace;
@@ -69,6 +71,8 @@ export interface ApiDeps extends AuthDeps, MarkDeps {
   voiceEngine: VoiceEngine;
   voiceMaker: VoiceMaker | null; // Kokoro
   piperMaker: PiperMaker | null;
+  // The Hindi voice machine, whichever engine speaks English. Left out or null: there is none.
+  hindiMaker?: PiperMaker | null;
   // Whose records a signed-in parent reads and writes: the first family's, or their own family's (invites).
   // Null when the parent belongs to no family, which a signed-in parent never should.
   familyOf: (email: string) => Promise<string | null>;
@@ -149,7 +153,7 @@ export async function handleApi(request: Request, deps: ApiDeps): Promise<Respon
         return await createMarkJob(deps, family, request);
       }
       case 'POST /api/voice':
-        return deps.voiceEngine === 'piper' ? await piperVoice(deps.voice, deps.piperMaker, request, deps.defer) : await voice(deps.voice, deps.voiceMaker, request, deps.defer);
+        return deps.voiceEngine === 'piper' ? await piperVoice(deps.voice, deps.piperMaker, request, deps.defer, deps.hindiMaker ?? null) : await voice(deps.voice, deps.voiceMaker, request, deps.defer, deps.hindiMaker ?? null);
       case 'GET /api/voice-pack':
         return await voicePack(deps.pack, request);
       default: {
@@ -195,6 +199,7 @@ export function buildDeps(env: Env, ctx: { waitUntil(work: Promise<unknown>): vo
     voiceEngine: engine,
     voiceMaker: machine && engine === 'kokoro' ? remoteVoiceMaker(machine.url, machine.key) : null,
     piperMaker: machine && engine === 'piper' ? remotePiperMaker(machine.url, machine.key) : null,
+    hindiMaker: env.HINDI_VOICE_URL && env.VOICE_KEY ? remotePiperMaker(env.HINDI_VOICE_URL, env.VOICE_KEY) : null,
     // On the local test server each account keeps to itself, so one test never sees another's children.
     markJobs: d1MarkJobStore(env.DB),
     markPhotos: r2PhotoStore(env.BACKUPS),

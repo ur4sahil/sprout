@@ -28,7 +28,7 @@ function grass(wide: number): string {
 }
 
 // The one big thing in each area that tells it apart without reading: hay in the meadow, a log with mushrooms
-// in the woods, the pond.
+// in the woods, the pond, and a parrot's perch in Hindi's grove.
 function landmark(area: AreaPlace, kind: HomeScene['areas']['math']['landmark']) {
   const x = area.feature.x + area.feature.width / 2;
   if (kind === 'pond') {
@@ -51,6 +51,21 @@ function landmark(area: AreaPlace, kind: HomeScene['areas']['math']['landmark'])
         <path d={`M${x - 9.5} 64.500 C ${x - 9.5} 60, ${x - 2.5} 60, ${x - 2.5} 64.500 Z`} fill={C.mushroom} />
         <path d={`M${x + 2} 68 L ${x + 2} 65.500`} stroke={C.mushroomStem} strokeWidth="1.2" strokeLinecap="round" />
         <path d={`M${x - 0.5} 66 C ${x - 0.5} 63, ${x + 4.5} 63, ${x + 4.5} 66 Z`} fill={C.mushroom} />
+      </g>
+    );
+  }
+  if (kind === 'perch') {
+    // A parrot's perch: a post with a crossbar, a seed dish on one end and a little bell on the other.
+    return (
+      <g data-landmark="perch">
+        <rect x={x - 1} y="56" width="2" height="20" fill={C.woodDark} />
+        <rect x={x - 11} y="55" width="22" height="2.4" rx="1.2" fill={C.wood} stroke={C.woodDark} strokeWidth="0.5" />
+        <ellipse cx={x} cy="76" rx="7" ry="1.8" fill={C.woodDark} />
+        <path d={`M${x - 11} 57.400 L ${x - 11} 61`} stroke={C.woodDark} strokeWidth="0.6" />
+        <path d={`M${x - 14} 61 C ${x - 14} 65, ${x - 8} 65, ${x - 8} 61 Z`} fill={C.hay} stroke={C.hayDark} strokeWidth="0.5" />
+        <path d={`M${x + 10} 57.400 L ${x + 10} 60`} stroke={C.woodDark} strokeWidth="0.6" />
+        <path d={`M${x + 7.5} 63.500 C ${x + 7.5} 59, ${x + 12.5} 59, ${x + 12.5} 63.500 Z`} fill={C.hay} stroke={C.hayDark} strokeWidth="0.5" />
+        <circle cx={x + 10} cy="64.200" r="0.8" fill={C.hayDark} />
       </g>
     );
   }

@@ -15,6 +15,8 @@ export interface LadderSkill {
 export interface DiagnosticLadder {
   id: string;
   skills: readonly LadderSkill[]; // in ladder order
+  // The fewest skills that make the ladder worth walking. Left out: 4. Hindi's ladders name 2 (plan section 22).
+  walkFrom?: number;
 }
 
 export const DIAGNOSTIC_LEVEL: Level = 2;
@@ -35,10 +37,11 @@ export function diagnosticLevel(skill: LadderSkill): Level {
   return Math.min(DIAGNOSTIC_LEVEL, skill.maxLevel) as Level;
 }
 
-// A ladder is walked when it has 4 or more skills and its first skill is at or below the child's grade.
+// A ladder is walked when it has 4 or more skills (or the number it names) and its first skill is at or below the
+// child's grade.
 export function shouldWalk(ladder: DiagnosticLadder, grade: Grade): boolean {
   const first = ladder.skills[0];
-  if (!first || ladder.skills.length < 4 || first.grade === 'all') return false;
+  if (!first || ladder.skills.length < (ladder.walkFrom ?? 4) || first.grade === 'all') return false;
   return gradeRank(first.grade) <= gradeRank(grade);
 }
 

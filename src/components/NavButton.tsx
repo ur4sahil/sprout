@@ -5,7 +5,7 @@ import styles from './NavButton.module.css';
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   icon: IconName; // a drawing from the app's own set
   label: string;
-  marker?: 'math' | 'ela' | 'reasoning'; // a subject's own colour, as a thin bar at the start
+  marker?: 'math' | 'ela' | 'reasoning' | 'hindi'; // a subject's own colour, as a thin bar at the start
 };
 
 // One place to go, in the menu beside the home screen: a picture and its name, left-aligned.

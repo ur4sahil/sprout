@@ -1,5 +1,7 @@
 import { describeAnswer, describeResponse } from '../engine/describe';
+import { showsEnglishLine } from '../engine/grades';
 import type { Question, Response, Say } from '../engine/types';
+import type { Grade } from '../storage/schema';
 import VisualView from '../visuals/VisualView';
 import CenterRow from './CenterRow';
 import Column from './Column';
@@ -12,11 +14,13 @@ interface Props {
   response: Response;
   onDone: () => void;
   onSpeak: (say: Say) => void;
+  // The child's grade. A Hindi answer's English line is shown only from grade 1 (showsEnglishLine); left out, never.
+  grade?: Grade;
 }
 
 // After a wrong answer: no buzzer. It says "Not quite", keeps the question in view, shows the child's
 // answer beside the right one, then walks through the steps one at a time. The last step's button is "Got it".
-export default function ExplanationPanel({ question, response, onDone, onSpeak }: Props) {
+export default function ExplanationPanel({ question, response, onDone, onSpeak, grade }: Props) {
   const picked = question.type === 'choice' && 'index' in response ? question.options[response.index] : undefined;
   const right = question.type === 'choice' ? question.options[question.answerIndex] : undefined;
   return (
@@ -49,7 +53,7 @@ export default function ExplanationPanel({ question, response, onDone, onSpeak }
           <VisualView visual={question.explanation.visual} />
         </div>
       )}
-      <StepWalk question={question} onDone={onDone} onSpeak={onSpeak} />
+      <StepWalk question={question} onDone={onDone} onSpeak={onSpeak} note={grade !== undefined && showsEnglishLine(grade) ? (question.explanation.english ?? null) : null} />
     </Column>
   );
 }

@@ -120,6 +120,7 @@ export const ART: ReadonlySet<string> = new Set([
   '1f426',
   '1f42a',
   '1f42d',
+  '1f42e',
   '1f42f',
   '1f430',
   '1f431',

@@ -32,6 +32,7 @@ import { openRepo } from '../../storage/index';
 import type { Child } from '../../storage/schema';
 import { castFor, voiceFor } from '../../cast';
 import { growthStage } from '../../worlds';
+import { hindiPlace } from '../../content/hindiLevels';
 import { GRADE_NAME, SUBJECTS } from './Home';
 import styles from './PracticeSession.module.css';
 
@@ -163,7 +164,7 @@ export default function PracticeSession({ child, skill, play, run }: Props) {
           <div className={styles.title}>
             <span className={styles.where}>
               {SUBJECTS.find((subject) => subject.id === skill.subject)?.label}
-              {skill.grade in GRADE_NAME && skill.subject !== 'reasoning' ? ` · ${GRADE_NAME[skill.grade]}` : ''}
+              {hindiPlace(skill) ? ` · Level ${hindiPlace(skill)?.level}` : skill.grade in GRADE_NAME && skill.subject !== 'reasoning' ? ` · ${GRADE_NAME[skill.grade]}` : ''}
             </span>
             <h1 className={styles.skill}>
               <span className={styles.code}>{skill.code}</span> {skill.name}
@@ -203,6 +204,7 @@ export default function PracticeSession({ child, skill, play, run }: Props) {
           onGotIt={practice.gotIt}
           onSpeak={say}
           friend={{ who: friend, voice }}
+          grade={child.grade}
         />
       )}
       {phase === 'celebrating' && practice.milestone !== null && (

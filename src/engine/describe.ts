@@ -16,6 +16,7 @@ function partText(part: SayPart): string {
   if ('number' in part) return String(part.number);
   if ('time' in part) return `${part.time.hour}:${String(part.time.minute).padStart(2, '0')}`;
   if ('sound' in part) return soundOf(part.sound).shown;
+  if ('lang' in part) return part.text;
   return `${part.cents}¢`;
 }
 

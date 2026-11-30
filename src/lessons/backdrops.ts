@@ -33,7 +33,7 @@ const BY_LADDER: Readonly<Record<string, Place>> = {
 };
 
 // A ladder added later still gets a place: the subject's own.
-const BY_SUBJECT: Readonly<Record<Skill['subject'], Place>> = { math: 'picnic', ela: 'nook', reasoning: 'pond' };
+const BY_SUBJECT: Readonly<Record<Skill['subject'], Place>> = { math: 'picnic', ela: 'nook', reasoning: 'pond', hindi: 'nook' };
 
 export function backdropFor(skill: Pick<Skill, 'subject' | 'ladder'>): Place {
   if (skill.subject === 'reasoning') return 'pond';

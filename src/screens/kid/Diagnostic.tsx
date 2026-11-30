@@ -25,7 +25,9 @@ export default function Diagnostic() {
   const child = useAppStore((s) => s.child);
   const [params] = useSearchParams();
   if (!child) return <Navigate to="/" replace />;
-  const subject: DiagnosticSubject = params.get('subject') === 'ela' ? 'ela' : 'math';
+  // Hindi's check-in opens only for a child with Hindi on (plan section 22).
+  const asked = params.get('subject');
+  const subject: DiagnosticSubject = asked === 'ela' ? 'ela' : asked === 'hindi' && child.settings.hindi ? 'hindi' : 'math';
   return <Sitting key={`${child.id}|${subject}`} child={child} subject={subject} />;
 }
 

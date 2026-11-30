@@ -13,7 +13,7 @@ import { logError } from '../lib/errorLog';
 import { newId } from '../lib/ids';
 import { openRepo } from '../storage/index';
 import type { Attempt, Child, DiagnosticProgress, DiagnosticSubject, Session, SkillState } from '../storage/schema';
-import { diagnosticLadders, latestPlacements, settle } from './checkIn';
+import { diagnosticLadders, latestPlacements, settle, walkGrade } from './checkIn';
 import { TIMING } from './timing';
 
 // One sitting of the placement check-in. No answer is marked right or wrong on screen, and no
@@ -65,7 +65,7 @@ export function useDiagnostic(child: Child, subject: DiagnosticSubject): Diagnos
     // A finished check-in asks nothing more, whatever has been added to the ladders since.
     const next = progress.done
       ? ({ kind: 'done' } as const)
-      : nextStep(progress, self.ladders, child.grade, { asked: self.asked, elapsedMs: now().getTime() - self.startedAt.getTime() }, self.placements);
+      : nextStep(progress, self.ladders, walkGrade(subject, child.grade), { asked: self.asked, elapsedMs: now().getTime() - self.startedAt.getTime() }, self.placements);
     if (next.kind === 'ask') {
       const q = nextQuestion(next.skillId, next.level, seedFor(child.id, next.skillId, 'diagnostic', self.askedBefore[next.skillId] ?? 0), self.keys[next.skillId] ?? []);
       self.ladderId = next.ladderId;
@@ -90,7 +90,7 @@ export function useDiagnostic(child: Child, subject: DiagnosticSubject): Diagnos
     if (!self.alive) return;
     setQuestion(null);
     setPhase(next.kind === 'done' ? 'done' : 'sittingOver');
-  }, [child]);
+  }, [child, subject]);
 
   useEffect(() => {
     const self = live.current;
@@ -173,7 +173,7 @@ export function useDiagnostic(child: Child, subject: DiagnosticSubject): Diagnos
           day: localDay(at),
           createdAt: at.toISOString(),
         };
-        const after = recordAnswer(progress, self.ladders, child.grade, self.ladderId, correct, at.toISOString(), self.placements);
+        const after = recordAnswer(progress, self.ladders, walkGrade(subject, child.grade), self.ladderId, correct, at.toISOString(), self.placements);
         const settled = settle({ child, subject, before: progress, after, ladders: self.ladders, states: self.states, nowIso: at.toISOString() });
         const nextSession = { ...session, questions: session.questions + 1, correct: session.correct + (correct ? 1 : 0) };
         try {

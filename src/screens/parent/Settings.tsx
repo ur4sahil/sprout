@@ -18,6 +18,7 @@ import { now } from '../../lib/clock';
 import { logError } from '../../lib/errorLog';
 import { openRepo } from '../../storage/index';
 import type { Child, ChildSettings, DiagnosticSubject, Grade } from '../../storage/schema';
+import { withHindi } from '../../storage/schema';
 import ChildSetup from './ChildSetup';
 import ChoosePin from './ChoosePin';
 import InviteParent from './InviteParent';
@@ -34,10 +35,12 @@ const GRADES = [
 ];
 const numbers = (values: number[], unit: (n: number) => string): { value: string; label: string }[] => values.map((n) => ({ value: String(n), label: unit(n) }));
 const SESSION = numbers([5, 6, 8, 10, 12, 15, 20], (n) => `${n} questions`);
+// The subjects that can have a Practice part in today's plan. Hindi's is offered only while Hindi is on for the child.
 const PRACTICE_SUBJECTS = [
   { id: 'math', label: 'Math' },
   { id: 'ela', label: 'Language Arts' },
   { id: 'reasoning', label: 'Reasoning' },
+  { id: 'hindi', label: 'Hindi' },
 ] as const;
 const MINUTES = numbers([0, 10, 15, 20, 30, 45, 60, 90], (n) => (n === 0 ? 'No limit' : `${n} minutes`));
 const RATE = [
@@ -135,7 +138,7 @@ export default function Settings() {
           <h3>Today's plan</h3>
           <p className={styles.soft}>The daily goal on the home screen is the plan's questions added up.</p>
           <SelectField label="Home shows" value={child.settings.homeView} options={HOME_VIEWS} onValue={(value) => set({ homeView: value === 'list' ? 'list' : 'garden' })} />
-          {PRACTICE_SUBJECTS.map(({ id, label }) => (
+          {PRACTICE_SUBJECTS.filter(({ id }) => id !== 'hindi' || child.settings.hindi).map(({ id, label }) => (
             <ToggleField
               key={id}
               label={`${label} practice`}
@@ -146,9 +149,16 @@ export default function Settings() {
           ))}
           <ToggleField label="Something new each day" hint="One new skill, opening on its video, lesson or example." checked={child.settings.planNew} onChange={(planNew) => set({ planNew })} />
           <ToggleField label="Mixed bag" hint="Questions from several topics in progress, mixed together." checked={child.settings.planMixed} onChange={(planMixed) => set({ planMixed })} />
+          <h3>Hindi</h3>
+          <ToggleField
+            label="Hindi"
+            hint="A fourth subject, with Mithu the parrot: Hindi by ear first, then its letters. Adds Hindi practice to today's plan. While it is off, nothing about Hindi shows."
+            checked={child.settings.hindi}
+            onChange={(on) => void save({ ...child, settings: withHindi(child.settings, on) })}
+          />
           <h3>Check-in</h3>
           <CenterRow>
-            {CHECK_IN_SUBJECTS.map((subject) => (
+            {[...CHECK_IN_SUBJECTS, ...(child.settings.hindi ? (['hindi'] as const) : [])].map((subject) => (
               <BigButton key={subject} onClick={() => void restart(subject)}>
                 Restart {SUBJECT_NAME[subject]} check-in
               </BigButton>

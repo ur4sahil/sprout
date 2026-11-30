@@ -77,7 +77,7 @@ describe('POST /api/voice with Piper', () => {
   });
 
   it('each friend has its own voice and folder: Sprout Amy, Pip Ryan, Olive Kristin, Finn Joe', async () => {
-    expect(PIPER_VOICE).toEqual({ sprout: 'amy', pip: 'ryan', olive: 'kristin', finn: 'joe' });
+    expect(PIPER_VOICE).toEqual({ sprout: 'amy', pip: 'ryan', olive: 'kristin', finn: 'joe', mithu: 'hi' });
     const who: Who[] = ['sprout', 'pip', 'olive', 'finn'];
     for (const each of who) await ask({ text: 'Well done.', who: each });
     expect(made.map((each) => each.voice)).toEqual(['amy', 'ryan', 'kristin', 'joe']);

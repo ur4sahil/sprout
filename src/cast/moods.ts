@@ -42,6 +42,7 @@ export const ARMS: Record<Who, { rest: number; chin: number }> = {
   pip: { rest: 16, chin: 126 },
   olive: { rest: 10, chin: 62 },
   finn: { rest: 5, chin: 118 },
+  mithu: { rest: 10, chin: 60 },
 };
 
 // The turn of each arm for a mood, in degrees as the drawing uses them (clockwise is positive). An arm is drawn

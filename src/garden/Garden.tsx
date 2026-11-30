@@ -35,6 +35,7 @@ import Signpost, { ALL_PLACES } from './Signpost';
 
 interface Props {
   grade: Grade; // the child's grade: its skills are the garden's plants
+  hindi?: boolean; // Hindi is on for the child: its grove is in the garden. Left out: off
   day: Pick<ChildDay, 'states' | 'plan' | 'reviewsDue'>; // what home already works out: scores, today's plan, reviews due
   calm?: boolean; // the child's Calm mode. Left out: read from the page, as the rest of the app does
   places?: readonly GardenPlace[]; // what the signpost offers. Left out: everything
@@ -85,9 +86,9 @@ function useWide(): boolean {
 // plant, each topic a bed, each subject an area; today's plan is a path of stepping stones and the sun fills as
 // it is answered. Everything shown is worked out from what is saved. The garden saves nothing and goes nowhere
 // itself: it tells the screen that shows it what the child asked for.
-export default function Garden({ grade, day, calm, places = ALL_PLACES, menuBeside = false, skills = CATALOGUE, ladders = LADDERS, world, season, onOpen, onSkill, onPlace, onSpeak, onStory }: Props) {
+export default function Garden({ grade, hindi = false, day, calm, places = ALL_PLACES, menuBeside = false, skills = CATALOGUE, ladders = LADDERS, world, season, onOpen, onSkill, onPlace, onSpeak, onStory }: Props) {
   const home: HomeScene = (world ?? currentWorld()).home ?? (GARDEN.home as HomeScene);
-  const layout = useMemo(() => layoutGarden({ grade, states: day.states, skills, ladders, plan: day.plan, reviewsDue: day.reviewsDue }), [grade, day.states, day.plan, day.reviewsDue, skills, ladders]);
+  const layout = useMemo(() => layoutGarden({ grade, hindi, states: day.states, skills, ladders, plan: day.plan, reviewsDue: day.reviewsDue }), [grade, hindi, day.states, day.plan, day.reviewsDue, skills, ladders]);
   // Animals that have moved in as the child's plants bloomed (game feel, phase 7).
   const living = useMemo(() => visitors(day.states, skills).visitors, [day.states, skills]);
   const byId = useMemo(() => new Map(skills.map((skill) => [skill.id, skill])), [skills]);

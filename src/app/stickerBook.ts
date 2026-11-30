@@ -71,8 +71,9 @@ export function wordsSay(text: string): Say {
   return say;
 }
 
-// A group's name without the letter in front: "C. Adding and subtracting" is "Adding and subtracting".
-const plainGroup = (label: string): string => label.replace(/^[A-Z]\.\s+/, '');
+// A group's name without the letter in front: "C. Adding and subtracting" is "Adding and subtracting", and Hindi's
+// "1E. First words: Ear and talk" is "First words: Ear and talk".
+const plainGroup = (label: string): string => label.replace(/^[0-9]?[A-Z]\.\s+/, '');
 
 export interface Telling {
   text: string; // shown on the page

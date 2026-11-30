@@ -1,6 +1,6 @@
 // The words the cast is described in. Every drawing and every mood is written with these.
 
-export const WHO = ['sprout', 'pip', 'olive', 'finn'] as const;
+export const WHO = ['sprout', 'pip', 'olive', 'finn', 'mithu'] as const;
 export type Who = (typeof WHO)[number];
 
 // The six mouth shapes. The first four are also the shapes a talking mouth moves through.
@@ -16,7 +16,7 @@ export interface Look {
   y: number;
 }
 
-// What each drawing is told, so the four friends move the same way.
+// What each drawing is told, so the friends all move the same way.
 export interface ArtProps {
   mouth: MouthShape;
   // True while the mouth runs its own talk loop: the drawing then holds all the talk shapes and the styles
