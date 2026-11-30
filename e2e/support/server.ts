@@ -2,7 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import https from 'node:https';
 import path from 'node:path';
-import { BASE_URL, COUNTER, DIR, POOL_SIZE, PORT, WORKER_LOG, poolEmail } from './paths';
+import { BASE_URL, COUNTER, DIR, MARKER_KEY, POOL_SIZE, PORT, WORKER_LOG, poolEmail } from './paths';
 
 // Builds the app and starts the real Worker locally over HTTPS, with its own
 // throwaway database and settings. Nothing here touches Cloudflare.
@@ -48,6 +48,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
       `PARENT_EMAILS=${emails}`,
       'AUTH_PEPPER=e2e-only-pepper-0123456789abcdef0123456789abcdef',
       'MAIL_FROM=sprout@example.com',
+      `MARKER_KEY=${MARKER_KEY}`,
       '',
     ].join('\n'),
   );

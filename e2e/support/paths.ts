@@ -14,3 +14,7 @@ export const POOL_SIZE = 1000;
 export function poolEmail(index: number): string {
   return `e2e-${String(index).padStart(3, '0')}@example.com`;
 }
+
+// The key the marking computer sends (photo marking, plan section 21, W6). Made up, for the local test server only:
+// a test plays the computer's part with it. The real one is a secret in the Worker's settings.
+export const MARKER_KEY = 'e2e-only-marker-key-0123456789abcdef0123456789abcdef';
