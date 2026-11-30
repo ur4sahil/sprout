@@ -46,6 +46,7 @@ export function recordAnswer(input: {
     itemType: question.type,
     response, // exactly what the child submitted
     contentVersion: skill.version,
+    source: 'app',
     snapshot: { prompt: describePrompt(question), correct: describeAnswer(question), given: describeResponse(question, response) },
     correct,
     hinted,
@@ -103,6 +104,7 @@ export function recordReviewAnswer(input: { child: Child; skill: Skill; state: S
     itemType: question.type,
     response,
     contentVersion: skill.version,
+    source: 'app',
     snapshot: { prompt: describePrompt(question), correct: describeAnswer(question), given: describeResponse(question, response) },
     correct,
     hinted,

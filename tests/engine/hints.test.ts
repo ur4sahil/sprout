@@ -66,7 +66,7 @@ describe('a right answer after a hint', () => {
 
   it('is recounted from the attempt log when two devices merge', () => {
     const attempt = (id: string, correct: boolean, hinted: boolean): Attempt => ({
-      id, childId: 'child', skillId: 'M-K-C4', sessionId: 's', level: 1, seed: 1, itemType: 'choice', response: { index: 0 }, contentVersion: 1,
+      id, childId: 'child', skillId: 'M-K-C4', sessionId: 's', level: 1, seed: 1, itemType: 'choice', response: { index: 0 }, contentVersion: 1, source: 'app',
       snapshot: { prompt: '', correct: '', given: '' }, correct, hinted, ms: 1000, scoreBefore: 0, scoreAfter: 0, kind: 'practice', day: '2026-03-02', createdAt: `${NOW.slice(0, 18)}${id}.000Z`,
     });
     const counted = recount(state(), [attempt('1', true, true), attempt('2', true, false), attempt('3', false, true), attempt('4', true, true)]);

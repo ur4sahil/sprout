@@ -356,7 +356,7 @@ describe('the grown-ups bar on the profile page', () => {
     // A skill practised today is one of the plan's skills to practice, so its answers count toward the goal.
     await store.saveSkillState({ ...newSkillState(child.id, 'M-K-C4', NOW.toISOString()), attempts: 4, correct: 4, score: 30, lastPracticedAt: NOW.toISOString() });
     for (let i = 0; i < 4; i += 1) {
-      await store.addAttempt({ id: `t-${i}`, childId: child.id, skillId: 'M-K-C4', sessionId: 's-1', level: 1, seed: i, itemType: 'choice', response: { index: 0 }, contentVersion: 1, snapshot: { prompt: 'p', correct: 'c', given: 'g' }, correct: true, hinted: false, ms: 1000, scoreBefore: 0, scoreAfter: 10, kind: 'practice', day: localDay(NOW), createdAt: NOW.toISOString() });
+      await store.addAttempt({ id: `t-${i}`, childId: child.id, skillId: 'M-K-C4', sessionId: 's-1', level: 1, seed: i, itemType: 'choice', response: { index: 0 }, source: 'app', contentVersion: 1, snapshot: { prompt: 'p', correct: 'c', given: 'g' }, correct: true, hinted: false, ms: 1000, scoreBefore: 0, scoreAfter: 10, kind: 'practice', day: localDay(NOW), createdAt: NOW.toISOString() });
     }
     openApp();
     const bar = await screen.findByRole('group', { name: 'For grown-ups' });

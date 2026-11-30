@@ -81,6 +81,9 @@ export interface Repo {
   // Worksheets printed for a child (plan section 21), newest first.
   listPrintedSheets(childId: string): Promise<PrintedSheet[]>;
   savePrintedSheet(sheet: PrintedSheet): Promise<void>;
+  // A printed sheet marked by a grown-up: every answer it turns into, the skill states and sessions they change, and the
+  // sheet itself with its marks, saved together in one step. Refuses a sheet that is already marked.
+  saveMarking(parts: { sheet: PrintedSheet; attempts: Attempt[]; states: SkillState[]; sessions: Session[] }): Promise<void>;
   getClip(key: string): Promise<AudioClip | null>;
   saveClip(c: AudioClip): Promise<void>;
   deleteClip(key: string): Promise<void>;

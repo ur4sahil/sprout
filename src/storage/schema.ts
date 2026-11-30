@@ -133,8 +133,10 @@ export const attemptSchema = z.object({
   scoreBefore: z.number().int().min(0).max(100),
   scoreAfter: z.number().int().min(0).max(100),
   kind: kindSchema,
-  day, // local calendar date
+  day, // local calendar date (for an answer marked on a printed sheet: the day the sheet was printed for)
   createdAt: iso,
+  // Where the answer was given: in the app, or on a printed worksheet a grown-up marked (plan section 21, W3).
+  source: z.enum(['app', 'paper']).default('app'),
 });
 export type Attempt = z.infer<typeof attemptSchema>;
 

@@ -220,6 +220,20 @@ export function makeRepo(backend: Backend): Repo {
     async savePrintedSheet(sheet) {
       await save([{ store: 'printedSheets', key: sheet.id, value: printedSheetSchema.parse(sheet) }]);
     },
+    async saveMarking({ sheet, attempts, states, sessions }) {
+      // A sheet is marked once: its answers must never be counted twice.
+      const raw = await backend.get('printedSheets', sheet.id);
+      const saved = raw === undefined ? null : printedSheetSchema.safeParse(raw);
+      if (saved?.success && saved.data.markedAt !== null) throw new Error('This sheet is already marked');
+      const puts: Put[] = [];
+      for (const attempt of attempts) {
+        if ((await backend.get('attempts', attempt.id)) === undefined) puts.push({ store: 'attempts', key: attempt.id, value: attemptSchema.parse(attempt) });
+      }
+      for (const state of states) puts.push({ store: 'skillStates', key: keys.skillState(state), value: skillStateSchema.parse(state) });
+      for (const session of sessions) puts.push({ store: 'sessions', key: session.id, value: sessionSchema.parse(session) });
+      puts.push({ store: 'printedSheets', key: sheet.id, value: printedSheetSchema.parse(sheet) });
+      await save(puts);
+    },
     // Voice clips and the device record stay on the device.
     async getClip(key) {
       const raw = await backend.get('clips', key);

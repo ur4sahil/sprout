@@ -2,13 +2,15 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { loadChildDay } from '../../src/app/childDay';
 import { mixedBagOrder } from '../../src/app/mixedBag';
+import { countedItems, markSheet } from '../../src/app/paperMarking';
 import { PLAN_SHEET_TITLE, planSheetRequest, planSheetSections, printedSheetFor, requestSkills } from '../../src/app/planSheet';
 import type { PlanPart } from '../../src/app/todaysPlan';
 import { buildSheet } from '../../src/app/worksheet';
 import { LADDERS } from '../../src/content/ladders';
 import { REVIEW_QUESTIONS } from '../../src/engine/review';
+import { applyPractice } from '../../src/engine/skillscore';
 import { mergePrintedSheet } from '../../src/engine/merge';
-import { addDays, localDay } from '../../src/lib/clock';
+import { addDays, freezeClock, localDay } from '../../src/lib/clock';
 import { recentErrors } from '../../src/lib/errorLog';
 import { memoryBackend } from '../../src/storage/backend';
 import { openRepo } from '../../src/storage/index';
@@ -19,7 +21,7 @@ import { defaultSettings, newSkillState } from '../../src/storage/schema';
 import { NOW, PIN, openApp, setUp } from './practiceHelpers';
 import type { User } from './practiceHelpers';
 
-// Worksheets in each child's menu, Print today's plan and printed sheets (plan section 21, W2).
+// Worksheets in each child's menu, Print today's plan, printed sheets (plan section 21, W2) and marking them (W3).
 
 const repo = async () => (await openRepo()).repo;
 const TODAY = localDay(NOW);
@@ -42,6 +44,12 @@ async function printed(child: Child, request: Parameters<typeof printedSheetFor>
   return record;
 }
 const rebuilt = (record: PrintedSheet) => buildSheet(requestSkills(record.request), [], record.request);
+async function mark(child: Child, record: PrintedSheet, wrong: number[] = [], when = new Date()) {
+  const store = await repo();
+  const marking = markSheet({ child, printed: record, built: rebuilt(record), states: await store.getSkillStates(child.id), wrong: new Set(wrong), at: when });
+  await store.saveMarking(marking);
+  return marking;
+}
 
 describe("Worksheets in the child's own menu", () => {
   for (const homeView of ['garden', 'list'] as const) {
@@ -190,6 +198,11 @@ describe('a printed sheet', () => {
     const record = printedSheetFor(kid, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 1, grade: '1' }, [], 'Worksheet');
     await store.savePrintedSheet(record);
     expect((await backend.waiting()).map((entry) => [entry.store, entry.key])).toEqual([['printedSheets', record.id]]);
+    // Marking it notes the sheet, its answers, the skill state and the session in the same way.
+    const marking = markSheet({ child: kid, printed: record, built: rebuilt(record), states: [], wrong: new Set(), at: NOW });
+    await store.saveMarking(marking);
+    const stores = new Set((await backend.waiting()).map((entry) => entry.store));
+    expect(stores).toEqual(new Set(['printedSheets', 'attempts', 'skillStates', 'sessions']));
   });
 
   it('merges: a marked copy beats an unmarked one, otherwise the later copy wins; exported and imported with the rest', async () => {
@@ -214,5 +227,147 @@ describe('a printed sheet', () => {
     const { printedSheets: _none, ...old } = file;
     expect(_none).toHaveLength(1);
     await expect(store.importAll(old as typeof file)).resolves.toBeTruthy();
+  });
+});
+
+describe('marking a printed sheet', () => {
+  it('saves paper answers that move the score exactly like app answers; Try with me does not count', async () => {
+    const kid = await setUp('1');
+    const store = await repo();
+    const start = going('M-1-B1');
+    await store.saveSkillState(start);
+    const record = await printed(kid, { skillIds: ['M-1-B1'], count: 5, shift: 0, seed: 12, grade: '1' });
+    const sheet = rebuilt(record);
+    const counted = countedItems(sheet);
+    expect(counted).toHaveLength(5);
+    const together = sheet.items.find((item) => item.together);
+    const wrongOnes = [counted[1]?.number ?? 0, together?.number ?? 0];
+    const marking = await mark(kid, record, wrongOnes);
+
+    // The same engine as practice, answer by answer.
+    let expected = start;
+    for (const item of counted) expected = applyPractice(expected, item.number !== wrongOnes[0], kid.settings.gentleScoring, at).state;
+    const [state] = (await store.getSkillStates('kid-1')).filter((each) => each.skillId === 'M-1-B1');
+    expect(state?.score).toBe(expected.score);
+    expect(state?.attempts).toBe(start.attempts + 5);
+    expect(state?.streak).toBe(expected.streak);
+    const attempts = (await store.listAttempts('kid-1', {})).filter((attempt) => attempt.source === 'paper');
+    expect(attempts).toHaveLength(5);
+    expect(attempts.map((attempt) => attempt.correct)).toEqual([true, false, true, true, true]);
+    expect(attempts.every((attempt) => attempt.kind === 'practice' && attempt.day === record.day && attempt.hinted === false)).toBe(true);
+    expect(attempts.some((attempt) => attempt.id.endsWith(`-${together?.number}`))).toBe(false);
+    const saved = (await store.listPrintedSheets('kid-1'))[0];
+    expect(saved).toMatchObject({ markedAt: marking.sheet.markedAt, right: 4, counted: 5, wrong: [counted[1]?.number] });
+    // Marked once: a second marking is refused and changes nothing.
+    await expect(store.saveMarking(marking)).rejects.toThrow();
+    expect((await store.listAttempts('kid-1', {})).filter((attempt) => attempt.source === 'paper')).toHaveLength(5);
+  });
+
+  it('a whole plan marked right ticks off that day\'s plan; a review on paper moves the skill up a box once', async () => {
+    const kid = await setUp('1', { planPractice: ['math'], planNew: false, planMixed: false });
+    const store = await repo();
+    await store.saveSkillState(going('M-1-B1'));
+    await store.saveSkillState(masteredDue('M-1-A1'));
+    const before = await loadChildDay(kid);
+    expect(before.plan.map((part) => [part.kind, part.done])).toEqual([['review', false], ['keepGoing', false]]);
+    const record = await printed(kid, planSheetRequest(kid, before.plan, await store.getSkillStates('kid-1'), 321), PLAN_SHEET_TITLE);
+    // Printing alone ticks nothing off.
+    expect((await loadChildDay(kid)).plan.map((part) => part.done)).toEqual([false, false]);
+    await mark(kid, record);
+    const after = await loadChildDay(kid);
+    expect(after.plan.map((part) => part.done)).toEqual([true, true]);
+    const reviewed = (await store.getSkillStates('kid-1')).find((state) => state.skillId === 'M-1-A1');
+    expect(reviewed?.reviewBox).toBe(2);
+    expect(reviewed?.score).toBe(100);
+    const reviews = (await store.listAttempts('kid-1', { skillId: 'M-1-A1' })).filter((attempt) => attempt.kind === 'review');
+    expect(reviews).toHaveLength(REVIEW_QUESTIONS);
+    expect(reviews.every((attempt) => attempt.scoreBefore === 100 && attempt.scoreAfter === 100 && attempt.source === 'paper')).toBe(true);
+  });
+
+  it('a review with one wrong on paper keeps its box: all 3 must be right to move up', async () => {
+    const kid = await setUp('1', { planPractice: [], planNew: false, planMixed: false });
+    const store = await repo();
+    await store.saveSkillState(masteredDue('M-1-A1'));
+    const day = await loadChildDay(kid);
+    const record = await printed(kid, planSheetRequest(kid, day.plan, await store.getSkillStates('kid-1'), 55), PLAN_SHEET_TITLE);
+    const first = countedItems(rebuilt(record))[0]?.number ?? 0;
+    await mark(kid, record, [first]);
+    expect((await store.getSkillStates('kid-1')).find((state) => state.skillId === 'M-1-A1')?.reviewBox).toBe(1);
+  });
+
+  it('a Mixed bag on paper counts as the bag: its answers tick off the bag part', async () => {
+    const kid = await setUp('1', { planPractice: [], planNew: false, planMixed: true });
+    const store = await repo();
+    await store.saveSkillState(going('M-1-B1'));
+    await store.saveSkillState(going('E-1-A1'));
+    const day = await loadChildDay(kid);
+    const bag = day.plan.find((part) => part.kind === 'mixed');
+    expect(bag).toMatchObject({ locked: false, done: false });
+    const record = await printed(kid, planSheetRequest(kid, day.plan, await store.getSkillStates('kid-1'), 66), PLAN_SHEET_TITLE);
+    await mark(kid, record);
+    const after = (await loadChildDay(kid)).plan.find((part) => part.kind === 'mixed');
+    expect(after?.answered).toBe(countedItems(rebuilt(record)).length);
+    expect(after?.done).toBe(countedItems(rebuilt(record)).length >= (bag?.kind === 'mixed' ? bag.size : 0));
+  });
+
+  it('marked days later, the answers still count for the day it was printed for', async () => {
+    const kid = await setUp('1', { planPractice: ['math'], planNew: false, planMixed: false });
+    const store = await repo();
+    await store.saveSkillState(going('M-1-B1'));
+    const day = await loadChildDay(kid);
+    const record = await printed(kid, planSheetRequest(kid, day.plan, await store.getSkillStates('kid-1'), 77), PLAN_SHEET_TITLE);
+    const later = new Date(NOW.getTime() + 3 * 86_400_000);
+    freezeClock(later);
+    await mark(kid, record, [], later);
+    const attempts = (await store.listAttempts('kid-1', {})).filter((attempt) => attempt.source === 'paper');
+    expect(attempts.every((attempt) => attempt.day === TODAY)).toBe(true);
+    expect((await store.listSessions('kid-1')).filter((session) => session.day === TODAY && session.questions > 0).length).toBeGreaterThan(0);
+    // Today, three days on, nothing is ticked by them; back on the printed day, the plan is done.
+    expect((await loadChildDay(kid)).plan.find((part) => part.kind === 'keepGoing')?.answered).toBe(0);
+    freezeClock(NOW);
+    expect((await loadChildDay(kid)).plan.find((part) => part.kind === 'keepGoing')?.done).toBe(true);
+  });
+
+  it('an unmarked sheet counts for nothing', async () => {
+    const kid = await setUp('1', { planPractice: ['math'], planNew: false, planMixed: false });
+    const store = await repo();
+    await store.saveSkillState(going('M-1-B1'));
+    const before = await loadChildDay(kid);
+    await printed(kid, planSheetRequest(kid, before.plan, await store.getSkillStates('kid-1'), 88), PLAN_SHEET_TITLE);
+    expect(await store.listAttempts('kid-1', {})).toEqual([]);
+    expect((await store.getSkillStates('kid-1')).find((state) => state.skillId === 'M-1-B1')).toEqual(going('M-1-B1'));
+    expect((await loadChildDay(kid)).plan).toEqual(before.plan);
+  });
+
+  it('the marking page: tap the wrong ones, Save, then it shows Marked with its score, and the log says on paper', async () => {
+    const kid = await setUp('1');
+    const record = await printed(kid, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 31, grade: '1' });
+    const user = openApp('/parent/worksheets/kid-1');
+    const list = await screen.findByRole('region', { name: 'Printed sheets' });
+    await user.click(within(list).getByRole('button', { name: 'Mark' }));
+    const marking = await screen.findByRole('region', { name: 'Marking' });
+    const sheet = rebuilt(record);
+    expect(marking.querySelectorAll('[data-mark-question]')).toHaveLength(sheet.items.length);
+    expect(marking.querySelectorAll('[data-mark-question][data-together]')).toHaveLength(1);
+    expect(within(marking).queryAllByRole('switch')).toHaveLength(4);
+    for (const item of sheet.items) expect(marking.querySelector(`[data-mark-question="${item.number}"]`)?.textContent).toContain(item.answer);
+    const second = countedItems(sheet)[1]?.number ?? 0;
+    await user.click(within(marking).getByRole('switch', { name: `${second} was wrong` }));
+    await user.click(within(marking).getByRole('button', { name: /Save marks/ }));
+    expect((await within(marking).findByRole('status')).textContent).toMatch(/Marked: 3 of 4 right/);
+    expect(within(marking).queryByRole('button', { name: /Save marks/ })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    const again = await screen.findByRole('region', { name: 'Printed sheets' });
+    expect(again.textContent).toContain('Marked: 3 of 4');
+    expect(within(again).getByRole('button', { name: 'Marked' })).toBeTruthy();
+    expect(recentErrors()).toEqual([]);
+  });
+
+  it('the question log says "on paper" for a marked answer', async () => {
+    const kid = await setUp('1');
+    await mark(kid, await printed(kid, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 31, grade: '1' }));
+    openApp('/parent/log');
+    await waitFor(() => expect(document.querySelectorAll('[data-paper]').length).toBe(4));
+    expect(document.querySelector('[data-paper]')?.textContent).toContain('on paper');
   });
 });

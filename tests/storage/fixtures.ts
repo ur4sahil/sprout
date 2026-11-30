@@ -22,6 +22,7 @@ export function attempt(id: string, childId: string, skillId: string, correct: b
     itemType: 'choice',
     response: { index: 1 },
     contentVersion: 1,
+    source: 'app',
     snapshot: { prompt: 'How many?', correct: '3', given: '3' },
     correct,
     hinted: false,
