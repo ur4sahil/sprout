@@ -2666,6 +2666,12 @@ The owner watched the four-beat lessons with his children and found them unusabl
 - Each part has a fixed size of its own. The daily goal is the plan's questions added up (owner's choice, Nov 18, 2026): the ring, the profile card and the dashboard show answers inside the plan's parts out of that total, and the old Daily goal setting is gone. Answers past a part's size, or on skills outside the plan, do not count.
 - A grown-up sets the parts for each child in Settings: which subjects get a Practice part, whether to add something new each day, and the Mixed bag.
 - Play becomes "Start today's plan" and works through the parts in order; any part can also be tapped on its own.
+- **The plan is remembered (owner's choice, Nov 30, 2026).** The first time a day's plan is made, the new skill and each subject's Practice skill are saved for that day, and they stay: nothing is guessed again from what was answered. (Before, "the new skill" was guessed as the first skill started today. On a child's first day every skill is started today, so a Practice skill could be taken for the new skill and its subject's part came back at 0 of 10 on another skill.)
+  - A part is started once it has an answer today or is on a plan sheet printed today. A started part never moves.
+  - A part not started gives way when its skill can no longer be asked (retired, no longer offered to the child, placed past, its subject turned off), when a grown-up saved the child's settings or a skill plan after it was chosen, or (a Practice part only) when the child practised another skill of that subject today. The new skill is never taken as a Practice skill.
+  - A subject added during the day gets a skill, which is remembered too. Reviews are not remembered: they shrink as they are done.
+  - It is its own small record, one for each child (`dayPlans`, record `DayPlan`: the day, the new skill, a skill for each subject, each with the time it was chosen, and the time of the grown-up's last change). It is synced like the other child records, and it is never part of the child's settings, so a device that has not caught up cannot write over a grown-up's newer settings by making the day's plan.
+  - Two devices that each made a plan for the same day settle each choice on its own: the one made later wins (a tie goes to the skill id that sorts first), and a later day replaces an earlier one. Nothing is taken away within a day, so they end the same whichever way round they meet.
 
 ## 19. Game feel (decided by the owner on Nov 18, 2026)
 
@@ -2712,6 +2718,8 @@ Replaces section 15.6 where they differ. The questions still come from the same 
 - **Paper answers count.** A marked answer counts like an app answer: Skill Score, trouble spots, the log, reviews. A marked daily plan ticks off that day's plan.
 - **Marked late (Nov 29, 2026).** Answers count for the day the sheet was printed for, and tick off that day's plan, whenever they are marked.
 - **Never marked.** A printed sheet counts for nothing until it is marked: the plan stays open in the app, and printing alone ticks nothing off.
+- **A short part counts as done (owner's choice, Nov 30, 2026).** A sheet never repeats a question, and some skill levels have fewer different questions than a part asks for (a 10-question Practice part can print 7). Once the sheet is marked, every question printed for the part is answered, so the part is ticked and counts in full in the day's goal, as a part ticked early by mastery does. A wrong answer is still an answer. This is for paper only: in the app the child can always keep answering. Levels and the no-repeat rule are unchanged.
+- **The Mixed bag stays at its printed size (owner's choice, Nov 30, 2026).** Once today's plan is printed, that day's bag is the bag answers already given in the app plus the bag questions on the sheet, whatever topics the day's other answers open, so a marked sheet reads "10 of 10". The size is kept on the printed sheet (`mixedSize`); the first plan sheet printed in a day decides. Without a printed plan the bag is as before.
 - **Where it lives.** Worksheets moves out of the grown-ups tabs into each child's own home menu, opening behind the PIN.
 
 ### Build order
