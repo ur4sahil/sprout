@@ -125,6 +125,7 @@ export function str(facts: Record<string, unknown>, key: string): string {
 export function rich(lesson: Lesson, backdrop: NonNullable<Scene['backdrop']>): Lesson {
   const place = (each: Moment): Moment => ({ ...each, scene: { ...each.scene, backdrop } });
   return {
+    ...(lesson.host ? { host: lesson.host } : {}),
     look: 'rich',
     parts: lesson.parts.map((part) => (part.kind === 'show' ? { kind: 'show', moment: place(part.moment) } : { kind: 'turn', turn: { ...part.turn, why: part.turn.why.map(place) } })),
   };

@@ -1,3 +1,4 @@
+import { HINDI_NOT_QUITE, isHindiQuestion } from './hindiLines';
 import type { Question, Say, SayPart } from '../engine/types';
 import { numberWords } from './say';
 
@@ -214,7 +215,8 @@ export function spokenSteps(question: Question): (Say | null)[] {
   return question.explanation.steps.map((step, i) => given?.[i] ?? stepSay(step));
 }
 
-// What is said as the explanation opens: "Not quite", then the first step when it can be said.
+// What is said as the explanation opens: "Not quite", then the first step when it can be said. A Hindi question
+// opens in Hindi (plan section 22), so the whole line is Mithu's.
 export function openingWords(question: Question): Say {
-  return ['Not quite.', ...(spokenSteps(question)[0] ?? [])];
+  return [...(isHindiQuestion(question) ? HINDI_NOT_QUITE : ['Not quite.']), ...(spokenSteps(question)[0] ?? [])];
 }

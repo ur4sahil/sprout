@@ -1,0 +1,1984 @@
+{
+ "skillId": "H-1E9",
+ "version": 1,
+ "example": {
+  "type": "choice",
+  "mode": "listen",
+  "facts": {
+   "ask": "word",
+   "word": "दौड़ो",
+   "target": "दौड़ो",
+   "wordId": "v-daud",
+   "beside": [
+    "v-kha",
+    "v-pi"
+   ],
+   "options": [
+    "v-daud",
+    "v-pi",
+    "v-kha"
+   ]
+  },
+  "prompt": {
+   "text": "सही चित्र चुनो।",
+   "speak": [
+    {
+     "lang": "hi",
+     "text": "दौड़ो।"
+    }
+   ]
+  },
+  "options": [
+   {
+    "kind": "emojiGroup",
+    "emoji": "🏃",
+    "count": 1,
+    "layout": "row"
+   },
+   {
+    "kind": "emojiGroup",
+    "emoji": "🥤",
+    "count": 1,
+    "layout": "row"
+   },
+   {
+    "kind": "emojiGroup",
+    "emoji": "😋",
+    "count": 1,
+    "layout": "row"
+   }
+  ],
+  "answerIndex": 0,
+  "explanation": {
+   "speak": [
+    {
+     "lang": "hi",
+     "text": "दौड़ो।"
+    }
+   ],
+   "steps": [
+    "दौड़ो।"
+   ],
+   "stepsSay": [
+    [
+     {
+      "lang": "hi",
+      "text": "दौड़ो।"
+     }
+    ]
+   ],
+   "visual": {
+    "kind": "emojiGroup",
+    "emoji": "🏃",
+    "count": 1,
+    "layout": "row",
+    "speak": [
+     {
+      "lang": "hi",
+      "text": "दौड़ो"
+     }
+    ]
+   },
+   "hint": {
+    "text": "हर चित्र में क्या हो रहा है?",
+    "say": [
+     {
+      "lang": "hi",
+      "text": "हर चित्र में क्या हो रहा है?"
+     }
+    ]
+   },
+   "english": "It means run."
+  },
+  "skillId": "H-1E9",
+  "level": 1,
+  "seed": 2209,
+  "key": "H-1E9|1|{\"ask\":\"word\",\"beside\":[\"v-kha\",\"v-pi\"],\"target\":\"दौड़ो\",\"word\":\"दौड़ो\",\"wordId\":\"v-daud\"}"
+ },
+ "levels": {
+  "1": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "रोओ",
+     "target": "रोओ",
+     "wordId": "v-ro",
+     "beside": [
+      "v-daud",
+      "v-pi"
+     ],
+     "options": [
+      "v-pi",
+      "v-daud",
+      "v-ro"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "रोओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥤",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😭",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "रोओ।"
+      }
+     ],
+     "steps": [
+      "रोओ।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "रोओ।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "😭",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "रोओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means cry."
+    },
+    "skillId": "H-1E9",
+    "level": 1,
+    "seed": 1,
+    "key": "H-1E9|1|{\"ask\":\"word\",\"beside\":[\"v-daud\",\"v-pi\"],\"target\":\"रोओ\",\"word\":\"रोओ\",\"wordId\":\"v-ro\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "हँसो",
+     "target": "हँसो",
+     "wordId": "v-hans",
+     "beside": [
+      "v-daud",
+      "v-ro"
+     ],
+     "options": [
+      "v-hans",
+      "v-ro",
+      "v-daud"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "हँसो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "हँसो।"
+      }
+     ],
+     "steps": [
+      "हँसो।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "हँसो।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "हँसो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means laugh."
+    },
+    "skillId": "H-1E9",
+    "level": 1,
+    "seed": 2,
+    "key": "H-1E9|1|{\"ask\":\"word\",\"beside\":[\"v-daud\",\"v-ro\"],\"target\":\"हँसो\",\"word\":\"हँसो\",\"wordId\":\"v-hans\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "हँसो",
+     "target": "हँसो",
+     "wordId": "v-hans",
+     "beside": [
+      "v-daud",
+      "v-ro"
+     ],
+     "options": [
+      "v-ro",
+      "v-hans",
+      "v-daud"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "हँसो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "हँसो।"
+      }
+     ],
+     "steps": [
+      "हँसो।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "हँसो।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "हँसो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means laugh."
+    },
+    "skillId": "H-1E9",
+    "level": 1,
+    "seed": 3,
+    "key": "H-1E9|1|{\"ask\":\"word\",\"beside\":[\"v-daud\",\"v-ro\"],\"target\":\"हँसो\",\"word\":\"हँसो\",\"wordId\":\"v-hans\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "दौड़ो",
+     "target": "दौड़ो",
+     "wordId": "v-daud",
+     "beside": [
+      "v-hans",
+      "v-so"
+     ],
+     "options": [
+      "v-so",
+      "v-daud",
+      "v-hans"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दौड़ो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दौड़ो।"
+      }
+     ],
+     "steps": [
+      "दौड़ो।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "दौड़ो।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "दौड़ो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means run."
+    },
+    "skillId": "H-1E9",
+    "level": 1,
+    "seed": 4,
+    "key": "H-1E9|1|{\"ask\":\"word\",\"beside\":[\"v-hans\",\"v-so\"],\"target\":\"दौड़ो\",\"word\":\"दौड़ो\",\"wordId\":\"v-daud\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "हँसो",
+     "target": "हँसो",
+     "wordId": "v-hans",
+     "beside": [
+      "v-ro",
+      "v-so"
+     ],
+     "options": [
+      "v-so",
+      "v-ro",
+      "v-hans"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "हँसो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "हँसो।"
+      }
+     ],
+     "steps": [
+      "हँसो।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "हँसो।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "हँसो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means laugh."
+    },
+    "skillId": "H-1E9",
+    "level": 1,
+    "seed": 5,
+    "key": "H-1E9|1|{\"ask\":\"word\",\"beside\":[\"v-ro\",\"v-so\"],\"target\":\"हँसो\",\"word\":\"हँसो\",\"wordId\":\"v-hans\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "रोओ",
+     "target": "रोओ",
+     "wordId": "v-ro",
+     "beside": [
+      "v-hans",
+      "v-pi"
+     ],
+     "options": [
+      "v-hans",
+      "v-pi",
+      "v-ro"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "रोओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥤",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😭",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "रोओ।"
+      }
+     ],
+     "steps": [
+      "रोओ।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "रोओ।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "😭",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "रोओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means cry."
+    },
+    "skillId": "H-1E9",
+    "level": 1,
+    "seed": 6,
+    "key": "H-1E9|1|{\"ask\":\"word\",\"beside\":[\"v-hans\",\"v-pi\"],\"target\":\"रोओ\",\"word\":\"रोओ\",\"wordId\":\"v-ro\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "खाओ",
+     "target": "खाओ",
+     "wordId": "v-kha",
+     "beside": [
+      "v-daud",
+      "v-so"
+     ],
+     "options": [
+      "v-so",
+      "v-kha",
+      "v-daud"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "खाओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😋",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "खाओ।"
+      }
+     ],
+     "steps": [
+      "खाओ।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "खाओ।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "😋",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "खाओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means eat."
+    },
+    "skillId": "H-1E9",
+    "level": 1,
+    "seed": 7,
+    "key": "H-1E9|1|{\"ask\":\"word\",\"beside\":[\"v-daud\",\"v-so\"],\"target\":\"खाओ\",\"word\":\"खाओ\",\"wordId\":\"v-kha\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "खाओ",
+     "target": "खाओ",
+     "wordId": "v-kha",
+     "beside": [
+      "v-daud",
+      "v-so"
+     ],
+     "options": [
+      "v-so",
+      "v-kha",
+      "v-daud"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "खाओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😋",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "खाओ।"
+      }
+     ],
+     "steps": [
+      "खाओ।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "खाओ।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "😋",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "खाओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means eat."
+    },
+    "skillId": "H-1E9",
+    "level": 1,
+    "seed": 8,
+    "key": "H-1E9|1|{\"ask\":\"word\",\"beside\":[\"v-daud\",\"v-so\"],\"target\":\"खाओ\",\"word\":\"खाओ\",\"wordId\":\"v-kha\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "पियो",
+     "target": "पियो",
+     "wordId": "v-pi",
+     "beside": [
+      "v-hans",
+      "v-so"
+     ],
+     "options": [
+      "v-hans",
+      "v-pi",
+      "v-so"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पियो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥤",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पियो।"
+      }
+     ],
+     "steps": [
+      "पियो।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "पियो।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🥤",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पियो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means drink."
+    },
+    "skillId": "H-1E9",
+    "level": 1,
+    "seed": 9,
+    "key": "H-1E9|1|{\"ask\":\"word\",\"beside\":[\"v-hans\",\"v-so\"],\"target\":\"पियो\",\"word\":\"पियो\",\"wordId\":\"v-pi\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "रोओ",
+     "target": "रोओ",
+     "wordId": "v-ro",
+     "beside": [
+      "v-kha",
+      "v-pi"
+     ],
+     "options": [
+      "v-kha",
+      "v-ro",
+      "v-pi"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "रोओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😋",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥤",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "रोओ।"
+      }
+     ],
+     "steps": [
+      "रोओ।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "रोओ।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "😭",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "रोओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means cry."
+    },
+    "skillId": "H-1E9",
+    "level": 1,
+    "seed": 10,
+    "key": "H-1E9|1|{\"ask\":\"word\",\"beside\":[\"v-kha\",\"v-pi\"],\"target\":\"रोओ\",\"word\":\"रोओ\",\"wordId\":\"v-ro\"}"
+   }
+  ],
+  "2": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "गाओ",
+     "target": "गाओ",
+     "wordId": "v-ga",
+     "beside": [
+      "v-hans",
+      "v-ruk"
+     ],
+     "options": [
+      "v-ruk",
+      "v-ga",
+      "v-hans"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गाओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🛑",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🎤",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गाओ।"
+      }
+     ],
+     "steps": [
+      "गाओ।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "गाओ।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🎤",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "गाओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means sing."
+    },
+    "skillId": "H-1E9",
+    "level": 2,
+    "seed": 1,
+    "key": "H-1E9|2|{\"ask\":\"word\",\"beside\":[\"v-hans\",\"v-ruk\"],\"target\":\"गाओ\",\"word\":\"गाओ\",\"wordId\":\"v-ga\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "देखो",
+     "target": "देखो",
+     "wordId": "v-dekh",
+     "beside": [
+      "v-hans",
+      "v-pi"
+     ],
+     "options": [
+      "v-dekh",
+      "v-hans",
+      "v-pi"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "देखो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "👀",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥤",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "देखो।"
+      }
+     ],
+     "steps": [
+      "देखो।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "देखो।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "👀",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "देखो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means look."
+    },
+    "skillId": "H-1E9",
+    "level": 2,
+    "seed": 2,
+    "key": "H-1E9|2|{\"ask\":\"word\",\"beside\":[\"v-hans\",\"v-pi\"],\"target\":\"देखो\",\"word\":\"देखो\",\"wordId\":\"v-dekh\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "देखो",
+     "target": "देखो",
+     "wordId": "v-dekh",
+     "beside": [
+      "v-ga",
+      "v-hans"
+     ],
+     "options": [
+      "v-hans",
+      "v-dekh",
+      "v-ga"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "देखो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👀",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🎤",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "देखो।"
+      }
+     ],
+     "steps": [
+      "देखो।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "देखो।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "👀",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "देखो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means look."
+    },
+    "skillId": "H-1E9",
+    "level": 2,
+    "seed": 3,
+    "key": "H-1E9|2|{\"ask\":\"word\",\"beside\":[\"v-ga\",\"v-hans\"],\"target\":\"देखो\",\"word\":\"देखो\",\"wordId\":\"v-dekh\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "रुको",
+     "target": "रुको",
+     "wordId": "v-ruk",
+     "beside": [
+      "v-chal",
+      "v-pi"
+     ],
+     "options": [
+      "v-ruk",
+      "v-pi",
+      "v-chal"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "रुको।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🛑",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥤",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚶",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "रुको।"
+      }
+     ],
+     "steps": [
+      "रुको।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "रुको।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🛑",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "रुको"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means stop."
+    },
+    "skillId": "H-1E9",
+    "level": 2,
+    "seed": 4,
+    "key": "H-1E9|2|{\"ask\":\"word\",\"beside\":[\"v-chal\",\"v-pi\"],\"target\":\"रुको\",\"word\":\"रुको\",\"wordId\":\"v-ruk\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "गाओ",
+     "target": "गाओ",
+     "wordId": "v-ga",
+     "beside": [
+      "v-pi",
+      "v-ruk"
+     ],
+     "options": [
+      "v-ga",
+      "v-ruk",
+      "v-pi"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गाओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🎤",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🛑",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥤",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गाओ।"
+      }
+     ],
+     "steps": [
+      "गाओ।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "गाओ।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🎤",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "गाओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means sing."
+    },
+    "skillId": "H-1E9",
+    "level": 2,
+    "seed": 5,
+    "key": "H-1E9|2|{\"ask\":\"word\",\"beside\":[\"v-pi\",\"v-ruk\"],\"target\":\"गाओ\",\"word\":\"गाओ\",\"wordId\":\"v-ga\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "चलो",
+     "target": "चलो",
+     "wordId": "v-chal",
+     "beside": [
+      "v-pi",
+      "v-ro"
+     ],
+     "options": [
+      "v-pi",
+      "v-ro",
+      "v-chal"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "चलो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥤",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚶",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "चलो।"
+      }
+     ],
+     "steps": [
+      "चलो।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "चलो।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🚶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चलो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means walk."
+    },
+    "skillId": "H-1E9",
+    "level": 2,
+    "seed": 6,
+    "key": "H-1E9|2|{\"ask\":\"word\",\"beside\":[\"v-pi\",\"v-ro\"],\"target\":\"चलो\",\"word\":\"चलो\",\"wordId\":\"v-chal\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "खाओ",
+     "target": "खाओ",
+     "wordId": "v-kha",
+     "beside": [
+      "v-dekh",
+      "v-ruk"
+     ],
+     "options": [
+      "v-ruk",
+      "v-dekh",
+      "v-kha"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "खाओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🛑",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👀",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😋",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "खाओ।"
+      }
+     ],
+     "steps": [
+      "खाओ।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "खाओ।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "😋",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "खाओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means eat."
+    },
+    "skillId": "H-1E9",
+    "level": 2,
+    "seed": 7,
+    "key": "H-1E9|2|{\"ask\":\"word\",\"beside\":[\"v-dekh\",\"v-ruk\"],\"target\":\"खाओ\",\"word\":\"खाओ\",\"wordId\":\"v-kha\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "सोओ",
+     "target": "सोओ",
+     "wordId": "v-so",
+     "beside": [
+      "v-daud",
+      "v-ruk"
+     ],
+     "options": [
+      "v-ruk",
+      "v-so",
+      "v-daud"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "सोओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🛑",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "सोओ।"
+      }
+     ],
+     "steps": [
+      "सोओ।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "सोओ।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "सोओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means sleep."
+    },
+    "skillId": "H-1E9",
+    "level": 2,
+    "seed": 8,
+    "key": "H-1E9|2|{\"ask\":\"word\",\"beside\":[\"v-daud\",\"v-ruk\"],\"target\":\"सोओ\",\"word\":\"सोओ\",\"wordId\":\"v-so\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "सोओ",
+     "target": "सोओ",
+     "wordId": "v-so",
+     "beside": [
+      "v-daud",
+      "v-sun"
+     ],
+     "options": [
+      "v-sun",
+      "v-daud",
+      "v-so"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "सोओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🎧",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "सोओ।"
+      }
+     ],
+     "steps": [
+      "सोओ।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "सोओ।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "सोओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means sleep."
+    },
+    "skillId": "H-1E9",
+    "level": 2,
+    "seed": 9,
+    "key": "H-1E9|2|{\"ask\":\"word\",\"beside\":[\"v-daud\",\"v-sun\"],\"target\":\"सोओ\",\"word\":\"सोओ\",\"wordId\":\"v-so\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "word",
+     "word": "चलो",
+     "target": "चलो",
+     "wordId": "v-chal",
+     "beside": [
+      "v-naach",
+      "v-sun"
+     ],
+     "options": [
+      "v-sun",
+      "v-chal",
+      "v-naach"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "चलो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🎧",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚶",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "💃",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "चलो।"
+      }
+     ],
+     "steps": [
+      "चलो।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "चलो।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🚶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चलो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means walk."
+    },
+    "skillId": "H-1E9",
+    "level": 2,
+    "seed": 10,
+    "key": "H-1E9|2|{\"ask\":\"word\",\"beside\":[\"v-naach\",\"v-sun\"],\"target\":\"चलो\",\"word\":\"चलो\",\"wordId\":\"v-chal\"}"
+   }
+  ]
+ }
+}

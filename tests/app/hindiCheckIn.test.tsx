@@ -25,7 +25,8 @@ vi.mock('../../src/audio/sfx', async (original) => ({ ...(await original<typeof 
 // saves a record without walking.
 
 const repo = async () => (await openRepo()).repo;
-const EAR = ['H-1E1', 'H-1E2', 'H-1E3'];
+// The ear track as built so far, in ladder order: fifteen skills at level 1, then eleven at level 2.
+const EAR = [...Array.from({ length: 15 }, (_, i) => `H-1E${i + 1}`), ...Array.from({ length: 11 }, (_, i) => `H-2E${i + 1}`)];
 const hindiOn = (grade: Grade = 'K'): Partial<Child['settings']> => ({ ...withHindi(defaultSettings(grade), true), homeView: 'list', preReader: false });
 const kid = (hindi: boolean, grade: Grade = 'K'): Pick<Child, 'grade' | 'settings'> => ({ grade, settings: withHindi(defaultSettings(grade), hindi) });
 const TODAY = '2026-03-09';
@@ -146,7 +147,8 @@ describe('walking the Hindi check-in', () => {
     expect(end).toBe('done');
     // It starts at the first skill, though the child is in grade 3.
     expect(asked[0]).toBe('H-1E1');
-    expect(new Set(asked)).toEqual(new Set(EAR));
+    // It jumps ahead from a pass and comes back after a miss: only the first three skills are ever asked.
+    expect(new Set(asked)).toEqual(new Set(EAR.slice(0, 3)));
     const store = await repo();
     expect(await store.getDiagnosticProgress('kid-1', 'hindi')).toMatchObject({ done: true, sittings: 1, lastSittingDay: localDay(NOW) });
     const results = (await store.listDiagnostics('kid-1')).filter((result) => result.subject === 'hindi');
@@ -182,13 +184,16 @@ describe('walking the Hindi check-in', () => {
     const { end } = await sitting(child, () => true);
     expect(end).toBe('done');
     const store = await repo();
-    // No "passed it all" placement is saved for a Hindi track: the levels above are not built yet.
+    // No "passed it all" placement is saved for a Hindi track: the levels above are not built yet. The walk climbs
+    // in jumps and stops at its question cap, so a child who gets every one right is placed just above the highest
+    // skill passed: the first skill of level 2, never past the end of the track.
     const results = (await store.listDiagnostics('kid-1')).filter((result) => result.subject === 'hindi');
-    expect(results).toEqual([]);
-    expect(latestPlacements(results)).toEqual({});
-    // What was passed is still placed out.
+    expect(results.map((result) => [result.ladderId, result.placementSkillId])).toEqual([['hindi-ear', 'H-2E1']]);
+    expect(results.every((result) => result.placementSkillId !== null)).toBe(true);
+    expect(latestPlacements(results)).toEqual({ 'hindi-ear': 'H-2E1' });
+    // What was passed is still placed out: every skill of level 1.
     const states = (await store.getSkillStates('kid-1')).filter((state) => state.skillId.startsWith('H-'));
-    expect(states.map((state) => state.skillId).sort()).toEqual(EAR);
+    expect(new Set(states.map((state) => state.skillId))).toEqual(new Set(EAR.slice(0, 15)));
     for (const state of states) expect(state).toMatchObject({ score: 80, placedOut: true });
     expect(await store.getDiagnosticProgress('kid-1', 'hindi')).toMatchObject({ done: true });
   });
@@ -222,7 +227,7 @@ describe('the Hindi page and the check-in screen', () => {
     useAppStore.getState().setChild(child);
     openApp('/subject/hindi');
     await screen.findByRole('heading', { name: /^Hindi$/ });
-    await waitFor(() => expect(document.querySelectorAll('[data-skill]').length).toBe(3));
+    await waitFor(() => expect(document.querySelectorAll('[data-skill]').length).toBe(EAR.length));
     expect(offer()).toBeNull();
   });
 

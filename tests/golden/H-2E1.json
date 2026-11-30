@@ -1,0 +1,3418 @@
+{
+ "skillId": "H-2E1",
+ "version": 1,
+ "example": {
+  "type": "choice",
+  "mode": "listen",
+  "facts": {
+   "ask": "frame",
+   "frames": [
+    {
+     "frameId": "chahiye",
+     "fill": {
+      "thing": "kela"
+     }
+    }
+   ],
+   "slot": "thing",
+   "heard": "मुझे केला चाहिए।",
+   "target": "केला",
+   "wordId": "kela",
+   "beside": [
+    "daal",
+    "seb"
+   ],
+   "options": [
+    "seb",
+    "daal",
+    "kela"
+   ]
+  },
+  "prompt": {
+   "text": "सुनो और चुनो।",
+   "speak": [
+    {
+     "lang": "hi",
+     "text": "मुझे केला चाहिए।"
+    }
+   ]
+  },
+  "options": [
+   {
+    "kind": "emojiGroup",
+    "emoji": "🍎",
+    "count": 1,
+    "layout": "row"
+   },
+   {
+    "kind": "emojiGroup",
+    "emoji": "🍲",
+    "count": 1,
+    "layout": "row"
+   },
+   {
+    "kind": "emojiGroup",
+    "emoji": "🍌",
+    "count": 1,
+    "layout": "row"
+   }
+  ],
+  "answerIndex": 2,
+  "explanation": {
+   "speak": [
+    {
+     "lang": "hi",
+     "text": "मुझे केला चाहिए।"
+    }
+   ],
+   "steps": [
+    "मुझे केला चाहिए।"
+   ],
+   "stepsSay": [
+    [
+     {
+      "lang": "hi",
+      "text": "मुझे केला चाहिए।"
+     }
+    ]
+   ],
+   "visual": {
+    "kind": "emojiGroup",
+    "emoji": "🍌",
+    "count": 1,
+    "layout": "row",
+    "speak": [
+     {
+      "lang": "hi",
+      "text": "केला"
+     }
+    ]
+   },
+   "hint": {
+    "text": "पूरी बात ध्यान से सुनो।",
+    "say": [
+     {
+      "lang": "hi",
+      "text": "पूरी बात ध्यान से सुनो।"
+     }
+    ]
+   },
+   "english": "I want this: banana."
+  },
+  "skillId": "H-2E1",
+  "level": 1,
+  "seed": 2221,
+  "key": "H-2E1|1|{\"ask\":\"frame\",\"beside\":[\"daal\",\"seb\"],\"frames\":[{\"fill\":{\"thing\":\"kela\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे केला चाहिए।\",\"slot\":\"thing\",\"target\":\"केला\",\"wordId\":\"kela\"}"
+ },
+ "levels": {
+  "1": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "kitaab"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे किताब चाहिए।",
+     "target": "किताब",
+     "wordId": "kitaab",
+     "beside": [
+      "sabun",
+      "topi"
+     ],
+     "options": [
+      "topi",
+      "kitaab",
+      "sabun"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे किताब चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "📖",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧼",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे किताब चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे किताब चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे किताब चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "📖",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "किताब"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: book."
+    },
+    "skillId": "H-2E1",
+    "level": 1,
+    "seed": 1,
+    "key": "H-2E1|1|{\"ask\":\"frame\",\"beside\":[\"sabun\",\"topi\"],\"frames\":[{\"fill\":{\"thing\":\"kitaab\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे किताब चाहिए।\",\"slot\":\"thing\",\"target\":\"किताब\",\"wordId\":\"kitaab\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "chammach"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे चम्मच चाहिए।",
+     "target": "चम्मच",
+     "wordId": "chammach",
+     "beside": [
+      "kitaab",
+      "topi"
+     ],
+     "options": [
+      "topi",
+      "kitaab",
+      "chammach"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे चम्मच चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "📖",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे चम्मच चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे चम्मच चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे चम्मच चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चम्मच"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: spoon."
+    },
+    "skillId": "H-2E1",
+    "level": 1,
+    "seed": 2,
+    "key": "H-2E1|1|{\"ask\":\"frame\",\"beside\":[\"kitaab\",\"topi\"],\"frames\":[{\"fill\":{\"thing\":\"chammach\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे चम्मच चाहिए।\",\"slot\":\"thing\",\"target\":\"चम्मच\",\"wordId\":\"chammach\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "chammach"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे चम्मच चाहिए।",
+     "target": "चम्मच",
+     "wordId": "chammach",
+     "beside": [
+      "khilauna",
+      "topi"
+     ],
+     "options": [
+      "khilauna",
+      "chammach",
+      "topi"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे चम्मच चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧸",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे चम्मच चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे चम्मच चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे चम्मच चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चम्मच"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: spoon."
+    },
+    "skillId": "H-2E1",
+    "level": 1,
+    "seed": 3,
+    "key": "H-2E1|1|{\"ask\":\"frame\",\"beside\":[\"khilauna\",\"topi\"],\"frames\":[{\"fill\":{\"thing\":\"chammach\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे चम्मच चाहिए।\",\"slot\":\"thing\",\"target\":\"चम्मच\",\"wordId\":\"chammach\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "topi"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे टोपी चाहिए।",
+     "target": "टोपी",
+     "wordId": "topi",
+     "beside": [
+      "chammach",
+      "gubbara"
+     ],
+     "options": [
+      "topi",
+      "chammach",
+      "gubbara"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे टोपी चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🎈",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे टोपी चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे टोपी चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे टोपी चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "टोपी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: cap."
+    },
+    "skillId": "H-2E1",
+    "level": 1,
+    "seed": 4,
+    "key": "H-2E1|1|{\"ask\":\"frame\",\"beside\":[\"chammach\",\"gubbara\"],\"frames\":[{\"fill\":{\"thing\":\"topi\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे टोपी चाहिए।\",\"slot\":\"thing\",\"target\":\"टोपी\",\"wordId\":\"topi\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "pencil"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे पेंसिल चाहिए।",
+     "target": "पेंसिल",
+     "wordId": "pencil",
+     "beside": [
+      "khilauna",
+      "thali"
+     ],
+     "options": [
+      "thali",
+      "khilauna",
+      "pencil"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे पेंसिल चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍽️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧸",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे पेंसिल चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे पेंसिल चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे पेंसिल चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पेंसिल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: pencil."
+    },
+    "skillId": "H-2E1",
+    "level": 1,
+    "seed": 5,
+    "key": "H-2E1|1|{\"ask\":\"frame\",\"beside\":[\"khilauna\",\"thali\"],\"frames\":[{\"fill\":{\"thing\":\"pencil\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे पेंसिल चाहिए।\",\"slot\":\"thing\",\"target\":\"पेंसिल\",\"wordId\":\"pencil\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "biskut"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे बिस्कुट चाहिए।",
+     "target": "बिस्कुट",
+     "wordId": "biskut",
+     "beside": [
+      "chai",
+      "daal"
+     ],
+     "options": [
+      "biskut",
+      "chai",
+      "daal"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे बिस्कुट चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍪",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍵",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍲",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे बिस्कुट चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे बिस्कुट चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे बिस्कुट चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍪",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "बिस्कुट"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: biscuit."
+    },
+    "skillId": "H-2E1",
+    "level": 1,
+    "seed": 6,
+    "key": "H-2E1|1|{\"ask\":\"frame\",\"beside\":[\"chai\",\"daal\"],\"frames\":[{\"fill\":{\"thing\":\"biskut\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे बिस्कुट चाहिए।\",\"slot\":\"thing\",\"target\":\"बिस्कुट\",\"wordId\":\"biskut\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "pani"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे पानी चाहिए।",
+     "target": "पानी",
+     "wordId": "pani",
+     "beside": [
+      "chai",
+      "seb"
+     ],
+     "options": [
+      "seb",
+      "chai",
+      "pani"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे पानी चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍎",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍵",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे पानी चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे पानी चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे पानी चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पानी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: water."
+    },
+    "skillId": "H-2E1",
+    "level": 1,
+    "seed": 7,
+    "key": "H-2E1|1|{\"ask\":\"frame\",\"beside\":[\"chai\",\"seb\"],\"frames\":[{\"fill\":{\"thing\":\"pani\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे पानी चाहिए।\",\"slot\":\"thing\",\"target\":\"पानी\",\"wordId\":\"pani\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "daal"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे दाल चाहिए।",
+     "target": "दाल",
+     "wordId": "daal",
+     "beside": [
+      "chai",
+      "mithai"
+     ],
+     "options": [
+      "chai",
+      "mithai",
+      "daal"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे दाल चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍵",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍬",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍲",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे दाल चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे दाल चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे दाल चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍲",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "दाल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: dal."
+    },
+    "skillId": "H-2E1",
+    "level": 1,
+    "seed": 8,
+    "key": "H-2E1|1|{\"ask\":\"frame\",\"beside\":[\"chai\",\"mithai\"],\"frames\":[{\"fill\":{\"thing\":\"daal\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे दाल चाहिए।\",\"slot\":\"thing\",\"target\":\"दाल\",\"wordId\":\"daal\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "chaval"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे चावल चाहिए।",
+     "target": "चावल",
+     "wordId": "chaval",
+     "beside": [
+      "aam",
+      "biskut"
+     ],
+     "options": [
+      "biskut",
+      "aam",
+      "chaval"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे चावल चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍪",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍚",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे चावल चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे चावल चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे चावल चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍚",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चावल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: rice."
+    },
+    "skillId": "H-2E1",
+    "level": 1,
+    "seed": 9,
+    "key": "H-2E1|1|{\"ask\":\"frame\",\"beside\":[\"aam\",\"biskut\"],\"frames\":[{\"fill\":{\"thing\":\"chaval\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे चावल चाहिए।\",\"slot\":\"thing\",\"target\":\"चावल\",\"wordId\":\"chaval\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "ras"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे रस चाहिए।",
+     "target": "रस",
+     "wordId": "ras",
+     "beside": [
+      "daal",
+      "roti"
+     ],
+     "options": [
+      "ras",
+      "daal",
+      "roti"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे रस चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍲",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🫓",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे रस चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे रस चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे रस चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🧃",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "रस"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: juice."
+    },
+    "skillId": "H-2E1",
+    "level": 1,
+    "seed": 10,
+    "key": "H-2E1|1|{\"ask\":\"frame\",\"beside\":[\"daal\",\"roti\"],\"frames\":[{\"fill\":{\"thing\":\"ras\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे रस चाहिए।\",\"slot\":\"thing\",\"target\":\"रस\",\"wordId\":\"ras\"}"
+   }
+  ],
+  "2": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "elder-dijiye",
+       "fill": {
+        "elder": "nana",
+        "thing": "kitaab"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "नाना, मुझे किताब दीजिए।",
+     "target": "किताब",
+     "wordId": "kitaab",
+     "beside": [
+      "sabun",
+      "topi"
+     ],
+     "options": [
+      "sabun",
+      "kitaab",
+      "topi"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "नाना, मुझे किताब दीजिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧼",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "📖",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "नाना, मुझे किताब दीजिए।"
+      }
+     ],
+     "steps": [
+      "नाना, मुझे किताब दीजिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "नाना, मुझे किताब दीजिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "📖",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "किताब"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "Please give me this: book."
+    },
+    "skillId": "H-2E1",
+    "level": 2,
+    "seed": 1,
+    "key": "H-2E1|2|{\"ask\":\"frame\",\"beside\":[\"sabun\",\"topi\"],\"frames\":[{\"fill\":{\"elder\":\"nana\",\"thing\":\"kitaab\"},\"frameId\":\"elder-dijiye\"}],\"heard\":\"नाना, मुझे किताब दीजिए।\",\"slot\":\"thing\",\"target\":\"किताब\",\"wordId\":\"kitaab\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "dijiye",
+       "fill": {
+        "thing": "chammach"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे चम्मच दीजिए।",
+     "target": "चम्मच",
+     "wordId": "chammach",
+     "beside": [
+      "kitaab",
+      "topi"
+     ],
+     "options": [
+      "kitaab",
+      "chammach",
+      "topi"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे चम्मच दीजिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "📖",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे चम्मच दीजिए।"
+      }
+     ],
+     "steps": [
+      "मुझे चम्मच दीजिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे चम्मच दीजिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चम्मच"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "Please give me this: spoon."
+    },
+    "skillId": "H-2E1",
+    "level": 2,
+    "seed": 2,
+    "key": "H-2E1|2|{\"ask\":\"frame\",\"beside\":[\"kitaab\",\"topi\"],\"frames\":[{\"fill\":{\"thing\":\"chammach\"},\"frameId\":\"dijiye\"}],\"heard\":\"मुझे चम्मच दीजिए।\",\"slot\":\"thing\",\"target\":\"चम्मच\",\"wordId\":\"chammach\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "elder-dijiye",
+       "fill": {
+        "elder": "papa",
+        "thing": "chammach"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "पापा, मुझे चम्मच दीजिए।",
+     "target": "चम्मच",
+     "wordId": "chammach",
+     "beside": [
+      "khilauna",
+      "topi"
+     ],
+     "options": [
+      "khilauna",
+      "topi",
+      "chammach"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पापा, मुझे चम्मच दीजिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧸",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पापा, मुझे चम्मच दीजिए।"
+      }
+     ],
+     "steps": [
+      "पापा, मुझे चम्मच दीजिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "पापा, मुझे चम्मच दीजिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चम्मच"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "Please give me this: spoon."
+    },
+    "skillId": "H-2E1",
+    "level": 2,
+    "seed": 3,
+    "key": "H-2E1|2|{\"ask\":\"frame\",\"beside\":[\"khilauna\",\"topi\"],\"frames\":[{\"fill\":{\"elder\":\"papa\",\"thing\":\"chammach\"},\"frameId\":\"elder-dijiye\"}],\"heard\":\"पापा, मुझे चम्मच दीजिए।\",\"slot\":\"thing\",\"target\":\"चम्मच\",\"wordId\":\"chammach\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "elder-dijiye",
+       "fill": {
+        "elder": "mausi",
+        "thing": "topi"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मौसी, मुझे टोपी दीजिए।",
+     "target": "टोपी",
+     "wordId": "topi",
+     "beside": [
+      "chammach",
+      "gubbara"
+     ],
+     "options": [
+      "topi",
+      "gubbara",
+      "chammach"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मौसी, मुझे टोपी दीजिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🎈",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मौसी, मुझे टोपी दीजिए।"
+      }
+     ],
+     "steps": [
+      "मौसी, मुझे टोपी दीजिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मौसी, मुझे टोपी दीजिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "टोपी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "Please give me this: cap."
+    },
+    "skillId": "H-2E1",
+    "level": 2,
+    "seed": 4,
+    "key": "H-2E1|2|{\"ask\":\"frame\",\"beside\":[\"chammach\",\"gubbara\"],\"frames\":[{\"fill\":{\"elder\":\"mausi\",\"thing\":\"topi\"},\"frameId\":\"elder-dijiye\"}],\"heard\":\"मौसी, मुझे टोपी दीजिए।\",\"slot\":\"thing\",\"target\":\"टोपी\",\"wordId\":\"topi\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "dijiye",
+       "fill": {
+        "thing": "pencil"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे पेंसिल दीजिए।",
+     "target": "पेंसिल",
+     "wordId": "pencil",
+     "beside": [
+      "khilauna",
+      "thali"
+     ],
+     "options": [
+      "pencil",
+      "khilauna",
+      "thali"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे पेंसिल दीजिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧸",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍽️",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे पेंसिल दीजिए।"
+      }
+     ],
+     "steps": [
+      "मुझे पेंसिल दीजिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे पेंसिल दीजिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पेंसिल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "Please give me this: pencil."
+    },
+    "skillId": "H-2E1",
+    "level": 2,
+    "seed": 5,
+    "key": "H-2E1|2|{\"ask\":\"frame\",\"beside\":[\"khilauna\",\"thali\"],\"frames\":[{\"fill\":{\"thing\":\"pencil\"},\"frameId\":\"dijiye\"}],\"heard\":\"मुझे पेंसिल दीजिए।\",\"slot\":\"thing\",\"target\":\"पेंसिल\",\"wordId\":\"pencil\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "dijiye",
+       "fill": {
+        "thing": "biskut"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे बिस्कुट दीजिए।",
+     "target": "बिस्कुट",
+     "wordId": "biskut",
+     "beside": [
+      "chai",
+      "daal"
+     ],
+     "options": [
+      "biskut",
+      "daal",
+      "chai"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे बिस्कुट दीजिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍪",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍲",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍵",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे बिस्कुट दीजिए।"
+      }
+     ],
+     "steps": [
+      "मुझे बिस्कुट दीजिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे बिस्कुट दीजिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍪",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "बिस्कुट"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "Please give me this: biscuit."
+    },
+    "skillId": "H-2E1",
+    "level": 2,
+    "seed": 6,
+    "key": "H-2E1|2|{\"ask\":\"frame\",\"beside\":[\"chai\",\"daal\"],\"frames\":[{\"fill\":{\"thing\":\"biskut\"},\"frameId\":\"dijiye\"}],\"heard\":\"मुझे बिस्कुट दीजिए।\",\"slot\":\"thing\",\"target\":\"बिस्कुट\",\"wordId\":\"biskut\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "dijiye",
+       "fill": {
+        "thing": "pani"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे पानी दीजिए।",
+     "target": "पानी",
+     "wordId": "pani",
+     "beside": [
+      "chai",
+      "seb"
+     ],
+     "options": [
+      "chai",
+      "pani",
+      "seb"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे पानी दीजिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍵",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍎",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे पानी दीजिए।"
+      }
+     ],
+     "steps": [
+      "मुझे पानी दीजिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे पानी दीजिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पानी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "Please give me this: water."
+    },
+    "skillId": "H-2E1",
+    "level": 2,
+    "seed": 7,
+    "key": "H-2E1|2|{\"ask\":\"frame\",\"beside\":[\"chai\",\"seb\"],\"frames\":[{\"fill\":{\"thing\":\"pani\"},\"frameId\":\"dijiye\"}],\"heard\":\"मुझे पानी दीजिए।\",\"slot\":\"thing\",\"target\":\"पानी\",\"wordId\":\"pani\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "dijiye",
+       "fill": {
+        "thing": "daal"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे दाल दीजिए।",
+     "target": "दाल",
+     "wordId": "daal",
+     "beside": [
+      "chai",
+      "mithai"
+     ],
+     "options": [
+      "daal",
+      "mithai",
+      "chai"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे दाल दीजिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍲",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍬",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍵",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे दाल दीजिए।"
+      }
+     ],
+     "steps": [
+      "मुझे दाल दीजिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे दाल दीजिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍲",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "दाल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "Please give me this: dal."
+    },
+    "skillId": "H-2E1",
+    "level": 2,
+    "seed": 8,
+    "key": "H-2E1|2|{\"ask\":\"frame\",\"beside\":[\"chai\",\"mithai\"],\"frames\":[{\"fill\":{\"thing\":\"daal\"},\"frameId\":\"dijiye\"}],\"heard\":\"मुझे दाल दीजिए।\",\"slot\":\"thing\",\"target\":\"दाल\",\"wordId\":\"daal\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "dijiye",
+       "fill": {
+        "thing": "chaval"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे चावल दीजिए।",
+     "target": "चावल",
+     "wordId": "chaval",
+     "beside": [
+      "aam",
+      "biskut"
+     ],
+     "options": [
+      "chaval",
+      "aam",
+      "biskut"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे चावल दीजिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍚",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍪",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे चावल दीजिए।"
+      }
+     ],
+     "steps": [
+      "मुझे चावल दीजिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे चावल दीजिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍚",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चावल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "Please give me this: rice."
+    },
+    "skillId": "H-2E1",
+    "level": 2,
+    "seed": 9,
+    "key": "H-2E1|2|{\"ask\":\"frame\",\"beside\":[\"aam\",\"biskut\"],\"frames\":[{\"fill\":{\"thing\":\"chaval\"},\"frameId\":\"dijiye\"}],\"heard\":\"मुझे चावल दीजिए।\",\"slot\":\"thing\",\"target\":\"चावल\",\"wordId\":\"chaval\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "dijiye",
+       "fill": {
+        "thing": "ras"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे रस दीजिए।",
+     "target": "रस",
+     "wordId": "ras",
+     "beside": [
+      "daal",
+      "roti"
+     ],
+     "options": [
+      "roti",
+      "ras",
+      "daal"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे रस दीजिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🫓",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍲",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे रस दीजिए।"
+      }
+     ],
+     "steps": [
+      "मुझे रस दीजिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे रस दीजिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🧃",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "रस"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "Please give me this: juice."
+    },
+    "skillId": "H-2E1",
+    "level": 2,
+    "seed": 10,
+    "key": "H-2E1|2|{\"ask\":\"frame\",\"beside\":[\"daal\",\"roti\"],\"frames\":[{\"fill\":{\"thing\":\"ras\"},\"frameId\":\"dijiye\"}],\"heard\":\"मुझे रस दीजिए।\",\"slot\":\"thing\",\"target\":\"रस\",\"wordId\":\"ras\"}"
+   }
+  ],
+  "3": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "nahin-chahiye",
+       "fill": {
+        "thing": "topi"
+       }
+      },
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "kitaab"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे टोपी नहीं चाहिए। मुझे किताब चाहिए।",
+     "target": "किताब",
+     "wordId": "kitaab",
+     "beside": [
+      "sabun",
+      "topi"
+     ],
+     "options": [
+      "topi",
+      "kitaab",
+      "sabun"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे टोपी नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे किताब चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "📖",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧼",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे टोपी नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे किताब चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे टोपी नहीं चाहिए।",
+      "मुझे किताब चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे टोपी नहीं चाहिए।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे किताब चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "📖",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "किताब"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: book. Not this: cap."
+    },
+    "skillId": "H-2E1",
+    "level": 3,
+    "seed": 1,
+    "key": "H-2E1|3|{\"ask\":\"frame\",\"beside\":[\"sabun\",\"topi\"],\"frames\":[{\"fill\":{\"thing\":\"topi\"},\"frameId\":\"nahin-chahiye\"},{\"fill\":{\"thing\":\"kitaab\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे टोपी नहीं चाहिए। मुझे किताब चाहिए।\",\"slot\":\"thing\",\"target\":\"किताब\",\"wordId\":\"kitaab\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "nahin-chahiye",
+       "fill": {
+        "thing": "kitaab"
+       }
+      },
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "chammach"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे किताब नहीं चाहिए। मुझे चम्मच चाहिए।",
+     "target": "चम्मच",
+     "wordId": "chammach",
+     "beside": [
+      "kitaab",
+      "topi"
+     ],
+     "options": [
+      "topi",
+      "kitaab",
+      "chammach"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे किताब नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे चम्मच चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "📖",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे किताब नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे चम्मच चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे किताब नहीं चाहिए।",
+      "मुझे चम्मच चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे किताब नहीं चाहिए।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे चम्मच चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चम्मच"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: spoon. Not this: book."
+    },
+    "skillId": "H-2E1",
+    "level": 3,
+    "seed": 2,
+    "key": "H-2E1|3|{\"ask\":\"frame\",\"beside\":[\"kitaab\",\"topi\"],\"frames\":[{\"fill\":{\"thing\":\"kitaab\"},\"frameId\":\"nahin-chahiye\"},{\"fill\":{\"thing\":\"chammach\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे किताब नहीं चाहिए। मुझे चम्मच चाहिए।\",\"slot\":\"thing\",\"target\":\"चम्मच\",\"wordId\":\"chammach\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "nahin-chahiye",
+       "fill": {
+        "thing": "topi"
+       }
+      },
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "chammach"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे टोपी नहीं चाहिए। मुझे चम्मच चाहिए।",
+     "target": "चम्मच",
+     "wordId": "chammach",
+     "beside": [
+      "khilauna",
+      "topi"
+     ],
+     "options": [
+      "khilauna",
+      "chammach",
+      "topi"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे टोपी नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे चम्मच चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧸",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे टोपी नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे चम्मच चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे टोपी नहीं चाहिए।",
+      "मुझे चम्मच चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे टोपी नहीं चाहिए।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे चम्मच चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चम्मच"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: spoon. Not this: cap."
+    },
+    "skillId": "H-2E1",
+    "level": 3,
+    "seed": 3,
+    "key": "H-2E1|3|{\"ask\":\"frame\",\"beside\":[\"khilauna\",\"topi\"],\"frames\":[{\"fill\":{\"thing\":\"topi\"},\"frameId\":\"nahin-chahiye\"},{\"fill\":{\"thing\":\"chammach\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे टोपी नहीं चाहिए। मुझे चम्मच चाहिए।\",\"slot\":\"thing\",\"target\":\"चम्मच\",\"wordId\":\"chammach\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "nahin-chahiye",
+       "fill": {
+        "thing": "chammach"
+       }
+      },
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "topi"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे चम्मच नहीं चाहिए। मुझे टोपी चाहिए।",
+     "target": "टोपी",
+     "wordId": "topi",
+     "beside": [
+      "chammach",
+      "gubbara"
+     ],
+     "options": [
+      "topi",
+      "chammach",
+      "gubbara"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे चम्मच नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे टोपी चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🎈",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे चम्मच नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे टोपी चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे चम्मच नहीं चाहिए।",
+      "मुझे टोपी चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे चम्मच नहीं चाहिए।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे टोपी चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "टोपी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: cap. Not this: spoon."
+    },
+    "skillId": "H-2E1",
+    "level": 3,
+    "seed": 4,
+    "key": "H-2E1|3|{\"ask\":\"frame\",\"beside\":[\"chammach\",\"gubbara\"],\"frames\":[{\"fill\":{\"thing\":\"chammach\"},\"frameId\":\"nahin-chahiye\"},{\"fill\":{\"thing\":\"topi\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे चम्मच नहीं चाहिए। मुझे टोपी चाहिए।\",\"slot\":\"thing\",\"target\":\"टोपी\",\"wordId\":\"topi\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "nahin-chahiye",
+       "fill": {
+        "thing": "khilauna"
+       }
+      },
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "pencil"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे खिलौना नहीं चाहिए। मुझे पेंसिल चाहिए।",
+     "target": "पेंसिल",
+     "wordId": "pencil",
+     "beside": [
+      "khilauna",
+      "thali"
+     ],
+     "options": [
+      "thali",
+      "khilauna",
+      "pencil"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे खिलौना नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे पेंसिल चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍽️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧸",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे खिलौना नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे पेंसिल चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे खिलौना नहीं चाहिए।",
+      "मुझे पेंसिल चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे खिलौना नहीं चाहिए।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे पेंसिल चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पेंसिल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: pencil. Not this: toy."
+    },
+    "skillId": "H-2E1",
+    "level": 3,
+    "seed": 5,
+    "key": "H-2E1|3|{\"ask\":\"frame\",\"beside\":[\"khilauna\",\"thali\"],\"frames\":[{\"fill\":{\"thing\":\"khilauna\"},\"frameId\":\"nahin-chahiye\"},{\"fill\":{\"thing\":\"pencil\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे खिलौना नहीं चाहिए। मुझे पेंसिल चाहिए।\",\"slot\":\"thing\",\"target\":\"पेंसिल\",\"wordId\":\"pencil\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "nahin-chahiye",
+       "fill": {
+        "thing": "daal"
+       }
+      },
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "biskut"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे दाल नहीं चाहिए। मुझे बिस्कुट चाहिए।",
+     "target": "बिस्कुट",
+     "wordId": "biskut",
+     "beside": [
+      "chai",
+      "daal"
+     ],
+     "options": [
+      "biskut",
+      "chai",
+      "daal"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे दाल नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे बिस्कुट चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍪",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍵",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍲",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे दाल नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे बिस्कुट चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे दाल नहीं चाहिए।",
+      "मुझे बिस्कुट चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे दाल नहीं चाहिए।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे बिस्कुट चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍪",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "बिस्कुट"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: biscuit. Not this: dal."
+    },
+    "skillId": "H-2E1",
+    "level": 3,
+    "seed": 6,
+    "key": "H-2E1|3|{\"ask\":\"frame\",\"beside\":[\"chai\",\"daal\"],\"frames\":[{\"fill\":{\"thing\":\"daal\"},\"frameId\":\"nahin-chahiye\"},{\"fill\":{\"thing\":\"biskut\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे दाल नहीं चाहिए। मुझे बिस्कुट चाहिए।\",\"slot\":\"thing\",\"target\":\"बिस्कुट\",\"wordId\":\"biskut\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "nahin-chahiye",
+       "fill": {
+        "thing": "seb"
+       }
+      },
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "pani"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे सेब नहीं चाहिए। मुझे पानी चाहिए।",
+     "target": "पानी",
+     "wordId": "pani",
+     "beside": [
+      "chai",
+      "seb"
+     ],
+     "options": [
+      "seb",
+      "chai",
+      "pani"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे सेब नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे पानी चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍎",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍵",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे सेब नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे पानी चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे सेब नहीं चाहिए।",
+      "मुझे पानी चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे सेब नहीं चाहिए।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे पानी चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पानी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: water. Not this: apple."
+    },
+    "skillId": "H-2E1",
+    "level": 3,
+    "seed": 7,
+    "key": "H-2E1|3|{\"ask\":\"frame\",\"beside\":[\"chai\",\"seb\"],\"frames\":[{\"fill\":{\"thing\":\"seb\"},\"frameId\":\"nahin-chahiye\"},{\"fill\":{\"thing\":\"pani\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे सेब नहीं चाहिए। मुझे पानी चाहिए।\",\"slot\":\"thing\",\"target\":\"पानी\",\"wordId\":\"pani\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "nahin-chahiye",
+       "fill": {
+        "thing": "mithai"
+       }
+      },
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "daal"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे मिठाई नहीं चाहिए। मुझे दाल चाहिए।",
+     "target": "दाल",
+     "wordId": "daal",
+     "beside": [
+      "chai",
+      "mithai"
+     ],
+     "options": [
+      "chai",
+      "mithai",
+      "daal"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे मिठाई नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे दाल चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍵",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍬",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍲",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे मिठाई नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे दाल चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे मिठाई नहीं चाहिए।",
+      "मुझे दाल चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे मिठाई नहीं चाहिए।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे दाल चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍲",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "दाल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: dal. Not this: a sweet."
+    },
+    "skillId": "H-2E1",
+    "level": 3,
+    "seed": 8,
+    "key": "H-2E1|3|{\"ask\":\"frame\",\"beside\":[\"chai\",\"mithai\"],\"frames\":[{\"fill\":{\"thing\":\"mithai\"},\"frameId\":\"nahin-chahiye\"},{\"fill\":{\"thing\":\"daal\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे मिठाई नहीं चाहिए। मुझे दाल चाहिए।\",\"slot\":\"thing\",\"target\":\"दाल\",\"wordId\":\"daal\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "nahin-chahiye",
+       "fill": {
+        "thing": "aam"
+       }
+      },
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "chaval"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे आम नहीं चाहिए। मुझे चावल चाहिए।",
+     "target": "चावल",
+     "wordId": "chaval",
+     "beside": [
+      "aam",
+      "biskut"
+     ],
+     "options": [
+      "biskut",
+      "aam",
+      "chaval"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे आम नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे चावल चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍪",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍚",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे आम नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे चावल चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे आम नहीं चाहिए।",
+      "मुझे चावल चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे आम नहीं चाहिए।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे चावल चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍚",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चावल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: rice. Not this: mango."
+    },
+    "skillId": "H-2E1",
+    "level": 3,
+    "seed": 9,
+    "key": "H-2E1|3|{\"ask\":\"frame\",\"beside\":[\"aam\",\"biskut\"],\"frames\":[{\"fill\":{\"thing\":\"aam\"},\"frameId\":\"nahin-chahiye\"},{\"fill\":{\"thing\":\"chaval\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे आम नहीं चाहिए। मुझे चावल चाहिए।\",\"slot\":\"thing\",\"target\":\"चावल\",\"wordId\":\"chaval\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "nahin-chahiye",
+       "fill": {
+        "thing": "roti"
+       }
+      },
+      {
+       "frameId": "chahiye",
+       "fill": {
+        "thing": "ras"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "मुझे रोटी नहीं चाहिए। मुझे रस चाहिए।",
+     "target": "रस",
+     "wordId": "ras",
+     "beside": [
+      "daal",
+      "roti"
+     ],
+     "options": [
+      "ras",
+      "daal",
+      "roti"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे रोटी नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे रस चाहिए।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍲",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🫓",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुझे रोटी नहीं चाहिए।"
+      },
+      {
+       "lang": "hi",
+       "text": "मुझे रस चाहिए।"
+      }
+     ],
+     "steps": [
+      "मुझे रोटी नहीं चाहिए।",
+      "मुझे रस चाहिए।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे रोटी नहीं चाहिए।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "मुझे रस चाहिए।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🧃",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "रस"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "I want this: juice. Not this: roti."
+    },
+    "skillId": "H-2E1",
+    "level": 3,
+    "seed": 10,
+    "key": "H-2E1|3|{\"ask\":\"frame\",\"beside\":[\"daal\",\"roti\"],\"frames\":[{\"fill\":{\"thing\":\"roti\"},\"frameId\":\"nahin-chahiye\"},{\"fill\":{\"thing\":\"ras\"},\"frameId\":\"chahiye\"}],\"heard\":\"मुझे रोटी नहीं चाहिए। मुझे रस चाहिए।\",\"slot\":\"thing\",\"target\":\"रस\",\"wordId\":\"ras\"}"
+   }
+  ]
+ }
+}

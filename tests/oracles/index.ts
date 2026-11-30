@@ -7,6 +7,7 @@ import { WAVE as H5 } from './waves/h5';
 
 import { add } from './add';
 import { hindiWord } from './hindi';
+import { hindiEar } from './hindiEar';
 import { analogy } from './analogy';
 import { attribute } from './attribute';
 import { compare } from './compare';
@@ -59,6 +60,7 @@ import { wordSet } from './wordSet';
 export const ORACLES: Partial<Record<OracleId, Oracle>> = {
   ...H1, ...H2, ...H3, ...H4, ...H5,
   hindiWord,
+  hindiEar,
   numberName,
   fractionValue,
   elapsed,

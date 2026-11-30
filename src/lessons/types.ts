@@ -1,3 +1,4 @@
+import type { Who } from '../cast/types';
 import type { Question, Say, Visual } from '../engine/types';
 
 // A lesson that teaches (plan section 16): moments of speech over a moving scene, and turns the child answers.
@@ -62,4 +63,6 @@ export interface Lesson {
   parts: LessonPart[];
   // 'rich': the host stands beside the stage, pieces land with a bounce, and a right turn ends in confetti.
   look?: 'plain' | 'rich';
+  // The friend who teaches it, when that is not the friend of the place it stands in: Mithu for Hindi (plan section 22).
+  host?: Who;
 }

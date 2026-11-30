@@ -8,13 +8,13 @@ describe('ladders', () => {
   const all = LADDERS.flatMap((ladder) => ladder.skillIds);
 
   it('hold every skill built so far, each on exactly one ladder', () => {
-    expect(all).toHaveLength(365);
-    expect(new Set(all).size).toBe(365);
+    expect(all).toHaveLength(388);
+    expect(new Set(all).size).toBe(388);
     const count = (prefix: string): number => all.filter((id) => id.startsWith(prefix)).length;
     expect([count('M-PK-'), count('M-K-'), count('M-1-'), count('M-2-'), count('M-3-')]).toEqual([32, 51, 47, 46, 47]);
     expect([count('E-PK-'), count('E-K-'), count('E-1-'), count('E-2-')]).toEqual([22, 36, 31, 33]);
     expect(count('R-')).toBe(17);
-    expect(count('H-')).toBe(3);
+    expect(count('H-')).toBe(26);
   });
 
   it('are the ladders in the plan, in its order', () => {
@@ -24,7 +24,7 @@ describe('ladders', () => {
       'figures', 'words-numbers',
       'hindi-ear', 'hindi-letters',
     ]);
-    expect(LADDERS.map((ladder) => ladder.skillIds.length)).toEqual([33, 15, 57, 14, 20, 18, 13, 10, 9, 5, 11, 17, 1, 12, 15, 18, 6, 23, 23, 25, 9, 8, 3, 0]);
+    expect(LADDERS.map((ladder) => ladder.skillIds.length)).toEqual([33, 15, 57, 14, 20, 18, 13, 10, 9, 5, 11, 17, 1, 12, 15, 18, 6, 23, 23, 25, 9, 8, 26, 0]);
   });
 
   it('never go down a grade', () => {

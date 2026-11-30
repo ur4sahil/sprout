@@ -1,5 +1,6 @@
 import { makeRng } from '../../../engine/rng';
 import type { Level } from '../../../engine/types';
+import { hindiWord } from '../../data/hindi/words';
 import type { SkillGenerator } from '../../generator';
 import type { FindWords, FirstWord } from './parts';
 import { emojiPicture, findLesson, findQuestion, swatch } from './parts';
@@ -8,36 +9,38 @@ import { emojiPicture, findLesson, findQuestion, swatch } from './parts';
 // Family: hear a Hindi word, tap its picture among three. Listen skills: the screen never shows the word and the
 // pictures do not speak. Oracle: hindiWord.
 // Level 1 asks the first words of each list; level 2 asks them all.
-// The words live here for now; a later phase moves them to the shared Hindi word lists.
+// The words are the shared Hindi word list's (src/content/data/hindi/words.ts), named here by id and in the order
+// these skills have always asked them, so no seed gives a different question. `means` is the plain value each
+// option carries (the oracle's answer). The cow and the monkey keep the face pictures these three skills were
+// first built with; the word list draws them whole, and the other ear skills use those.
 
-const animal = (word: string, means: string, emoji: string): FirstWord => ({ word, means, picture: emojiPicture(emoji) });
+const FACE: Readonly<Record<string, string>> = { gaay: '🐮', bandar: '🐵' };
 
-const ANIMALS: readonly FirstWord[] = [
-  animal('बिल्ली', 'cat', '🐱'),
-  animal('कुत्ता', 'dog', '🐶'),
-  animal('गाय', 'cow', '🐮'),
-  animal('हाथी', 'elephant', '🐘'),
-  animal('बंदर', 'monkey', '🐵'),
-  animal('मछली', 'fish', '🐟'),
-  animal('घोड़ा', 'horse', '🐴'),
-  animal('शेर', 'lion', '🦁'),
-];
+type Row = readonly [id: string, means: string];
 
+function pictured([id, means]: Row): FirstWord {
+  const word = hindiWord(id);
+  const emoji = FACE[id] ?? word.emoji;
+  if (emoji === null) throw new Error(`"${id}" has no picture`);
+  return { word: word.hi, means, picture: emojiPicture(emoji) };
+}
+
+const ANIMAL_IDS: readonly Row[] = [['billi', 'cat'], ['kutta', 'dog'], ['gaay', 'cow'], ['haathi', 'elephant'], ['bandar', 'monkey'], ['machhli', 'fish'], ['ghoda', 'horse'], ['sher', 'lion']];
 // Each colour's meaning is its name in the colour list (src/content/data/colors.ts), which draws its swatch.
-const colour = (word: string, means: string): FirstWord => ({ word, means, picture: swatch(means) });
+const COLOUR_IDS: readonly Row[] = [['laal', 'red'], ['neela', 'blue'], ['peela', 'yellow'], ['hara', 'green'], ['kala', 'black'], ['safed', 'white']];
+const FOOD_IDS: readonly Row[] = [['doodh', 'milk'], ['pani', 'water'], ['kela', 'banana'], ['seb', 'apple'], ['roti', 'roti'], ['anda', 'egg'], ['chaval', 'rice'], ['aam', 'mango']];
 
-const COLOURS: readonly FirstWord[] = [colour('लाल', 'red'), colour('नीला', 'blue'), colour('पीला', 'yellow'), colour('हरा', 'green'), colour('काला', 'black'), colour('सफ़ेद', 'white')];
+const ANIMALS: readonly FirstWord[] = ANIMAL_IDS.map(pictured);
+const COLOURS: readonly FirstWord[] = COLOUR_IDS.map(([id, means]) => ({ word: hindiWord(id).hi, means, picture: swatch(means) }));
+const FOODS: readonly FirstWord[] = FOOD_IDS.map(pictured);
 
-const FOODS: readonly FirstWord[] = [
-  animal('दूध', 'milk', '🥛'),
-  animal('पानी', 'water', '💧'),
-  animal('केला', 'banana', '🍌'),
-  animal('सेब', 'apple', '🍎'),
-  animal('रोटी', 'roti', '🫓'),
-  animal('अंडा', 'egg', '🥚'),
-  animal('चावल', 'rice', '🍚'),
-  animal('आम', 'mango', '🥭'),
-];
+// The word ids each of the three skills asks, in order, for the listening gate (heard.ts). Their questions name
+// the word by its spelling (facts.word), as they always have.
+export const FIRST_WORD_IDS: Readonly<Record<string, readonly string[]>> = {
+  'H-1E1': ANIMAL_IDS.map(([id]) => id),
+  'H-1E2': COLOUR_IDS.map(([id]) => id),
+  'H-1E3': FOOD_IDS.map(([id]) => id),
+};
 
 // "X कहाँ है?" is "Where is X?"; "यह X है।" is "This is X."
 const SETS: Record<'animal' | 'colour' | 'food', FindWords> = {

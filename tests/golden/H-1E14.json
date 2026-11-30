@@ -1,0 +1,2257 @@
+{
+ "skillId": "H-1E14",
+ "version": 1,
+ "example": {
+  "type": "choice",
+  "mode": "listen",
+  "facts": {
+   "ask": "odd",
+   "category": "animals",
+   "word": "जानवर",
+   "wordId": "janvar",
+   "target": "जानवर",
+   "odd": "anda",
+   "members": [
+    "bakri",
+    "billi"
+   ],
+   "options": [
+    "bakri",
+    "billi",
+    "anda"
+   ]
+  },
+  "prompt": {
+   "text": "सुनो और चुनो।",
+   "speak": [
+    {
+     "lang": "hi",
+     "text": "इनमें से कौन सा जानवर नहीं है?"
+    }
+   ]
+  },
+  "options": [
+   {
+    "kind": "emojiGroup",
+    "emoji": "🐐",
+    "count": 1,
+    "layout": "row"
+   },
+   {
+    "kind": "emojiGroup",
+    "emoji": "🐱",
+    "count": 1,
+    "layout": "row"
+   },
+   {
+    "kind": "emojiGroup",
+    "emoji": "🥚",
+    "count": 1,
+    "layout": "row"
+   }
+  ],
+  "answerIndex": 2,
+  "explanation": {
+   "speak": [
+    {
+     "lang": "hi",
+     "text": "अंडा जानवर नहीं है।"
+    },
+    {
+     "lang": "hi",
+     "text": "बकरी और बिल्ली जानवर हैं।"
+    }
+   ],
+   "steps": [
+    "अंडा जानवर नहीं है।",
+    "बकरी और बिल्ली जानवर हैं।"
+   ],
+   "stepsSay": [
+    [
+     {
+      "lang": "hi",
+      "text": "अंडा जानवर नहीं है।"
+     }
+    ],
+    [
+     {
+      "lang": "hi",
+      "text": "बकरी और बिल्ली जानवर हैं।"
+     }
+    ]
+   ],
+   "visual": {
+    "kind": "emojiGroup",
+    "emoji": "🥚",
+    "count": 1,
+    "layout": "row",
+    "speak": [
+     {
+      "lang": "hi",
+      "text": "अंडा"
+     }
+    ]
+   },
+   "hint": {
+    "text": "हर चित्र को देखो। कौन सा अलग है?",
+    "say": [
+     {
+      "lang": "hi",
+      "text": "हर चित्र को देखो। कौन सा अलग है?"
+     }
+    ]
+   },
+   "english": "\"egg\" is not an animal."
+  },
+  "skillId": "H-1E14",
+  "level": 1,
+  "seed": 2214,
+  "key": "H-1E14|1|{\"ask\":\"odd\",\"category\":\"animals\",\"members\":[\"bakri\",\"billi\"],\"odd\":\"anda\",\"target\":\"जानवर\",\"word\":\"जानवर\",\"wordId\":\"janvar\"}"
+ },
+ "levels": {
+  "1": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "colours",
+     "word": "रंग",
+     "wordId": "rang",
+     "target": "रंग",
+     "odd": "pani",
+     "members": [
+      "neela",
+      "safed"
+     ],
+     "options": [
+      "safed",
+      "neela",
+      "pani"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा रंग नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "⚪",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🔵",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पानी रंग नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "नीला और सफ़ेद रंग हैं।"
+      }
+     ],
+     "steps": [
+      "पानी रंग नहीं है।",
+      "नीला और सफ़ेद रंग हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "पानी रंग नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "नीला और सफ़ेद रंग हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पानी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"water\" is not a colour."
+    },
+    "skillId": "H-1E14",
+    "level": 1,
+    "seed": 1,
+    "key": "H-1E14|1|{\"ask\":\"odd\",\"category\":\"colours\",\"members\":[\"neela\",\"safed\"],\"odd\":\"pani\",\"target\":\"रंग\",\"word\":\"रंग\",\"wordId\":\"rang\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "colours",
+     "word": "रंग",
+     "wordId": "rang",
+     "target": "रंग",
+     "odd": "sher",
+     "members": [
+      "kala",
+      "laal"
+     ],
+     "options": [
+      "laal",
+      "sher",
+      "kala"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा रंग नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🔴",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🦁",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "⚫",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "शेर रंग नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "लाल और काला रंग हैं।"
+      }
+     ],
+     "steps": [
+      "शेर रंग नहीं है।",
+      "लाल और काला रंग हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "शेर रंग नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "लाल और काला रंग हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🦁",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "शेर"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"lion\" is not a colour."
+    },
+    "skillId": "H-1E14",
+    "level": 1,
+    "seed": 2,
+    "key": "H-1E14|1|{\"ask\":\"odd\",\"category\":\"colours\",\"members\":[\"kala\",\"laal\"],\"odd\":\"sher\",\"target\":\"रंग\",\"word\":\"रंग\",\"wordId\":\"rang\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "colours",
+     "word": "रंग",
+     "wordId": "rang",
+     "target": "रंग",
+     "odd": "sher",
+     "members": [
+      "hara",
+      "neela"
+     ],
+     "options": [
+      "hara",
+      "sher",
+      "neela"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा रंग नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🟢",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🦁",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🔵",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "शेर रंग नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "नीला और हरा रंग हैं।"
+      }
+     ],
+     "steps": [
+      "शेर रंग नहीं है।",
+      "नीला और हरा रंग हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "शेर रंग नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "नीला और हरा रंग हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🦁",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "शेर"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"lion\" is not a colour."
+    },
+    "skillId": "H-1E14",
+    "level": 1,
+    "seed": 3,
+    "key": "H-1E14|1|{\"ask\":\"odd\",\"category\":\"colours\",\"members\":[\"hara\",\"neela\"],\"odd\":\"sher\",\"target\":\"रंग\",\"word\":\"रंग\",\"wordId\":\"rang\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "colours",
+     "word": "रंग",
+     "wordId": "rang",
+     "target": "रंग",
+     "odd": "kutta",
+     "members": [
+      "kala",
+      "peela"
+     ],
+     "options": [
+      "peela",
+      "kala",
+      "kutta"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा रंग नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🟡",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "⚫",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कुत्ता रंग नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "पीला और काला रंग हैं।"
+      }
+     ],
+     "steps": [
+      "कुत्ता रंग नहीं है।",
+      "पीला और काला रंग हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "कुत्ता रंग नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "पीला और काला रंग हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कुत्ता"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"dog\" is not a colour."
+    },
+    "skillId": "H-1E14",
+    "level": 1,
+    "seed": 4,
+    "key": "H-1E14|1|{\"ask\":\"odd\",\"category\":\"colours\",\"members\":[\"kala\",\"peela\"],\"odd\":\"kutta\",\"target\":\"रंग\",\"word\":\"रंग\",\"wordId\":\"rang\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "colours",
+     "word": "रंग",
+     "wordId": "rang",
+     "target": "रंग",
+     "odd": "seb",
+     "members": [
+      "hara",
+      "safed"
+     ],
+     "options": [
+      "hara",
+      "seb",
+      "safed"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा रंग नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🟢",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍎",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "⚪",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "सेब रंग नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "हरा और सफ़ेद रंग हैं।"
+      }
+     ],
+     "steps": [
+      "सेब रंग नहीं है।",
+      "हरा और सफ़ेद रंग हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "सेब रंग नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "हरा और सफ़ेद रंग हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍎",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "सेब"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"apple\" is not a colour."
+    },
+    "skillId": "H-1E14",
+    "level": 1,
+    "seed": 5,
+    "key": "H-1E14|1|{\"ask\":\"odd\",\"category\":\"colours\",\"members\":[\"hara\",\"safed\"],\"odd\":\"seb\",\"target\":\"रंग\",\"word\":\"रंग\",\"wordId\":\"rang\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "colours",
+     "word": "रंग",
+     "wordId": "rang",
+     "target": "रंग",
+     "odd": "billi",
+     "members": [
+      "kala",
+      "peela"
+     ],
+     "options": [
+      "peela",
+      "kala",
+      "billi"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा रंग नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🟡",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "⚫",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐱",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "बिल्ली रंग नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "पीला और काला रंग हैं।"
+      }
+     ],
+     "steps": [
+      "बिल्ली रंग नहीं है।",
+      "पीला और काला रंग हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "बिल्ली रंग नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "पीला और काला रंग हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐱",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "बिल्ली"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"cat\" is not a colour."
+    },
+    "skillId": "H-1E14",
+    "level": 1,
+    "seed": 6,
+    "key": "H-1E14|1|{\"ask\":\"odd\",\"category\":\"colours\",\"members\":[\"kala\",\"peela\"],\"odd\":\"billi\",\"target\":\"रंग\",\"word\":\"रंग\",\"wordId\":\"rang\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "animals",
+     "word": "जानवर",
+     "wordId": "janvar",
+     "target": "जानवर",
+     "odd": "roti",
+     "members": [
+      "bhaloo",
+      "chidiya"
+     ],
+     "options": [
+      "roti",
+      "chidiya",
+      "bhaloo"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा जानवर नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🫓",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐦",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐻",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "रोटी जानवर नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "चिड़िया और भालू जानवर हैं।"
+      }
+     ],
+     "steps": [
+      "रोटी जानवर नहीं है।",
+      "चिड़िया और भालू जानवर हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "रोटी जानवर नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "चिड़िया और भालू जानवर हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🫓",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "रोटी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"roti\" is not an animal."
+    },
+    "skillId": "H-1E14",
+    "level": 1,
+    "seed": 7,
+    "key": "H-1E14|1|{\"ask\":\"odd\",\"category\":\"animals\",\"members\":[\"bhaloo\",\"chidiya\"],\"odd\":\"roti\",\"target\":\"जानवर\",\"word\":\"जानवर\",\"wordId\":\"janvar\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "animals",
+     "word": "जानवर",
+     "wordId": "janvar",
+     "target": "जानवर",
+     "odd": "gend",
+     "members": [
+      "bhaloo",
+      "kutta"
+     ],
+     "options": [
+      "kutta",
+      "gend",
+      "bhaloo"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा जानवर नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "⚽",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐻",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गेंद जानवर नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "भालू और कुत्ता जानवर हैं।"
+      }
+     ],
+     "steps": [
+      "गेंद जानवर नहीं है।",
+      "भालू और कुत्ता जानवर हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "गेंद जानवर नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "भालू और कुत्ता जानवर हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "⚽",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "गेंद"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"ball\" is not an animal."
+    },
+    "skillId": "H-1E14",
+    "level": 1,
+    "seed": 8,
+    "key": "H-1E14|1|{\"ask\":\"odd\",\"category\":\"animals\",\"members\":[\"bhaloo\",\"kutta\"],\"odd\":\"gend\",\"target\":\"जानवर\",\"word\":\"जानवर\",\"wordId\":\"janvar\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "animals",
+     "word": "जानवर",
+     "wordId": "janvar",
+     "target": "जानवर",
+     "odd": "ghar",
+     "members": [
+      "chooha",
+      "ghoda"
+     ],
+     "options": [
+      "chooha",
+      "ghar",
+      "ghoda"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा जानवर नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐴",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "घर जानवर नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "चूहा और घोड़ा जानवर हैं।"
+      }
+     ],
+     "steps": [
+      "घर जानवर नहीं है।",
+      "चूहा और घोड़ा जानवर हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "घर जानवर नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "चूहा और घोड़ा जानवर हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "घर"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"house\" is not an animal."
+    },
+    "skillId": "H-1E14",
+    "level": 1,
+    "seed": 9,
+    "key": "H-1E14|1|{\"ask\":\"odd\",\"category\":\"animals\",\"members\":[\"chooha\",\"ghoda\"],\"odd\":\"ghar\",\"target\":\"जानवर\",\"word\":\"जानवर\",\"wordId\":\"janvar\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "colours",
+     "word": "रंग",
+     "wordId": "rang",
+     "target": "रंग",
+     "odd": "haathi",
+     "members": [
+      "laal",
+      "peela"
+     ],
+     "options": [
+      "laal",
+      "haathi",
+      "peela"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा रंग नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🔴",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐘",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🟡",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "हाथी रंग नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "पीला और लाल रंग हैं।"
+      }
+     ],
+     "steps": [
+      "हाथी रंग नहीं है।",
+      "पीला और लाल रंग हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "हाथी रंग नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "पीला और लाल रंग हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐘",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "हाथी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"elephant\" is not a colour."
+    },
+    "skillId": "H-1E14",
+    "level": 1,
+    "seed": 10,
+    "key": "H-1E14|1|{\"ask\":\"odd\",\"category\":\"colours\",\"members\":[\"laal\",\"peela\"],\"odd\":\"haathi\",\"target\":\"रंग\",\"word\":\"रंग\",\"wordId\":\"rang\"}"
+   }
+  ],
+  "2": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "fruit",
+     "word": "फल",
+     "wordId": "phal",
+     "target": "फल",
+     "odd": "mithai",
+     "members": [
+      "kela",
+      "santara"
+     ],
+     "options": [
+      "santara",
+      "mithai",
+      "kela"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा फल नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍊",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍬",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍌",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मिठाई फल नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "संतरा और केला फल हैं।"
+      }
+     ],
+     "steps": [
+      "मिठाई फल नहीं है।",
+      "संतरा और केला फल हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मिठाई फल नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "संतरा और केला फल हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍬",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "मिठाई"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"a sweet\" is not a fruit."
+    },
+    "skillId": "H-1E14",
+    "level": 2,
+    "seed": 1,
+    "key": "H-1E14|2|{\"ask\":\"odd\",\"category\":\"fruit\",\"members\":[\"kela\",\"santara\"],\"odd\":\"mithai\",\"target\":\"फल\",\"word\":\"फल\",\"wordId\":\"phal\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "fruit",
+     "word": "फल",
+     "wordId": "phal",
+     "target": "फल",
+     "odd": "kutta",
+     "members": [
+      "aam",
+      "seb"
+     ],
+     "options": [
+      "kutta",
+      "aam",
+      "seb"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा फल नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍎",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कुत्ता फल नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "आम और सेब फल हैं।"
+      }
+     ],
+     "steps": [
+      "कुत्ता फल नहीं है।",
+      "आम और सेब फल हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "कुत्ता फल नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "आम और सेब फल हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कुत्ता"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"dog\" is not a fruit."
+    },
+    "skillId": "H-1E14",
+    "level": 2,
+    "seed": 2,
+    "key": "H-1E14|2|{\"ask\":\"odd\",\"category\":\"fruit\",\"members\":[\"aam\",\"seb\"],\"odd\":\"kutta\",\"target\":\"फल\",\"word\":\"फल\",\"wordId\":\"phal\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "fruit",
+     "word": "फल",
+     "wordId": "phal",
+     "target": "फल",
+     "odd": "aaloo",
+     "members": [
+      "angoor",
+      "seb"
+     ],
+     "options": [
+      "aaloo",
+      "seb",
+      "angoor"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा फल नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥔",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍎",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍇",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "आलू फल नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "सेब और अंगूर फल हैं।"
+      }
+     ],
+     "steps": [
+      "आलू फल नहीं है।",
+      "सेब और अंगूर फल हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "आलू फल नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "सेब और अंगूर फल हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🥔",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "आलू"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"potato\" is not a fruit."
+    },
+    "skillId": "H-1E14",
+    "level": 2,
+    "seed": 3,
+    "key": "H-1E14|2|{\"ask\":\"odd\",\"category\":\"fruit\",\"members\":[\"angoor\",\"seb\"],\"odd\":\"aaloo\",\"target\":\"फल\",\"word\":\"फल\",\"wordId\":\"phal\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "fruit",
+     "word": "फल",
+     "wordId": "phal",
+     "target": "फल",
+     "odd": "aaloo",
+     "members": [
+      "santara",
+      "seb"
+     ],
+     "options": [
+      "aaloo",
+      "seb",
+      "santara"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा फल नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥔",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍎",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍊",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "आलू फल नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "संतरा और सेब फल हैं।"
+      }
+     ],
+     "steps": [
+      "आलू फल नहीं है।",
+      "संतरा और सेब फल हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "आलू फल नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "संतरा और सेब फल हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🥔",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "आलू"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"potato\" is not a fruit."
+    },
+    "skillId": "H-1E14",
+    "level": 2,
+    "seed": 4,
+    "key": "H-1E14|2|{\"ask\":\"odd\",\"category\":\"fruit\",\"members\":[\"santara\",\"seb\"],\"odd\":\"aaloo\",\"target\":\"फल\",\"word\":\"फल\",\"wordId\":\"phal\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "fruit",
+     "word": "फल",
+     "wordId": "phal",
+     "target": "फल",
+     "odd": "kutta",
+     "members": [
+      "santara",
+      "seb"
+     ],
+     "options": [
+      "santara",
+      "seb",
+      "kutta"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा फल नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍊",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍎",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कुत्ता फल नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "सेब और संतरा फल हैं।"
+      }
+     ],
+     "steps": [
+      "कुत्ता फल नहीं है।",
+      "सेब और संतरा फल हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "कुत्ता फल नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "सेब और संतरा फल हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कुत्ता"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"dog\" is not a fruit."
+    },
+    "skillId": "H-1E14",
+    "level": 2,
+    "seed": 5,
+    "key": "H-1E14|2|{\"ask\":\"odd\",\"category\":\"fruit\",\"members\":[\"santara\",\"seb\"],\"odd\":\"kutta\",\"target\":\"फल\",\"word\":\"फल\",\"wordId\":\"phal\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "fruit",
+     "word": "फल",
+     "wordId": "phal",
+     "target": "फल",
+     "odd": "anda",
+     "members": [
+      "angoor",
+      "kela"
+     ],
+     "options": [
+      "anda",
+      "kela",
+      "angoor"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा फल नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥚",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍌",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍇",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "अंडा फल नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "अंगूर और केला फल हैं।"
+      }
+     ],
+     "steps": [
+      "अंडा फल नहीं है।",
+      "अंगूर और केला फल हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "अंडा फल नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अंगूर और केला फल हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🥚",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "अंडा"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"egg\" is not a fruit."
+    },
+    "skillId": "H-1E14",
+    "level": 2,
+    "seed": 6,
+    "key": "H-1E14|2|{\"ask\":\"odd\",\"category\":\"fruit\",\"members\":[\"angoor\",\"kela\"],\"odd\":\"anda\",\"target\":\"फल\",\"word\":\"फल\",\"wordId\":\"phal\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "animals",
+     "word": "जानवर",
+     "wordId": "janvar",
+     "target": "जानवर",
+     "odd": "roti",
+     "members": [
+      "bhaloo",
+      "chidiya"
+     ],
+     "options": [
+      "roti",
+      "chidiya",
+      "bhaloo"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा जानवर नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🫓",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐦",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐻",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "रोटी जानवर नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "चिड़िया और भालू जानवर हैं।"
+      }
+     ],
+     "steps": [
+      "रोटी जानवर नहीं है।",
+      "चिड़िया और भालू जानवर हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "रोटी जानवर नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "चिड़िया और भालू जानवर हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🫓",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "रोटी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"roti\" is not an animal."
+    },
+    "skillId": "H-1E14",
+    "level": 2,
+    "seed": 7,
+    "key": "H-1E14|2|{\"ask\":\"odd\",\"category\":\"animals\",\"members\":[\"bhaloo\",\"chidiya\"],\"odd\":\"roti\",\"target\":\"जानवर\",\"word\":\"जानवर\",\"wordId\":\"janvar\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "animals",
+     "word": "जानवर",
+     "wordId": "janvar",
+     "target": "जानवर",
+     "odd": "gend",
+     "members": [
+      "bhaloo",
+      "kutta"
+     ],
+     "options": [
+      "kutta",
+      "gend",
+      "bhaloo"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा जानवर नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "⚽",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐻",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गेंद जानवर नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "भालू और कुत्ता जानवर हैं।"
+      }
+     ],
+     "steps": [
+      "गेंद जानवर नहीं है।",
+      "भालू और कुत्ता जानवर हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "गेंद जानवर नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "भालू और कुत्ता जानवर हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "⚽",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "गेंद"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"ball\" is not an animal."
+    },
+    "skillId": "H-1E14",
+    "level": 2,
+    "seed": 8,
+    "key": "H-1E14|2|{\"ask\":\"odd\",\"category\":\"animals\",\"members\":[\"bhaloo\",\"kutta\"],\"odd\":\"gend\",\"target\":\"जानवर\",\"word\":\"जानवर\",\"wordId\":\"janvar\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "animals",
+     "word": "जानवर",
+     "wordId": "janvar",
+     "target": "जानवर",
+     "odd": "ghar",
+     "members": [
+      "chooha",
+      "ghoda"
+     ],
+     "options": [
+      "chooha",
+      "ghar",
+      "ghoda"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा जानवर नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐴",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "घर जानवर नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "चूहा और घोड़ा जानवर हैं।"
+      }
+     ],
+     "steps": [
+      "घर जानवर नहीं है।",
+      "चूहा और घोड़ा जानवर हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "घर जानवर नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "चूहा और घोड़ा जानवर हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "घर"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"house\" is not an animal."
+    },
+    "skillId": "H-1E14",
+    "level": 2,
+    "seed": 9,
+    "key": "H-1E14|2|{\"ask\":\"odd\",\"category\":\"animals\",\"members\":[\"chooha\",\"ghoda\"],\"odd\":\"ghar\",\"target\":\"जानवर\",\"word\":\"जानवर\",\"wordId\":\"janvar\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "odd",
+     "category": "fruit",
+     "word": "फल",
+     "wordId": "phal",
+     "target": "फल",
+     "odd": "gajar",
+     "members": [
+      "aam",
+      "kela"
+     ],
+     "options": [
+      "aam",
+      "gajar",
+      "kela"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "इनमें से कौन सा फल नहीं है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥕",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍌",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गाजर फल नहीं है।"
+      },
+      {
+       "lang": "hi",
+       "text": "केला और आम फल हैं।"
+      }
+     ],
+     "steps": [
+      "गाजर फल नहीं है।",
+      "केला और आम फल हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "गाजर फल नहीं है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "केला और आम फल हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🥕",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "गाजर"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र को देखो। कौन सा अलग है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र को देखो। कौन सा अलग है?"
+       }
+      ]
+     },
+     "english": "\"carrot\" is not a fruit."
+    },
+    "skillId": "H-1E14",
+    "level": 2,
+    "seed": 10,
+    "key": "H-1E14|2|{\"ask\":\"odd\",\"category\":\"fruit\",\"members\":[\"aam\",\"kela\"],\"odd\":\"gajar\",\"target\":\"फल\",\"word\":\"फल\",\"wordId\":\"phal\"}"
+   }
+  ]
+ }
+}

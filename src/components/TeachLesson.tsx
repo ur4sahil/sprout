@@ -9,10 +9,12 @@ import QuestionView from '../items/QuestionView';
 import { castOn, lessonBackdrop } from '../lessons/backdrops';
 import { chapterAt, chaptersOf } from '../lessons/chapters';
 import type { Lesson } from '../lessons/types';
+import { hasDevanagari } from '../engine/lang';
 import BigButton from './BigButton';
 import CenterRow from './CenterRow';
 import ChapterDots from './ChapterDots';
 import Icon from './Icon';
+import HindiText from './HindiText';
 import IconButton from './IconButton';
 import Confetti from './Confetti';
 import type { HostMood } from './LessonHost';
@@ -35,7 +37,8 @@ export default function TeachLesson({ lesson, rate, who, onPractise }: Props) {
   const rich = lesson.look === 'rich';
   const mood: HostMood = teach.cheering ? 'cheering' : teach.talking ? 'talking' : 'idle';
   // The friend who teaches here (the place says which subject), and Pip beside the words in Math.
-  const cast = castOn(lessonBackdrop(lesson));
+  // A lesson that names its own teacher (Hindi: Mithu) is taught by that friend alone.
+  const cast = lesson.host ? { host: lesson.host, helper: null } : castOn(lessonBackdrop(lesson));
   const chapters = useMemo(() => chaptersOf(lesson), [lesson]);
 
   return (
@@ -79,7 +82,7 @@ export default function TeachLesson({ lesson, rate, who, onPractise }: Props) {
                 </span>
               )}
               <p className={styles.words} data-moment-text="">
-                {moment.text}
+                {hasDevanagari(moment.text) ? <HindiText text={moment.text} /> : moment.text}
               </p>
             </div>
           )}

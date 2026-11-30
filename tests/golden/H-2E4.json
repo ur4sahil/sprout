@@ -1,0 +1,2194 @@
+{
+ "skillId": "H-2E4",
+ "version": 1,
+ "example": {
+  "type": "choice",
+  "mode": "listen",
+  "facts": {
+   "ask": "frame",
+   "frames": [
+    {
+     "frameId": "mera",
+     "fill": {
+      "whose": "mera",
+      "thing": "gaadi"
+     }
+    }
+   ],
+   "slot": "thing",
+   "heard": "यह मेरी गाड़ी है।",
+   "target": "गाड़ी",
+   "wordId": "gaadi",
+   "beside": [
+    "cycle",
+    "thali"
+   ],
+   "options": [
+    "gaadi",
+    "thali",
+    "cycle"
+   ]
+  },
+  "prompt": {
+   "text": "सुनो और चुनो।",
+   "speak": [
+    {
+     "lang": "hi",
+     "text": "यह मेरी गाड़ी है।"
+    }
+   ]
+  },
+  "options": [
+   {
+    "kind": "emojiGroup",
+    "emoji": "🚗",
+    "count": 1,
+    "layout": "row"
+   },
+   {
+    "kind": "emojiGroup",
+    "emoji": "🍽️",
+    "count": 1,
+    "layout": "row"
+   },
+   {
+    "kind": "emojiGroup",
+    "emoji": "🚲",
+    "count": 1,
+    "layout": "row"
+   }
+  ],
+  "answerIndex": 0,
+  "explanation": {
+   "speak": [
+    {
+     "lang": "hi",
+     "text": "यह मेरी गाड़ी है।"
+    }
+   ],
+   "steps": [
+    "यह मेरी गाड़ी है।"
+   ],
+   "stepsSay": [
+    [
+     {
+      "lang": "hi",
+      "text": "यह मेरी गाड़ी है।"
+     }
+    ]
+   ],
+   "visual": {
+    "kind": "emojiGroup",
+    "emoji": "🚗",
+    "count": 1,
+    "layout": "row",
+    "speak": [
+     {
+      "lang": "hi",
+      "text": "गाड़ी"
+     }
+    ]
+   },
+   "hint": {
+    "text": "पूरी बात ध्यान से सुनो।",
+    "say": [
+     {
+      "lang": "hi",
+      "text": "पूरी बात ध्यान से सुनो।"
+     }
+    ]
+   },
+   "english": "This is mine: car."
+  },
+  "skillId": "H-2E4",
+  "level": 1,
+  "seed": 2224,
+  "key": "H-2E4|1|{\"ask\":\"frame\",\"beside\":[\"cycle\",\"thali\"],\"frames\":[{\"fill\":{\"thing\":\"gaadi\",\"whose\":\"mera\"},\"frameId\":\"mera\"}],\"heard\":\"यह मेरी गाड़ी है।\",\"slot\":\"thing\",\"target\":\"गाड़ी\",\"wordId\":\"gaadi\"}"
+ },
+ "levels": {
+  "1": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "mera",
+        "thing": "cycle"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह मेरी साइकिल है।",
+     "target": "साइकिल",
+     "wordId": "cycle",
+     "beside": [
+      "chhata",
+      "kitaab"
+     ],
+     "options": [
+      "kitaab",
+      "chhata",
+      "cycle"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी साइकिल है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "📖",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "☂️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚲",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी साइकिल है।"
+      }
+     ],
+     "steps": [
+      "यह मेरी साइकिल है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह मेरी साइकिल है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🚲",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "साइकिल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is mine: bicycle."
+    },
+    "skillId": "H-2E4",
+    "level": 1,
+    "seed": 1,
+    "key": "H-2E4|1|{\"ask\":\"frame\",\"beside\":[\"chhata\",\"kitaab\"],\"frames\":[{\"fill\":{\"thing\":\"cycle\",\"whose\":\"mera\"},\"frameId\":\"mera\"}],\"heard\":\"यह मेरी साइकिल है।\",\"slot\":\"thing\",\"target\":\"साइकिल\",\"wordId\":\"cycle\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "mera",
+        "thing": "kutta"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह मेरा कुत्ता है।",
+     "target": "कुत्ता",
+     "wordId": "kutta",
+     "beside": [
+      "cycle",
+      "patang"
+     ],
+     "options": [
+      "patang",
+      "cycle",
+      "kutta"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरा कुत्ता है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪁",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚲",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरा कुत्ता है।"
+      }
+     ],
+     "steps": [
+      "यह मेरा कुत्ता है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह मेरा कुत्ता है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कुत्ता"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is mine: dog."
+    },
+    "skillId": "H-2E4",
+    "level": 1,
+    "seed": 2,
+    "key": "H-2E4|1|{\"ask\":\"frame\",\"beside\":[\"cycle\",\"patang\"],\"frames\":[{\"fill\":{\"thing\":\"kutta\",\"whose\":\"mera\"},\"frameId\":\"mera\"}],\"heard\":\"यह मेरा कुत्ता है।\",\"slot\":\"thing\",\"target\":\"कुत्ता\",\"wordId\":\"kutta\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "mera",
+        "thing": "kutta"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह मेरा कुत्ता है।",
+     "target": "कुत्ता",
+     "wordId": "kutta",
+     "beside": [
+      "chaabi",
+      "pencil"
+     ],
+     "options": [
+      "kutta",
+      "pencil",
+      "chaabi"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरा कुत्ता है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🔑",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरा कुत्ता है।"
+      }
+     ],
+     "steps": [
+      "यह मेरा कुत्ता है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह मेरा कुत्ता है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कुत्ता"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is mine: dog."
+    },
+    "skillId": "H-2E4",
+    "level": 1,
+    "seed": 3,
+    "key": "H-2E4|1|{\"ask\":\"frame\",\"beside\":[\"chaabi\",\"pencil\"],\"frames\":[{\"fill\":{\"thing\":\"kutta\",\"whose\":\"mera\"},\"frameId\":\"mera\"}],\"heard\":\"यह मेरा कुत्ता है।\",\"slot\":\"thing\",\"target\":\"कुत्ता\",\"wordId\":\"kutta\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "mera",
+        "thing": "chaabi"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह मेरी चाबी है।",
+     "target": "चाबी",
+     "wordId": "chaabi",
+     "beside": [
+      "gaadi",
+      "haath"
+     ],
+     "options": [
+      "chaabi",
+      "gaadi",
+      "haath"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी चाबी है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🔑",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚗",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "✋",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी चाबी है।"
+      }
+     ],
+     "steps": [
+      "यह मेरी चाबी है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह मेरी चाबी है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🔑",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चाबी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is mine: key."
+    },
+    "skillId": "H-2E4",
+    "level": 1,
+    "seed": 4,
+    "key": "H-2E4|1|{\"ask\":\"frame\",\"beside\":[\"gaadi\",\"haath\"],\"frames\":[{\"fill\":{\"thing\":\"chaabi\",\"whose\":\"mera\"},\"frameId\":\"mera\"}],\"heard\":\"यह मेरी चाबी है।\",\"slot\":\"thing\",\"target\":\"चाबी\",\"wordId\":\"chaabi\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "mera",
+        "thing": "patang"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह मेरी पतंग है।",
+     "target": "पतंग",
+     "wordId": "patang",
+     "beside": [
+      "gend",
+      "topi"
+     ],
+     "options": [
+      "gend",
+      "patang",
+      "topi"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी पतंग है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "⚽",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪁",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी पतंग है।"
+      }
+     ],
+     "steps": [
+      "यह मेरी पतंग है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह मेरी पतंग है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🪁",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पतंग"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is mine: kite."
+    },
+    "skillId": "H-2E4",
+    "level": 1,
+    "seed": 5,
+    "key": "H-2E4|1|{\"ask\":\"frame\",\"beside\":[\"gend\",\"topi\"],\"frames\":[{\"fill\":{\"thing\":\"patang\",\"whose\":\"mera\"},\"frameId\":\"mera\"}],\"heard\":\"यह मेरी पतंग है।\",\"slot\":\"thing\",\"target\":\"पतंग\",\"wordId\":\"patang\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "mera",
+        "thing": "pencil"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह मेरी पेंसिल है।",
+     "target": "पेंसिल",
+     "wordId": "pencil",
+     "beside": [
+      "khilauna",
+      "naak"
+     ],
+     "options": [
+      "naak",
+      "pencil",
+      "khilauna"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी पेंसिल है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "👃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧸",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी पेंसिल है।"
+      }
+     ],
+     "steps": [
+      "यह मेरी पेंसिल है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह मेरी पेंसिल है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पेंसिल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is mine: pencil."
+    },
+    "skillId": "H-2E4",
+    "level": 1,
+    "seed": 6,
+    "key": "H-2E4|1|{\"ask\":\"frame\",\"beside\":[\"khilauna\",\"naak\"],\"frames\":[{\"fill\":{\"thing\":\"pencil\",\"whose\":\"mera\"},\"frameId\":\"mera\"}],\"heard\":\"यह मेरी पेंसिल है।\",\"slot\":\"thing\",\"target\":\"पेंसिल\",\"wordId\":\"pencil\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "mera",
+        "thing": "ghar"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह मेरा घर है।",
+     "target": "घर",
+     "wordId": "ghar",
+     "beside": [
+      "khilauna",
+      "pencil"
+     ],
+     "options": [
+      "khilauna",
+      "ghar",
+      "pencil"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरा घर है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧸",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरा घर है।"
+      }
+     ],
+     "steps": [
+      "यह मेरा घर है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह मेरा घर है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "घर"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is mine: house."
+    },
+    "skillId": "H-2E4",
+    "level": 1,
+    "seed": 7,
+    "key": "H-2E4|1|{\"ask\":\"frame\",\"beside\":[\"khilauna\",\"pencil\"],\"frames\":[{\"fill\":{\"thing\":\"ghar\",\"whose\":\"mera\"},\"frameId\":\"mera\"}],\"heard\":\"यह मेरा घर है।\",\"slot\":\"thing\",\"target\":\"घर\",\"wordId\":\"ghar\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "mera",
+        "thing": "gudiya"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह मेरी गुड़िया है।",
+     "target": "गुड़िया",
+     "wordId": "gudiya",
+     "beside": [
+      "kitaab",
+      "pencil"
+     ],
+     "options": [
+      "pencil",
+      "gudiya",
+      "kitaab"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी गुड़िया है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪆",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "📖",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी गुड़िया है।"
+      }
+     ],
+     "steps": [
+      "यह मेरी गुड़िया है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह मेरी गुड़िया है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🪆",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "गुड़िया"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is mine: doll."
+    },
+    "skillId": "H-2E4",
+    "level": 1,
+    "seed": 8,
+    "key": "H-2E4|1|{\"ask\":\"frame\",\"beside\":[\"kitaab\",\"pencil\"],\"frames\":[{\"fill\":{\"thing\":\"gudiya\",\"whose\":\"mera\"},\"frameId\":\"mera\"}],\"heard\":\"यह मेरी गुड़िया है।\",\"slot\":\"thing\",\"target\":\"गुड़िया\",\"wordId\":\"gudiya\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "mera",
+        "thing": "gudiya"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह मेरी गुड़िया है।",
+     "target": "गुड़िया",
+     "wordId": "gudiya",
+     "beside": [
+      "cycle",
+      "joota"
+     ],
+     "options": [
+      "joota",
+      "gudiya",
+      "cycle"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी गुड़िया है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "👟",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪆",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚲",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी गुड़िया है।"
+      }
+     ],
+     "steps": [
+      "यह मेरी गुड़िया है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह मेरी गुड़िया है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🪆",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "गुड़िया"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is mine: doll."
+    },
+    "skillId": "H-2E4",
+    "level": 1,
+    "seed": 9,
+    "key": "H-2E4|1|{\"ask\":\"frame\",\"beside\":[\"cycle\",\"joota\"],\"frames\":[{\"fill\":{\"thing\":\"gudiya\",\"whose\":\"mera\"},\"frameId\":\"mera\"}],\"heard\":\"यह मेरी गुड़िया है।\",\"slot\":\"thing\",\"target\":\"गुड़िया\",\"wordId\":\"gudiya\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "mera",
+        "thing": "pencil"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह मेरी पेंसिल है।",
+     "target": "पेंसिल",
+     "wordId": "pencil",
+     "beside": [
+      "gudiya",
+      "haath"
+     ],
+     "options": [
+      "pencil",
+      "gudiya",
+      "haath"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी पेंसिल है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪆",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "✋",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी पेंसिल है।"
+      }
+     ],
+     "steps": [
+      "यह मेरी पेंसिल है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह मेरी पेंसिल है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पेंसिल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is mine: pencil."
+    },
+    "skillId": "H-2E4",
+    "level": 1,
+    "seed": 10,
+    "key": "H-2E4|1|{\"ask\":\"frame\",\"beside\":[\"gudiya\",\"haath\"],\"frames\":[{\"fill\":{\"thing\":\"pencil\",\"whose\":\"mera\"},\"frameId\":\"mera\"}],\"heard\":\"यह मेरी पेंसिल है।\",\"slot\":\"thing\",\"target\":\"पेंसिल\",\"wordId\":\"pencil\"}"
+   }
+  ],
+  "2": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "mera",
+        "thing": "cycle"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह मेरी साइकिल है।",
+     "target": "साइकिल",
+     "wordId": "cycle",
+     "beside": [
+      "chhata",
+      "kitaab"
+     ],
+     "options": [
+      "cycle",
+      "chhata",
+      "kitaab"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी साइकिल है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚲",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "☂️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "📖",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरी साइकिल है।"
+      }
+     ],
+     "steps": [
+      "यह मेरी साइकिल है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह मेरी साइकिल है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🚲",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "साइकिल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is mine: bicycle."
+    },
+    "skillId": "H-2E4",
+    "level": 2,
+    "seed": 1,
+    "key": "H-2E4|2|{\"ask\":\"frame\",\"beside\":[\"chhata\",\"kitaab\"],\"frames\":[{\"fill\":{\"thing\":\"cycle\",\"whose\":\"mera\"},\"frameId\":\"mera\"}],\"heard\":\"यह मेरी साइकिल है।\",\"slot\":\"thing\",\"target\":\"साइकिल\",\"wordId\":\"cycle\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "mera",
+        "thing": "kutta"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह मेरा कुत्ता है।",
+     "target": "कुत्ता",
+     "wordId": "kutta",
+     "beside": [
+      "cycle",
+      "patang"
+     ],
+     "options": [
+      "cycle",
+      "kutta",
+      "patang"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरा कुत्ता है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚲",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪁",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह मेरा कुत्ता है।"
+      }
+     ],
+     "steps": [
+      "यह मेरा कुत्ता है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह मेरा कुत्ता है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कुत्ता"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is mine: dog."
+    },
+    "skillId": "H-2E4",
+    "level": 2,
+    "seed": 2,
+    "key": "H-2E4|2|{\"ask\":\"frame\",\"beside\":[\"cycle\",\"patang\"],\"frames\":[{\"fill\":{\"thing\":\"kutta\",\"whose\":\"mera\"},\"frameId\":\"mera\"}],\"heard\":\"यह मेरा कुत्ता है।\",\"slot\":\"thing\",\"target\":\"कुत्ता\",\"wordId\":\"kutta\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "aapka",
+        "thing": "kutta"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह आपका कुत्ता है।",
+     "target": "कुत्ता",
+     "wordId": "kutta",
+     "beside": [
+      "chaabi",
+      "pencil"
+     ],
+     "options": [
+      "kutta",
+      "chaabi",
+      "pencil"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह आपका कुत्ता है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🔑",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह आपका कुत्ता है।"
+      }
+     ],
+     "steps": [
+      "यह आपका कुत्ता है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह आपका कुत्ता है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कुत्ता"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is yours: dog."
+    },
+    "skillId": "H-2E4",
+    "level": 2,
+    "seed": 3,
+    "key": "H-2E4|2|{\"ask\":\"frame\",\"beside\":[\"chaabi\",\"pencil\"],\"frames\":[{\"fill\":{\"thing\":\"kutta\",\"whose\":\"aapka\"},\"frameId\":\"mera\"}],\"heard\":\"यह आपका कुत्ता है।\",\"slot\":\"thing\",\"target\":\"कुत्ता\",\"wordId\":\"kutta\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "tumhara",
+        "thing": "chaabi"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह तुम्हारी चाबी है।",
+     "target": "चाबी",
+     "wordId": "chaabi",
+     "beside": [
+      "gaadi",
+      "haath"
+     ],
+     "options": [
+      "chaabi",
+      "haath",
+      "gaadi"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह तुम्हारी चाबी है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🔑",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "✋",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚗",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह तुम्हारी चाबी है।"
+      }
+     ],
+     "steps": [
+      "यह तुम्हारी चाबी है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह तुम्हारी चाबी है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🔑",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चाबी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is yours: key."
+    },
+    "skillId": "H-2E4",
+    "level": 2,
+    "seed": 4,
+    "key": "H-2E4|2|{\"ask\":\"frame\",\"beside\":[\"gaadi\",\"haath\"],\"frames\":[{\"fill\":{\"thing\":\"chaabi\",\"whose\":\"tumhara\"},\"frameId\":\"mera\"}],\"heard\":\"यह तुम्हारी चाबी है।\",\"slot\":\"thing\",\"target\":\"चाबी\",\"wordId\":\"chaabi\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "hamara",
+        "thing": "patang"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह हमारी पतंग है।",
+     "target": "पतंग",
+     "wordId": "patang",
+     "beside": [
+      "gend",
+      "topi"
+     ],
+     "options": [
+      "topi",
+      "gend",
+      "patang"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह हमारी पतंग है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧢",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "⚽",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪁",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह हमारी पतंग है।"
+      }
+     ],
+     "steps": [
+      "यह हमारी पतंग है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह हमारी पतंग है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🪁",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पतंग"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is ours: kite."
+    },
+    "skillId": "H-2E4",
+    "level": 2,
+    "seed": 5,
+    "key": "H-2E4|2|{\"ask\":\"frame\",\"beside\":[\"gend\",\"topi\"],\"frames\":[{\"fill\":{\"thing\":\"patang\",\"whose\":\"hamara\"},\"frameId\":\"mera\"}],\"heard\":\"यह हमारी पतंग है।\",\"slot\":\"thing\",\"target\":\"पतंग\",\"wordId\":\"patang\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "tumhara",
+        "thing": "pencil"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह तुम्हारी पेंसिल है।",
+     "target": "पेंसिल",
+     "wordId": "pencil",
+     "beside": [
+      "khilauna",
+      "naak"
+     ],
+     "options": [
+      "naak",
+      "pencil",
+      "khilauna"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह तुम्हारी पेंसिल है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "👃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧸",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह तुम्हारी पेंसिल है।"
+      }
+     ],
+     "steps": [
+      "यह तुम्हारी पेंसिल है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह तुम्हारी पेंसिल है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पेंसिल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is yours: pencil."
+    },
+    "skillId": "H-2E4",
+    "level": 2,
+    "seed": 6,
+    "key": "H-2E4|2|{\"ask\":\"frame\",\"beside\":[\"khilauna\",\"naak\"],\"frames\":[{\"fill\":{\"thing\":\"pencil\",\"whose\":\"tumhara\"},\"frameId\":\"mera\"}],\"heard\":\"यह तुम्हारी पेंसिल है।\",\"slot\":\"thing\",\"target\":\"पेंसिल\",\"wordId\":\"pencil\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "aapka",
+        "thing": "ghar"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह आपका घर है।",
+     "target": "घर",
+     "wordId": "ghar",
+     "beside": [
+      "khilauna",
+      "pencil"
+     ],
+     "options": [
+      "khilauna",
+      "pencil",
+      "ghar"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह आपका घर है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧸",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह आपका घर है।"
+      }
+     ],
+     "steps": [
+      "यह आपका घर है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह आपका घर है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "घर"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is yours: house."
+    },
+    "skillId": "H-2E4",
+    "level": 2,
+    "seed": 7,
+    "key": "H-2E4|2|{\"ask\":\"frame\",\"beside\":[\"khilauna\",\"pencil\"],\"frames\":[{\"fill\":{\"thing\":\"ghar\",\"whose\":\"aapka\"},\"frameId\":\"mera\"}],\"heard\":\"यह आपका घर है।\",\"slot\":\"thing\",\"target\":\"घर\",\"wordId\":\"ghar\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "aapka",
+        "thing": "gudiya"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह आपकी गुड़िया है।",
+     "target": "गुड़िया",
+     "wordId": "gudiya",
+     "beside": [
+      "kitaab",
+      "pencil"
+     ],
+     "options": [
+      "pencil",
+      "kitaab",
+      "gudiya"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह आपकी गुड़िया है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "📖",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪆",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह आपकी गुड़िया है।"
+      }
+     ],
+     "steps": [
+      "यह आपकी गुड़िया है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह आपकी गुड़िया है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🪆",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "गुड़िया"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is yours: doll."
+    },
+    "skillId": "H-2E4",
+    "level": 2,
+    "seed": 8,
+    "key": "H-2E4|2|{\"ask\":\"frame\",\"beside\":[\"kitaab\",\"pencil\"],\"frames\":[{\"fill\":{\"thing\":\"gudiya\",\"whose\":\"aapka\"},\"frameId\":\"mera\"}],\"heard\":\"यह आपकी गुड़िया है।\",\"slot\":\"thing\",\"target\":\"गुड़िया\",\"wordId\":\"gudiya\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "aapka",
+        "thing": "gudiya"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह आपकी गुड़िया है।",
+     "target": "गुड़िया",
+     "wordId": "gudiya",
+     "beside": [
+      "cycle",
+      "joota"
+     ],
+     "options": [
+      "gudiya",
+      "joota",
+      "cycle"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह आपकी गुड़िया है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪆",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👟",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚲",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह आपकी गुड़िया है।"
+      }
+     ],
+     "steps": [
+      "यह आपकी गुड़िया है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह आपकी गुड़िया है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🪆",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "गुड़िया"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is yours: doll."
+    },
+    "skillId": "H-2E4",
+    "level": 2,
+    "seed": 9,
+    "key": "H-2E4|2|{\"ask\":\"frame\",\"beside\":[\"cycle\",\"joota\"],\"frames\":[{\"fill\":{\"thing\":\"gudiya\",\"whose\":\"aapka\"},\"frameId\":\"mera\"}],\"heard\":\"यह आपकी गुड़िया है।\",\"slot\":\"thing\",\"target\":\"गुड़िया\",\"wordId\":\"gudiya\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "frame",
+     "frames": [
+      {
+       "frameId": "mera",
+       "fill": {
+        "whose": "hamara",
+        "thing": "pencil"
+       }
+      }
+     ],
+     "slot": "thing",
+     "heard": "यह हमारी पेंसिल है।",
+     "target": "पेंसिल",
+     "wordId": "pencil",
+     "beside": [
+      "gudiya",
+      "haath"
+     ],
+     "options": [
+      "gudiya",
+      "pencil",
+      "haath"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह हमारी पेंसिल है।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪆",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "✋",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "यह हमारी पेंसिल है।"
+      }
+     ],
+     "steps": [
+      "यह हमारी पेंसिल है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "यह हमारी पेंसिल है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "✏️",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पेंसिल"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "This is ours: pencil."
+    },
+    "skillId": "H-2E4",
+    "level": 2,
+    "seed": 10,
+    "key": "H-2E4|2|{\"ask\":\"frame\",\"beside\":[\"gudiya\",\"haath\"],\"frames\":[{\"fill\":{\"thing\":\"pencil\",\"whose\":\"hamara\"},\"frameId\":\"mera\"}],\"heard\":\"यह हमारी पेंसिल है।\",\"slot\":\"thing\",\"target\":\"पेंसिल\",\"wordId\":\"pencil\"}"
+   }
+  ]
+ }
+}

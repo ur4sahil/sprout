@@ -15,6 +15,8 @@ import { contractionsGenerator, homophonesGenerator, prefixesGenerator, suffixes
 import { contextWordsGenerator, g1CharactersGenerator, g1FactsGenerator, g2FactsGenerator, kCharactersGenerator, kFactsGenerator, retell1Generator, retell2Generator, trueFalseGenerator } from './generators/ela/comprehension';
 import { numberGridsGenerator, oddWordGenerator, wordAnalogiesGenerator } from './generators/reasoning/verbal';
 import { findAnimalGenerator, findColourGenerator, findFoodGenerator } from './generators/hindi/firstWords';
+import { EAR1_GENERATORS } from './generators/hindi/ear1';
+import { EAR2_GENERATORS } from './generators/hindi/ear2';
 import { describingGenerator, endMarksGenerator, nounsAndVerbsGenerator, readStoryGenerator } from './generators/ela/g1/grammar';
 import { blendsGenerator, digraphsGenerator, shortOrLongGenerator, silentEGenerator, vowelTeamsGenerator } from './generators/ela/g1/phonics';
 import { compoundsGenerator, meaningsGenerator, sightWordsFourGenerator } from './generators/ela/g1/words';
@@ -288,6 +290,8 @@ const ALL: readonly SkillGenerator[] = [
   findAnimalGenerator,
   findColourGenerator,
   findFoodGenerator,
+  ...EAR1_GENERATORS,
+  ...EAR2_GENERATORS,
 ];
 
 const BY_ID = new Map<string, SkillGenerator>(ALL.map((generator) => [generator.skillId, generator]));
