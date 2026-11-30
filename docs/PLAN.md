@@ -2709,6 +2709,8 @@ Replaces section 15.6 where they differ. The questions still come from the same 
 - **Today's plan on paper.** One button prints the whole of the child's plan for today in one go (review, each subject's practice, the new skill with its Watch me, the Mixed bag), as one stack of pages with one answer key.
 - **Marking (E).** Every printed sheet is kept in the child's Printed sheets list. A grown-up opens it and taps the questions that were wrong. Photo marking (a picture of the finished sheet read automatically) comes after, as its own step; it sends a picture of the child's work off the iPad, so its service is chosen then.
 - **Paper answers count.** A marked answer counts like an app answer: Skill Score, trouble spots, the log, reviews. A marked daily plan ticks off that day's plan.
+- **Marked late (Nov 29, 2026).** Answers count for the day the sheet was printed for, and tick off that day's plan, whenever they are marked.
+- **Never marked.** A printed sheet counts for nothing until it is marked: the plan stays open in the app, and printing alone ticks nothing off.
 - **Where it lives.** Worksheets moves out of the grown-ups tabs into each child's own home menu, opening behind the PIN.
 
 ### Build order
