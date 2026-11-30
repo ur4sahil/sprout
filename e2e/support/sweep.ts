@@ -12,7 +12,7 @@ export async function saveScores(page: Page, ids: string[], score: number): Prom
         open.onsuccess = () => resolve(open.result);
         open.onerror = () => reject(open.error);
       });
-      const tx = db.transaction(['children', 'skillStates'], 'readwrite');
+      const tx = db.transaction(['children', 'skillStates', 'dayPlans'], 'readwrite');
       const children = await new Promise<{ id: string }[]>((resolve) => {
         const all = tx.objectStore('children').getAll();
         all.onsuccess = () => resolve(all.result as { id: string }[]);
@@ -25,6 +25,8 @@ export async function saveScores(page: Page, ids: string[], score: number): Prom
           `${childId}|${skillId}`,
         );
       }
+      // The day's plan kept before these scores existed is forgotten, so it is first made from them.
+      tx.objectStore('dayPlans').clear();
       await new Promise<void>((resolve, reject) => {
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);

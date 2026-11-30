@@ -84,7 +84,7 @@ export async function giveHistory(page: Page, skillIds: string[], score = 40, as
         open.onsuccess = () => resolve(open.result);
         open.onerror = () => reject(open.error);
       });
-      const tx = db.transaction(['children', 'skillStates', 'attempts', 'outbox'], 'readwrite');
+      const tx = db.transaction(['children', 'skillStates', 'attempts', 'dayPlans', 'outbox'], 'readwrite');
       const children = await new Promise<{ id: string }[]>((resolve) => {
         const all = tx.objectStore('children').getAll();
         all.onsuccess = () => resolve(all.result as { id: string }[]);
@@ -112,6 +112,11 @@ export async function giveHistory(page: Page, skillIds: string[], score = 40, as
         );
         note('skillStates', `${childId}|${skillId}`);
       }
+      // The day's plan was kept when the picker first showed this child, before this history existed. It is forgotten,
+      // so the plan is first made from the history, as it would be for a child who really had it.
+      tx.objectStore('dayPlans').clear();
+      mark += 1;
+      tx.objectStore('outbox').put({ store: 'dayPlans', key: childId, removed: true, mark }, `dayPlans\n${childId}`);
       await new Promise<void>((resolve, reject) => {
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);

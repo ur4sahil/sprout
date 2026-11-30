@@ -152,6 +152,63 @@ test.describe('worksheets, overhauled', () => {
     expect(practised).toBeGreaterThanOrEqual(parts.length - 1);
   });
 
+  test("a brand-new kindergartner's whole plan, printed and marked on the first day: every part is ticked, none has moved, the goal is full and the bag reads its printed size", async ({ page }) => {
+    test.setTimeout(300_000);
+    await countPrints(page);
+    await signUp(page);
+    // No history: every skill on the sheet is first answered today, by the marks.
+    await addChild(page, 'Robin', 'Kindergarten');
+    await openHome(page, 'Robin');
+    const plan = page.getByRole('list', { name: "Today's plan" });
+    const rows = (list: typeof plan) => list.locator('[data-plan-part]').evaluateAll((all) => all.map((row) => `${row.getAttribute('data-plan-part') ?? ''}:${row.getAttribute('data-skill') ?? ''}`));
+    const before = await rows(plan);
+    expect(before.map((row) => row.split(':')[0])).toEqual(['keepGoing', 'keepGoing', 'keepGoing', 'new', 'mixed']);
+    await expect(plan.locator('[data-plan-part][data-done]')).toHaveCount(0);
+    await expect(plan.locator('[data-plan-part][data-locked]')).toHaveCount(0);
+
+    await openWorksheets(page, 'Robin');
+    await page.getByRole('button', { name: /Print today's plan/ }).click();
+    const sheet = page.getByRole('article', { name: 'Worksheet' });
+    await expect(sheet.locator('li[data-question]').first()).toBeVisible();
+    await page.getByRole('button', { name: /Back/ }).click();
+    const row = page.getByRole('region', { name: 'Printed sheets' }).locator('[data-printed-sheet]');
+    await expect(row).toHaveCount(1);
+
+    // Printed and not yet marked: nothing is ticked and nothing has moved.
+    await page.getByRole('button', { name: 'Done' }).click();
+    await expect(plan).toBeVisible();
+    expect(await rows(plan)).toEqual(before);
+    await expect(plan.locator('[data-plan-part][data-done]')).toHaveCount(0);
+    const bagBefore = (await plan.locator('[data-plan-part="mixed"] button').getAttribute('aria-label')) ?? '';
+    const size = Number(/ 0 of (\d+)/.exec(bagBefore)?.[1] ?? '0');
+    expect(size).toBeGreaterThanOrEqual(2);
+
+    // Every question marked; one is wrong, and a wrong answer is still an answer.
+    await openWorksheets(page, 'Robin');
+    await row.getByRole('button', { name: 'Mark', exact: true }).click();
+    const marking = page.getByRole('region', { name: 'Marking' });
+    await expect(marking.getByRole('switch').first()).toBeVisible();
+    const counted = await marking.locator('[data-mark-question]:not([data-together])').count();
+    // A sheet never repeats a question, so a skill with few different questions prints fewer than its part asks
+    // for: this plan is 10 + 10 + 10 + 5 and the bag, and the sheet holds fewer.
+    expect(counted).toBeLessThan(35 + size);
+    await marking.getByRole('switch').nth(1).click();
+    await page.getByRole('button', { name: /Save marks/ }).click();
+    await expect(marking.getByRole('status')).toContainText(`Marked: ${counted - 1} of ${counted} right.`);
+    await page.getByRole('button', { name: 'Done' }).click();
+    await page.getByRole('button', { name: 'Done' }).click();
+    await pastStickers(page);
+
+    // The child's home: the same parts on the same skills, every one ticked, the day's goal full.
+    const after = page.getByRole('list', { name: "Today's plan" });
+    await expect(after).toBeVisible();
+    await expect(after.locator('[data-plan-part][data-done]')).toHaveCount(before.length);
+    expect(await rows(after)).toEqual(before);
+    await expect(page.getByRole('button', { name: /^Your garden\. Open it\. 35 of 35 questions today\.$/ })).toBeVisible();
+    // The Mixed bag is still the size it was printed at, though the marks put more topics in progress.
+    await expect(after.locator('[data-plan-part="mixed"] button')).toHaveAttribute('aria-label', new RegExp(` ${size} of ${size}\\. Done$`));
+  });
+
   test('a made sheet has Watch me, Try with me and Your turn, a number by every question, one grown-up note and a read-aloud script; on paper nothing is cut off', async ({ page }) => {
     test.setTimeout(240_000);
     await countPrints(page);

@@ -25,7 +25,7 @@ async function masterSkill(page: Page, skillId: string): Promise<void> {
       open.onsuccess = () => resolve(open.result);
       open.onerror = () => reject(open.error);
     });
-    const tx = db.transaction(['children', 'skillStates'], 'readwrite');
+    const tx = db.transaction(['children', 'skillStates', 'dayPlans'], 'readwrite');
     const children = await new Promise<{ id: string }[]>((resolve) => {
       const all = tx.objectStore('children').getAll();
       all.onsuccess = () => resolve(all.result as { id: string }[]);
@@ -36,6 +36,8 @@ async function masterSkill(page: Page, skillId: string): Promise<void> {
       { childId, skillId: id, score: 100, bestScore: 100, streak: 5, attempts: 15, correct: 15, recent: Array.from({ length: 10 }, () => true), masteredAt: at, placedOut: false, reviewBox: 1, reviewDueAt: new Date(Date.now() + 3 * 86_400_000).toISOString(), lastPracticedAt: at, updatedAt: at },
       `${childId}|${id}`,
     );
+    // The day's plan kept before this skill was mastered is forgotten, so it is first made with it mastered.
+    tx.objectStore('dayPlans').clear();
     await new Promise<void>((resolve, reject) => {
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
