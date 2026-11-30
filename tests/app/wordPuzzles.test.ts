@@ -24,7 +24,7 @@ const TODAY = '2026-03-09';
 const NOW = `${TODAY}T16:30:00.000Z`;
 const EARLIER = '2026-02-20T16:30:00.000Z';
 
-const child = (grade: Grade): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade, settings: { ...defaultSettings(grade), planPractice: ['reasoning'], planNew: true, planMixed: true }, resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], createdAt: NOW, updatedAt: NOW, deletedAt: null });
+const child = (grade: Grade): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade, settings: { ...defaultSettings(grade), planPractice: ['reasoning'], planNew: true, planMixed: true }, resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: NOW, updatedAt: NOW, deletedAt: null });
 const state = (skillId: string, change: Partial<SkillState>): SkillState => ({ ...newSkillState('kid-1', skillId, EARLIER), ...change });
 const mastered = (skillId: string): SkillState => state(skillId, { attempts: 15, correct: 15, score: 100, bestScore: 100, masteredAt: EARLIER, lastPracticedAt: EARLIER, reviewDueAt: '2026-03-01T12:00:00.000Z' });
 let made = 0;

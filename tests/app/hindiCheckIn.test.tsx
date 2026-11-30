@@ -106,7 +106,7 @@ describe('Hindi\'s ladders', () => {
     expect(isFirstVisit('K', { math: null, ela: null })).toBe(true);
     expect(checkInToday('K', { math: null, ela: null }, TODAY)).toBe('math');
     // A saved Hindi placement places nothing out when the catalogue grows: Hindi's levels are not school grades.
-    const child: Child = { id: 'kid-1', name: 'Robin', avatar: '🐢', ...kid(true), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], createdAt: NOW.toISOString(), updatedAt: NOW.toISOString(), deletedAt: null };
+    const child: Child = { id: 'kid-1', name: 'Robin', avatar: '🐢', ...kid(true), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: NOW.toISOString(), updatedAt: NOW.toISOString(), deletedAt: null };
     const result = { id: 'r1', childId: 'kid-1', subject: 'hindi' as const, ladderId: 'hindi-ear', placementSkillId: 'H-1E3', estimateGrade: null, estimateFraction: null, takenAt: NOW.toISOString() };
     expect(growthStates(child, [result], [], NOW.toISOString())).toEqual([]);
   });

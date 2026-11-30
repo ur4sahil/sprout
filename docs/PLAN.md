@@ -2736,7 +2736,7 @@ The research behind this section is `~/reports/Hindi teacher app for children.md
 - **Voices.** A parent records the letter sounds, the hard pairs and the core words on a recording page in Grown-ups; until a recording exists the computer voice says it. Sentences use the computer voice.
 - **Speaking is record and compare only**, never scored: the child hears the model, records, and hears both. No machine judges a child's speech, and nothing spoken moves a Skill Score. A daily "say this to someone" phrase is shown, not ticked.
 - **No English letters for the child.** Children see Devanagari and pictures only. Grown-up pages and read-aloud scripts show both.
-- **Today's plan gains a Hindi part** (10 answers) for a child with Hindi on; a grown-up turns Hindi on or off for each child in Settings (off for existing children until turned on).
+- **Today's plan gains a Hindi part** (10 answers) for a child with Hindi on; a grown-up turns Hindi on or off for each child in Settings. Hindi is on by default (the owner's choice, Nov 30, 2026): a new child has it on, and each existing child is turned on once, after which only the Settings switch changes it and a child turned off stays off on every device.
 - **No approval gate.** Hindi content is built and pushed without waiting for the owner's review. A grown-up flags a wrong item from the question log, as for any question.
 
 ### The ladder

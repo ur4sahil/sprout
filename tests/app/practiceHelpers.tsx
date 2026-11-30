@@ -9,7 +9,7 @@ import { advanceClock, freezeClock } from '../../src/lib/clock';
 import { CATALOGUE_VERSION } from '../../src/content/catalogue';
 import { openRepo } from '../../src/storage/index';
 import type { Child, Grade } from '../../src/storage/schema';
-import { defaultSettings } from '../../src/storage/schema';
+import { defaultSettings, withHindi } from '../../src/storage/schema';
 
 export const NOW = new Date(2026, 2, 9, 16, 30); // a Monday afternoon, local time
 
@@ -28,9 +28,11 @@ export async function setUp(grade: Grade = '1', change: Partial<Child['settings'
     name: 'Robin',
     avatar: '🐢',
     grade,
-    settings: { ...defaultSettings(grade), ...change },
+    // Hindi is on for a new child in the app. These tests are about everything else, so their child has it off
+    // unless a test asks for it (as the browser tests' addChild does).
+    settings: { ...withHindi(defaultSettings(grade), false), ...change },
     resetAt: null,
-    levelWeeks: [], storiesRead: [], stickersPlaced: [],
+    levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true,
     createdAt: NOW.toISOString(),
     updatedAt: NOW.toISOString(),
     deletedAt: null,

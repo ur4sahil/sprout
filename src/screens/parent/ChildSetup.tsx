@@ -36,7 +36,7 @@ export default function ChildSetup({ onDone, onCancel }: Props) {
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState<string>(AVATARS[0]?.emoji ?? '🐶');
   const [grade, setGrade] = useState<Grade | null>(null);
-  const [hindi, setHindi] = useState(false); // off unless the grown-up turns it on (plan section 22)
+  const [hindi, setHindi] = useState(true); // on unless the grown-up turns it off (plan section 22; the owner's choice, Nov 30, 2026)
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -61,7 +61,7 @@ export default function ChildSetup({ onDone, onCancel }: Props) {
     setMessage(null);
     try {
       const at = nowIso();
-      const child: Child = { id: newId(), name: name.trim(), avatar, grade, settings: withHindi(defaultSettings(grade), hindi), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], createdAt: at, updatedAt: at, deletedAt: null };
+      const child: Child = { id: newId(), name: name.trim(), avatar, grade, settings: withHindi(defaultSettings(grade), hindi), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: at, updatedAt: at, deletedAt: null };
       await (await openRepo()).repo.saveChild(child);
       onDone(child);
     } catch (error) {
@@ -101,7 +101,7 @@ export default function ChildSetup({ onDone, onCancel }: Props) {
           </TileButton>
         ))}
       </div>
-      <ToggleField label="Hindi" hint="Add Hindi as a fourth subject. It can be turned on or off later in Settings." checked={hindi} onChange={setHindi} />
+      <ToggleField label="Hindi" hint="Hindi as a fourth subject. It can be turned on or off later in Settings." checked={hindi} onChange={setHindi} />
       {message && <Notice role="alert">{message}</Notice>}
       <BigButton type="submit" disabled={busy}>
         {busy ? 'Saving…' : 'Save'}

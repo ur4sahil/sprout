@@ -152,7 +152,7 @@ export default function Settings() {
             label="Hindi"
             hint="A fourth subject, with Mithu the parrot: Hindi by ear first, then its letters. Adds Hindi practice to today's plan. While it is off, nothing about Hindi shows."
             checked={child.settings.hindi}
-            onChange={(on) => void save({ ...child, settings: withHindi(child.settings, on) })}
+            onChange={(on) => void save({ ...child, settings: withHindi(child.settings, on), hindiDefaulted: true })}
           />
           {/* The family's own voice for Hindi letters and words (plan section 22): listed once a child has Hindi on. */}
           {(children ?? []).some((each) => each.settings.hindi) && (

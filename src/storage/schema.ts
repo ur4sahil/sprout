@@ -40,9 +40,10 @@ export const childSettingsSchema = z.object({
   homeView: z.enum(['garden', 'list']).default('garden'),
   // Soft music under the garden and practice (docs/GAME_FEEL.md, phase 8). The mute switch silences it too.
   music: z.boolean().default(true),
-  // Hindi, the fourth subject (plan section 22): off until a grown-up turns it on for this child. With it off the
-  // child sees no trace of Hindi (offeredToChild in engine/grades.ts).
-  hindi: z.boolean().default(false),
+  // Hindi, the fourth subject (plan section 22): on by default (the owner's choice, Nov 30, 2026); a grown-up can
+  // turn it off for this child in Settings. With it off the child sees no trace of Hindi (offeredToChild in
+  // engine/grades.ts).
+  hindi: z.boolean().default(true),
 });
 export type ChildSettings = z.infer<typeof childSettingsSchema>;
 
@@ -60,14 +61,14 @@ export function defaultSettings(grade: Grade): ChildSettings {
     preReader: young,
     extraMinutes: { day: '', minutes: 0 },
     factSets: [],
-    planPractice: ['math', 'ela', 'reasoning'],
+    planPractice: ['math', 'ela', 'reasoning', 'hindi'],
     planNew: true,
     planMixed: true,
     calm: false,
     world: 'garden',
     homeView: 'garden',
     music: true,
-    hindi: false,
+    hindi: true,
   };
 }
 
@@ -93,6 +94,10 @@ export const childSchema = z.object({
   storiesRead: z.array(z.object({ episodeId: z.string().min(1), day: z.string() })).default([]),
   // Stickers the child has pressed into the sticker book: award ids.
   stickersPlaced: z.array(z.string().min(1)).default([]),
+  // Hindi became on by default on Nov 30, 2026. A child saved before that is turned on once (app/hindiDefault.ts) and
+  // this is then true; a child made since starts with it true. Once true it stays true on every device (mergeChild),
+  // so after the one time only the Settings switch changes Hindi.
+  hindiDefaulted: z.boolean().default(false),
   createdAt: iso,
   updatedAt: iso,
   deletedAt: iso.nullable(),

@@ -34,7 +34,7 @@ vi.mock('../../src/content/registry', async (importOriginal) => {
 const NOW = '2026-03-09T16:30:00.000Z';
 const YOUNG: readonly Grade[] = ['PK', 'K'];
 const OLDER: readonly Grade[] = ['1', '2', '3'];
-const child = (grade: Grade): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade, settings: defaultSettings(grade), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], createdAt: NOW, updatedAt: NOW, deletedAt: null });
+const child = (grade: Grade): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade, settings: defaultSettings(grade), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: NOW, updatedAt: NOW, deletedAt: null });
 // In progress at a score that asks for the given stage: 95 is level 4, 75 level 3, 45 level 2.
 const state = (score: number): SkillState => ({ ...newSkillState('kid-1', 'R-A8', NOW), attempts: 12, correct: 11, score, bestScore: score, recent: [true, true, true], lastPracticedAt: NOW });
 const analogies = (): Skill => {

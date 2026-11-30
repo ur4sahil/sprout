@@ -38,7 +38,7 @@ vi.mock('../../src/audio/speech', async (original) => ({
   isSpeechAvailable: () => true,
 }));
 
-// Hindi is the fourth subject (plan section 22), and a grown-up turns it on for each child. With it off a child sees
+// Hindi is the fourth subject (plan section 22), on for each child unless a grown-up turns it off (on by default since Nov 30, 2026). With it off a child sees
 // no trace of Hindi, anywhere; with it on Hindi is offered like any subject, except that it is never mixed with the
 // others (the Mixed bag and Pop). Every rule here is checked both ways.
 
@@ -48,7 +48,7 @@ const TODAY = '2026-03-09';
 const NOW = `${TODAY}T16:30:00.000Z`;
 const EARLIER = '2026-02-20T16:30:00.000Z';
 
-const child = (hindi: boolean, grade: Grade = 'K', change: Partial<Child['settings']> = {}): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade, settings: { ...withHindi(defaultSettings(grade), hindi), ...change }, resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], createdAt: NOW, updatedAt: NOW, deletedAt: null });
+const child = (hindi: boolean, grade: Grade = 'K', change: Partial<Child['settings']> = {}): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade, settings: { ...withHindi(defaultSettings(grade), hindi), ...change }, resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: NOW, updatedAt: NOW, deletedAt: null });
 const state = (skillId: string, change: Partial<SkillState>): SkillState => ({ ...newSkillState('kid-1', skillId, EARLIER), ...change });
 const mastered = (skillId: string): SkillState => state(skillId, { attempts: 15, correct: 15, score: 100, bestScore: 100, masteredAt: EARLIER, lastPracticedAt: EARLIER, reviewDueAt: '2026-03-01T12:00:00.000Z' });
 let made = 0;
@@ -95,23 +95,28 @@ describe('Hindi, the fourth subject', () => {
 });
 
 describe('the per-child switch', () => {
-  it('is off for a new child of every grade, and for a child saved before Hindi existed', () => {
+  it('is on for a new child of every grade, and for a child saved before Hindi existed', () => {
     for (const grade of GRADES) {
-      expect(defaultSettings(grade).hindi, grade).toBe(false);
-      expect(defaultSettings(grade).planPractice, grade).toEqual(['math', 'ela', 'reasoning']);
+      expect(defaultSettings(grade).hindi, grade).toBe(true);
+      expect(defaultSettings(grade).planPractice, grade).toEqual(['math', 'ela', 'reasoning', 'hindi']);
     }
-    // A record from before the field: it still loads, with Hindi off and its plan parts as they were.
+    // A record from before the field: it still loads, with Hindi on (the owner's choice, Nov 30, 2026) and its
+    // plan parts as they were. It has not had the one-time turning on, which adds the Hindi part (hindiDefault.ts).
     const old = Object.fromEntries(Object.entries({ ...defaultSettings('1'), planPractice: ['ela'] }).filter(([name]) => name !== 'hindi'));
     expect('hindi' in old).toBe(false);
     const loaded = childSettingsSchema.parse(old);
-    expect(loaded.hindi).toBe(false);
+    expect(loaded.hindi).toBe(true);
     expect(loaded.planPractice).toEqual(['ela']);
-    const record = childSchema.parse({ ...child(false), settings: old });
-    expect(record.settings.hindi).toBe(false);
+    const before = Object.fromEntries(Object.entries(child(false)).filter(([name]) => name !== 'hindiDefaulted'));
+    const record = childSchema.parse({ ...before, settings: old });
+    expect(record.settings.hindi).toBe(true);
+    expect(record.hindiDefaulted).toBe(false);
+    // A record saved with Hindi off in the two days the switch was off by default loads as it was saved.
+    expect(childSchema.parse({ ...before }).settings.hindi).toBe(false);
   });
 
   it('turning it on adds the Hindi part to today\'s plan and turning it off takes it out, touching nothing else', () => {
-    const before = { ...defaultSettings('K'), planPractice: ['reasoning', 'math'] as Child['settings']['planPractice'], planNew: false };
+    const before = { ...defaultSettings('K'), hindi: false, planPractice: ['reasoning', 'math'] as Child['settings']['planPractice'], planNew: false };
     const on = withHindi(before, true);
     expect(on).toEqual({ ...before, hindi: true, planPractice: ['reasoning', 'math', 'hindi'] });
     // On twice is on once.
@@ -394,22 +399,39 @@ describe('the screens', () => {
     expect(screen.queryByRole('button', { name: 'Restart Hindi check-in' })).toBeNull();
   });
 
-  it('a new child has Hindi off unless the grown-up turns it on while adding them', async () => {
+  it('a new child has Hindi on unless the grown-up turns it off while adding them', async () => {
     await setUp('1');
-    for (const [name, withIt] of [['Asha', false], ['Kabir', true]] as const) {
+    for (const [name, withIt] of [['Asha', true], ['Kabir', false]] as const) {
       const user = openApp('/parent/settings?add=1');
       await user.type(await screen.findByLabelText('First name'), name);
       await user.click(screen.getByRole('button', { name: 'Next' }));
       await user.click(await screen.findByRole('button', { name: 'Kindergarten' }));
       const toggle = screen.getByRole('switch', { name: /^Hindi/ });
-      expect((toggle as HTMLInputElement).checked).toBe(false);
-      if (withIt) await user.click(toggle);
+      expect((toggle as HTMLInputElement).checked).toBe(true);
+      if (!withIt) await user.click(toggle);
       await user.click(screen.getByRole('button', { name: 'Save' }));
       await waitFor(async () => expect((await (await openRepo()).repo.listChildren()).some((each) => each.name === name)).toBe(true));
       const added = (await (await openRepo()).repo.listChildren()).find((each) => each.name === name);
       expect(added?.settings.hindi).toBe(withIt);
       expect(added?.settings.planPractice).toEqual(withIt ? ['math', 'ela', 'reasoning', 'hindi'] : ['math', 'ela', 'reasoning']);
+      // Either way the choice was made on the setup screen: the one-time turning on never touches this child.
+      expect(added?.hindiDefaulted).toBe(true);
       document.body.innerHTML = '';
     }
+  });
+
+  it('a child added through the setup screen, left as it is, has Hindi on home and in today\'s plan', async () => {
+    await setUp('1');
+    const user = openApp('/parent/settings?add=1');
+    await user.type(await screen.findByLabelText('First name'), 'Asha');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(await screen.findByRole('button', { name: 'Kindergarten' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(async () => expect((await (await openRepo()).repo.listChildren()).some((each) => each.name === 'Asha')).toBe(true));
+    const added = (await (await openRepo()).repo.listChildren()).find((each) => each.name === 'Asha');
+    if (!added) throw new Error('no child');
+    expect(subjectOffered('hindi', added)).toBe(true);
+    const today = summariseDay({ child: added, nowIso: NOW, states: [], attempts: [], sessions: [], plans: [], diagnostics: [], canListen: true });
+    expect(today.plan.some((part) => part.kind === 'keepGoing' && part.subject === 'hindi')).toBe(true);
   });
 });

@@ -79,7 +79,7 @@ describe('the saved voice speed', () => {
 
   it('an old child record saved at Slow (0.7) loads as it was, and a new one at Very slow or Very fast saves and loads', async () => {
     const at = new Date(2026, 2, 9, 16, 30).toISOString();
-    const child = (id: string, speechRate: number): Child => ({ id, name: 'Robin', avatar: '🐢', grade: '1', settings: { ...defaultSettings('1'), speechRate }, resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], createdAt: at, updatedAt: at, deletedAt: null });
+    const child = (id: string, speechRate: number): Child => ({ id, name: 'Robin', avatar: '🐢', grade: '1', settings: { ...defaultSettings('1'), speechRate }, resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: at, updatedAt: at, deletedAt: null });
     // As an older build wrote it: only the fields it knew.
     const old = { id: 'kid-old', name: 'Robin', avatar: '🐢', grade: '1', settings: { gentleScoring: false, sessionLength: 10, speechRate: 0.7, autoSpeak: true, showTimer: false, dailyGoalQuestions: 15, allowVideos: true, dailyMinutes: 0, preReader: false }, resetAt: null, createdAt: at, updatedAt: at, deletedAt: null };
     expect(childSchema.parse(old).settings.speechRate).toBe(0.7);

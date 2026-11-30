@@ -69,8 +69,10 @@ describe('child setup', () => {
     expect(await screen.findByRole('button', { name: 'Maya' })).toBeTruthy();
     const saved = (await (await repo()).listChildren())[0];
     expect(saved).toMatchObject({ name: 'Maya', avatar: '🦊', grade: 'K', resetAt: null, deletedAt: null });
-    // Kindergarten defaults.
-    expect(saved?.settings).toEqual({ gentleScoring: true, sessionLength: 8, speechRate: 0.85, autoSpeak: true, showTimer: false, dailyGoalQuestions: 15, allowVideos: true, dailyMinutes: 0, preReader: true, extraMinutes: { day: '', minutes: 0 }, factSets: [], planPractice: ['math', 'ela', 'reasoning'], planNew: true, planMixed: true, calm: false, world: 'garden' as const, homeView: 'garden' as const, music: true, hindi: false });
+    // Kindergarten defaults. Hindi is on for a new child (the owner's choice, Nov 30, 2026), with its part of
+    // today's plan, and the child never needs the one-time turning on.
+    expect(saved?.settings).toEqual({ gentleScoring: true, sessionLength: 8, speechRate: 0.85, autoSpeak: true, showTimer: false, dailyGoalQuestions: 15, allowVideos: true, dailyMinutes: 0, preReader: true, extraMinutes: { day: '', minutes: 0 }, factSets: [], planPractice: ['math', 'ela', 'reasoning', 'hindi'], planNew: true, planMixed: true, calm: false, world: 'garden' as const, homeView: 'garden' as const, music: true, hindi: true });
+    expect(saved?.hindiDefaulted).toBe(true);
     expect(saved?.id).toMatch(/^[0-9a-f-]{36}$/);
   });
 
@@ -275,7 +277,7 @@ describe('the install guide', () => {
 
 describe('the saved record of an answer', () => {
   const skill = skillById('M-K-C4')!;
-  const child = { id: 'kid-1', name: 'Robin', avatar: '🐢', grade: '1' as const, settings: { gentleScoring: false, sessionLength: 10, speechRate: 0.85, autoSpeak: true, showTimer: false, dailyGoalQuestions: 15, allowVideos: true, dailyMinutes: 0, preReader: false, extraMinutes: { day: '', minutes: 0 }, factSets: [], planPractice: ['math', 'ela', 'reasoning'] as ('math' | 'ela' | 'reasoning')[], planNew: true, planMixed: true, calm: false, world: 'garden' as const, homeView: 'garden' as const, music: true, hindi: false }, resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], createdAt: NOW.toISOString(), updatedAt: NOW.toISOString(), deletedAt: null };
+  const child = { id: 'kid-1', name: 'Robin', avatar: '🐢', grade: '1' as const, settings: { gentleScoring: false, sessionLength: 10, speechRate: 0.85, autoSpeak: true, showTimer: false, dailyGoalQuestions: 15, allowVideos: true, dailyMinutes: 0, preReader: false, extraMinutes: { day: '', minutes: 0 }, factSets: [], planPractice: ['math', 'ela', 'reasoning'] as ('math' | 'ela' | 'reasoning')[], planNew: true, planMixed: true, calm: false, world: 'garden' as const, homeView: 'garden' as const, music: true, hindi: false }, resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: NOW.toISOString(), updatedAt: NOW.toISOString(), deletedAt: null };
 
   it('keeps the level and seed asked, exactly what was submitted, and a plain-text snapshot', () => {
     const question = generateQuestion('M-K-C4', 1, 77);

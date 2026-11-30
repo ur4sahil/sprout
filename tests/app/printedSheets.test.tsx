@@ -81,7 +81,7 @@ describe("Worksheets in the child's own menu", () => {
 });
 
 describe("today's plan on paper", () => {
-  const child = (grade: Child['grade'] = '1'): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade, settings: defaultSettings(grade), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], createdAt: at, updatedAt: at, deletedAt: null });
+  const child = (grade: Child['grade'] = '1'): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade, settings: defaultSettings(grade), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: at, updatedAt: at, deletedAt: null });
 
   it('holds each part not yet done in plan order: 3 a review skill, what practice and the new skill still need, the Mixed bag spread over its topics', () => {
     const states = [masteredDue('M-1-A1'), masteredDue('M-1-A2'), going('M-1-B1'), going('E-1-A1')];
@@ -192,7 +192,7 @@ describe('a printed sheet', () => {
   it('is synced: saved with its outbox note in the same write, sent like the other child records', async () => {
     const backend = trackedBackend(memoryBackend());
     const store = makeRepo(backend);
-    const kid: Child = { id: 'kid-1', name: 'Robin', avatar: '🐢', grade: '1', settings: defaultSettings('1'), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], createdAt: at, updatedAt: at, deletedAt: null };
+    const kid: Child = { id: 'kid-1', name: 'Robin', avatar: '🐢', grade: '1', settings: defaultSettings('1'), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: at, updatedAt: at, deletedAt: null };
     await store.saveChild(kid);
     await backend.sent(await backend.waiting());
     const record = printedSheetFor(kid, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 1, grade: '1' }, [], 'Worksheet');

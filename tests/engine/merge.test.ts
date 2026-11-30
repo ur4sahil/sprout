@@ -139,7 +139,7 @@ describe('other records', () => {
     grade: 'K',
     settings: defaultSettings('K'),
     resetAt: null,
-    levelWeeks: [], storiesRead: [], stickersPlaced: [],
+    levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true,
     createdAt: T(1),
     updatedAt: T(1),
     deletedAt: null,

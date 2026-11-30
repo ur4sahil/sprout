@@ -18,6 +18,7 @@ import type { SyncResult } from '../storage/sync';
 import styles from './App.module.css';
 import { runCatalogueGrowth } from './checkIn';
 import { applyChildFeel, startTouchSounds } from './feel';
+import { runHindiDefault } from './hindiDefault';
 import { hasPin } from './pin';
 import { routes } from './routes';
 import { finishUpdate, isSafeToUpdate, startUpdates, watchForUpdates } from './updates';
@@ -27,6 +28,21 @@ import { useAppStore } from './store';
 const RUN_GAP_MS = 10_000;
 const RETRY_MS = 30_000;
 const lastRun = { at: 0 };
+
+// Turns Hindi on, once, for each child saved before it became the default, and shows it at once: the lists read
+// again, and the child using the app now is the saved copy.
+async function defaultHindi(): Promise<void> {
+  try {
+    const { repo } = await openRepo();
+    if ((await runHindiDefault(repo)) === 0) return;
+    const chosen = useAppStore.getState().child;
+    const saved = chosen ? (await repo.listChildren()).find((each) => each.id === chosen.id) : undefined;
+    if (saved) useAppStore.setState({ child: saved });
+    useAppStore.getState().bumpData();
+  } catch (error) {
+    logError(error);
+  }
+}
 
 export default function App() {
   const navigate = useNavigate();
@@ -113,6 +129,8 @@ export default function App() {
       // settled by the sign-in check alone: the app stays open this launch and locks at the next.
       if (result.outcome === 'signedOut') return;
       if (result.changed) store.bumpData();
+      // A child that has just arrived from a device that has not turned Hindi on for it yet.
+      if (result.changed) void defaultHindi();
       // 'waiting' is ended only by the first run below, never by a send in the background.
       if (store.link !== 'waiting') store.setLink(result.outcome === 'offline' ? 'offline' : 'ready');
     });
@@ -131,6 +149,8 @@ export default function App() {
       const result = await syncFamily();
       // New skills below a child's saved placement are placed out, once for each catalogue version.
       await runCatalogueGrowth(repo, CATALOGUE_VERSION, now().toISOString()).catch(logError);
+      // Hindi is on by default: a child saved before that is turned on, once (hindiDefault.ts).
+      await defaultHindi();
       if (alive && useAppStore.getState().account.status === 'signedIn') useAppStore.getState().setLink(result.outcome === 'offline' ? 'offline' : 'ready');
     })().catch((error: unknown) => {
       logError(error);

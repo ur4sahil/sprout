@@ -6,7 +6,7 @@ import { childSchema, defaultSettings } from '../../src/storage/schema';
 
 // Finished stories and pressed stickers (docs/GAME_FEEL.md, phase 7): nothing done on one iPad is lost on the other.
 const at = (minute: number): string => `2026-03-09T10:${String(minute).padStart(2, '0')}:00.000Z`;
-const child = (change: Partial<Child>): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade: 'K', settings: defaultSettings('K'), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], createdAt: at(0), updatedAt: at(1), deletedAt: null, ...change });
+const child = (change: Partial<Child>): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade: 'K', settings: defaultSettings('K'), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: at(0), updatedAt: at(1), deletedAt: null, ...change });
 
 describe('stories and stickers across two iPads', () => {
   it('keeps every story finished on either iPad, on the earlier day', () => {

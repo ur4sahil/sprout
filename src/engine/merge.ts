@@ -1,4 +1,5 @@
 import type { Attempt, Child, PrintedSheet, SkillState } from '../storage/schema';
+import { withHindi } from '../storage/schema';
 
 // Merging two copies of one record (plan section 4). Used by import and by sync.
 
@@ -23,9 +24,18 @@ export function mergePrintedSheet(local: PrintedSheet, incoming: PrintedSheet): 
 }
 
 // Children: the later copy wins, and resetAt is the later of the two.
+// Hindi's one-time turning on (hindiDefaulted, app/hindiDefault.ts) is done once for a child, on whichever device gets
+// there first: once true it stays true. It is saved without a new updatedAt, so a copy a grown-up changed afterwards
+// always wins; on a tie the copy that has had it wins. When the winning copy has not had it and the other has, the
+// Hindi switch is the other copy's: what the one time set, or what a grown-up chose after it.
 export function mergeChild(local: Child, incoming: Child): Child {
+  const tieForIncoming = incoming.updatedAt === local.updatedAt && incoming.hindiDefaulted && !local.hindiDefaulted;
+  const base = tieForIncoming ? incoming : laterWins(local, incoming);
+  const other = base === local ? incoming : local;
   return {
-    ...laterWins(local, incoming),
+    ...base,
+    settings: !base.hindiDefaulted && other.hindiDefaulted ? withHindi(base.settings, other.settings.hindi) : base.settings,
+    hindiDefaulted: local.hindiDefaulted || incoming.hindiDefaulted,
     resetAt: later(local.resetAt, incoming.resetAt),
     levelWeeks: mergeWeeks(local.levelWeeks, incoming.levelWeeks),
     storiesRead: mergeStories(local.storiesRead, incoming.storiesRead),

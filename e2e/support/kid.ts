@@ -49,7 +49,10 @@ export async function finishCheckIn(page: Page): Promise<void> {
 // and from Grown-ups → Settings after that. Ends on the profile picker.
 // A new child would start with the placement check-in. Tests about anything else skip it: the check-in
 // is marked finished unless `checkIn` is 'new'.
-export async function addChild(page: Page, name: string, grade: string, checkIn: 'done' | 'new' = 'done'): Promise<void> {
+// Hindi is on for a new child in the app. Most tests are about everything else and were written for a child with
+// no Hindi on home or in today's plan, so the switch on the setup screen is turned off here unless `hindi` is true:
+// a test of Hindi, or of the real default, passes true and leaves the screen as it opens.
+export async function addChild(page: Page, name: string, grade: string, checkIn: 'done' | 'new' = 'done', hindi = false): Promise<void> {
   const first = page.getByRole('button', { name: /Add a child/ });
   const grownUps = page.getByRole('button', { name: /Grown-ups/ });
   await expect(first.or(grownUps).first()).toBeVisible();
@@ -69,6 +72,12 @@ export async function addChild(page: Page, name: string, grade: string, checkIn:
   await page.getByRole('button', { name: 'turtle' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: grade, exact: true }).click();
+  const hindiSwitch = page.getByRole('switch', { name: /^Hindi/ });
+  await expect(hindiSwitch).toBeChecked();
+  if (!hindi) {
+    await hindiSwitch.click();
+    await expect(hindiSwitch).not.toBeChecked();
+  }
   await page.getByRole('button', { name: 'Save' }).click();
   if (!fromStart) {
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();

@@ -17,7 +17,7 @@ import { defaultSettings, newSkillState, sheetRequestSchema, withHindi } from '.
 // The listening gate (plan section 22): a word is offered for reading only after the child has passed it by ear.
 
 const NOW = '2026-03-09T16:30:00.000Z';
-const child: Child = { id: 'kid-1', name: 'Robin', avatar: '🐢', grade: 'K', settings: withHindi(defaultSettings('K'), true), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], createdAt: NOW, updatedAt: NOW, deletedAt: null } as Child;
+const child: Child = { id: 'kid-1', name: 'Robin', avatar: '🐢', grade: 'K', settings: withHindi(defaultSettings('K'), true), resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: NOW, updatedAt: NOW, deletedAt: null } as Child;
 const skill = (id: string): Skill => {
   const found = skillById(id);
   if (!found) throw new Error(`${id} is missing`);

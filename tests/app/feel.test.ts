@@ -7,7 +7,7 @@ import { childSettingsSchema, defaultSettings } from '../../src/storage/schema';
 import { WORLDS, currentWorld, growthStage, worldFor } from '../../src/worlds';
 
 // How the app feels (plan section 19, phase 1): the world, Calm mode, touch, sounds and particles.
-const child = (change: Partial<Child['settings']> = {}): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade: 'K', settings: { ...defaultSettings('K'), ...change }, resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], createdAt: '', updatedAt: '', deletedAt: null });
+const child = (change: Partial<Child['settings']> = {}): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade: 'K', settings: { ...defaultSettings('K'), ...change }, resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: '', updatedAt: '', deletedAt: null });
 
 afterEach(() => applyChildFeel(null));
 
