@@ -65,9 +65,11 @@ export const submit = async (page: Page): Promise<void> => {
 
 
 // The layout check every content step runs: each skill, at its hardest level, at this screen size.
-export async function sweepHardestLevels(page: Page, grade: string, skills: [string, string][], shotPrefix: string, subject = 'Math', score = 85): Promise<void> {
+// `score` picks the level (85 the hardest, under 40 the first). `more.only`: every skill gets the score, but only these are opened. `more.hindi` leaves Hindi on for the child, as the app
+// makes a new child; `more.also` is one more check on each skill's question, for what only that subject needs.
+export async function sweepHardestLevels(page: Page, grade: string, skills: [string, string][], shotPrefix: string, subject = 'Math', score = 85, more: { hindi?: boolean; also?: (page: Page, id: string) => Promise<void>; only?: string[] } = {}): Promise<void> {
   await signUp(page);
-  await addChild(page, 'Robin', grade);
+  await addChild(page, 'Robin', grade, 'done', more.hindi ?? false);
   await saveScores(page, skills.map(([id]) => id), score);
   await page.getByRole('button', { name: 'Robin', exact: true }).click();
   // Scores that high earn stickers, and home shows them once. Tap past the card.
@@ -75,8 +77,10 @@ export async function sweepHardestLevels(page: Page, grade: string, skills: [str
   await stickers.waitFor({ state: 'visible', timeout: 4000 }).catch(() => undefined);
   if (await stickers.isVisible()) await page.getByRole('button', { name: /Yay/ }).click();
   for (const [id, name] of skills) {
+    if (more.only && !more.only.includes(id)) continue;
     await openFromSubject(page, subject, name);
-    await checkScreen(page, `${id} at its hardest level`, 64);
+    await checkScreen(page, `${id} at ${score >= 70 ? 'its hardest level' : 'its first level'}`, 64);
+    if (more.also) await more.also(page, id);
     // Nothing a child must see is cut off by its own box.
     const cut = await page.evaluate(() =>
       [...document.querySelectorAll('[aria-label="Question"] [data-visual]')]
