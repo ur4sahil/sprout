@@ -2721,3 +2721,49 @@ Replaces section 15.6 where they differ. The questions still come from the same 
 4. **W4, read-aloud sheets.**
 5. **W5, paper-only practice:** tracing, writing numbers and words, copying a sentence, colour by number, cut and glue.
 6. **W6, photo marking:** service and privacy chosen by the owner first. Chosen and built Nov 29, 2026: a vision model (Ollama, `qwen2.5vl:3b`) on the home Mac, which keeps a WebSocket open to the server and is rung when photos arrive; it is never told the answers, the photos are deleted once read (a day at most), the app compares the readings with its key and saves at once, and an unclear or missing reading counts as wrong. Details in CLAUDE.md, "Worksheets overhauled".
+
+## 22. Hindi (decided by the owner on Nov 30, 2026)
+
+The research behind this section is `~/reports/Hindi teacher app for children.md` (outside the repo). Hindi is Sprout's fourth subject.
+
+### What the owner chose
+
+- **Its own levels.** Hindi has levels 1 to 7, the same ladder for every child, whatever the school grade. A grade 3 child can start at Hindi 1. The school grade changes only how it is shown: pre-K and K get pictures and voice with no English text and more listening before letters; grades 1 to 3 start letters sooner, may see a short English explanation, and write more.
+- **The children understand some Hindi and the parents speak it.** A Hindi check-in places the ear track and the letters track separately; "Start from the beginning" skips it.
+- **Two tracks.** Ear and talk, and Letters. The ear track stays ahead: **a word is offered for reading only after the child has passed it by ear** (the listening gate).
+- **Speaking and reading matter equally** in the first version.
+- **Voices.** A parent records the letter sounds, the hard pairs and the core words on a recording page in Grown-ups; until a recording exists the computer voice says it. Sentences use the computer voice.
+- **Speaking is record and compare only**, never scored: the child hears the model, records, and hears both. No machine judges a child's speech, and nothing spoken moves a Skill Score. A daily "say this to someone" phrase is shown, not ticked.
+- **No English letters for the child.** Children see Devanagari and pictures only. Grown-up pages and read-aloud scripts show both.
+- **Today's plan gains a Hindi part** (10 answers) for a child with Hindi on; a grown-up turns Hindi on or off for each child in Settings (off for existing children until turned on).
+- **No approval gate.** Hindi content is built and pushed without waiting for the owner's review. A grown-up flags a wrong item from the question log, as for any question.
+
+### The ladder
+
+| Level | Ear and talk | Letters |
+|---|---|---|
+| 1. First words | Family, food, animals, colours, body, actions; commands to act out | None |
+| 2. First letters | "I want", "I like" phrases; long and short vowels by ear | क ब स म प न ल and ा; known words from day one (बस, नल, काम) |
+| 3. All consonants | Question words; क/ख, प/फ, त/थ by ear | The other consonants in small sets; look-alikes (घ/ध, ब/व, थ/य) taught apart, then reviewed together |
+| 4. Vowel signs | त/ट, द/ड by ear; he and she forms heard in phrases | े ी ु ू ो ै ौ, and ि as its own unit (written before, said after); barakhadi as a drill |
+| 5. Sentences | Short stories by ear; fixed "in, on, to" phrases | ं ँ, the standalone vowels अ to औ, ड़ ढ़; simple sentences of known words |
+| 6. Joined letters | Longer stories; numbers in bands | Conjuncts: side by side, then stacked, then र forms, then क्ष त्र ज्ञ श्र |
+| 7. Stories | Talking about a story | Short stories read alone |
+
+Grammar is never taught as rules at these ages: gender, number and postpositions are heard in sentence frames, and frames with agreement are asked more often.
+
+### Rules for the build
+
+- **Text.** Hindi text is never split, letter-spaced or styled inside a syllable. One text layer (`src/hindi/`) splits a word into aksharas, compares answers in one canonical spelling (nukta, split vowels, ZWJ, ँ/ं variants) and says whether a word is decodable from the letters a child has learned. Every Hindi word carries its gender, its picture and a hand-checked pronunciation; no schwa rule is run in the app.
+- **Font.** Noto Sans Devanagari (OFL), bundled like Nunito.
+- **Answering.** Letter and matra tiles; no keyboard.
+- **Tracing.** Devanagari strokes in the app's own stroke format, headline last; the same strokes print on worksheets.
+- **Oracles.** Every Hindi skill has an oracle like any other. A decodability oracle checks each sentence against the taught set.
+- **The friend.** Mithu, a parrot, is Hindi's friend and says everything inside Hindi.
+
+### Build order
+
+1. **H0, tests:** Hindi text on the iPad, stroke data, the voice comparison, recording inside the app.
+2. **H1, the first version:** levels 1 and 2, about 150 words, the first 7 letters and ा, the check-in, the recording page, record and compare, tracing and one worksheet of each kind.
+3. **H2:** levels 3 to 5.
+4. **H3:** levels 6 and 7, photo marking of Hindi sheets.
