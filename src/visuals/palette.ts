@@ -23,6 +23,8 @@ export const PALETTE = {
   eraser: COLORS.pink,
   crayon: COLORS.red,
   crayonTip: '#c62828',
+  // Colour by number (worksheets, plan section 21): one crayon for each colour a child knows by name.
+  crayons: COLORS,
   ribbon: COLORS.purple,
   ruler: '#f4e3b1',
   // --- the pictures added on Nov 22, 2026 (the owner's choice; plan section 5, More visuals) ---

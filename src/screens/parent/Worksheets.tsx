@@ -13,6 +13,7 @@ import { addDays, now } from '../../lib/clock';
 import { logError } from '../../lib/errorLog';
 import { openRepo } from '../../storage/index';
 import ParentArea from './ParentArea';
+import PaperPracticeChooser from './worksheet/PaperPracticeChooser';
 import styles from './Parent.module.css';
 import { useChildren } from './useChildren';
 
@@ -120,6 +121,7 @@ export default function Worksheets() {
           </BigButton>
         </section>
       )}
+      {child && <PaperPracticeChooser key={child.id} child={child} />}
     </ParentArea>
   );
 }

@@ -2,7 +2,7 @@ import styles from '../Worksheet.module.css';
 
 // What to do with a pencil, as a little drawing beside the words, so a child who cannot read yet still knows
 // (plan section 21: below grade 1 the instructions are drawn pictures).
-export type HowPicture = 'circle' | 'write' | 'trace' | 'circleTrace' | 'line' | 'number' | 'dot' | 'colour' | 'listen';
+export type HowPicture = 'circle' | 'write' | 'trace' | 'circleTrace' | 'line' | 'number' | 'dot' | 'colour' | 'listen' | 'scissors' | 'glue' | 'crayon';
 
 function drawing(picture: HowPicture) {
   switch (picture) {
@@ -67,6 +67,29 @@ function drawing(picture: HowPicture) {
           <rect x="3" y="7" width="6" height="10" className={styles.howFill} />
           <rect x="9" y="7" width="6" height="10" className={styles.howFill} />
           <rect x="15" y="7" width="6" height="10" className={styles.howInk} />
+        </>
+      );
+    case 'scissors':
+      return (
+        <>
+          <circle cx="6" cy="18" r="3.2" className={styles.howInk} />
+          <circle cx="18" cy="18" r="3.2" className={styles.howInk} />
+          <path d="M8 15.5 17 3M16 15.5 7 3" className={styles.howPen} />
+          <path d="M1 22h3M7 22h3M14 22h3M20 22h3" className={styles.howInk} />
+        </>
+      );
+    case 'glue':
+      return (
+        <>
+          <rect x="7" y="9" width="10" height="13" rx="2" className={styles.howFill} />
+          <path d="M9 9V6h6v3M12 6V2" className={styles.howInk} />
+        </>
+      );
+    case 'crayon':
+      return (
+        <>
+          <path d="M4 20 15 9l4 4L8 24z" className={styles.howFill} />
+          <path d="M15 9l3-5 3 3-2 6" className={styles.howInk} />
         </>
       );
   }

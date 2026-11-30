@@ -29,6 +29,19 @@ describe('one place for colours and sizes', () => {
     expect(found).toEqual([]);
   });
 
+  // A colour named by word in a drawing ("red") would slip past the check above. Drawings take colours from the
+  // palette or a style class; only none, currentColor and transparent may be written.
+  it('no drawing names a colour by word in a fill, stroke or color attribute', () => {
+    const found: string[] = [];
+    for (const path of SOURCES.filter((name) => name.endsWith('.tsx'))) {
+      const text = noComments(readFileSync(path, 'utf8'));
+      for (const match of text.matchAll(/\b(fill|stroke|color|stopColor)="([^"{]+)"/g)) {
+        if (!['none', 'currentColor', 'transparent'].includes(match[2] as string) && !/^url\(/.test(match[2] as string)) found.push(`${path}: ${match[0]}`);
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
   it('no component style file holds a pixel or rem size: sizes come from tokens', () => {
     const found: string[] = [];
     for (const path of SOURCES.filter((name) => name.endsWith('.module.css'))) {
