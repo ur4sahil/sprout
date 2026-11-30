@@ -2,7 +2,8 @@ import { expect, signUp, test } from './support/fixtures';
 import { addChild } from './support/kid';
 import { checkScreen } from './support/layout';
 import { LESSON_BUTTON } from './support/lesson';
-import { openFromMath } from './support/sweep';
+import { readFileSync } from 'node:fs';
+import { openFromMath, openFromSubject } from './support/sweep';
 
 // Concept videos (step 21). YouTube itself is not loaded in these checks: a blank page stands in
 // for the player, so they need no network and play nothing.
@@ -40,7 +41,10 @@ test.describe('a video in a lesson', () => {
     await signUp(page);
     await addChild(page, 'Robin', 'Kindergarten');
     await page.getByRole('button', { name: 'Robin', exact: true }).click();
-    await openFromMath(page, 'Same shape', 'Pre-K');
+    // Nearly every Math skill has a video now, so this takes a Reasoning skill that has none.
+    const videos = (JSON.parse(readFileSync('src/content/videos.json', 'utf8')) as { videos: Record<string, unknown> }).videos;
+    expect(videos['R-A2']).toBeUndefined();
+    await openFromSubject(page, 'Reasoning', 'Which belongs');
     await page.getByRole('button', { name: 'Learn this skill' }).click();
     await expect(page.getByRole('button', { name: LESSON_BUTTON })).toBeVisible();
     await expect(page.getByRole('button', { name: /Watch a video/ })).toHaveCount(0);

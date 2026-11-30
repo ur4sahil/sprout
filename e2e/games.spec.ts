@@ -65,6 +65,8 @@ test.describe('the games', () => {
     const balloons = page.locator('[data-balloon]');
     await expect(balloons.first()).toBeVisible();
     await expect(page.locator('[data-pop-count="0"]')).toBeVisible();
+    // Measured once every picture has loaded: a picture arriving late can nudge the row sideways by a pixel.
+    await page.waitForFunction(() => [...document.images].every((image) => image.complete));
     const first = (await balloons.first().boundingBox())!;
     await page.waitForTimeout(700);
     const later = (await balloons.first().boundingBox())!;

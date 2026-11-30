@@ -66,7 +66,8 @@ test.describe('the grown-ups area', () => {
   });
 
   test('dashboard, scores, settings and data show a child who has practised, and every page fits', async ({ page }) => {
-    test.setTimeout(120_000);
+    // A long walk through four pages: it needs more than two minutes on the two-processor test box.
+    test.setTimeout(300_000);
     await signUp(page);
     await addChild(page, 'Robin', 'Kindergarten');
     await openSkill(page, 'Robin', 'Add to 10');

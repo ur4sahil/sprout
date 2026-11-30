@@ -76,7 +76,7 @@ test.describe('Language Arts grade 1', () => {
     // Exactly one listed compound word can be made from these tiles.
     const makeable = COMPOUNDS.filter((entry) => tiles.includes(entry.first) && tiles.includes(entry.second));
     expect(makeable.length).toBeGreaterThanOrEqual(1);
-    await expect(question(page)).toContainText('Build the word.');
+    await expect(question(page)).toContainText('Listen. Tap the two words that make the word.');
     void answer;
     void submit;
     void score;

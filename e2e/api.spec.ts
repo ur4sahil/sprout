@@ -166,8 +166,10 @@ test.describe('sign-in routes', () => {
     expect(days).toBeGreaterThan(29.99);
     expect(days).toBeLessThanOrEqual(30);
 
-    const session = await request.get('/api/auth/session');
-    expect(await session.json()).toEqual(body);
+    // The session answers the same sign-in, and says whether this parent may make invite links.
+    const session = (await (await request.get('/api/auth/session')).json()) as { email: string; expiresAt: string; canInvite: boolean };
+    expect({ email: session.email, expiresAt: session.expiresAt }).toEqual(body);
+    expect(typeof session.canInvite).toBe('boolean');
     await request.dispose();
   });
 

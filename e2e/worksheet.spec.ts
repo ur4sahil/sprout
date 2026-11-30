@@ -36,6 +36,8 @@ test.describe('grown-ups: levels, fast facts and worksheets', () => {
     await form.getByRole('button', { name: /Make the worksheet/ }).click();
     const sheet = page.getByRole('article', { name: 'Worksheet' });
     // 10 to answer and one to do together for each skill chosen (plan section 21).
+    // Counted once the sheet has drawn its questions.
+    await expect(sheet.locator('li[data-question]').first()).toBeVisible();
     const sections = await sheet.locator('[data-sheet-section]').count();
     await expect(sheet.locator('li[data-question]')).toHaveCount(10 + sections);
     await expect(sheet.locator('[data-watch-me]')).toHaveCount(sections);

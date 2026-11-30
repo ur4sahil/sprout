@@ -63,7 +63,7 @@ test.describe('Language Arts pre-K', () => {
     const letters = await optionWords(page);
     expect(letters).toHaveLength(2);
     for (const letter of letters) expect(letter).toMatch(/^[A-Z]$/);
-    const text = ((await question(page).textContent()) ?? '').replace('Find the letter.', '');
+    const text = ((await question(page).textContent()) ?? '').replace('Listen. Find the letter.', '');
     // Apart from the prompt, the only letters on the question are the two options (the speaker button is a picture).
     expect(text.replace(/[^A-Za-z]/g, '').split('').sort()).toEqual([...letters].sort());
     await expect(page.locator('[data-answered]')).toHaveText('0');
@@ -109,7 +109,7 @@ test.describe('Language Arts pre-K', () => {
 
     await openFromSubject(page, LA, 'Starts with the same sound');
     let word = await shownWord(page);
-    await expect(question(page)).toContainText(`Which one starts like ${word}?`);
+    await expect(question(page)).toContainText(`Which one starts with the same sound as ${word}?`);
     const soundOf = (name: string): string | undefined => FIRST_SOUNDS.find((entry) => entry.word === name)?.sound;
     let options = await optionWords(page);
     // Every picture has a word a screen reader can say, and it is a word from the list.
