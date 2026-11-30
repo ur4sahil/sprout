@@ -181,6 +181,8 @@ export const printedSheetSchema = z.object({
   wrong: z.array(z.number().int().min(1)).default([]), // the question numbers marked wrong
   right: z.number().int().min(0).default(0), // counted questions right, once marked
   counted: z.number().int().min(0).default(0), // counted questions (Try with me is not counted), once marked
+  // Photo marking (W6): the job its photos were sent as, so the marking page picks it up again when it opens.
+  photoJob: z.string().nullable().default(null),
 });
 export type PrintedSheet = z.infer<typeof printedSheetSchema>;
 

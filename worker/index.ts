@@ -22,8 +22,10 @@ import {
 import { getBackup, putBackup } from './backup';
 import { FAMILY, getData, postData } from './data';
 import { cloudflareMailer, consoleMailer } from './mailer';
-import type { BackupStore, DataStore, PackStore } from './store';
-import { d1DataStore, d1Store, r2BackupStore, r2PackStore } from './store';
+import type { MarkDeps } from './markPhoto';
+import { JOB_ROUTE, createMarkJob, markJobStatus, markerRoute } from './markPhoto';
+import type { BackupStore, DataStore, HubNamespace, PackStore } from './store';
+import { d1DataStore, d1MarkJobStore, d1Store, durableMarkerBell, r2BackupStore, r2PackStore, r2PhotoStore } from './store';
 import { voicePack } from './voicePack';
 
 import { memoryVoiceStore, r2VoiceStore } from './store';
@@ -31,6 +33,10 @@ import { SOUND_ROUTE, sound } from './sound';
 import type { PiperMaker, VoiceEngine, VoiceMaker, VoiceStore } from './voice';
 import { buildWithEngine, piperVoice, remotePiperMaker, remoteVoiceMaker, voice, voiceEngine } from './voice';
 // Routes /api. Everything else is the built app.
+
+// The marking computer's doorbell, a Durable Object class: the runtime needs it exported from this file. A class is a
+// function, so the rule that this file exports only functions beside its default still holds.
+export { MarkerHub } from './markerHub';
 
 export interface Env {
   DB: D1Database;
@@ -47,9 +53,12 @@ export interface Env {
   VOICE_KEY?: string;
   // Which voice machine is at VOICE_URL: "kokoro" (when left out) or "piper" (plan section 20).
   VOICE_ENGINE?: string;
+  // Photo marking (plan section 21, W6): the marking computer's secret key, and its doorbell.
+  MARKER_KEY?: string;
+  MARKER_HUB?: HubNamespace;
 }
 
-export interface ApiDeps extends AuthDeps {
+export interface ApiDeps extends AuthDeps, MarkDeps {
   appOrigin: string;
   pack: PackStore;
   backup: BackupStore;
@@ -94,6 +103,9 @@ export async function handleApi(request: Request, deps: ApiDeps): Promise<Respon
   const path = new URL(request.url).pathname;
   const route = `${request.method} ${path}`;
   try {
+    // The marking computer at home: its own key, never a session (the one exception, plan section 21, W6).
+    if (path.startsWith('/api/marker/')) return await markerRoute(deps, request, path);
+
     const signIn = SIGN_IN_ROUTES[route];
     if (signIn) {
       if (!isTrustedWrite(deps, request)) return json(403, { error: 'forbidden' });
@@ -131,6 +143,11 @@ export async function handleApi(request: Request, deps: ApiDeps): Promise<Respon
         if (family === null) return json(403, { error: 'forbidden' });
         return route === 'GET /api/data' ? await getData(deps.data, family, request) : await postData(deps.data, family, request, deps.now());
       }
+      case 'POST /api/mark-photo': {
+        const family = await deps.familyOf(session.email);
+        if (family === null) return json(403, { error: 'forbidden' });
+        return await createMarkJob(deps, family, request);
+      }
       case 'POST /api/voice':
         return deps.voiceEngine === 'piper' ? await piperVoice(deps.voice, deps.piperMaker, request, deps.defer) : await voice(deps.voice, deps.voiceMaker, request, deps.defer);
       case 'GET /api/voice-pack':
@@ -139,6 +156,12 @@ export async function handleApi(request: Request, deps: ApiDeps): Promise<Respon
         // GET /api/sound/<key>/<form>: a recorded letter sound.
         const asked = request.method === 'GET' ? SOUND_ROUTE.exec(path) : null;
         if (asked) return await sound(deps.voice, asked[1] ?? '', asked[2] ?? '');
+        const job = request.method === 'GET' ? JOB_ROUTE.exec(path) : null;
+        if (job) {
+          const family = await deps.familyOf(session.email);
+          if (family === null) return json(403, { error: 'forbidden' });
+          return await markJobStatus(deps, family, job[1] ?? '');
+        }
         return json(404, { error: 'not_found' });
       }
     }
@@ -173,6 +196,10 @@ export function buildDeps(env: Env, ctx: { waitUntil(work: Promise<unknown>): vo
     voiceMaker: machine && engine === 'kokoro' ? remoteVoiceMaker(machine.url, machine.key) : null,
     piperMaker: machine && engine === 'piper' ? remotePiperMaker(machine.url, machine.key) : null,
     // On the local test server each account keeps to itself, so one test never sees another's children.
+    markJobs: d1MarkJobStore(env.DB),
+    markPhotos: r2PhotoStore(env.BACKUPS),
+    markerBell: env.MARKER_HUB ? durableMarkerBell(env.MARKER_HUB) : null,
+    markerKey: env.MARKER_KEY && env.MARKER_KEY.length >= 32 ? env.MARKER_KEY : null,
     familyOf: (email) => (dev ? Promise.resolve(email) : familyFor(deps, email, FAMILY)),
     dev,
   };

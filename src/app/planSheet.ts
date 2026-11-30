@@ -83,6 +83,7 @@ export function printedSheetFor(child: Child, request: SheetRequest, states: rea
     wrong: [],
     right: 0,
     counted: 0,
+    photoJob: null,
   };
 }
 

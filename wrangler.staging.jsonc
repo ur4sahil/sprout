@@ -23,6 +23,9 @@
     { "binding": "BACKUPS", "bucket_name": "sprout-staging-backups" },
     { "binding": "VOICE", "bucket_name": "sprout-voice" }
   ],
+  // Photo marking (plan section 21, W6): the doorbell that holds the marking computer's one WebSocket.
+  "durable_objects": { "bindings": [{ "name": "MARKER_HUB", "class_name": "MarkerHub" }] },
+  "migrations": [{ "tag": "marker-hub-1", "new_sqlite_classes": ["MarkerHub"] }],
   "vars": {
     "ENVIRONMENT": "dev",
     "APP_ORIGIN": "https://sprout-staging.logstocks.com",
