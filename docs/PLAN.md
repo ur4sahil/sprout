@@ -2688,3 +2688,34 @@ The build plan is `docs/VOICES_AND_LESSONS.md`; this section keeps the decisions
 - **Lessons** follow the approved "Make a ten" shape: a reason to care, the idea made concrete, every object counted aloud, I do / we do (the child taps) / you do, a quick check, a recap. A wrong answer inside a lesson gets its own small lesson, then the same question again; a second miss gets the answer said kindly and the lesson moves on. About 3 minutes.
 - **Order.** Phase 1 the voice switch, 2 the acting friend on the question screen, 3 the lesson engine and stage kit, 4 every lesson rewritten in waves (Math K and 1 first), 5 recording after the wording fixes, 6 the switch and tidy-up. Each phase is shown to the owner first; each push needs his word.
 - **Nov 22, 2026, further choices.** Lesson recordings stream from the server as now (nothing kept on the iPad; the owner's choice, again). Part 2 lessons stay, rewritten in the new shape and shorter. Phase 1 starts now, on the test copy only: the voice engine is a setting (`VOICE_ENGINE`), Kokoro on the live app until the switch, Piper on the test copy.
+
+## 21. Worksheets, overhauled (decided by the owner on Nov 29, 2026)
+
+Replaces section 15.6 where they differ. The questions still come from the same generators and seeds; nothing here changes what a seed produces in the app.
+
+### What the owner chose
+
+- **Colour printing.** Sheets are designed for a colour printer. Colour questions stay on; nothing is tuned for black and white.
+- **A mix of answer forms.** Each question prints in one of these, chosen by a fixed rule from the question and the child's grade, so a sheet mixes them:
+  - **Circle:** when picking is the skill (which one rhymes, which shape, a picture answer).
+  - **Write:** a number in a box, a word on writing lines (from grade 1 every number or word answer that is not a picking skill).
+  - **Trace your pick (pre-K and K):** every option is printed in dotted lines and the child traces the one they choose. Nothing is given away.
+  - **Circle, then trace:** circle the answer, then trace it in a dotted row of 0 to 9 or the alphabet.
+  - **Tracing row:** each section ends with a short row tracing that section's numbers or letters.
+  No screen words on paper: "tap", "drag" and "speaker" become "circle", "write", "draw a line" or "trace" (one paper wording layer, `paperPrompt`).
+- **Sheets shaped like a lesson (B).** Questions are grouped by skill, never shuffled line by line. Each group: a heading, **Watch me** (a worked example with its steps, built like the hint's example), **Try with me** (one question done together, its answer shown faint), then **Your turn**, easy to hard. Below grade 1 the instructions are drawn pictures (a pencil circling, writing, tracing, drawing a line) and a line at the top for the grown-up to read aloud.
+- **Read-aloud sheets (C).** A listen skill goes on paper with only pictures on the child's page; the grown-up's copy carries the script ("Say: Circle the one that starts with /b/."). No skill is left off any more.
+- **Paper-only practice (D).** New sheet kinds the app does not have: tracing letters and numbers (start dot and arrows), writing numbers 0 to 20, writing sight words, copying a sentence, colour by number, cut and glue sorting. Letters are drawn as the app's own stroke paths, so no font is added.
+- **Today's plan on paper.** One button prints the whole of the child's plan for today in one go (review, each subject's practice, the new skill with its Watch me, the Mixed bag), as one stack of pages with one answer key.
+- **Marking (E).** Every printed sheet is kept in the child's Printed sheets list. A grown-up opens it and taps the questions that were wrong. Photo marking (a picture of the finished sheet read automatically) comes after, as its own step; it sends a picture of the child's work off the iPad, so its service is chosen then.
+- **Paper answers count.** A marked answer counts like an app answer: Skill Score, trouble spots, the log, reviews. A marked daily plan ticks off that day's plan.
+- **Where it lives.** Worksheets moves out of the grown-ups tabs into each child's own home menu, opening behind the PIN.
+
+### Build order
+
+1. **W1, the paper layer:** answer forms, `paperPrompt`, grouping by skill with Watch me, Try with me and Your turn, picture instructions below grade 1, an answer key that shows the real answer.
+2. **W2, where it lives and today's plan:** the Worksheets item in the child's home menu behind the PIN, Print today's plan, the Printed sheets record.
+3. **W3, marking:** open a printed sheet, tap the wrong ones, save as answers that count and tick off the plan.
+4. **W4, read-aloud sheets.**
+5. **W5, paper-only practice:** tracing, writing numbers and words, copying a sentence, colour by number, cut and glue.
+6. **W6, photo marking:** service and privacy chosen by the owner first.
