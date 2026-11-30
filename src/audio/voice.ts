@@ -3,6 +3,7 @@ import { hindiWords, isHindiText, langRuns, sayLang } from '../engine/lang';
 import type { Lang } from '../engine/lang';
 import type { Question, Say } from '../engine/types';
 import { playingClip } from './playing';
+import { warmRecording } from './recordings';
 import { loneSound, sayWords, soundClipKey, soundFallback } from './say';
 import { hasSoundClip, soundClipBytes } from './soundClips';
 import { openingWords, spokenSteps } from './stepSay';
@@ -312,6 +313,8 @@ export function warm(say: Say, pace: Pace = 'normal', who: Who = 'sprout'): void
   const alone = loneSound(say) !== null;
   for (const piece of voicePieces(say, pace)) {
     const sound = soundClipOf(piece, alone);
+    // A Hindi piece the family has recorded is said from their recording: that is fetched early, not the voice's.
+    if (sound === null && pieceLang(piece) === 'hi' && warmRecording(piece)) continue;
     if (sound === null) void fetchVoice(piece, pace, false, who);
     else if (on) void soundClipBytes(sound);
   }

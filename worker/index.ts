@@ -29,6 +29,9 @@ import { d1DataStore, d1MarkJobStore, d1Store, durableMarkerBell, r2BackupStore,
 import { voicePack } from './voicePack';
 
 import { memoryVoiceStore, r2VoiceStore } from './store';
+import type { RecordingStore } from './store';
+import { r2RecordingStore } from './store';
+import { deleteRecording, getRecording, listRecordings, putRecording, recordingKeyOf } from './recordings';
 import { SOUND_ROUTE, sound } from './sound';
 import type { PiperMaker, VoiceEngine, VoiceMaker, VoiceStore } from './voice';
 import { buildWithEngine, piperVoice, remotePiperMaker, remoteVoiceMaker, voice, voiceEngine } from './voice';
@@ -66,6 +69,8 @@ export interface ApiDeps extends AuthDeps, MarkDeps {
   backup: BackupStore;
   data: DataStore;
   voice: VoiceStore;
+  // The family's own Hindi recordings (plan section 22), in the backups bucket.
+  recordings: RecordingStore;
   // Which voice machine makes new sentences, and the machine itself, or null where there is none (local runs,
   // tests). Only the one for the engine is set.
   voiceEngine: VoiceEngine;
@@ -156,7 +161,23 @@ export async function handleApi(request: Request, deps: ApiDeps): Promise<Respon
         return deps.voiceEngine === 'piper' ? await piperVoice(deps.voice, deps.piperMaker, request, deps.defer, deps.hindiMaker ?? null) : await voice(deps.voice, deps.voiceMaker, request, deps.defer, deps.hindiMaker ?? null);
       case 'GET /api/voice-pack':
         return await voicePack(deps.pack, request);
+      case 'GET /api/recordings': {
+        const family = await deps.familyOf(session.email);
+        if (family === null) return json(403, { error: 'forbidden' });
+        return await listRecordings(deps.recordings, family);
+      }
       default: {
+        // /api/recording/<key>: one of the family's own recordings (plan section 22).
+        if (path.startsWith('/api/recording/')) {
+          const key = recordingKeyOf(path);
+          if (key === null) return json(400, { error: 'bad_key' });
+          const family = await deps.familyOf(session.email);
+          if (family === null) return json(403, { error: 'forbidden' });
+          if (request.method === 'PUT') return await putRecording(deps.recordings, family, key, request);
+          if (request.method === 'GET') return await getRecording(deps.recordings, family, key, request);
+          if (request.method === 'DELETE') return await deleteRecording(deps.recordings, family, key);
+          return json(405, { error: 'not_allowed' });
+        }
         // GET /api/sound/<key>/<form>: a recorded letter sound.
         const asked = request.method === 'GET' ? SOUND_ROUTE.exec(path) : null;
         if (asked) return await sound(deps.voice, asked[1] ?? '', asked[2] ?? '');
@@ -196,6 +217,7 @@ export function buildDeps(env: Env, ctx: { waitUntil(work: Promise<unknown>): vo
     backup: r2BackupStore(env.BACKUPS),
     data: d1DataStore(env.DB),
     voice: env.VOICE ? r2VoiceStore(env.VOICE) : memoryVoiceStore(),
+    recordings: r2RecordingStore(env.BACKUPS),
     voiceEngine: engine,
     voiceMaker: machine && engine === 'kokoro' ? remoteVoiceMaker(machine.url, machine.key) : null,
     piperMaker: machine && engine === 'piper' ? remotePiperMaker(machine.url, machine.key) : null,

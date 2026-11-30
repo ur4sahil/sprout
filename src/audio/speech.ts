@@ -6,6 +6,7 @@ import type { Pace, Who } from './voice';
 import { pieceLang, readyVoice, soundClipOf, voicePieces } from './voice';
 import { isMuted } from './mute';
 import { loneSound, saySegments } from './say';
+import { familyRecording } from './recordings';
 import { soundClipBytes } from './soundClips';
 import { setDeviceTalking } from './playing';
 import { setSpeaking } from './speaking';
@@ -167,6 +168,17 @@ export async function speak(say: Say, rate: number = DEFAULT_RATE, pace: Pace = 
         }
       }
       if (mine !== generation) return false;
+      if (pieceLang(piece) === 'hi') {
+        // A lone letter or word a parent has recorded is said in the family's own voice (plan section 22). With no
+        // recording of exactly this piece, or one that cannot be had, the Hindi path below runs as it always did.
+        const own = await familyRecording(piece);
+        if (mine !== generation) return false;
+        if (own && (await playBytes(own))) {
+          spoke = true;
+          continue;
+        }
+        if (mine !== generation) return false;
+      }
       const recorded = await readyVoice(piece, RECORDED_WAIT_MS, pace, who);
       if (mine !== generation) return false;
       if (recorded && (await playBytes(recorded, rate / DEFAULT_RATE))) {

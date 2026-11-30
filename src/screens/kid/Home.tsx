@@ -13,6 +13,8 @@ import { speak } from '../../audio/speech';
 import { gardenMood } from '../../audio/music';
 import { useMusic } from '../../audio/useMusic';
 import BigButton from '../../components/BigButton';
+import DailyPhrase from '../../components/DailyPhrase';
+import { hindiLevelOf } from '../../app/hindiSpeaking';
 import FullScreenCard from '../../components/FullScreenCard';
 import GoalRing from '../../components/GoalRing';
 import Icon, { type IconName } from '../../components/Icon';
@@ -183,6 +185,8 @@ export default function Home() {
           ) : (
             <Notice role="status">Pick anything to practice from the menu.</Notice>
           )}
+          {/* Today's Hindi phrase to say to someone (plan section 22): shown, never ticked. */}
+          {child.settings.hindi && <DailyPhrase level={hindiLevelOf(day.states)} rate={child.settings.speechRate} />}
         </div>
       )}
       {day && !asGarden && (
@@ -213,6 +217,7 @@ export default function Home() {
               <TodayPlan plan={day.plan} onOpen={(part) => go(partPath(part))} onSpeak={say} />
             </>
           )}
+          {child.settings.hindi && <DailyPhrase level={hindiLevelOf(day.states)} rate={child.settings.speechRate} />}
         </div>
       )}
       {fresh.length > 0 && (

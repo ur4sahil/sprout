@@ -1,0 +1,24 @@
+/* "Say it with Mithu" on the Hindi page. */
+.card {
+  composes: card from './shared.module.css';
+  align-items: center;
+}
+
+.head {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mithu {
+  flex: none;
+  width: var(--sprout-says);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--text-m);
+  font-weight: var(--weight-display);
+  color: var(--subject-hindi);
+}

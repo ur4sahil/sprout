@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './app/App';
 import { wakeAudioOnTaps } from './audio/context';
+import { refreshRecordings, setRecordingsOn } from './audio/recordings';
 import { serverSoundClips, setSoundClips } from './audio/soundClips';
 import { setVoiceOn } from './audio/voice';
 // The typeface is bundled with the app, so it is there with no internet.
@@ -16,6 +17,9 @@ import './styles/feel.css';
 setVoiceOn(true);
 // So are the recorded letter sounds, fetched from the server when first wanted and held in memory only.
 setSoundClips(serverSoundClips());
+// The family's own Hindi recordings (plan section 22): which exist is asked at launch and held in memory.
+setRecordingsOn(true);
+void refreshRecordings();
 // Any tap switches the sound back on after the iPad has stopped it (screen lock, the app left, a call).
 wakeAudioOnTaps();
 
