@@ -42,7 +42,7 @@ export interface Skill {
 }
 
 // Raised by one in every content phase (plan section 7, Catalogue growth).
-export const CATALOGUE_VERSION = 27;
+export const CATALOGUE_VERSION = 28;
 
 const BASE: readonly Skill[] = [
   {

@@ -1,3 +1,4 @@
+import { sameWord, withMatra } from '../hindi/text';
 import type { Question, Response } from './types';
 
 function sameList(a: readonly unknown[], b: readonly unknown[]): boolean {
@@ -51,5 +52,16 @@ export function check(question: Question, response: Response): boolean {
         response.tiles.every((tile) => typeof tile === 'string') &&
         response.tiles.join('') === question.answer
       );
+    // Hindi (plan section 22): words are compared in one spelling (sameWord), never letter by letter.
+    case 'aksharaTiles':
+      return 'tiles' in response && Array.isArray(response.tiles) && response.tiles.length === question.slots && response.tiles.every((tile) => typeof tile === 'string' && tile.length > 0) && sameWord(response.tiles.join(''), question.answer);
+    case 'matraBuilder': {
+      if (!('tiles' in response) || !Array.isArray(response.tiles) || response.tiles.length !== 2) return false;
+      const [consonant, matra] = response.tiles;
+      return typeof consonant === 'string' && typeof matra === 'string' && consonant.length > 0 && matra.length > 0 && sameWord(withMatra(consonant, matra), question.answer);
+    }
+    // A tracing is complete or it is not there: a completed one is always right.
+    case 'trace':
+      return 'traced' in response && response.traced === true;
   }
 }

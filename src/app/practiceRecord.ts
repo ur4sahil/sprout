@@ -34,7 +34,8 @@ export function recordAnswer(input: {
   const hinted = input.hinted === true;
   const correct = check(question, response);
   const at = answeredAt.toISOString();
-  const result = applyPractice(state, correct, child.settings.gentleScoring, at, hinted);
+  // A finished tracing moves the score like a right answer, with no streak bonus and no fast track (skillscore.ts).
+  const result = applyPractice(state, correct, child.settings.gentleScoring, at, hinted, question.type === 'trace');
   const ms = Math.min(Math.max(answeredAt.getTime() - shownAt.getTime(), 0), TIMING.maxAnswerMs);
   const attempt: Attempt = {
     id: newId(),

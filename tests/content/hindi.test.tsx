@@ -60,7 +60,8 @@ describe('Hindi\'s levels, tracks and ids', () => {
 
   it('every Hindi row says where it sits, on the ladder of its track, and no other row does', () => {
     const rows = CATALOGUE.filter((skill) => skill.subject === 'hindi');
-    // The three first skills come first; the rest of the ear track follows them (tests/content/hindiEar.test.ts).
+    // The three first skills come first; the rest of the ear track (tests/content/hindiEar.test.ts) and the letters
+    // track's rows (tests/content/hindiLetters.test.ts) follow them.
     expect(rows.slice(0, 3).map((skill) => skill.id)).toEqual(SKILLS);
     expect(rows.every((skill) => /^H-[1-7][EL][1-9][0-9]*$/.test(skill.id))).toBe(true);
     for (const skill of rows) {
@@ -89,7 +90,7 @@ describe('Hindi\'s levels, tracks and ids', () => {
   });
 
   it('the catalogue version went up with them', () => {
-    expect(CATALOGUE_VERSION).toBeGreaterThanOrEqual(27);
+    expect(CATALOGUE_VERSION).toBe(28);
   });
 });
 

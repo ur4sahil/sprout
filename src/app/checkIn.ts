@@ -32,7 +32,9 @@ export function walkGrade(subject: DiagnosticSubject, grade: Grade): Grade {
 // each skill's top level is the one that child is asked (maxLevelFor), so a check-in never asks above it.
 export function diagnosticLadders(subject: DiagnosticSubject, grade?: Grade, ladders: readonly Ladder[] = LADDERS): DiagnosticLadder[] {
   const ready = new Set(allGenerators().map((generator) => generator.skillId));
-  const rows = new Map(CATALOGUE.filter((skill) => !skill.retired && ready.has(skill.id)).map((skill) => [skill.id, skill]));
+  // A skill that is only traced is never asked: a finished tracing is always right, so it tells nothing about what a
+  // child knows. It is left off the walk, and so it is never placed past either: writing practice is always there.
+  const rows = new Map(CATALOGUE.filter((skill) => !skill.retired && ready.has(skill.id) && !skill.itemTypes.every((type) => type === 'trace')).map((skill) => [skill.id, skill]));
   // A ladder with no skill built yet is left out. Saving a placement on it would say the child had
   // passed a ladder that does not exist yet, and its skills would be skipped when they arrive.
   return ladders

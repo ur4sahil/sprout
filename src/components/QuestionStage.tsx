@@ -80,7 +80,8 @@ export default function QuestionStage({ question, phase, response, lastResponse,
           <p className={styles.praise} role="status" data-correct="">
             <Icon name="check" />Correct!
           </p>
-        ) : (
+        ) : question.type === 'trace' && response === null ? null : (
+          // A tracing has no Submit until the letter is done (plan section 22): there is nothing to hand in before.
           <BigButton size="kid" disabled={phase !== 'asking' || response === null} onClick={onSubmit}>
             <Icon name="check" />Submit
           </BigButton>

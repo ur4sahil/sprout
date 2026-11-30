@@ -1,6 +1,7 @@
 import type { Skill } from '../../catalogue';
 import { hindiRow } from '../../hindiLevels';
 import { EAR1_ROWS, EAR2_ROWS } from './earRows';
+import { LETTERS_ROWS } from './lettersRows';
 
 // Hindi's catalogue rows (plan section 22), in level and track order. Each row's id, code, category, grade and
 // ladder come from its level, track and number (hindiRow).
@@ -41,4 +42,6 @@ export const HINDI_ROWS: readonly Skill[] = [
   // The rest of the ear track, levels 1 and 2 (earRows.ts).
   ...EAR1_ROWS,
   ...EAR2_ROWS,
+  // The letters track, level 2 (lettersRows.ts).
+  ...LETTERS_ROWS,
 ];

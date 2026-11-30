@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { describeAnswer, describeVisual } from '../engine/describe';
 import type { Question, Visual } from '../engine/types';
+import { sameWord } from '../hindi/text';
 import type { Child, PrintedSheet, SkillState } from '../storage/schema';
 import type { Marking } from './paperMarking';
 import { countedItems, markSheet } from './paperMarking';
@@ -14,6 +15,8 @@ import { LETTERS, paperAnswer } from './worksheet';
 // with no review step. A question read as "unclear", or not read at all, counts as wrong (the owner's choice).
 
 export const UNCLEAR = 'unclear';
+// What is reported for a row of dotted letters the child traced over.
+export const TRACED = 'traced';
 
 // What the marking computer can expect to find for one question.
 // letter: one circled letter (A, B, C...). letters: every circled letter. option: one of the printed options,
@@ -82,6 +85,13 @@ export function jobQuestion(item: SheetItem): JobQuestion {
       return { ...base, marks: 'time', how: 'A clock face. The child draws the hands. Report the time shown as H:MM.' };
     case 'buildBar':
       return { ...base, marks: 'numbers', how: `${question.categories.length} rows of boxes. The child colours boxes in each row. Report how many boxes are coloured in each row, top to bottom, separated by commas.` };
+    // Hindi (plan section 22).
+    case 'aksharaTiles':
+      return { ...base, marks: 'word', how: 'A Hindi word written on a line, in Devanagari. Report the word as written, in Devanagari.' };
+    case 'matraBuilder':
+      return { ...base, marks: 'word', how: 'A Hindi letter with a vowel sign written on a line, in Devanagari. Report it as written, in Devanagari.' };
+    case 'trace':
+      return { ...base, marks: 'word', how: `A row of dotted letters to trace over. Report "${TRACED}" when the child drew over the dotted letters, and "${UNCLEAR}" when the row was left as printed.` };
   }
 }
 
@@ -150,6 +160,12 @@ export function readingIsRight(item: SheetItem, reading: string | undefined): bo
       return sameValue(text, String(question.answer));
     case 'tiles':
       return sameValue(text, question.answer);
+    // Hindi is compared in one spelling, as the app compares it.
+    case 'aksharaTiles':
+    case 'matraBuilder':
+      return sameWord(text.replace(/\s+/g, ''), question.answer);
+    case 'trace':
+      return words(text) === TRACED;
     case 'numberLineTap':
       return words(text).replace(/\s/g, '') === words(describeAnswer(question)).replace(/\s/g, '');
     case 'setClock':

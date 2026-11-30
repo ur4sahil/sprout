@@ -39,7 +39,11 @@ function rightReading(item: SheetItem): string {
     case 'tapCount':
       return String(q.answer);
     case 'tiles':
+    case 'aksharaTiles':
+    case 'matraBuilder':
       return q.answer;
+    case 'trace':
+      return 'traced';
     case 'order':
       return q.items.map((_, i) => q.answerOrder.indexOf(i) + 1).join(', ');
     case 'sort':
@@ -69,7 +73,12 @@ function otherAnswer(q: Question): Question {
     case 'tapCount':
       return { ...q, answer: q.answer + 7 };
     case 'tiles':
+    case 'aksharaTiles':
+    case 'matraBuilder':
       return { ...q, answer: `${q.answer}zz` };
+    // A tracing has no answer to change: the job says only that there is a row to trace.
+    case 'trace':
+      return q;
     case 'order':
       return { ...q, answerOrder: [...q.answerOrder].reverse() };
     case 'sort':

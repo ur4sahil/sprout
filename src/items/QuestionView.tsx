@@ -1,5 +1,7 @@
+import HindiText from '../components/HindiText';
 import Icon from '../components/Icon';
 import type { Question, Response, Say } from '../engine/types';
+import { hasHindi } from '../hindi/text';
 import VisualView from '../visuals/VisualView';
 import ItemView from './ItemView';
 import styles from './items.module.css';
@@ -19,7 +21,8 @@ export default function QuestionView({ question, disabled, onChange, onSpeak, ri
   return (
     <section className={styles.question} aria-label="Question" data-friend-answers="" data-mode={question.mode} data-type={question.type} data-right={right ? '' : undefined}>
       <div className={styles.prompt} data-friend-line="">
-        <p className={styles.promptText}>{question.prompt.text}</p>
+        {/* Hindi is drawn only by HindiText (plan section 22). */}
+        <p className={styles.promptText}>{hasHindi(question.prompt.text) ? <HindiText text={question.prompt.text} /> : question.prompt.text}</p>
         {!listen && (
           <button type="button" className={styles.speaker} aria-label="Hear the question" onClick={() => onSpeak(question.prompt.speak)}>
             <Icon name="speaker" />

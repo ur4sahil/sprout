@@ -1,4 +1,6 @@
 import type { Question } from '../../src/engine/types';
+import { hindiGlyph } from '../../src/content/data/hindi/strokes';
+import { aksharas, canonical, sameWord, withMatra } from '../../src/hindi/text';
 import type { OracleAnswer } from './types';
 import { same } from './types';
 
@@ -34,6 +36,25 @@ export function judge(question: Question, answer: OracleAnswer): string[] {
         const marked = `${q.answer.hour}:${String(q.answer.minute).padStart(2, '0')}`;
         return marked === answer.value ? [] : [`marked ${marked}, but the answer is ${String(answer.value)}`];
       }
+      // Hindi (plan section 22). A word built from tiles: the marked word is the oracle's, in any spelling of it, and
+      // the tiles can build it. One akshara built from a letter and a sign: exactly one letter and sign make it.
+      if (q.type === 'aksharaTiles') {
+        if (!sameWord(q.answer, String(answer.value))) return [`marked ${q.answer}, but the word is ${String(answer.value)}`];
+        const left = q.bank.map((tile) => canonical(tile));
+        for (const part of aksharas(canonical(q.answer))) {
+          const at = left.indexOf(part);
+          if (at === -1) return [`the tiles cannot build ${q.answer}`];
+          left.splice(at, 1);
+        }
+        return [];
+      }
+      if (q.type === 'matraBuilder') {
+        if (!sameWord(q.answer, String(answer.value))) return [`marked ${q.answer}, but the akshara is ${String(answer.value)}`];
+        const ways = q.consonants.flatMap((consonant) => q.matras.filter((matra) => sameWord(withMatra(consonant, matra), q.answer)));
+        return ways.length === 1 ? [] : [`${ways.length} ways to build ${q.answer}`];
+      }
+      // A tracing: the letter on the pad is the oracle's, and the app has its strokes.
+      if (q.type === 'trace') return q.glyph === answer.value && hindiGlyph(q.glyph) !== undefined ? [] : [`the pad shows ${q.glyph}, but the letter is ${String(answer.value)}`];
       if (q.type === 'buildBar') return same(q.answer, answer.value) ? [] : [`marked bars ${q.answer.join(',')}, but they are ${String(answer.value)}`];
       break;
     }

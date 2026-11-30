@@ -1,5 +1,6 @@
 import { numberWords } from '../audio/say';
 import { describeAnswer, describeVisual, sayText } from './describe';
+import { hasDevanagari, showsHindi } from './lang';
 import type { FactValue, Question, Visual } from './types';
 
 // Whether a line offered before the child answers (a hint) gives the answer away (the owner's rule, Nov 21, 2026):
@@ -54,7 +55,12 @@ function answerAndOthers(question: Question): { right: string[]; wrong: string[]
     case 'columnSum':
     case 'fillShape':
     case 'tiles':
+    case 'aksharaTiles':
+    case 'matraBuilder':
       return { right: [String(question.answer)], wrong: [] };
+    // Nothing names a tracing: the letter to trace is on the screen.
+    case 'trace':
+      return { right: [], wrong: [] };
     case 'numberLineTap':
     case 'setClock':
       return { right: [describeAnswer(question)], wrong: [] };
@@ -73,6 +79,8 @@ const isNumeric = (text: string): boolean => /\d/.test(text);
 export function names(line: string, text: string): boolean {
   const needle = text.trim();
   if (needle.length === 0) return false;
+  // Hindi: a word anywhere in the line, a single letter or akshara only on its own (showsHindi).
+  if (hasDevanagari(needle)) return showsHindi(line, needle);
   const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const before = /^[A-Za-z]/.test(needle) ? '(?<![A-Za-z])' : /^\d/.test(needle) ? '(?<![\\d/:.,])' : '';
   const after = /[A-Za-z]$/.test(needle) ? '(?![A-Za-z])' : /\d$/.test(needle) ? '(?![\\d/:]|[.,]\\d)' : '';

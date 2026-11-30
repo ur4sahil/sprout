@@ -22,6 +22,7 @@ import { LESSONS as kPictures } from './more/kPictures';
 import { LESSONS as g1Pictures } from './more/g1Pictures';
 import { LESSONS as reasoningShapes } from './more/reasoningShapes';
 import { LESSONS as hindiEar } from './more/hindiEar';
+import { LESSONS as hindiLetters } from './more/hindiLetters';
 import { LESSONS as kMathAPart2 } from './part2/kMathA';
 import { LESSONS as kMathBPart2 } from './part2/kMathB';
 import { LESSONS as kMathCPart2 } from './part2/kMathC';
@@ -35,7 +36,7 @@ import type { Lesson, Moment } from './types';
 
 // The skills that have a lesson that teaches (plan section 16). Any other skill keeps its old four beats.
 const WRITTEN: Readonly<Record<string, () => Lesson>> = {
-  ...kCount, ...kAdd, ...kShapes, ...kEla1, ...kEla2, ...g1Place, ...g1Add, ...g1Measure, ...g1Ela1, ...g1Ela2, ...reasoning, ...kPictures, ...g1Pictures, ...reasoningShapes, ...hindiEar,
+  ...kCount, ...kAdd, ...kShapes, ...kEla1, ...kEla2, ...g1Place, ...g1Add, ...g1Measure, ...g1Ela1, ...g1Ela2, ...reasoning, ...kPictures, ...g1Pictures, ...reasoningShapes, ...hindiEar, ...hindiLetters,
   'M-K-A1': countLesson,
   'M-K-C1': addPicturesLesson,
   'M-K-D1': teenLesson,

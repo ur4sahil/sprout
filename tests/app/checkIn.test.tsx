@@ -1,3 +1,4 @@
+import { aksharas, parts } from '../../src/hindi/text';
 import { act, renderHook, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { syncAwards } from '../../src/app/awardsRun';
@@ -57,6 +58,14 @@ function rightResponse(question: Question): Response {
       return { pairs: question.answerPairs };
     case 'tiles':
       return { tiles: question.answer.split('') };
+    case 'aksharaTiles':
+      return { tiles: aksharas(question.answer) };
+    case 'matraBuilder': {
+      const made = parts(question.answer);
+      return { tiles: [made.consonants.join(''), made.matra ?? ''] };
+    }
+    case 'trace':
+      return { traced: true };
   }
 }
 

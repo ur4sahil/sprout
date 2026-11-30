@@ -76,10 +76,16 @@ export function hintedGain(band: number): number {
   return Math.ceil(band / 2);
 }
 
+// A tracing (plan section 22) cannot be wrong, only unfinished, so a finished one is no proof of knowing: it gains its
+// band's full points like a right answer, but with no streak bonus, it leaves the streak where it was, and it never
+// counts towards the fast track (applyPractice). It is counted with the helped answers (`hintedRight`), so a skill
+// mastered by tracing is never "flawless" and earns no skip test.
+
 // The new score and streak after one practice answer.
-export function applyAnswer(state: ScoreState, correct: boolean, gentle: boolean, hinted = false): ScoreResult {
+export function applyAnswer(state: ScoreState, correct: boolean, gentle: boolean, hinted = false, traced = false): ScoreResult {
   const helped = correct && hinted;
-  const streak = correct ? (helped ? state.streak : state.streak + 1) : 0;
+  const guided = correct && traced;
+  const streak = correct ? (helped || guided ? state.streak : state.streak + 1) : 0;
   // Rule 5: once mastered, practice never lowers the score.
   if (state.masteredAt !== null || state.score >= 100) return { score: 100, streak, mastered: false };
 
@@ -91,7 +97,7 @@ export function applyAnswer(state: ScoreState, correct: boolean, gentle: boolean
   const gain = helped ? hintedGain(band.gain) : band.gain;
   let score: number;
   if (state.score < CHALLENGE) {
-    const bonus = helped ? 0 : Math.min(3, Math.max(0, state.streak - 1)); // rule 1
+    const bonus = helped || guided ? 0 : Math.min(3, Math.max(0, state.streak - 1)); // rule 1
     score = Math.min(CHALLENGE, state.score + gain + bonus); // rule 2
   } else {
     score = Math.min(100, state.score + gain);
@@ -105,10 +111,12 @@ export interface PracticeResult {
   mastered: boolean;
 }
 
-// The whole skill state after one practice answer. `hinted`: the child opened a hint on this question.
-export function applyPractice(state: SkillState, correct: boolean, gentle: boolean, nowIso: string, hinted = false): PracticeResult {
-  const helped = correct && hinted;
-  const result = applyAnswer(state, correct, gentle, hinted);
+// The whole skill state after one practice answer. `hinted`: the child opened a hint on this question. `traced`: the
+// answer was a finished tracing.
+export function applyPractice(state: SkillState, correct: boolean, gentle: boolean, nowIso: string, hinted = false, traced = false): PracticeResult {
+  const guided = correct && traced;
+  const helped = (correct && hinted) || guided;
+  const result = applyAnswer(state, correct, gentle, hinted, traced);
   // The fast track: the first five answers on a skill, all right without a hint, take the score straight to the challenge zone.
   if (correct && !helped && state.attempts === FAST_RUN - 1 && state.correct === FAST_RUN - 1 && state.hintedRight === 0 && result.score < CHALLENGE) result.score = CHALLENGE;
   const milestones = MILESTONES.filter((mark) => result.score >= mark && state.bestScore < mark);

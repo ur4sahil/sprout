@@ -8,6 +8,7 @@ import { reviewLevel } from '../engine/review';
 import type { Grade, SheetKind, SkillState } from '../storage/schema';
 import type { sheetRequestSchema } from '../storage/schema';
 import type { z } from 'zod';
+import { gateFor } from './hindiGate';
 import { exampleFor } from './hints';
 
 // Printable worksheets (plan section 21, which replaces 15.6 where they differ). The questions come from the
@@ -167,6 +168,12 @@ export function paperAnswer(question: Question, form: PaperForm = 'circle'): str
       return String(question.answer);
     case 'dragWord':
       return `${LETTERS[question.answerIndex] ?? ''}: ${describeVisual(question.options[question.answerIndex] ?? 'blank')}`;
+    // Hindi (plan section 22): the word or the akshara to write; a tracing has nothing to look up.
+    case 'aksharaTiles':
+    case 'matraBuilder':
+      return question.answer;
+    case 'trace':
+      return `${question.glyph}, traced`;
   }
 }
 
@@ -281,12 +288,18 @@ export function buildSheet(skills: readonly Skill[], states: readonly SkillState
     const wanted = 1 + count; // Try with me, then Your turn
     const questions: Question[] = [];
     const base = request.seed + index * 1009;
+    // The listening gate: a Hindi letters question that names a word the child had not heard when the sheet was made
+    // is passed over. Held back, they fill the section only when nothing else is left to ask.
+    const accept = request.heard ? gateFor(skill, new Set(request.heard)) : undefined;
+    const held: Question[] = [];
     for (let n = 0; questions.length < wanted && n < wanted * TRIES; n += 1) {
       const question = generateQuestion(skill.id, level, base + n);
       if (!onPaper(question) || seen.has(question.key)) continue;
       seen.add(question.key);
-      questions.push(question);
+      if (accept && !accept(question)) held.push(question);
+      else questions.push(question);
     }
+    while (questions.length < wanted && held.length > 0) questions.push(held.shift() as Question);
     if (questions.length === 0) return;
     const sectionItems = questions.map((question, i): SheetItem => {
       const form = paperForm(question, request.grade, items.length + i);

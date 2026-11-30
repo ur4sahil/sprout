@@ -1,3 +1,4 @@
+import { canonical } from '../../../hindi/text';
 import type { Attempt, SkillState } from '../../../storage/schema';
 import { skillById } from '../../catalogue';
 import { HINDI_WORDS } from '../../data/hindi/words';
@@ -28,6 +29,19 @@ export const HEARD_TIMES = 2;
 export const EAR_SKILL_WORDS: Readonly<Record<string, readonly string[]>> = { ...FIRST_WORD_IDS, ...EAR1_WORD_IDS, ...EAR2_WORD_IDS };
 
 const WORD_IDS: ReadonlySet<string> = new Set(HINDI_WORDS.map((word) => word.id));
+// A word written in Devanagari names the word in words.ts spelled that way, a noun or describing word before a verb.
+const BY_SPELLING = new Map<string, string>();
+for (const word of [...HINDI_WORDS.filter((each) => each.kind !== 'verb'), ...HINDI_WORDS.filter((each) => each.kind === 'verb')]) {
+  if (!BY_SPELLING.has(canonical(word.hi))) BY_SPELLING.set(canonical(word.hi), word.id);
+}
+
+// The words.ts id a value names: the id itself, or the word as it is written. The letters track's questions name
+// their words by id (`facts.word`, `facts.words`), so the gate (src/app/hindiGate.ts) and this set speak of the same ids.
+export function wordIdOf(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  return WORD_IDS.has(value) ? value : (BY_SPELLING.get(canonical(value)) ?? null);
+}
+
 const isEarSkill = (skillId: string): boolean => skillById(skillId)?.hindi?.track === 'ear';
 
 // The word an ear question asked for, or null when it asked for none (a command, same or different).

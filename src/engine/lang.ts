@@ -1,3 +1,4 @@
+import { aksharas } from '../hindi/text';
 import type { Say, SayPart } from './types';
 
 // The language of spoken text (plan section 22). English is plain Say parts, as ever. Hindi is the typed part
@@ -58,4 +59,15 @@ export function hindiWords(say: Say): string {
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+// Whether a line of text shows a Hindi target (a listen question's word, a hint's giveaway), in one normal spelling.
+// A word is looked for anywhere in the line, because Hindi words take endings. A single letter or akshara (क, का)
+// is looked for only as a word standing on its own: every sentence holds letters, and that shows nothing.
+export function showsHindi(text: string, target: string): boolean {
+  const wanted = target.normalize('NFC').trim();
+  if (wanted.length === 0) return false;
+  const line = text.normalize('NFC');
+  if (aksharas(wanted).length > 1) return line.includes(wanted);
+  return line.split(/[^\u0900-\u0963\u0966-\u097F\u200C\u200D]+/).includes(wanted);
 }

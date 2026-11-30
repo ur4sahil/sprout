@@ -93,7 +93,7 @@ describe('the ear track in the catalogue', () => {
     expect(rows.filter((skill) => hindiPlace(skill)?.level === 2)).toHaveLength(11);
     expect(ladderPrerequisite('H-1E4')).toBe('H-1E3');
     expect(ladderPrerequisite('H-2E1')).toBe('H-1E15');
-    expect(CATALOGUE_VERSION).toBe(27);
+    expect(CATALOGUE_VERSION).toBe(28);
     expect(new Set(rows.map((skill) => skill.name)).size).toBe(rows.length);
     for (const skill of rows) {
       expect(skill.itemTypes, skill.id).toEqual(['choice']);

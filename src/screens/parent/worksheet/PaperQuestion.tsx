@@ -1,6 +1,7 @@
 import type { PaperForm } from '../../../app/worksheet';
 import { DIGIT_ROW, LETTERS, pageWords } from '../../../app/worksheet';
 import type { Question } from '../../../engine/types';
+import Words from '../../../components/Words';
 import VisualView from '../../../visuals/VisualView';
 import styles from '../Worksheet.module.css';
 import PaperHow from './PaperHow';
@@ -35,7 +36,7 @@ export default function PaperQuestion({ question, form, prompt, show, readAloud 
   const words = (text: string): string => pageWords(text, question);
   return (
     <div className={styles.question} data-paper-type={question.type} data-paper-form={form} data-read-aloud={readAloud ? '' : undefined}>
-      {readAloud ? <PaperHow picture="listen" words={prompt} /> : <p className={styles.prompt}>{prompt}</p>}
+      {readAloud ? <PaperHow picture="listen" words={prompt} /> : <p className={styles.prompt}><Words text={prompt} /></p>}
       {question.stimulus && (sumToWrite ? <PaperEquation visual={sumToWrite} answer={answerText} {...(show ? { show } : {})} /> : <VisualView visual={question.stimulus} />)}
       {question.type === 'columnSum' && <VisualView visual={{ kind: 'text', value: `${question.top} ${question.op === '+' ? '+' : '−'} ${question.bottom}`, size: 'l' }} />}
       {form === 'own' && <PaperOwnAnswer question={question} />}

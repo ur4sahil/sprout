@@ -81,7 +81,7 @@ export function recount(state: SkillState, attempts: readonly Attempt[]): SkillS
     ...state,
     attempts: mine.length,
     correct: mine.filter((attempt) => attempt.correct).length,
-    hintedRight: mine.filter((attempt) => attempt.correct && attempt.hinted).length,
+    hintedRight: mine.filter((attempt) => attempt.correct && (attempt.hinted || attempt.itemType === 'trace')).length,
     recent: mine.slice(-10).map((attempt) => attempt.correct),
   };
 }

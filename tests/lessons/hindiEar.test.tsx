@@ -18,7 +18,10 @@ vi.mock('../../src/audio/sfx', async (original) => ({ ...(await original<typeof 
 // more things, another turn, and everything once more at the end. (tests/lessons/lessons.test.ts holds every lesson
 // to the rules all lessons share: valid turns the oracle agrees with, the answer said after a miss, the length.)
 
-const HINDI = Object.keys(LESSONS).filter((skillId) => skillById(skillId)?.subject === 'hindi');
+// Every Hindi lesson, and the ear track's own (the letters track's lessons have another shape: tests/lessons/lessons.test.ts
+// and tests/app/hindiLetters.test.tsx).
+const ALL_HINDI = Object.keys(LESSONS).filter((skillId) => skillById(skillId)?.subject === 'hindi');
+const HINDI = ALL_HINDI.filter((skillId) => skillById(skillId)?.hindi?.track === 'ear');
 const shown = (lesson: Lesson): Moment[] => lesson.parts.flatMap((part) => (part.kind === 'show' ? [part.moment] : []));
 const every = (lesson: Lesson): Moment[] => lesson.parts.flatMap((part) => (part.kind === 'show' ? [part.moment] : part.turn.why));
 const made = (skillId: string): Lesson => {
@@ -36,7 +39,7 @@ describe('the Hindi ear lessons', () => {
     expect(HINDI.sort()).toEqual([...level1, 'H-2E1', 'H-2E2', 'H-2E3', 'H-2E4', 'H-2E5', 'H-2E6', 'H-2E7', 'H-2E8'].sort());
   });
 
-  it.each(HINDI)('%s: Mithu teaches it, and every sentence is Hindi the Hindi voice can say, with no English letter on screen', (skillId) => {
+  it.each(ALL_HINDI)('%s: Mithu teaches it, and every sentence is Hindi the Hindi voice can say, with no English letter on screen', (skillId) => {
     const lesson = made(skillId);
     expect(lesson.host).toBe('mithu');
     expect(lesson.look).toBe('rich');
@@ -83,7 +86,7 @@ describe('the Hindi ear lessons', () => {
   });
 
   it('no lesson speaks to the child as a boy or as a girl, or tells the child off', () => {
-    for (const skillId of HINDI) {
+    for (const skillId of ALL_HINDI) {
       for (const each of shown(made(skillId))) {
         // तुम with a verb that shows gender (सकते हो, करोगी, गया, गई ...), and words of blame.
         expect(each.text, each.text).not.toMatch(/(ते|ती|ोगे|ोगी) हो|तुम \S+(ोगे|ोगी)|गलत|ग़लत|बुरा|नहीं आता/);

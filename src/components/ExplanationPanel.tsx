@@ -1,3 +1,4 @@
+import Words from './Words';
 import { describeAnswer, describeResponse } from '../engine/describe';
 import { showsEnglishLine } from '../engine/grades';
 import type { Question, Response, Say } from '../engine/types';
@@ -38,13 +39,13 @@ export default function ExplanationPanel({ question, response, onDone, onSpeak, 
         <div className={styles.answer}>
           <span className={styles.label}>You answered</span>
           <div className={`${styles.box} ${styles.given}`} data-given="">
-            {picked ? <VisualView visual={picked} /> : <span className={styles.text}>{describeResponse(question, response)}</span>}
+            {picked ? <VisualView visual={picked} /> : <span className={styles.text}><Words text={describeResponse(question, response)} /></span>}
           </div>
         </div>
         <div className={styles.answer}>
           <span className={styles.label}>Correct answer</span>
           <div className={`${styles.box} ${styles.right}`} data-correct="">
-            {right ? <VisualView visual={right} /> : <span className={styles.text}>{describeAnswer(question)}</span>}
+            {right ? <VisualView visual={right} /> : <span className={styles.text}><Words text={describeAnswer(question)} /></span>}
           </div>
         </div>
       </CenterRow>

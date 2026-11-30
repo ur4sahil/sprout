@@ -29,6 +29,12 @@ function answerLines(question: Question): string[] {
       return [`- Line: ${question.line.min} to ${question.line.max}${question.line.denominator ? ` in parts of ${question.line.denominator}` : ` by ${question.line.step}`}`, `- Answer: ${describeAnswer(question)}`];
     case 'columnSum':
       return [`- Sum: ${question.top} ${question.op} ${question.bottom}`, `- Answer: ${question.answer}`];
+    case 'aksharaTiles':
+      return [`- Tiles: ${question.bank.join(' ')}`, `- Answer: ${question.answer}`];
+    case 'matraBuilder':
+      return [`- Letters: ${question.consonants.join(' ')}; signs: ${question.matras.join(' ')}`, `- Answer: ${question.answer}`];
+    case 'trace':
+      return [`- Trace: ${question.glyph}`];
     case 'fillShape':
       return [`- Fill: ${question.figure}${question.odd ? ', with a piece that does not fit' : ''}`, `- Answer: ${question.answer} pieces`];
     case 'setClock':

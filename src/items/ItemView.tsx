@@ -1,10 +1,12 @@
 import type { Question, Response, Say } from '../engine/types';
+import AksharaTiles from './AksharaTiles';
 import BuildBarItem from './BuildBarItem';
 import ChoiceItem from './ChoiceItem';
 import ColumnSumItem from './ColumnSumItem';
 import DragWordItem from './DragWordItem';
 import FillShapeItem from './FillShapeItem';
 import MatchItem from './MatchItem';
+import MatraBuilder from './MatraBuilder';
 import MultiSelectItem from './MultiSelectItem';
 import NumberLineTapItem from './NumberLineTapItem';
 import NumberPadItem from './NumberPadItem';
@@ -13,6 +15,7 @@ import SetClockItem from './SetClockItem';
 import SortItem from './SortItem';
 import TapCountItem from './TapCountItem';
 import TilesItem from './TilesItem';
+import TraceItem from './TraceItem';
 
 interface Props {
   question: Question;
@@ -53,5 +56,12 @@ export default function ItemView({ question, ...rest }: Props) {
       return <DragWordItem question={question} {...rest} />;
     case 'fillShape':
       return <FillShapeItem question={question} {...rest} />;
+    // Hindi (plan section 22). The two tile components take the question's own fields and report { tiles }.
+    case 'aksharaTiles':
+      return <AksharaTiles question={question} disabled={rest.disabled} onChange={rest.onChange} right={rest.right} />;
+    case 'matraBuilder':
+      return <MatraBuilder question={question} disabled={rest.disabled} onChange={rest.onChange} right={rest.right} />;
+    case 'trace':
+      return <TraceItem question={question} {...rest} />;
   }
 }
