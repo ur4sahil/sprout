@@ -179,7 +179,7 @@ test.describe('worksheets, overhauled', () => {
     await expect(plan).toBeVisible();
     expect(await rows(plan)).toEqual(before);
     await expect(plan.locator('[data-plan-part][data-done]')).toHaveCount(0);
-    const bagBefore = (await plan.locator('[data-plan-part="mixed"] button').getAttribute('aria-label')) ?? '';
+    const bagBefore = (await plan.locator('[data-plan-part="mixed"] button[aria-label^="Mixed bag"]').getAttribute('aria-label')) ?? '';
     const size = Number(/ 0 of (\d+)/.exec(bagBefore)?.[1] ?? '0');
     expect(size).toBeGreaterThanOrEqual(2);
 
@@ -206,7 +206,7 @@ test.describe('worksheets, overhauled', () => {
     expect(await rows(after)).toEqual(before);
     await expect(page.getByRole('button', { name: /^Your garden\. Open it\. 35 of 35 questions today\.$/ })).toBeVisible();
     // The Mixed bag is still the size it was printed at, though the marks put more topics in progress.
-    await expect(after.locator('[data-plan-part="mixed"] button')).toHaveAttribute('aria-label', new RegExp(` ${size} of ${size}\\. Done$`));
+    await expect(after.locator('[data-plan-part="mixed"] button[aria-label^="Mixed bag"]')).toHaveAttribute('aria-label', new RegExp(` ${size} of ${size}\\. Done$`));
   });
 
   test('a made sheet has Watch me, Try with me and Your turn, a number by every question, one grown-up note and a read-aloud script; on paper nothing is cut off', async ({ page }) => {
