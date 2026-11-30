@@ -1,8 +1,12 @@
+import { hasTopLine, hindiRepeats } from '../../../app/paperPractice';
 import { LETTERS, pageWords } from '../../../app/worksheet';
+import HindiText from '../../../components/HindiText';
 import type { Question } from '../../../engine/types';
 import VisualView from '../../../visuals/VisualView';
 import styles from '../Worksheet.module.css';
 import PaperHow from './PaperHow';
+import TraceBlock from './TraceBlock';
+import WritingRow from './WritingRow';
 
 // The question types with a paper form of their own (plan section 21: the "own" answer form).
 export default function PaperOwnAnswer({ question }: { question: Question }) {
@@ -143,6 +147,44 @@ export default function PaperOwnAnswer({ question }: { question: Question }) {
           </div>
         </>
       );
+    // Hindi (plan section 22). Tiles: the tile bank is shown and the word is written on a Hindi writing line.
+    case 'aksharaTiles':
+      return (
+        <>
+          <PaperHow picture="write" words="Write the word on the line. Use these:" />
+          <div className={styles.options} data-tile-bank="">
+            {question.bank.map((tile, i) => (
+              <div key={i} className={styles.option}>
+                <HindiText text={tile} size="l" />
+              </div>
+            ))}
+          </div>
+          <WritingRow pieces={[]} mode="dots" label="Write the word" script="hindi" />
+        </>
+      );
+    // A letter and a sign: the child writes the letter with its sign as one.
+    case 'matraBuilder':
+      return (
+        <>
+          <PaperHow picture="write" words="Write the letter with its sign." />
+          <div className={styles.options} data-tile-bank="">
+            {question.consonants.map((tile, i) => (
+              <div key={`c${i}`} className={styles.option}>
+                <HindiText text={tile} size="l" />
+              </div>
+            ))}
+            {question.matras.map((tile, i) => (
+              <div key={`m${i}`} className={styles.option}>
+                <HindiText text={`\u25CC${tile}`} size="l" />
+              </div>
+            ))}
+          </div>
+          <WritingRow pieces={[]} mode="dots" label="Write the letter with its sign" script="hindi" />
+        </>
+      );
+    // Tracing prints as the stroke-model block: how it is written, a row to trace, a row to write.
+    case 'trace':
+      return <TraceBlock name={question.glyph} model={[question.glyph]} repeat={Array.from({ length: hindiRepeats(question.glyph) }, () => question.glyph)} script="hindi" topLineLast={hasTopLine(question.glyph)} />;
     default:
       return null;
   }

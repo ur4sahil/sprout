@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { aksharas, parts } from '../src/hindi/text';
 import { describe, expect, it } from 'vitest';
 import { CATALOGUE, skillById } from '../src/content/catalogue';
 import { allGenerators, exampleQuestion, generateFrom } from '../src/content/registry';
@@ -37,6 +38,14 @@ function rightResponse(question: Question): Response {
       return { pairs: question.answerPairs };
     case 'tiles':
       return { tiles: question.answer.split('') };
+    case 'aksharaTiles':
+      return { tiles: aksharas(question.answer) };
+    case 'matraBuilder': {
+      const made = parts(question.answer);
+      return { tiles: [made.consonants.join(''), made.matra ?? ''] };
+    }
+    case 'trace':
+      return { traced: true };
   }
 }
 

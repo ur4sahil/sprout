@@ -1,0 +1,63 @@
+/* How a Hindi letter is written, stroke by stroke, on the lesson stage (plan section 22). The drawing is in the
+   glyph's own units; widths and dashes are tokens. */
+.steps {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.line,
+.lineSoft,
+.guide,
+.stroke {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line,
+.lineSoft {
+  stroke: var(--color-line);
+  stroke-width: var(--glyph-line);
+}
+
+.lineSoft {
+  stroke-dasharray: var(--glyph-line-dash);
+}
+
+.guide {
+  stroke: var(--color-ink-soft);
+  stroke-width: var(--glyph-line);
+  stroke-dasharray: var(--glyph-guide-dash);
+}
+
+.stroke {
+  stroke-width: var(--trace-ink);
+}
+
+/* Still to come. */
+.later {
+  stroke: var(--color-line);
+  stroke-dasharray: var(--glyph-trace-dash);
+}
+
+.done {
+  stroke: var(--color-ink);
+}
+
+/* The stroke just written. */
+.fresh {
+  stroke: var(--color-brand);
+}
+
+.dot.done {
+  fill: var(--color-ink);
+}
+
+.dot.fresh {
+  fill: var(--color-brand);
+}
+
+.dot.later {
+  fill: none;
+}

@@ -205,8 +205,8 @@ describe('with Hindi off a child sees no trace of it; with it on Hindi is offere
     const layout = layoutGarden({ ...input, ladders: LADDERS, reviewsDue: ['H-1E1'] });
     expect(layout.areas.map((area) => area.subject)).toEqual(['math', 'ela', 'reasoning', 'hindi']);
     const grove = layout.areas[3];
-    // One bed for the ear track; the letters track has nothing built yet, so it has no bed.
-    expect(grove?.beds.map((bed) => bed.id)).toEqual(['hindi-ear']);
+    // One bed for each track.
+    expect(grove?.beds.map((bed) => bed.id)).toEqual(['hindi-ear', 'hindi-letters']);
     expect(grove?.beds.flatMap((bed) => bed.plants).map((plant) => plant.skillId)).toEqual(HINDI);
     expect(GARDEN.home?.areas.hindi).toMatchObject({ name: 'Parrot Grove', landmark: 'perch' });
     // No new animal comes with Hindi: its grove has no visitors, however many of its plants bloom.
@@ -222,7 +222,8 @@ describe('with Hindi off a child sees no trace of it; with it on Hindi is offere
     // Hindi has one board, like Reasoning, with a sticker for each level and track that has skills. No new kind of award.
     expect(boards(child(true))).toContain('hindi');
     const hindiAwards = allAwards(awardSkills(child(true))).filter((award) => award.board === 'hindi');
-    expect(hindiAwards.filter((award) => award.family === 'category').map((award) => award.id)).toEqual(['category:hindi:1E']);
+    expect(hindiAwards.filter((award) => award.family === 'category').map((award) => award.id)).toEqual([...new Set(HINDI.map((id) => `category:hindi:${id.slice(2, 4)}`))]);
+    expect(hindiAwards.filter((award) => award.family === 'category').map((award) => award.id)).toEqual(expect.arrayContaining(['category:hindi:1E', 'category:hindi:2L']));
     expect(new Set(hindiAwards.map((award) => award.family))).toEqual(new Set(['mastered', 'category']));
     // The milestones are the same either way.
     const milestones = (who: Child): string[] => allAwards(awardSkills(who)).filter((award) => award.board === 'milestones').map((award) => award.id);

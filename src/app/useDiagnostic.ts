@@ -1,3 +1,4 @@
+import { gateFor, heardBy } from './hindiGate';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { stop } from '../audio/speech';
 import { skillById } from '../content/catalogue';
@@ -48,6 +49,7 @@ export function useDiagnostic(child: Child, subject: DiagnosticSubject): Diagnos
     states: SkillState[];
     askedBefore: Record<string, number>; // check-in answers the child has ever given, by skill
     keys: Record<string, string[]>;
+    heard: ReadonlySet<string> | null;
     session: Session | null;
     startedAt: Date;
     asked: number;
@@ -55,7 +57,7 @@ export function useDiagnostic(child: Child, subject: DiagnosticSubject): Diagnos
     question: Question | null;
     shownAt: Date;
     alive: boolean;
-  }>({ ladders: [], progress: null, placements: {}, states: [], askedBefore: {}, keys: {}, session: null, startedAt: now(), asked: 0, ladderId: '', question: null, shownAt: now(), alive: true });
+  }>({ ladders: [], progress: null, placements: {}, states: [], askedBefore: {}, keys: {}, heard: null, session: null, startedAt: now(), asked: 0, ladderId: '', question: null, shownAt: now(), alive: true });
 
   // Shows the next question, or ends the sitting.
   const step = useCallback(async (): Promise<void> => {
@@ -67,7 +69,8 @@ export function useDiagnostic(child: Child, subject: DiagnosticSubject): Diagnos
       ? ({ kind: 'done' } as const)
       : nextStep(progress, self.ladders, walkGrade(subject, child.grade), { asked: self.asked, elapsedMs: now().getTime() - self.startedAt.getTime() }, self.placements);
     if (next.kind === 'ask') {
-      const q = nextQuestion(next.skillId, next.level, seedFor(child.id, next.skillId, 'diagnostic', self.askedBefore[next.skillId] ?? 0), self.keys[next.skillId] ?? []);
+      const asked = skillById(next.skillId);
+      const q = nextQuestion(next.skillId, next.level, seedFor(child.id, next.skillId, 'diagnostic', self.askedBefore[next.skillId] ?? 0), self.keys[next.skillId] ?? [], asked ? gateFor(asked, self.heard) : undefined);
       self.ladderId = next.ladderId;
       self.question = q;
       self.shownAt = now();
@@ -109,6 +112,8 @@ export function useDiagnostic(child: Child, subject: DiagnosticSubject): Diagnos
         self.progress = progress;
         self.placements = latestPlacements((await repo.listDiagnostics(child.id)).filter((result) => result.subject === subject));
         self.states = await repo.getSkillStates(child.id);
+        // The Hindi check-in holds back a word the child has not heard by ear (the listening gate).
+        self.heard = subject === 'hindi' ? await heardBy(repo, child.id) : null;
         self.askedBefore = {};
         for (const attempt of await repo.listAttempts(child.id, {})) {
           if (attempt.kind === 'diagnostic') self.askedBefore[attempt.skillId] = (self.askedBefore[attempt.skillId] ?? 0) + 1;

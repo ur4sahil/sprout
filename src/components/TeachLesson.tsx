@@ -4,7 +4,11 @@ import { speak } from '../audio/speech';
 import { describeAnswer } from '../engine/describe';
 import Character from '../cast/Character';
 import type { Who } from '../cast/types';
+import { showsEnglishLine } from '../engine/grades';
 import type { Say } from '../engine/types';
+import { hasHindi } from '../hindi/text';
+import type { Grade } from '../storage/schema';
+import HindiText from './HindiText';
 import QuestionView from '../items/QuestionView';
 import { castOn, lessonBackdrop } from '../lessons/backdrops';
 import { chapterAt, chaptersOf } from '../lessons/chapters';
@@ -24,10 +28,12 @@ interface Props {
   rate: number;
   who: Who; // the friend of the skill's subject, who says the whole lesson (plan section 20)
   onPractise: () => void;
+  // The child's grade. A Hindi lesson's English line is shown only from grade 1 (showsEnglishLine); left out, never.
+  grade?: Grade;
 }
 
 // A lesson that teaches (plan section 16): the moving stage with the words under it, and the child's turns.
-export default function TeachLesson({ lesson, rate, who, onPractise }: Props) {
+export default function TeachLesson({ lesson, rate, who, onPractise, grade }: Props) {
   const teach = useTeach(lesson, rate, who);
   const { phase, moment, turn } = teach;
   const answering = (phase === 'asking' || phase === 'again') && turn !== null;
@@ -35,7 +41,8 @@ export default function TeachLesson({ lesson, rate, who, onPractise }: Props) {
   const rich = lesson.look === 'rich';
   const mood: HostMood = teach.cheering ? 'cheering' : teach.talking ? 'talking' : 'idle';
   // The friend who teaches here (the place says which subject), and Pip beside the words in Math.
-  const cast = castOn(lessonBackdrop(lesson));
+  const place = castOn(lessonBackdrop(lesson));
+  const cast = lesson.host ? { host: lesson.host, helper: null } : place;
   const chapters = useMemo(() => chaptersOf(lesson), [lesson]);
 
   return (
@@ -79,9 +86,14 @@ export default function TeachLesson({ lesson, rate, who, onPractise }: Props) {
                 </span>
               )}
               <p className={styles.words} data-moment-text="">
-                {moment.text}
+                {hasHindi(moment.text) ? <HindiText text={moment.text} /> : moment.text}
               </p>
             </div>
+          )}
+          {moment?.english && grade !== undefined && showsEnglishLine(grade) && (
+            <p className={styles.english} data-moment-english="">
+              {moment.english}
+            </p>
           )}
           {phase === 'shown' && turn && (
             <p className={styles.answer} data-lesson-answer="">

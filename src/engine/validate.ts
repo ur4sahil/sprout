@@ -3,7 +3,9 @@ import { canonicalJson, canonicalVisual, questionKey } from './canonical';
 import { sayText } from './describe';
 import { FIGURES } from './figures';
 import { givesAway } from './giveaway';
-import { hasDevanagari, isHindiText, sayLang } from './lang';
+import { hindiGlyph } from '../content/data/hindi/strokes';
+import { aksharas, canonical, hasHindi, sameWord, withMatra } from '../hindi/text';
+import { hasDevanagari, isHindiText, sayLang, showsHindi } from './lang';
 import { isSoundKey } from './letterSounds';
 import type { OracleId, Question, Say, SkillGrade, Visual } from './types';
 import { ORACLE_FACTS } from './types';
@@ -332,6 +334,42 @@ export function validateQuestion(question: Question, options: ValidateOptions = 
       }
       break;
     }
+    // Rule 21: the three Hindi answer types (plan section 22).
+    case 'aksharaTiles': {
+      const whole = (tile: string): boolean => typeof tile === 'string' && hasHindi(tile) && aksharas(tile).length === 1;
+      if (!Number.isInteger(q.slots) || q.slots < 1) problems.push('21: slots must be 1 or more');
+      if (!q.bank.every(whole)) problems.push('21: every tile must be one whole akshara');
+      const needed = aksharas(canonical(q.answer));
+      if (needed.length !== q.slots) problems.push(`21: the answer has ${needed.length} aksharas, not ${q.slots}`);
+      const left = q.bank.map((tile) => canonical(tile));
+      let buildable = true;
+      for (const akshara of needed) {
+        const at = left.indexOf(akshara);
+        if (at === -1) buildable = false;
+        else left.splice(at, 1);
+      }
+      if (!buildable) problems.push('21: the answer cannot be built from the tiles');
+      else if (left.length < 2) problems.push('21: the bank needs at least 2 tiles that are not needed');
+      // A spare tile that is a copy of another tile is one tile drawn twice.
+      else if (new Set(left).size !== left.length || left.some((tile) => needed.includes(tile))) problems.push('21: a spare tile is a copy of another tile');
+      break;
+    }
+    case 'matraBuilder': {
+      const all = [...q.consonants, ...q.matras];
+      if (q.consonants.length < 1 || q.consonants.length > 4 || q.matras.length < 1 || q.matras.length > 4) problems.push('21: a matra builder has 1 to 4 letters and 1 to 4 signs');
+      if (q.consonants.length * q.matras.length < 2) problems.push('21: a matra builder needs at least one wrong way to build');
+      if (!all.every((tile) => typeof tile === 'string' && hasHindi(tile))) problems.push('21: every letter and sign must be Hindi');
+      else {
+        if (new Set(all.map((tile) => canonical(tile))).size !== all.length) problems.push('21: a letter or sign tile is there twice');
+        const right = q.consonants.flatMap((consonant) => q.matras.filter((matra) => sameWord(withMatra(consonant, matra), q.answer)));
+        if (right.length !== 1) problems.push(`21: ${right.length} ways to build the answer, not exactly 1`);
+        if (aksharas(canonical(q.answer)).length !== 1) problems.push('21: the answer must be one akshara');
+      }
+      break;
+    }
+    case 'trace':
+      if (hindiGlyph(q.glyph) === undefined) problems.push(`21: no strokes for "${q.glyph}"`);
+      break;
   }
 
   // 13
@@ -366,8 +404,9 @@ export function validateQuestion(question: Question, options: ValidateOptions = 
       const pattern = new RegExp(`(^|[^a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`);
       // A Hindi target is looked for as written, anywhere in the line and in one normal spelling: Hindi words take
       // endings, so the target inside a longer word still shows it.
+      // A single letter or akshara is looked for only standing on its own (showsHindi): any line holds letters.
       const hindiTarget = hasDevanagari(word) ? word.normalize('NFC') : null;
-      const shows = (text: string): boolean => (hindiTarget !== null ? text.normalize('NFC').includes(hindiTarget) : pattern.test(text));
+      const shows = (text: string): boolean => (hindiTarget !== null ? showsHindi(text, hindiTarget) : pattern.test(text));
       if (shows(shown)) problems.push('14: the on-screen prompt of a listen question shows the target');
       // Words printed under a picture, or over a graph, are on screen too.
       for (const visual of seen) {

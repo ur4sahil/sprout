@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { sayWords } from '../../src/audio/say';
 import { voicePieces, voiceText } from '../../src/audio/voice';
 import { generatorFor } from '../../src/content/registry';
+import { hindiGlyph } from '../../src/content/data/hindi/strokes';
+import { hi, hindiWords, sayLang } from '../../src/engine/lang';
 import { CATALOGUE } from '../../src/content/catalogue';
 import { validateQuestion } from '../../src/engine/validate';
 import type { OracleId, Question, Say, Visual } from '../../src/engine/types';
@@ -43,6 +45,13 @@ function spokenAnswers(q: Question): string[] {
       return q.line.denominator ? [] : [sayWords([{ number: q.answer }])];
     case 'tiles':
       return [sayWords([{ word: q.answer }]), sayWords(q.answer.split('').map((letter) => ({ letter })))];
+    // Hindi (plan section 22): the word or the akshara built, as it is written and said.
+    case 'aksharaTiles':
+    case 'matraBuilder':
+      return [sayWords([hi(q.answer)])];
+    // A tracing has nothing to say: its why ends with the letter fully written on the stage (checked below).
+    case 'trace':
+      return [];
     case 'setClock':
       return [sayWords([{ time: q.answer }])];
     case 'order':
@@ -78,7 +87,11 @@ describe.each(allLessons())('the lesson for %s', (_name, skillId, make) => {
       }
       expect(each.say.length, each.text).toBeGreaterThan(0);
       expect(each.text.trim().length, sayWords(each.say)).toBeGreaterThan(0);
-      for (const piece of voicePieces(each.say, 'lesson')) expect(voiceText(piece), sayWords(piece)).not.toBeNull();
+      // An English piece goes to the recorded English voice. A Hindi piece goes to the Hindi voice: all Hindi, with words.
+      for (const piece of voicePieces(each.say, 'lesson')) {
+        if (sayLang(each.say) === 'hi') expect(sayLang(piece) === 'hi' && hindiWords(piece).length > 0, sayWords(piece)).toBe(true);
+        else expect(voiceText(piece), sayWords(piece)).not.toBeNull();
+      }
     }
   });
 
@@ -130,6 +143,13 @@ describe.each(allLessons())('the lesson for %s', (_name, skillId, make) => {
       const right = q.type === 'choice' ? q.options[q.answerIndex] : null;
       const shownAtEnd = right ? (part.turn.why.at(-1)?.scene.pieces ?? []).some((piece) => piece.look.kind === 'visual' && !piece.gone && JSON.stringify(piece.look.visual) === JSON.stringify(right)) : false;
       if (shownAtEnd) continue;
+      // A tracing: the why must end with that letter on the stage, every stroke written.
+      if (q.type === 'trace') {
+        const total = hindiGlyph(q.glyph)?.strokes.length ?? -1;
+        const written = (part.turn.why.at(-1)?.scene.pieces ?? []).some((piece) => piece.look.kind === 'strokes' && !piece.gone && piece.look.glyph === q.glyph && piece.look.drawn === total);
+        expect(written, `the why of tracing ${q.glyph} ends with it fully written`).toBe(true);
+        continue;
+      }
       // Putting pictures in order: the why must end with those pictures on the stage in the right order, read top to
       // bottom, then left to right.
       if (q.type === 'order') {

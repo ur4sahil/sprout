@@ -1,3 +1,4 @@
+import type { Who } from '../cast/types';
 import type { Question, Say, Visual } from '../engine/types';
 
 // A lesson that teaches (plan section 16): moments of speech over a moving scene, and turns the child answers.
@@ -13,6 +14,9 @@ export type PieceLook =
   | { kind: 'box' } // an empty answer box
   | { kind: 'panel' } // a light box behind a few pieces that belong together, such as one number pair
   | { kind: 'hand' } // a pointing hand
+  // How a Hindi letter or sign is written (plan section 22): its first `drawn` strokes written, the rest dashed.
+  // A lesson shows one more stroke in each moment, the headline last.
+  | { kind: 'strokes'; glyph: string; drawn: number }
   // Any picture a question can show (a clock, a coin, a shape, a solid, a bar ...), drawn as the questions draw it.
   | { kind: 'visual'; visual: Visual };
 
@@ -48,6 +52,8 @@ export interface Moment {
   say: Say;
   text: string; // the words under the stage
   scene: Scene;
+  // Hindi lessons only: one short English line, shown under the words to a child in grade 1 or above, never said.
+  english?: string;
 }
 
 // A question the child answers inside the lesson. `why` replays the idea on this question after a miss.
@@ -62,4 +68,6 @@ export interface Lesson {
   parts: LessonPart[];
   // 'rich': the host stands beside the stage, pieces land with a bounce, and a right turn ends in confetti.
   look?: 'plain' | 'rich';
+  // The friend who stands on the stage, when it is not the one the place names (Mithu, in a Hindi lesson).
+  host?: Who;
 }

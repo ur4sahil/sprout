@@ -225,11 +225,11 @@ export default function LessonPlayer({ child, skill, startOnPart2 = false, run }
       )}
 
       {mode === "lesson" && teaching && decided && !watching && (
-        <TeachLesson key={skill.id} lesson={teaching} rate={rate} who={teacher} onPractise={practise} />
+        <TeachLesson key={skill.id} lesson={teaching} rate={rate} who={teacher} onPractise={practise} grade={child.grade} />
       )}
 
       {mode === "lesson2" && teaching2 && decided && !watching && (
-        <TeachLesson key={`${skill.id}|2`} lesson={teaching2} rate={rate} who={teacher} onPractise={practise} />
+        <TeachLesson key={`${skill.id}|2`} lesson={teaching2} rate={rate} who={teacher} onPractise={practise} grade={child.grade} />
       )}
 
       {mode === "lesson" && !teaching && beat && (

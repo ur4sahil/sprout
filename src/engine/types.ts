@@ -6,6 +6,7 @@ import { FACTS as H3_FACTS } from './oracleFacts/h3';
 import { FACTS as H4_FACTS } from './oracleFacts/h4';
 import { FACTS as H5_FACTS } from './oracleFacts/h5';
 import { FACTS as HINDI_FACTS } from './oracleFacts/hindi';
+import { FACTS as HINDI_LETTERS_FACTS } from './oracleFacts/hindiLetters';
 
 // Every question is plain data. Screens only draw it and report what the child tapped.
 
@@ -133,7 +134,7 @@ export type Visual = VisualBase &
 
 export type Level = 1 | 2 | 3 | 4;
 export type Mode = 'look' | 'listen' | 'read';
-export type ItemType = 'choice' | 'multiSelect' | 'tapCount' | 'numberPad' | 'order' | 'sort' | 'match' | 'tiles' | 'numberLineTap' | 'setClock' | 'buildBar' | 'columnSum' | 'dragWord' | 'fillShape';
+export type ItemType = 'choice' | 'multiSelect' | 'tapCount' | 'numberPad' | 'order' | 'sort' | 'match' | 'tiles' | 'numberLineTap' | 'setClock' | 'buildBar' | 'columnSum' | 'dragWord' | 'fillShape' | 'aksharaTiles' | 'matraBuilder' | 'trace';
 export type ClockTime = { hour: number; minute: number };
 
 export interface QuestionBase {
@@ -195,7 +196,16 @@ export type Question =
   | (QuestionBase & { type: 'dragWord'; before: string; after: string; options: Visual[]; answerIndex: number })
   // Fill a shape with pieces (the owner's request, Nov 18, 2026): drag or tap pieces into its outlined spots, then
   // answer with how many were placed. With `odd`, the tray also holds a piece that does not fit and slides back.
-  | (QuestionBase & { type: 'fillShape'; figure: FigureId; odd: boolean; answer: number });
+  | (QuestionBase & { type: 'fillShape'; figure: FigureId; odd: boolean; answer: number })
+  // Hindi (plan section 22). Build a word from akshara tiles: each bank entry is one whole akshara, `slots` is how
+  // many the word has. Marked with sameWord (src/hindi/text.ts), so one word typed two ways is one answer.
+  | (QuestionBase & { type: 'aksharaTiles'; slots: number; bank: string[]; answer: string })
+  // Make one akshara from a consonant tile and a sign tile. The response is [consonant, sign]; it is right when
+  // withMatra(consonant, sign) is the answer by sameWord.
+  | (QuestionBase & { type: 'matraBuilder'; consonants: string[]; matras: string[]; answer: string })
+  // Trace a letter or a sign, stroke by stroke (`glyph` is a key of the Hindi stroke data). The answer is complete
+  // when every stroke is traced, and a completed tracing is always right: tracing cannot be wrong, only unfinished.
+  | (QuestionBase & { type: 'trace'; glyph: string });
 
 // What a generator hands back. The registry adds the id, level, seed and key.
 type WithoutStamp<T> = T extends unknown ? Omit<T, 'skillId' | 'level' | 'seed' | 'key'> : never;
@@ -212,11 +222,12 @@ export type Response =
   | { pairs: [number, number][] } // match
   | { tiles: string[] } // tiles
   | { time: ClockTime } // setClock
-  | { values: number[] }; // buildBar. numberLineTap, columnSum and fillShape answer { value }, dragWord { index }
+  | { values: number[] } // buildBar. numberLineTap, columnSum and fillShape answer { value }, dragWord { index }
+  | { traced: true }; // trace: every stroke was traced. aksharaTiles and matraBuilder answer { tiles }
 
 export type OracleId = WaveOracleId | BaseOracleId;
 // Oracles added by the waves of plan section 15, named in src/engine/oracleFacts/.
-export type WaveOracleId = keyof typeof H1_FACTS | keyof typeof H2_FACTS | keyof typeof H3_FACTS | keyof typeof H4_FACTS | keyof typeof H5_FACTS | keyof typeof HINDI_FACTS;
+export type WaveOracleId = keyof typeof H1_FACTS | keyof typeof H2_FACTS | keyof typeof H3_FACTS | keyof typeof H4_FACTS | keyof typeof H5_FACTS | keyof typeof HINDI_FACTS | keyof typeof HINDI_LETTERS_FACTS;
 export type BaseOracleId =
   | 'count'
   | 'add'
@@ -338,7 +349,7 @@ const BASE_ORACLE_FACTS: Record<BaseOracleId, string[]> = {
   balance: ['left', 'right'],
   authored: ['id'],
 };
-export const ORACLE_FACTS: Record<OracleId, readonly string[]> = { ...BASE_ORACLE_FACTS, ...H1_FACTS, ...H2_FACTS, ...H3_FACTS, ...H4_FACTS, ...H5_FACTS, ...HINDI_FACTS };
+export const ORACLE_FACTS: Record<OracleId, readonly string[]> = { ...BASE_ORACLE_FACTS, ...H1_FACTS, ...H2_FACTS, ...H3_FACTS, ...H4_FACTS, ...H5_FACTS, ...HINDI_FACTS, ...HINDI_LETTERS_FACTS };
 
 export type LessonBeat = 'see' | 'watch' | 'try' | 'remember';
 

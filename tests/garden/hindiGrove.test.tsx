@@ -51,10 +51,12 @@ describe('the garden', () => {
     // holds them, in the grove.
     const layout = layoutGarden({ grade: 'K', hindi: true, states: day.states, skills: CATALOGUE, ladders: LADDERS, plan: day.plan, reviewsDue: [] });
     const grove = layout.areas.find((area) => area.subject === 'hindi');
-    expect(grove?.beds.map((bed) => bed.id)).toEqual(['hindi-ear']);
-    const plants = grove?.beds.flatMap((bed) => bed.plants) ?? [];
+    // One bed for each track: the ear track, then the letters track.
+    expect(grove?.beds.map((bed) => bed.id)).toEqual(['hindi-ear', 'hindi-letters']);
+    expect(grove?.beds[1]?.plants.map((plant) => plant.skillId)).toEqual(LADDERS.find((ladder) => ladder.id === 'hindi-letters')?.skillIds);
+    const plants = grove?.beds[0]?.plants ?? [];
     expect(plants.map((plant) => [plant.skillId, plant.stage, plant.today])).toEqual([['H-1E1', 4, false], ['H-1E2', 2, true], ['H-1E3', 0, false]]);
-    for (const plant of plants) expect(plant.x).toBeGreaterThan(grove?.x ?? Infinity);
+    for (const plant of grove?.beds.flatMap((bed) => bed.plants) ?? []) expect(plant.x).toBeGreaterThan(grove?.x ?? Infinity);
     // The path's Hindi stone stands in front of its plant.
     expect(layout.stones.map((stone) => stone.skillId)).toEqual(['M-K-A2', 'H-1E2']);
   });

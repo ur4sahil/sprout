@@ -1,3 +1,4 @@
+import Words from './Words';
 import { useEffect, useMemo, useState } from 'react';
 import { exampleFor, nudgeFor } from '../app/hints';
 import { LINES } from '../audio/lines';
@@ -54,7 +55,7 @@ export default function HintPanel({ question, who, onClose, onSpeak }: Props) {
         {stage === 'nudge' && (
           <>
             <p className={styles.nudge} data-nudge="">
-              {nudge?.text ?? 'Look at the question again, one part at a time.'}
+              <Words text={nudge?.text ?? 'Look at the question again, one part at a time.'} />
             </p>
             <CenterRow>
               {nudge?.say && (
@@ -85,7 +86,7 @@ export default function HintPanel({ question, who, onClose, onSpeak }: Props) {
             <div className={styles.answer}>
               <span className={styles.label}>Answer</span>
               <div className={styles.box} data-example-answer="">
-                {right ? <VisualView visual={right} /> : <span className={styles.text}>{describeAnswer(example)}</span>}
+                {right ? <VisualView visual={right} /> : <span className={styles.text}><Words text={describeAnswer(example)} /></span>}
               </div>
             </div>
             {example.explanation.visual && (

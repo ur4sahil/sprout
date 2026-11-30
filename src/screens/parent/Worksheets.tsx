@@ -1,10 +1,11 @@
+import { heardFor } from '../../app/hindiGate';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { listSkills } from '../../app/awardsRun';
 import { SUBJECT_NAMES } from '../../content/catalogue';
 import { loadChildDay } from '../../app/childDay';
 import { GRADE_NAME, troubleSpots } from '../../app/parentData';
-import { PLAN_SHEET_TITLE, newSheetSeed, planSheetRequest, printedSheetFor } from '../../app/planSheet';
+import { PLAN_SHEET_TITLE, newSheetSeed, planSheetRequest, printedSheetFor, requestSkills } from '../../app/planSheet';
 import { useAppStore } from '../../app/store';
 import BigButton from '../../components/BigButton';
 import Icon from '../../components/Icon';
@@ -93,7 +94,10 @@ export default function Worksheets() {
     try {
       const { repo } = await openRepo();
       const [day, states] = await Promise.all([loadChildDay(me), repo.getSkillStates(me.id)]);
-      const request = planSheetRequest(me, day.plan, states, newSheetSeed());
+      const planned = planSheetRequest(me, day.plan, states, newSheetSeed());
+      // Hindi letters skills keep the words the child has heard by ear (the listening gate).
+      const heard = await heardFor(repo, me.id, requestSkills(planned));
+      const request = heard ? { ...planned, heard: [...heard].sort() } : planned;
       if ((request.sections ?? []).length === 0) {
         setMessage({ alert: false, text: `Nothing is left in ${me.name}'s plan for today.` });
         setBusy(false);

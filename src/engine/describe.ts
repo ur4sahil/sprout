@@ -1,3 +1,4 @@
+import { withMatra } from '../hindi/text';
 import { FIGURES } from './figures';
 import { soundOf } from './letterSounds';
 import type { Question, Response, RulerUnit, Say, SayPart, Visual } from './types';
@@ -176,7 +177,11 @@ export function describeAnswer(question: Question): string {
     case 'tiles':
     case 'columnSum':
     case 'fillShape':
+    case 'aksharaTiles':
+    case 'matraBuilder':
       return String(question.answer);
+    case 'trace':
+      return `${question.glyph}, traced`;
     case 'numberLineTap':
       return question.line.denominator ? partLabel(question.answer, question.line.denominator) : String(question.answer);
     case 'setClock':
@@ -200,7 +205,10 @@ export function describeResponse(question: Question, response: Response): string
   if (question.type === 'multiSelect' && 'indexes' in response) return list(response.indexes.map((index) => question.options[index]));
   if (question.type === 'tapCount' && 'count' in response) return String(response.count);
   if (question.type === 'numberPad' && 'value' in response) return String(response.value);
-  if (question.type === 'tiles' && 'tiles' in response) return response.tiles.join('');
+  if ((question.type === 'tiles' || question.type === 'aksharaTiles') && 'tiles' in response) return response.tiles.join('');
+  // A letter and its sign are written as the one akshara they make.
+  if (question.type === 'matraBuilder' && 'tiles' in response) return response.tiles.length === 2 ? withMatra(response.tiles[0] ?? '', response.tiles[1] ?? '') : response.tiles.join(' ');
+  if (question.type === 'trace' && 'traced' in response) return `${question.glyph}, traced`;
   if (question.type === 'fillShape' && 'value' in response) return String(response.value);
   if ((question.type === 'numberLineTap' || question.type === 'columnSum') && 'value' in response) {
     return question.type === 'numberLineTap' && question.line.denominator ? partLabel(response.value, question.line.denominator) : String(response.value);
@@ -220,5 +228,10 @@ export function describeResponse(question: Question, response: Response): string
 
 // The question as the child saw it, in plain words.
 export function describePrompt(question: Question): string {
-  return question.stimulus ? `${question.prompt.text} [${describeVisual(question.stimulus)}]` : question.prompt.text;
+  const asked = question.stimulus ? `${question.prompt.text} [${describeVisual(question.stimulus)}]` : question.prompt.text;
+  // The Hindi answer types have no picture of their own, so their tiles and the letter to trace are written out.
+  if (question.type === 'aksharaTiles') return `${asked} [tiles: ${question.bank.join(' ')}]`;
+  if (question.type === 'matraBuilder') return `${asked} [letters: ${question.consonants.join(' ')}; signs: ${question.matras.join(' ')}]`;
+  if (question.type === 'trace') return `${asked} [trace ${question.glyph}]`;
+  return asked;
 }

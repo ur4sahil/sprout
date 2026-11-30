@@ -60,7 +60,8 @@ describe('Hindi\'s levels, tracks and ids', () => {
 
   it('every Hindi row says where it sits, on the ladder of its track, and no other row does', () => {
     const rows = CATALOGUE.filter((skill) => skill.subject === 'hindi');
-    expect(rows.map((skill) => skill.id)).toEqual(SKILLS);
+    // The first-words skills come first; the letters track's rows (tests/content/hindiLetters.test.ts) follow.
+    expect(rows.map((skill) => skill.id).filter((id) => !id.startsWith('H-2L'))).toEqual(SKILLS);
     for (const skill of rows) {
       const place = hindiPlace(skill);
       if (!place) throw new Error(skill.id);
@@ -87,7 +88,7 @@ describe('Hindi\'s levels, tracks and ids', () => {
   });
 
   it('the catalogue version went up with them', () => {
-    expect(CATALOGUE_VERSION).toBe(26);
+    expect(CATALOGUE_VERSION).toBe(27);
   });
 });
 

@@ -14,6 +14,9 @@ const WIDE = new Set([
   "numberLineTap",
   "tiles",
   "dragWord",
+  "aksharaTiles",
+  "matraBuilder",
+  "trace",
 ]);
 
 // One skill on the sheet: its heading, Watch me, Try with me, then Your turn, and for a young child a row to

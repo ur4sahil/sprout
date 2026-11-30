@@ -9,6 +9,9 @@ import type { Piece, Scene } from '../lessons/types';
 import Art from '../visuals/Art';
 import VisualView from '../visuals/VisualView';
 import { currentWorld } from '../worlds';
+import { hasHindi } from '../hindi/text';
+import GlyphSteps from './GlyphSteps';
+import HindiText from './HindiText';
 import Icon from './Icon';
 import type { HostMood } from './LessonHost';
 import { ActorArm, ActorBody } from './StageActor';
@@ -33,7 +36,8 @@ function look(piece: Piece): ReactNode {
     case 'numeral':
       return <span className={styles.word}>{piece.look.value}</span>;
     case 'text':
-      return <span className={styles.word}>{piece.look.text}</span>;
+      // Hindi is drawn only by HindiText, as one run (plan section 22).
+      return <span className={styles.word}>{hasHindi(piece.look.text) ? <HindiText text={piece.look.text} /> : piece.look.text}</span>;
     case 'rod':
       return (
         <span className={styles.rod}>
@@ -54,6 +58,12 @@ function look(piece: Piece): ReactNode {
       return (
         <span className={styles.visual}>
           <VisualView visual={piece.look.visual} />
+        </span>
+      );
+    case 'strokes':
+      return (
+        <span className={styles.visual}>
+          <GlyphSteps glyph={piece.look.glyph} drawn={piece.look.drawn} />
         </span>
       );
     case 'hand':

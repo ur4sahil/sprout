@@ -8,7 +8,9 @@ import { HINDI_LADDERS } from '../../src/content/hindiLevels';
 import type { Ladder } from '../../src/content/ladders';
 import { LADDERS } from '../../src/content/ladders';
 import { newProgress, nextStep, placementsOf, shouldWalk, startSkill } from '../../src/engine/diagnostic';
-import type { Question } from '../../src/engine/types';
+import type { Question, Response } from '../../src/engine/types';
+import { CATALOGUE } from '../../src/content/catalogue';
+import { aksharas, parts } from '../../src/hindi/text';
 import { advanceClock, localDay } from '../../src/lib/clock';
 import { recentErrors } from '../../src/lib/errorLog';
 import { openRepo } from '../../src/storage/index';
@@ -26,6 +28,19 @@ vi.mock('../../src/audio/sfx', async (original) => ({ ...(await original<typeof 
 
 const repo = async () => (await openRepo()).repo;
 const EAR = ['H-1E1', 'H-1E2', 'H-1E3'];
+// The letters track, in ladder order, and what the check-in walks of it: tracing is never asked (a finished tracing
+// is always right), so it is never placed past either.
+const LETTERS = CATALOGUE.filter((skill) => skill.hindi?.track === 'letters').map((skill) => skill.id);
+const LETTERS_WALKED = LETTERS.filter((id) => id !== 'H-2L4');
+
+// The right answer to any question the Hindi check-in can ask.
+function rightResponse(question: Question): Response | null {
+  if (question.type === 'choice') return { index: question.answerIndex };
+  if (question.type === 'match') return { pairs: question.answerPairs };
+  if (question.type === 'aksharaTiles') return { tiles: aksharas(question.answer) };
+  if (question.type === 'matraBuilder') return { tiles: [parts(question.answer).consonants.join(''), parts(question.answer).matra ?? ''] };
+  return null;
+}
 const hindiOn = (grade: Grade = 'K'): Partial<Child['settings']> => ({ ...withHindi(defaultSettings(grade), true), homeView: 'list', preReader: false });
 const kid = (hindi: boolean, grade: Grade = 'K'): Pick<Child, 'grade' | 'settings'> => ({ grade, settings: withHindi(defaultSettings(grade), hindi) });
 const TODAY = '2026-03-09';
@@ -34,18 +49,23 @@ const progressOf = (change: Partial<DiagnosticProgress>): DiagnosticProgress => 
 const withHindiLadders = (ear: string[], letters: string[]): Ladder[] => LADDERS.map((ladder) => (ladder.id === HINDI_LADDERS.ear ? { ...ladder, skillIds: ear } : ladder.id === HINDI_LADDERS.letters ? { ...ladder, skillIds: letters } : ladder));
 
 describe('Hindi\'s ladders', () => {
-  it('are one for each track, after every other ladder, and the letters track has nothing built yet', () => {
+  it('are one for each track, after every other ladder, each with its track\'s skills in order', () => {
     const hindi = LADDERS.filter((ladder) => ladder.subject === 'hindi');
     expect(hindi.map((ladder) => ladder.id)).toEqual(['hindi-ear', 'hindi-letters']);
     expect(LADDERS.slice(-2)).toEqual(hindi);
     expect(hindi[0]?.skillIds).toEqual(EAR);
-    expect(hindi[1]?.skillIds).toEqual([]);
+    expect(hindi[1]?.skillIds).toEqual(LETTERS);
+    expect(LETTERS.length).toBe(10);
   });
 
   it('the check-in leaves out a ladder with no built skill, so an empty track is never placed', () => {
     const ladders = diagnosticLadders('hindi');
-    expect(ladders.map((ladder) => ladder.id)).toEqual(['hindi-ear']);
+    expect(ladders.map((ladder) => ladder.id)).toEqual(['hindi-ear', 'hindi-letters']);
     expect(ladders[0]?.skills.map((skill) => skill.id)).toEqual(EAR);
+    // The tracing skill is left off the walk: it cannot tell what a child knows.
+    expect(ladders[1]?.skills.map((skill) => skill.id)).toEqual(LETTERS_WALKED);
+    // A track with nothing built is left out.
+    expect(diagnosticLadders('hindi', undefined, withHindiLadders(EAR, [])).map((ladder) => ladder.id)).toEqual(['hindi-ear']);
     // With nothing built at all, there is nothing to walk and nothing is offered.
     const none = withHindiLadders([], []);
     expect(diagnosticLadders('hindi', undefined, none)).toEqual([]);
@@ -126,8 +146,9 @@ async function sitting(child: Child, knows: (skillId: string) => boolean): Promi
     const question = result.current.question as Question;
     asked.push(question.skillId);
     advanceClock(4000);
-    if (knows(question.skillId) && question.type === 'choice') {
-      act(() => result.current.setResponse({ index: question.answerIndex }));
+    const right = rightResponse(question);
+    if (knows(question.skillId) && right !== null) {
+      act(() => result.current.setResponse(right));
       act(() => result.current.submit());
     } else {
       act(() => result.current.dontKnow());
@@ -146,11 +167,15 @@ describe('walking the Hindi check-in', () => {
     expect(end).toBe('done');
     // It starts at the first skill, though the child is in grade 3.
     expect(asked[0]).toBe('H-1E1');
-    expect(new Set(asked)).toEqual(new Set(EAR));
+    // The letters track is walked too: this child knows no letters, so it stops at the first letters skill.
+    expect(new Set(asked)).toEqual(new Set([...EAR, 'H-2L1']));
     const store = await repo();
     expect(await store.getDiagnosticProgress('kid-1', 'hindi')).toMatchObject({ done: true, sittings: 1, lastSittingDay: localDay(NOW) });
     const results = (await store.listDiagnostics('kid-1')).filter((result) => result.subject === 'hindi');
-    expect(results.map((result) => [result.ladderId, result.placementSkillId])).toEqual([['hindi-ear', 'H-1E3']]);
+    expect(results.map((result) => [result.ladderId, result.placementSkillId]).sort()).toEqual([
+      ['hindi-ear', 'H-1E3'],
+      ['hindi-letters', 'H-2L1'],
+    ]);
     // The two skills below the placement are placed out at 80; the placement itself has no state.
     const states = (await store.getSkillStates('kid-1')).filter((state) => state.skillId.startsWith('H-'));
     expect(states.map((state) => state.skillId).sort()).toEqual(['H-1E1', 'H-1E2']);
@@ -167,13 +192,16 @@ describe('walking the Hindi check-in', () => {
     expect(recentErrors()).toEqual([]);
   });
 
-  it('a child who knows none of it is placed at the first skill', async () => {
+  it('a child who knows none of it is placed at the first skill of each track, after two misses on it', async () => {
     const child = await setUp('K', hindiOn());
     const { asked, end } = await sitting(child, () => false);
     expect(end).toBe('done');
-    expect(asked).toEqual(['H-1E1', 'H-1E1']);
+    expect(asked).toEqual(['H-1E1', 'H-1E1', 'H-2L1', 'H-2L1']);
     const results = (await (await repo()).listDiagnostics('kid-1')).filter((result) => result.subject === 'hindi');
-    expect(results.map((result) => [result.ladderId, result.placementSkillId])).toEqual([['hindi-ear', 'H-1E1']]);
+    expect(results.map((result) => [result.ladderId, result.placementSkillId]).sort()).toEqual([
+      ['hindi-ear', 'H-1E1'],
+      ['hindi-letters', 'H-2L1'],
+    ]);
     expect((await (await repo()).getSkillStates('kid-1')).filter((state) => state.skillId.startsWith('H-'))).toEqual([]);
   });
 
@@ -188,7 +216,7 @@ describe('walking the Hindi check-in', () => {
     expect(latestPlacements(results)).toEqual({});
     // What was passed is still placed out.
     const states = (await store.getSkillStates('kid-1')).filter((state) => state.skillId.startsWith('H-'));
-    expect(states.map((state) => state.skillId).sort()).toEqual(EAR);
+    expect(states.map((state) => state.skillId).sort()).toEqual([...EAR, ...LETTERS_WALKED].sort());
     for (const state of states) expect(state).toMatchObject({ score: 80, placedOut: true });
     expect(await store.getDiagnosticProgress('kid-1', 'hindi')).toMatchObject({ done: true });
   });
@@ -212,7 +240,7 @@ describe('the Hindi page and the check-in screen', () => {
     expect((await (await repo()).listDiagnostics('kid-1')).filter((result) => result.subject === 'hindi')).toEqual([]);
     expect((await (await repo()).listAttempts('kid-1', {})).length).toBe(0);
     // The skills are all still there to practise, from the first.
-    expect([...document.querySelectorAll('[data-skill]')].map((tile) => tile.getAttribute('data-skill'))).toEqual(EAR);
+    expect([...document.querySelectorAll('[data-skill]')].map((tile) => tile.getAttribute('data-skill'))).toEqual([...EAR, ...LETTERS]);
     expect(recentErrors()).toEqual([]);
   });
 
@@ -222,7 +250,7 @@ describe('the Hindi page and the check-in screen', () => {
     useAppStore.getState().setChild(child);
     openApp('/subject/hindi');
     await screen.findByRole('heading', { name: /^Hindi$/ });
-    await waitFor(() => expect(document.querySelectorAll('[data-skill]').length).toBe(3));
+    await waitFor(() => expect(document.querySelectorAll('[data-skill]').length).toBe(EAR.length + LETTERS.length));
     expect(offer()).toBeNull();
   });
 

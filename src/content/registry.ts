@@ -15,6 +15,7 @@ import { contractionsGenerator, homophonesGenerator, prefixesGenerator, suffixes
 import { contextWordsGenerator, g1CharactersGenerator, g1FactsGenerator, g2FactsGenerator, kCharactersGenerator, kFactsGenerator, retell1Generator, retell2Generator, trueFalseGenerator } from './generators/ela/comprehension';
 import { numberGridsGenerator, oddWordGenerator, wordAnalogiesGenerator } from './generators/reasoning/verbal';
 import { findAnimalGenerator, findColourGenerator, findFoodGenerator } from './generators/hindi/firstWords';
+import { LETTERS_2 } from './generators/hindi/letters';
 import { describingGenerator, endMarksGenerator, nounsAndVerbsGenerator, readStoryGenerator } from './generators/ela/g1/grammar';
 import { blendsGenerator, digraphsGenerator, shortOrLongGenerator, silentEGenerator, vowelTeamsGenerator } from './generators/ela/g1/phonics';
 import { compoundsGenerator, meaningsGenerator, sightWordsFourGenerator } from './generators/ela/g1/words';
@@ -288,6 +289,8 @@ const ALL: readonly SkillGenerator[] = [
   findAnimalGenerator,
   findColourGenerator,
   findFoodGenerator,
+  // The letters track, level 2
+  ...LETTERS_2,
 ];
 
 const BY_ID = new Map<string, SkillGenerator>(ALL.map((generator) => [generator.skillId, generator]));
@@ -339,22 +342,45 @@ export function repeatWindow(generator: SkillGenerator, level: Level): number {
 // The next question for a child. recentKeys is the child's latest keys for this skill, oldest first.
 // It never throws: after 20 tries it returns the last question it made.
 // The question carries the seed that actually produced it.
+// `accept` is a filter for this child (the Hindi listening gate, src/app/hindiGate.ts): a question it refuses is
+// passed over for another seed. The first one it accepts that is not a repeat is asked; else the first it accepts;
+// else, at each easier level in turn, the first it accepts there (a skill's easier levels are its word-free forms);
+// and when it accepts nothing at all, the first question made, so a child is never left with nothing.
 export function nextQuestionFrom(
   generator: SkillGenerator,
   level: number,
   seed: number,
   recentKeys: readonly string[],
+  accept?: (question: Question) => boolean,
 ): Question {
   const clamped = clampLevel(generator, level);
   const window = repeatWindow(generator, clamped);
   const avoid = new Set(window === 0 ? [] : recentKeys.slice(-window));
-  let question = generateFrom(generator, clamped, seed);
-  for (let tries = 1; tries < MAX_TRIES && avoid.has(question.key); tries += 1) {
-    question = generateFrom(generator, clamped, (seed >>> 0) + tries);
+  if (!accept) {
+    let question = generateFrom(generator, clamped, seed);
+    for (let tries = 1; tries < MAX_TRIES && avoid.has(question.key); tries += 1) {
+      question = generateFrom(generator, clamped, (seed >>> 0) + tries);
+    }
+    return question;
   }
-  return question;
+  const first = generateFrom(generator, clamped, seed);
+  let accepted: Question | null = null;
+  for (let tries = 0; tries < MAX_TRIES; tries += 1) {
+    const question = tries === 0 ? first : generateFrom(generator, clamped, (seed >>> 0) + tries);
+    if (!accept(question)) continue;
+    if (!avoid.has(question.key)) return question;
+    accepted ??= question;
+  }
+  if (accepted) return accepted;
+  for (let easier = clamped - 1; easier >= 1; easier -= 1) {
+    for (let tries = 0; tries < MAX_TRIES; tries += 1) {
+      const question = generateFrom(generator, easier, (seed >>> 0) + tries);
+      if (accept(question)) return question;
+    }
+  }
+  return first;
 }
 
-export function nextQuestion(skillId: string, level: number, seed: number, recentKeys: readonly string[]): Question {
-  return nextQuestionFrom(generatorFor(skillId), level, seed, recentKeys);
+export function nextQuestion(skillId: string, level: number, seed: number, recentKeys: readonly string[], accept?: (question: Question) => boolean): Question {
+  return nextQuestionFrom(generatorFor(skillId), level, seed, recentKeys, accept);
 }

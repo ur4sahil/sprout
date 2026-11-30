@@ -23,6 +23,7 @@ import type { Child, Session, SkillState } from '../storage/schema';
 import { newSkillState } from '../storage/schema';
 import type { GrowthStage } from '../worlds';
 import { growthStage } from '../worlds';
+import { gateFor, heardFor } from './hindiGate';
 import { HINT_REFILL_EVERY, hintId } from './hints';
 import type { AnswerOutcome } from './practiceRecord';
 import { newSession, recentKeys, recordAnswer } from './practiceRecord';
@@ -80,11 +81,12 @@ export function praiseFor(q: Question, rightBefore: number, who: Who, last: { in
 
 // `testing`: the short test on a new skill asks at the hardest level this child is asked on it (`maxLevelFor`: a
 // young child's ceiling, when the skill has one).
-export function pickQuestion(child: Child, skill: Skill, state: SkillState, keys: readonly string[], testing = false): Question {
+// `heard`: the words this child has passed by ear, for a Hindi letters skill (the listening gate, hindiGate.ts).
+export function pickQuestion(child: Child, skill: Skill, state: SkillState, keys: readonly string[], testing = false, heard: ReadonlySet<string> | null = null): Question {
   const top = maxLevelFor(skill, child.grade);
   const level = testing ? top : levelToAsk(state.score, lastWasMiss(state), top);
   // n is how many answers the child has already given on this skill.
-  return nextQuestion(skill.id, level, seedFor(child.id, skill.id, 'practice', state.attempts), keys);
+  return nextQuestion(skill.id, level, seedFor(child.id, skill.id, 'practice', state.attempts), keys, gateFor(skill, heard));
 }
 
 // `sessions` is set for a pick in a Play run: it lasts one session length, then stops for the next pick.
@@ -123,6 +125,7 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
     state: SkillState | null;
     session: Session | null;
     keys: string[];
+    heard: ReadonlySet<string> | null; // the words heard by ear, for a Hindi letters skill; null when nothing is gated
     question: Question | null;
     shownAt: Date;
     answered: number;
@@ -132,11 +135,11 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
     right: number; // right answers in this sitting
     cheer: { index: number | null }; // the friend's last cheer, so it is not said twice running
     alive: boolean;
-  }>({ state: null, session: null, keys: [], question: null, shownAt: now(), answered: 0, pending: null, crossed: [], testLeft: 0, right: 0, cheer: { index: null }, alive: true });
+  }>({ state: null, session: null, keys: [], heard: null, question: null, shownAt: now(), answered: 0, pending: null, crossed: [], testLeft: 0, right: 0, cheer: { index: null }, alive: true });
 
   const show = useCallback(
     (next: SkillState, keys: string[]): void => {
-      const q = pickQuestion(child, skill, next, keys, live.current.testLeft > 0);
+      const q = pickQuestion(child, skill, next, keys, live.current.testLeft > 0, live.current.heard);
       live.current.question = q;
       live.current.shownAt = now();
       live.current.pending = null;
@@ -164,7 +167,9 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
         self.testLeft = earnsSkipTest(saved, all.find((s) => s.skillId === before)) ? SKIP_TEST_QUESTIONS : 0;
         setTesting(self.testLeft > 0);
         const attempts = await repo.listAttempts(child.id, { skillId: skill.id, limit: 12 });
+        const heard = await heardFor(repo, child.id, [skill]);
         if (!self.alive) return;
+        self.heard = heard;
         self.state = start;
         self.keys = recentKeys(attempts, skill);
         self.session = newSession(child, skill.id, now());

@@ -6,7 +6,7 @@ import { z } from 'zod';
 export const gradeSchema = z.enum(['PK', 'K', '1', '2', '3', '4', '5']);
 export type Grade = z.infer<typeof gradeSchema>;
 
-export const itemTypeSchema = z.enum(['choice', 'multiSelect', 'tapCount', 'numberPad', 'order', 'sort', 'match', 'tiles', 'numberLineTap', 'setClock', 'buildBar', 'columnSum', 'dragWord', 'fillShape']);
+export const itemTypeSchema = z.enum(['choice', 'multiSelect', 'tapCount', 'numberPad', 'order', 'sort', 'match', 'tiles', 'numberLineTap', 'setClock', 'buildBar', 'columnSum', 'dragWord', 'fillShape', 'aksharaTiles', 'matraBuilder', 'trace']);
 export const kindSchema = z.enum(['practice', 'review', 'diagnostic']);
 const levelSchema = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 const iso = z.string().min(1);
@@ -107,7 +107,7 @@ export const skillStateSchema = z.object({
   streak: z.number().int().min(0), // consecutive correct, resets on a miss
   attempts: z.number().int().min(0),
   correct: z.number().int().min(0),
-  hintedRight: z.number().int().min(0).default(0), // right answers given after a hint (they count for half)
+  hintedRight: z.number().int().min(0).default(0), // right answers given after a hint (they count for half), and finished tracings: neither earns the fast track
   recent: z.array(z.boolean()).max(10), // last 10 results, newest last
   masteredAt: iso.nullable(),
   placedOut: z.boolean(), // set by the diagnostic
@@ -181,6 +181,9 @@ export const sheetRequestSchema = z.object({
   sections: z.array(z.object({ skillId: z.string().min(1), count: z.number().int().min(0), kind: sheetKindSchema, part: z.string().default('') })).optional(),
   // The level each skill was asked at when it was printed, so the sheet is the same whatever the scores are now.
   levels: z.record(z.string(), levelSchema).optional(),
+  // Hindi letters skills (plan section 22, the listening gate): the words.ts ids the child had heard by ear when the
+  // sheet was made, kept so the sheet is built the same again. Left out, nothing is held back.
+  heard: z.array(z.string()).optional(),
 });
 export const printedSheetSchema = z.object({
   id: z.string().min(1),

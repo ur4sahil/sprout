@@ -1,3 +1,4 @@
+import { gateFor, heardFor } from './hindiGate';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { playSfx } from '../audio/sfx';
 import { speak, stop } from '../audio/speech';
@@ -57,8 +58,9 @@ export interface Review {
 }
 
 // A review question: at the review level, never above what this child is asked on the skill (maxLevelFor).
-export function reviewTurn(child: Child, skill: Skill, reviewsSoFar: number, keys: readonly string[]): Question {
-  return nextQuestion(skill.id, reviewLevel(maxLevelFor(skill, child.grade)), seedFor(child.id, skill.id, 'review', reviewsSoFar), keys);
+// `heard`: the words this child has passed by ear, for a Hindi letters skill (the listening gate, hindiGate.ts).
+export function reviewTurn(child: Child, skill: Skill, reviewsSoFar: number, keys: readonly string[], heard: ReadonlySet<string> | null = null): Question {
+  return nextQuestion(skill.id, reviewLevel(maxLevelFor(skill, child.grade)), seedFor(child.id, skill.id, 'review', reviewsSoFar), keys, gateFor(skill, heard));
 }
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -92,14 +94,15 @@ export function useReview(child: Child, skills: readonly Skill[]): Review {
     results: ReviewResult[];
     rightInAll: number; // right answers in this review, over all skills
     cheer: { index: number | null }; // the friend's last cheer, so it is not said twice running
+    heard: ReadonlySet<string> | null; // the words heard by ear, for a Hindi letters skill (the listening gate)
     alive: boolean;
-  }>({ index: 0, number: 0, right: 0, helped: 0, state: null, reviewsSoFar: 0, keys: [], session: null, question: null, shownAt: now(), asked: 0, pending: null, results: [], rightInAll: 0, cheer: { index: null }, alive: true });
+  }>({ heard: null, index: 0, number: 0, right: 0, helped: 0, state: null, reviewsSoFar: 0, keys: [], session: null, question: null, shownAt: now(), asked: 0, pending: null, results: [], rightInAll: 0, cheer: { index: null }, alive: true });
 
   const show = useCallback((): void => {
     const self = live.current;
     const current = skills[self.index];
     if (!current || !self.state) return;
-    const q = reviewTurn(child, current, self.reviewsSoFar, self.keys);
+    const q = reviewTurn(child, current, self.reviewsSoFar, self.keys, self.heard);
     self.question = q;
     self.shownAt = now();
     self.pending = null;
@@ -129,6 +132,7 @@ export function useReview(child: Child, skills: readonly Skill[]): Review {
       self.state = state;
       self.reviewsSoFar = attempts.filter((a) => a.kind === 'review').length;
       self.keys = recentKeys(attempts.map((a) => ({ ...a, kind: 'practice' as const })), current);
+      self.heard = await heardFor(repo, child.id, [current]);
       return true;
     },
     [child, skills],
