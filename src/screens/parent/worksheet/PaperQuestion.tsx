@@ -1,5 +1,5 @@
 import type { PaperForm } from '../../../app/worksheet';
-import { DIGIT_ROW, LETTERS } from '../../../app/worksheet';
+import { DIGIT_ROW, LETTERS, pageWords } from '../../../app/worksheet';
 import type { Question } from '../../../engine/types';
 import VisualView from '../../../visuals/VisualView';
 import styles from '../Worksheet.module.css';
@@ -21,21 +21,23 @@ function writtenAnswer(question: Question): string {
 
 // One question as it goes on paper: its words, its picture, then a place to answer in its answer form.
 // show: 'faint' for Try with me (the answer marked lightly, to do together), 'worked' for Watch me (the answer
-// marked in ink).
-export default function PaperQuestion({ question, form, prompt, show }: { question: Question; form: PaperForm; prompt: string; show?: 'faint' | 'worked' }) {
+// marked in ink). readAloud: a listen question, whose words the grown-up reads from the script, so the page shows
+// the drawn listen instruction in their place and never the words heard.
+export default function PaperQuestion({ question, form, prompt, show, readAloud = false }: { question: Question; form: PaperForm; prompt: string; show?: 'faint' | 'worked'; readAloud?: boolean }) {
   const isRight = (i: number): boolean => (question.type === 'choice' ? i === question.answerIndex : question.type === 'multiSelect' ? question.answerIndexes.includes(i) : false);
   const ring = show === 'worked' ? styles.ringInk : styles.ringFaint;
   const marked = (i: number): string => (show !== undefined && isRight(i) ? `${styles.option} ${ring}` : (styles.option ?? ''));
   const answerText = writtenAnswer(question);
+  const words = (text: string): string => pageWords(text, question);
   return (
-    <div className={styles.question} data-paper-type={question.type} data-paper-form={form}>
-      <p className={styles.prompt}>{prompt}</p>
+    <div className={styles.question} data-paper-type={question.type} data-paper-form={form} data-read-aloud={readAloud ? '' : undefined}>
+      {readAloud ? <PaperHow picture="listen" words={prompt} /> : <p className={styles.prompt}>{prompt}</p>}
       {question.stimulus && <VisualView visual={question.stimulus} />}
       {question.type === 'columnSum' && <VisualView visual={{ kind: 'text', value: `${question.top} ${question.op === '+' ? '+' : '−'} ${question.bottom}`, size: 'l' }} />}
       {form === 'own' && <PaperOwnAnswer question={question} />}
       {form === 'circle' && (question.type === 'choice' || question.type === 'multiSelect') && (
         <>
-          <PaperHow picture="circle" words={question.type === 'choice' ? 'Circle the answer.' : 'Circle every answer.'} />
+          <PaperHow picture="circle" words={words(question.type === 'choice' ? 'Circle the answer.' : 'Circle every answer.')} />
           <div className={styles.options}>
             {question.options.map((option, i) => (
               <div key={i} className={marked(i)}>
@@ -48,13 +50,13 @@ export default function PaperQuestion({ question, form, prompt, show }: { questi
       )}
       {form === 'write' && (
         <>
-          <PaperHow picture="write" words="Write the answer in the box." />
+          <PaperHow picture="write" words={words('Write the answer in the box.')} />
           <span className={styles.writeBox}>{show === 'worked' ? <strong className={styles.inkAnswer}>{answerText}</strong> : show === 'faint' ? <TraceText text={answerText} faint /> : null}</span>
         </>
       )}
       {form === 'tracePick' && question.type === 'choice' && (
         <>
-          <PaperHow picture="trace" words="Trace the one you choose." />
+          <PaperHow picture="trace" words={words('Trace the one you choose.')} />
           <div className={styles.options}>
             {question.options.map((option, i) => (
               <div key={i} className={marked(i)}>
@@ -66,7 +68,7 @@ export default function PaperQuestion({ question, form, prompt, show }: { questi
       )}
       {form === 'circleTrace' && (
         <>
-          <PaperHow picture="circleTrace" words={question.type === 'choice' ? 'Circle the answer. Then trace it in the row.' : 'Find the answer in the row. Circle it, then trace it.'} />
+          <PaperHow picture="circleTrace" words={words(question.type === 'choice' ? 'Circle the answer. Then trace it in the row.' : 'Find the answer in the row. Circle it, then trace it.')} />
           {question.type === 'choice' && (
             <div className={styles.options}>
               {question.options.map((option, i) => (

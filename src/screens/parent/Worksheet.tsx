@@ -77,7 +77,12 @@ export default function Worksheet() {
             </header>
             {found.sheet.left.length > 0 && (
               <p className={styles.note} data-left-off="">
-                Left off: {found.sheet.left.map(({ skill }) => skill.name).join(', ')}, because {found.sheet.left.length === 1 ? 'it is' : 'they are'} answered by listening, and a sheet of paper cannot speak.
+                Left off: {found.sheet.left.map(({ skill }) => skill.name).join(', ')}, because {found.sheet.left.length === 1 ? 'it is' : 'they are'} answered by listening, with nothing for a grown-up to read aloud.
+              </p>
+            )}
+            {found.sheet.readAloud && (
+              <p className={styles.grownUp} data-read-aloud-note="">
+                Grown-up: a question with the ear is read aloud. Say the words for its number from Read aloud, on the answer key page, then the child circles or traces the answer.
               </p>
             )}
             {found.sheet.young && (
@@ -92,6 +97,21 @@ export default function Worksheet() {
           </article>
           <article className={`${styles.sheet} ${styles.key}`} aria-label="Answer key" data-answer-key="">
             <h2 className={styles.title}>Answer key</h2>
+            {found.sheet.readAloud && (
+              <section aria-label="Read aloud" data-read-aloud="">
+                <h3 className={styles.sectionTitle}>Read aloud</h3>
+                <ol className={styles.answers}>
+                  {found.sheet.items
+                    .filter((item) => item.readAloud)
+                    .map((item) => (
+                      <li key={item.number} value={item.number} data-script={item.number}>
+                        Say: “{item.script}”
+                      </li>
+                    ))}
+                </ol>
+              </section>
+            )}
+            {found.sheet.readAloud && <h3 className={styles.sectionTitle}>Answers</h3>}
             <ol className={styles.answers}>
               {found.sheet.items.map((item) => (
                 <li key={item.number} value={item.number} data-answer={item.number}>

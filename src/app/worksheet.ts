@@ -1,6 +1,6 @@
 import type { Skill } from '../content/catalogue';
 import { generateQuestion } from '../content/registry';
-import { describeAnswer, describeVisual } from '../engine/describe';
+import { describeAnswer, describeVisual, sayText } from '../engine/describe';
 import { maxLevelFor } from '../engine/grades';
 import { levelToAsk } from '../engine/skillscore';
 import type { Level, Question, Visual } from '../engine/types';
@@ -35,6 +35,8 @@ export interface SheetItem {
   prompt: string; // the question's words, with the screen words made paper words
   answer: string; // for the answer key
   together: boolean; // Try with me: done with a grown-up, its answer shown faint
+  readAloud: boolean; // a listen question: the grown-up reads the script, the child's page shows only what to circle
+  script: string; // what the grown-up says, exactly what the app says (sayText of prompt.speak); empty when not read aloud
 }
 export interface SheetExample {
   question: Question;
@@ -42,6 +44,8 @@ export interface SheetExample {
   prompt: string;
   answer: string;
   steps: string[];
+  readAloud: boolean; // Watch me for a listen skill: the grown-up does the example aloud, so its script is shown inline
+  script: string;
 }
 export interface SheetSection {
   skill: Skill;
@@ -54,6 +58,7 @@ export interface Sheet {
   items: SheetItem[]; // every numbered question, in order, for the answer key
   left: { skill: Skill; why: string }[]; // skills that could not go on paper
   young: boolean; // below grade 1: a grown-up reads the questions aloud
+  readAloud: boolean; // some questions are read aloud from the script on the answer key page
 }
 
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -73,6 +78,13 @@ const COMPARES_OPTIONS = /\bWhich number is (more|less|greater|smaller|bigger|fe
 // The answer form for a question, by a fixed rule from the question, the grade and its place on the sheet,
 // so a sheet mixes the forms and the same sheet prints the same way again.
 export function paperForm(question: Question, grade: Grade, place: number): PaperForm {
+  const form = formFor(question, grade, place);
+  // A listen question is about finding what was heard among the options, so they stay on the page: never a
+  // box to write in with the options gone.
+  return question.mode === 'listen' && form === 'write' && (question.type === 'choice' || question.type === 'multiSelect') ? 'circle' : form;
+}
+
+function formFor(question: Question, grade: Grade, place: number): PaperForm {
   const young = isYoung(grade);
   switch (question.type) {
     case 'choice': {
@@ -154,9 +166,53 @@ export function paperAnswer(question: Question, form: PaperForm = 'circle'): str
   }
 }
 
-// A question can go on paper unless it is heard: a listen question needs the voice (read-aloud sheets, W4).
+// Read-aloud sheets (plan section 21, W4): a listen question goes on paper with its script for the grown-up,
+// built from the very words the app says, and the child's page shows only this instruction, never the words
+// heard (a listen question never shows its target).
+export const LISTEN_PROMPT = 'Listen to your grown-up.';
+
+export function isReadAloud(question: Question): boolean {
+  return question.mode === 'listen';
+}
+
+// What the grown-up says for a listen question: exactly what the app says, written out (letter sounds as /b/).
+export function readAloudScript(question: Question): string {
+  return isReadAloud(question) ? sayText(question.prompt.speak) : '';
+}
+
+// A question can go on paper unless it is heard and has nothing for a grown-up to read aloud. Every skill in
+// the catalogue goes on paper (tested), so the Left off notice stays only as a guard.
 export function onPaper(question: Question): boolean {
-  return question.mode !== 'listen';
+  return !isReadAloud(question) || readAloudScript(question).length > 0;
+}
+
+// The target a listen question asks for, from its facts, as the app's validation reads it.
+function listenTarget(question: Question): string | null {
+  const target = isReadAloud(question) ? question.facts.target : undefined;
+  return target === undefined ? null : String(target).toLowerCase();
+}
+
+// Whether words show a listen question's target as a whole word (the app's validation rule 14).
+function showsTarget(text: string, target: string): boolean {
+  const word = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^a-z0-9])${word}([^a-z0-9]|$)`).test(text.toLowerCase());
+}
+
+// Words printed by a question on the child's page. A listen question's sight word can be "the", "circle", "one"
+// or "it", so any sentence of an instruction that holds its target is left off; its drawing still says what
+// to do. Other questions keep every word.
+export function pageWords(text: string, question: Question): string {
+  const target = listenTarget(question);
+  if (target === null) return text;
+  return (text.match(/[^.?!:]+[.?!:]*/g) ?? [])
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence.length > 0 && !showsTarget(sentence, target))
+    .join(' ');
+}
+
+// The listen instruction, or just "Listen." when the target is "to" or "your".
+function listenPrompt(question: Question): string {
+  return pageWords(LISTEN_PROMPT, question) || 'Listen.';
 }
 
 // The numbers or letters a young child traces at the end of a section: every option the section offered,
@@ -188,7 +244,7 @@ export function buildSheet(skills: readonly Skill[], states: readonly SkillState
     const level = levelOf(skill);
     const fits = Array.from({ length: TRIES }, (_, i) => generateQuestion(skill.id, level, request.seed + i)).some(onPaper);
     if (fits) usable.push(skill);
-    else left.push({ skill, why: 'it is answered by listening, and a sheet of paper cannot speak' });
+    else left.push({ skill, why: 'it is answered by listening, and it has nothing for a grown-up to read aloud' });
   }
 
   // The Your turn questions are shared out between the skills, the first skills taking any left over.
@@ -210,20 +266,26 @@ export function buildSheet(skills: readonly Skill[], states: readonly SkillState
     if (questions.length === 0) return;
     const sectionItems = questions.map((question, i): SheetItem => {
       const form = paperForm(question, request.grade, items.length + i);
-      return { number: items.length + i + 1, skill, question, form, prompt: paperPrompt(question), answer: paperAnswer(question, form), together: i === 0 };
+      const readAloud = isReadAloud(question);
+      return { number: items.length + i + 1, skill, question, form, prompt: readAloud ? listenPrompt(question) : paperPrompt(question), answer: paperAnswer(question, form), together: i === 0, readAloud, script: readAloudScript(question) };
     });
     items.push(...sectionItems);
     // Watch me: another question of the same skill and level, never one the child answers on this sheet.
+    // For a listen skill its script is on the child's page, so it never asks for a target the section asks for.
+    const targets = new Set(questions.map(listenTarget).filter((target): target is string => target !== null));
     let example: SheetExample | null = null;
     for (const question of questions) {
       const worked = exampleFor(question);
       if (!worked || !onPaper(worked) || seen.has(worked.key)) continue;
+      const target = listenTarget(worked);
+      if (target !== null && targets.has(target)) continue;
       seen.add(worked.key);
       const form = paperForm(worked, request.grade, 0);
-      example = { question: worked, form, prompt: paperPrompt(worked), answer: paperAnswer(worked, form), steps: worked.explanation.steps };
+      const readAloud = isReadAloud(worked);
+      example = { question: worked, form, prompt: readAloud ? listenPrompt(worked) : paperPrompt(worked), answer: paperAnswer(worked, form), steps: worked.explanation.steps, readAloud, script: readAloudScript(worked) };
       break;
     }
     sections.push({ skill, example, items: sectionItems, traceRow: traceRowFor(sectionItems, request.grade) });
   });
-  return { sections, items, left, young: isYoung(request.grade) };
+  return { sections, items, left, young: isYoung(request.grade), readAloud: items.some((item) => item.readAloud) };
 }

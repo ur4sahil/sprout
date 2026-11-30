@@ -1,4 +1,4 @@
-import { LETTERS } from '../../../app/worksheet';
+import { LETTERS, pageWords } from '../../../app/worksheet';
 import type { Question } from '../../../engine/types';
 import VisualView from '../../../visuals/VisualView';
 import styles from '../Worksheet.module.css';
@@ -77,9 +77,9 @@ export default function PaperOwnAnswer({ question }: { question: Question }) {
       return (
         <>
           <p className={styles.how}>
-            Use these: <strong>{question.bank.join('  ')}</strong>
+            {pageWords('Use these:', question)} <strong>{question.bank.join('  ')}</strong>
           </p>
-          <PaperHow picture="write" words="Write it on the line." />
+          <PaperHow picture="write" words={pageWords('Write it on the line.', question)} />
           <span className={styles.writeLine} />
         </>
       );
