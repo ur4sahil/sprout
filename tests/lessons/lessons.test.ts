@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { sayWords } from '../../src/audio/say';
-import { voicePieces, voiceText } from '../../src/audio/voice';
+import { hindiVoiceText, voicePieces, voiceText } from '../../src/audio/voice';
+import { sayLang } from '../../src/engine/lang';
 import { generatorFor } from '../../src/content/registry';
 import { CATALOGUE } from '../../src/content/catalogue';
 import { validateQuestion } from '../../src/engine/validate';
@@ -78,7 +79,9 @@ describe.each(allLessons())('the lesson for %s', (_name, skillId, make) => {
       }
       expect(each.say.length, each.text).toBeGreaterThan(0);
       expect(each.text.trim().length, sayWords(each.say)).toBeGreaterThan(0);
-      for (const piece of voicePieces(each.say, 'lesson')) expect(voiceText(piece), sayWords(piece)).not.toBeNull();
+      // A Hindi sentence goes to the Hindi voice and is held to that voice's rule; a sentence is never both languages.
+      expect(sayLang(each.say), sayWords(each.say)).not.toBe('mixed');
+      for (const piece of voicePieces(each.say, 'lesson')) expect(sayLang(piece) === 'hi' ? hindiVoiceText(piece) : voiceText(piece), sayWords(piece)).not.toBeNull();
     }
   });
 

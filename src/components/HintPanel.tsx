@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { exampleFor, nudgeFor } from '../app/hints';
+import { HINDI_HINT_EXAMPLE, HINDI_HINT_NUDGE, isHindiQuestion } from '../audio/hindiLines';
 import { LINES } from '../audio/lines';
 import { spokenSteps } from '../audio/stepSay';
 import type { Who } from '../audio/voice';
@@ -26,6 +27,8 @@ interface Props {
 export default function HintPanel({ question, who, onClose, onSpeak }: Props) {
   const nudge = useMemo(() => nudgeFor(question), [question]);
   const example = useMemo(() => exampleFor(question), [question]);
+  // A Hindi question's hint opens in Hindi, so the whole of it is Mithu's (plan section 22).
+  const hindi = isHindiQuestion(question);
   const [stage, setStage] = useState<'nudge' | 'example'>(nudge || !example ? 'nudge' : 'example');
 
   // The example's steps are fetched early in the voice that will say them.
@@ -36,10 +39,10 @@ export default function HintPanel({ question, who, onClose, onSpeak }: Props) {
   // Each stage is said as it opens: the nudge, or the example's question and its first step.
   useEffect(() => {
     if (stage === 'nudge') {
-      if (nudge?.say) onSpeak([...LINES.hintNudge, ' ', ...nudge.say]);
+      if (nudge?.say) onSpeak(hindi ? [...HINDI_HINT_NUDGE, ...nudge.say] : [...LINES.hintNudge, ' ', ...nudge.say]);
       return;
     }
-    if (example) onSpeak([...LINES.hintExample, ' ', ...example.prompt.speak, ' ', ...(spokenSteps(example)[0] ?? [])]);
+    if (example) onSpeak(hindi ? [...HINDI_HINT_EXAMPLE, ...example.prompt.speak, ...(spokenSteps(example)[0] ?? [])] : [...LINES.hintExample, ' ', ...example.prompt.speak, ' ', ...(spokenSteps(example)[0] ?? [])]);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once as each stage opens
   }, [stage]);
 

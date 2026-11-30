@@ -1,0 +1,3453 @@
+{
+ "skillId": "H-2E9",
+ "version": 1,
+ "example": {
+  "type": "choice",
+  "mode": "listen",
+  "facts": {
+   "ask": "mentioned",
+   "question": "kya",
+   "heard": "अमन सेब खाता है।",
+   "asked": "अमन क्या खाता है?",
+   "target": "सेब",
+   "wordId": "seb",
+   "beside": [
+    "kela",
+    "mithai"
+   ],
+   "options": [
+    "mithai",
+    "seb",
+    "kela"
+   ]
+  },
+  "prompt": {
+   "text": "सुनो और चुनो।",
+   "speak": [
+    {
+     "lang": "hi",
+     "text": "अमन सेब खाता है।"
+    },
+    {
+     "lang": "hi",
+     "text": "अमन क्या खाता है?"
+    }
+   ]
+  },
+  "options": [
+   {
+    "kind": "emojiGroup",
+    "emoji": "🍬",
+    "count": 1,
+    "layout": "row"
+   },
+   {
+    "kind": "emojiGroup",
+    "emoji": "🍎",
+    "count": 1,
+    "layout": "row"
+   },
+   {
+    "kind": "emojiGroup",
+    "emoji": "🍌",
+    "count": 1,
+    "layout": "row"
+   }
+  ],
+  "answerIndex": 1,
+  "explanation": {
+   "speak": [
+    {
+     "lang": "hi",
+     "text": "अमन सेब खाता है।"
+    },
+    {
+     "lang": "hi",
+     "text": "सेब।"
+    }
+   ],
+   "steps": [
+    "अमन सेब खाता है।",
+    "सेब।"
+   ],
+   "stepsSay": [
+    [
+     {
+      "lang": "hi",
+      "text": "अमन सेब खाता है।"
+     }
+    ],
+    [
+     {
+      "lang": "hi",
+      "text": "सेब।"
+     }
+    ]
+   ],
+   "visual": {
+    "kind": "emojiGroup",
+    "emoji": "🍎",
+    "count": 1,
+    "layout": "row",
+    "speak": [
+     {
+      "lang": "hi",
+      "text": "सेब"
+     }
+    ]
+   },
+   "hint": {
+    "text": "पूरी बात ध्यान से सुनो।",
+    "say": [
+     {
+      "lang": "hi",
+      "text": "पूरी बात ध्यान से सुनो।"
+     }
+    ]
+   },
+   "english": "The answer is apple."
+  },
+  "skillId": "H-2E9",
+  "level": 1,
+  "seed": 2229,
+  "key": "H-2E9|1|{\"ask\":\"mentioned\",\"asked\":\"अमन क्या खाता है?\",\"beside\":[\"kela\",\"mithai\"],\"heard\":\"अमन सेब खाता है।\",\"question\":\"kya\",\"target\":\"सेब\",\"wordId\":\"seb\"}"
+ },
+ "levels": {
+  "1": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kya",
+     "heard": "गीता चाय पीती है।",
+     "asked": "गीता क्या पीती है?",
+     "target": "चाय",
+     "wordId": "chai",
+     "beside": [
+      "doodh",
+      "pani"
+     ],
+     "options": [
+      "pani",
+      "doodh",
+      "chai"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गीता चाय पीती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "गीता क्या पीती है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥛",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍵",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गीता चाय पीती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "चाय।"
+      }
+     ],
+     "steps": [
+      "गीता चाय पीती है।",
+      "चाय।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "गीता चाय पीती है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "चाय।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍵",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चाय"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is tea."
+    },
+    "skillId": "H-2E9",
+    "level": 1,
+    "seed": 1,
+    "key": "H-2E9|1|{\"ask\":\"mentioned\",\"asked\":\"गीता क्या पीती है?\",\"beside\":[\"doodh\",\"pani\"],\"heard\":\"गीता चाय पीती है।\",\"question\":\"kya\",\"target\":\"चाय\",\"wordId\":\"chai\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kya",
+     "heard": "गीता रोटी खाती है।",
+     "asked": "गीता क्या खाती है?",
+     "target": "रोटी",
+     "wordId": "roti",
+     "beside": [
+      "santara",
+      "tamatar"
+     ],
+     "options": [
+      "santara",
+      "roti",
+      "tamatar"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गीता रोटी खाती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "गीता क्या खाती है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍊",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🫓",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍅",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गीता रोटी खाती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "रोटी।"
+      }
+     ],
+     "steps": [
+      "गीता रोटी खाती है।",
+      "रोटी।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "गीता रोटी खाती है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "रोटी।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🫓",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "रोटी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is roti."
+    },
+    "skillId": "H-2E9",
+    "level": 1,
+    "seed": 2,
+    "key": "H-2E9|1|{\"ask\":\"mentioned\",\"asked\":\"गीता क्या खाती है?\",\"beside\":[\"santara\",\"tamatar\"],\"heard\":\"गीता रोटी खाती है।\",\"question\":\"kya\",\"target\":\"रोटी\",\"wordId\":\"roti\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kya",
+     "heard": "गीता पानी पीती है।",
+     "asked": "गीता क्या पीती है?",
+     "target": "पानी",
+     "wordId": "pani",
+     "beside": [
+      "chai",
+      "ras"
+     ],
+     "options": [
+      "chai",
+      "pani",
+      "ras"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गीता पानी पीती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "गीता क्या पीती है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍵",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧃",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गीता पानी पीती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "पानी।"
+      }
+     ],
+     "steps": [
+      "गीता पानी पीती है।",
+      "पानी।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "गीता पानी पीती है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "पानी।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पानी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is water."
+    },
+    "skillId": "H-2E9",
+    "level": 1,
+    "seed": 3,
+    "key": "H-2E9|1|{\"ask\":\"mentioned\",\"asked\":\"गीता क्या पीती है?\",\"beside\":[\"chai\",\"ras\"],\"heard\":\"गीता पानी पीती है।\",\"question\":\"kya\",\"target\":\"पानी\",\"wordId\":\"pani\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kya",
+     "heard": "आशा आम खाती है।",
+     "asked": "आशा क्या खाती है?",
+     "target": "आम",
+     "wordId": "aam",
+     "beside": [
+      "chaval",
+      "tamatar"
+     ],
+     "options": [
+      "aam",
+      "chaval",
+      "tamatar"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "आशा आम खाती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "आशा क्या खाती है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍚",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍅",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "आशा आम खाती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "आम।"
+      }
+     ],
+     "steps": [
+      "आशा आम खाती है।",
+      "आम।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "आशा आम खाती है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "आम।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🥭",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "आम"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is mango."
+    },
+    "skillId": "H-2E9",
+    "level": 1,
+    "seed": 4,
+    "key": "H-2E9|1|{\"ask\":\"mentioned\",\"asked\":\"आशा क्या खाती है?\",\"beside\":[\"chaval\",\"tamatar\"],\"heard\":\"आशा आम खाती है।\",\"question\":\"kya\",\"target\":\"आम\",\"wordId\":\"aam\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kya",
+     "heard": "गीता आम खाती है।",
+     "asked": "गीता क्या खाती है?",
+     "target": "आम",
+     "wordId": "aam",
+     "beside": [
+      "daal",
+      "gajar"
+     ],
+     "options": [
+      "daal",
+      "aam",
+      "gajar"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गीता आम खाती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "गीता क्या खाती है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍲",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥕",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गीता आम खाती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "आम।"
+      }
+     ],
+     "steps": [
+      "गीता आम खाती है।",
+      "आम।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "गीता आम खाती है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "आम।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🥭",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "आम"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is mango."
+    },
+    "skillId": "H-2E9",
+    "level": 1,
+    "seed": 5,
+    "key": "H-2E9|1|{\"ask\":\"mentioned\",\"asked\":\"गीता क्या खाती है?\",\"beside\":[\"daal\",\"gajar\"],\"heard\":\"गीता आम खाती है।\",\"question\":\"kya\",\"target\":\"आम\",\"wordId\":\"aam\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kya",
+     "heard": "मीरा चाय पीती है।",
+     "asked": "मीरा क्या पीती है?",
+     "target": "चाय",
+     "wordId": "chai",
+     "beside": [
+      "pani",
+      "ras"
+     ],
+     "options": [
+      "ras",
+      "pani",
+      "chai"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मीरा चाय पीती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "मीरा क्या पीती है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍵",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मीरा चाय पीती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "चाय।"
+      }
+     ],
+     "steps": [
+      "मीरा चाय पीती है।",
+      "चाय।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मीरा चाय पीती है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "चाय।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍵",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चाय"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is tea."
+    },
+    "skillId": "H-2E9",
+    "level": 1,
+    "seed": 6,
+    "key": "H-2E9|1|{\"ask\":\"mentioned\",\"asked\":\"मीरा क्या पीती है?\",\"beside\":[\"pani\",\"ras\"],\"heard\":\"मीरा चाय पीती है।\",\"question\":\"kya\",\"target\":\"चाय\",\"wordId\":\"chai\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kya",
+     "heard": "नमन रस पीता है।",
+     "asked": "नमन क्या पीता है?",
+     "target": "रस",
+     "wordId": "ras",
+     "beside": [
+      "doodh",
+      "pani"
+     ],
+     "options": [
+      "pani",
+      "ras",
+      "doodh"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "नमन रस पीता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "नमन क्या पीता है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥛",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "नमन रस पीता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "रस।"
+      }
+     ],
+     "steps": [
+      "नमन रस पीता है।",
+      "रस।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "नमन रस पीता है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "रस।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🧃",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "रस"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is juice."
+    },
+    "skillId": "H-2E9",
+    "level": 1,
+    "seed": 7,
+    "key": "H-2E9|1|{\"ask\":\"mentioned\",\"asked\":\"नमन क्या पीता है?\",\"beside\":[\"doodh\",\"pani\"],\"heard\":\"नमन रस पीता है।\",\"question\":\"kya\",\"target\":\"रस\",\"wordId\":\"ras\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kya",
+     "heard": "रवि रोटी खाता है।",
+     "asked": "रवि क्या खाता है?",
+     "target": "रोटी",
+     "wordId": "roti",
+     "beside": [
+      "chaval",
+      "daal"
+     ],
+     "options": [
+      "daal",
+      "chaval",
+      "roti"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "रवि रोटी खाता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "रवि क्या खाता है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍲",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍚",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🫓",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "रवि रोटी खाता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "रोटी।"
+      }
+     ],
+     "steps": [
+      "रवि रोटी खाता है।",
+      "रोटी।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "रवि रोटी खाता है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "रोटी।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🫓",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "रोटी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is roti."
+    },
+    "skillId": "H-2E9",
+    "level": 1,
+    "seed": 8,
+    "key": "H-2E9|1|{\"ask\":\"mentioned\",\"asked\":\"रवि क्या खाता है?\",\"beside\":[\"chaval\",\"daal\"],\"heard\":\"रवि रोटी खाता है।\",\"question\":\"kya\",\"target\":\"रोटी\",\"wordId\":\"roti\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kya",
+     "heard": "रवि सेब खाता है।",
+     "asked": "रवि क्या खाता है?",
+     "target": "सेब",
+     "wordId": "seb",
+     "beside": [
+      "aam",
+      "gajar"
+     ],
+     "options": [
+      "aam",
+      "gajar",
+      "seb"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "रवि सेब खाता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "रवि क्या खाता है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥭",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥕",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍎",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "रवि सेब खाता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "सेब।"
+      }
+     ],
+     "steps": [
+      "रवि सेब खाता है।",
+      "सेब।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "रवि सेब खाता है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "सेब।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍎",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "सेब"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is apple."
+    },
+    "skillId": "H-2E9",
+    "level": 1,
+    "seed": 9,
+    "key": "H-2E9|1|{\"ask\":\"mentioned\",\"asked\":\"रवि क्या खाता है?\",\"beside\":[\"aam\",\"gajar\"],\"heard\":\"रवि सेब खाता है।\",\"question\":\"kya\",\"target\":\"सेब\",\"wordId\":\"seb\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kya",
+     "heard": "मीरा संतरा खाती है।",
+     "asked": "मीरा क्या खाती है?",
+     "target": "संतरा",
+     "wordId": "santara",
+     "beside": [
+      "aam",
+      "roti"
+     ],
+     "options": [
+      "santara",
+      "roti",
+      "aam"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मीरा संतरा खाती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "मीरा क्या खाती है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍊",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🫓",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥭",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मीरा संतरा खाती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "संतरा।"
+      }
+     ],
+     "steps": [
+      "मीरा संतरा खाती है।",
+      "संतरा।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मीरा संतरा खाती है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "संतरा।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍊",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "संतरा"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is orange."
+    },
+    "skillId": "H-2E9",
+    "level": 1,
+    "seed": 10,
+    "key": "H-2E9|1|{\"ask\":\"mentioned\",\"asked\":\"मीरा क्या खाती है?\",\"beside\":[\"aam\",\"roti\"],\"heard\":\"मीरा संतरा खाती है।\",\"question\":\"kya\",\"target\":\"संतरा\",\"wordId\":\"santara\"}"
+   }
+  ],
+  "2": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kahaan",
+     "heard": "चूहा घर में है।",
+     "asked": "चूहा कहाँ है?",
+     "target": "घर",
+     "wordId": "ghar",
+     "beside": [
+      "kursi",
+      "palang"
+     ],
+     "options": [
+      "palang",
+      "kursi",
+      "ghar"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "चूहा घर में है।"
+      },
+      {
+       "lang": "hi",
+       "text": "चूहा कहाँ है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🛏️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪑",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "चूहा घर में है।"
+      },
+      {
+       "lang": "hi",
+       "text": "घर।"
+      }
+     ],
+     "steps": [
+      "चूहा घर में है।",
+      "घर।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "चूहा घर में है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "घर।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "घर"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is house."
+    },
+    "skillId": "H-2E9",
+    "level": 2,
+    "seed": 1,
+    "key": "H-2E9|2|{\"ask\":\"mentioned\",\"asked\":\"चूहा कहाँ है?\",\"beside\":[\"kursi\",\"palang\"],\"heard\":\"चूहा घर में है।\",\"question\":\"kahaan\",\"target\":\"घर\",\"wordId\":\"ghar\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kahaan",
+     "heard": "तोता पेड़ पर है।",
+     "asked": "तोता कहाँ है?",
+     "target": "पेड़",
+     "wordId": "ped",
+     "beside": [
+      "ghar",
+      "kursi"
+     ],
+     "options": [
+      "ghar",
+      "ped",
+      "kursi"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "तोता पेड़ पर है।"
+      },
+      {
+       "lang": "hi",
+       "text": "तोता कहाँ है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🌳",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪑",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "तोता पेड़ पर है।"
+      },
+      {
+       "lang": "hi",
+       "text": "पेड़।"
+      }
+     ],
+     "steps": [
+      "तोता पेड़ पर है।",
+      "पेड़।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "तोता पेड़ पर है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "पेड़।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🌳",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पेड़"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is tree."
+    },
+    "skillId": "H-2E9",
+    "level": 2,
+    "seed": 2,
+    "key": "H-2E9|2|{\"ask\":\"mentioned\",\"asked\":\"तोता कहाँ है?\",\"beside\":[\"ghar\",\"kursi\"],\"heard\":\"तोता पेड़ पर है।\",\"question\":\"kahaan\",\"target\":\"पेड़\",\"wordId\":\"ped\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kahaan",
+     "heard": "तोता पेड़ पर है।",
+     "asked": "तोता कहाँ है?",
+     "target": "पेड़",
+     "wordId": "ped",
+     "beside": [
+      "gaadi",
+      "ghar"
+     ],
+     "options": [
+      "gaadi",
+      "ped",
+      "ghar"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "तोता पेड़ पर है।"
+      },
+      {
+       "lang": "hi",
+       "text": "तोता कहाँ है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚗",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🌳",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "तोता पेड़ पर है।"
+      },
+      {
+       "lang": "hi",
+       "text": "पेड़।"
+      }
+     ],
+     "steps": [
+      "तोता पेड़ पर है।",
+      "पेड़।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "तोता पेड़ पर है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "पेड़।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🌳",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पेड़"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is tree."
+    },
+    "skillId": "H-2E9",
+    "level": 2,
+    "seed": 3,
+    "key": "H-2E9|2|{\"ask\":\"mentioned\",\"asked\":\"तोता कहाँ है?\",\"beside\":[\"gaadi\",\"ghar\"],\"heard\":\"तोता पेड़ पर है।\",\"question\":\"kahaan\",\"target\":\"पेड़\",\"wordId\":\"ped\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kahaan",
+     "heard": "चिड़िया पेड़ पर है।",
+     "asked": "चिड़िया कहाँ है?",
+     "target": "पेड़",
+     "wordId": "ped",
+     "beside": [
+      "ghar",
+      "palang"
+     ],
+     "options": [
+      "ghar",
+      "ped",
+      "palang"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "चिड़िया पेड़ पर है।"
+      },
+      {
+       "lang": "hi",
+       "text": "चिड़िया कहाँ है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🌳",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🛏️",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "चिड़िया पेड़ पर है।"
+      },
+      {
+       "lang": "hi",
+       "text": "पेड़।"
+      }
+     ],
+     "steps": [
+      "चिड़िया पेड़ पर है।",
+      "पेड़।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "चिड़िया पेड़ पर है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "पेड़।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🌳",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पेड़"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is tree."
+    },
+    "skillId": "H-2E9",
+    "level": 2,
+    "seed": 4,
+    "key": "H-2E9|2|{\"ask\":\"mentioned\",\"asked\":\"चिड़िया कहाँ है?\",\"beside\":[\"ghar\",\"palang\"],\"heard\":\"चिड़िया पेड़ पर है।\",\"question\":\"kahaan\",\"target\":\"पेड़\",\"wordId\":\"ped\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kahaan",
+     "heard": "तोता घर में है।",
+     "asked": "तोता कहाँ है?",
+     "target": "घर",
+     "wordId": "ghar",
+     "beside": [
+      "gaadi",
+      "ped"
+     ],
+     "options": [
+      "ghar",
+      "gaadi",
+      "ped"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "तोता घर में है।"
+      },
+      {
+       "lang": "hi",
+       "text": "तोता कहाँ है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚗",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🌳",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "तोता घर में है।"
+      },
+      {
+       "lang": "hi",
+       "text": "घर।"
+      }
+     ],
+     "steps": [
+      "तोता घर में है।",
+      "घर।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "तोता घर में है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "घर।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "घर"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is house."
+    },
+    "skillId": "H-2E9",
+    "level": 2,
+    "seed": 5,
+    "key": "H-2E9|2|{\"ask\":\"mentioned\",\"asked\":\"तोता कहाँ है?\",\"beside\":[\"gaadi\",\"ped\"],\"heard\":\"तोता घर में है।\",\"question\":\"kahaan\",\"target\":\"घर\",\"wordId\":\"ghar\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kahaan",
+     "heard": "चूहा घर में है।",
+     "asked": "चूहा कहाँ है?",
+     "target": "घर",
+     "wordId": "ghar",
+     "beside": [
+      "gaadi",
+      "palang"
+     ],
+     "options": [
+      "gaadi",
+      "palang",
+      "ghar"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "चूहा घर में है।"
+      },
+      {
+       "lang": "hi",
+       "text": "चूहा कहाँ है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚗",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🛏️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "चूहा घर में है।"
+      },
+      {
+       "lang": "hi",
+       "text": "घर।"
+      }
+     ],
+     "steps": [
+      "चूहा घर में है।",
+      "घर।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "चूहा घर में है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "घर।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "घर"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is house."
+    },
+    "skillId": "H-2E9",
+    "level": 2,
+    "seed": 6,
+    "key": "H-2E9|2|{\"ask\":\"mentioned\",\"asked\":\"चूहा कहाँ है?\",\"beside\":[\"gaadi\",\"palang\"],\"heard\":\"चूहा घर में है।\",\"question\":\"kahaan\",\"target\":\"घर\",\"wordId\":\"ghar\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kahaan",
+     "heard": "बिल्ली कुर्सी पर है।",
+     "asked": "बिल्ली कहाँ है?",
+     "target": "कुर्सी",
+     "wordId": "kursi",
+     "beside": [
+      "palang",
+      "ped"
+     ],
+     "options": [
+      "ped",
+      "kursi",
+      "palang"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "बिल्ली कुर्सी पर है।"
+      },
+      {
+       "lang": "hi",
+       "text": "बिल्ली कहाँ है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🌳",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪑",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🛏️",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "बिल्ली कुर्सी पर है।"
+      },
+      {
+       "lang": "hi",
+       "text": "कुर्सी।"
+      }
+     ],
+     "steps": [
+      "बिल्ली कुर्सी पर है।",
+      "कुर्सी।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "बिल्ली कुर्सी पर है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "कुर्सी।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🪑",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कुर्सी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is chair."
+    },
+    "skillId": "H-2E9",
+    "level": 2,
+    "seed": 7,
+    "key": "H-2E9|2|{\"ask\":\"mentioned\",\"asked\":\"बिल्ली कहाँ है?\",\"beside\":[\"palang\",\"ped\"],\"heard\":\"बिल्ली कुर्सी पर है।\",\"question\":\"kahaan\",\"target\":\"कुर्सी\",\"wordId\":\"kursi\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kahaan",
+     "heard": "बिल्ली घर में है।",
+     "asked": "बिल्ली कहाँ है?",
+     "target": "घर",
+     "wordId": "ghar",
+     "beside": [
+      "gaadi",
+      "kursi"
+     ],
+     "options": [
+      "ghar",
+      "gaadi",
+      "kursi"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "बिल्ली घर में है।"
+      },
+      {
+       "lang": "hi",
+       "text": "बिल्ली कहाँ है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚗",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪑",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "बिल्ली घर में है।"
+      },
+      {
+       "lang": "hi",
+       "text": "घर।"
+      }
+     ],
+     "steps": [
+      "बिल्ली घर में है।",
+      "घर।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "बिल्ली घर में है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "घर।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "घर"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is house."
+    },
+    "skillId": "H-2E9",
+    "level": 2,
+    "seed": 8,
+    "key": "H-2E9|2|{\"ask\":\"mentioned\",\"asked\":\"बिल्ली कहाँ है?\",\"beside\":[\"gaadi\",\"kursi\"],\"heard\":\"बिल्ली घर में है।\",\"question\":\"kahaan\",\"target\":\"घर\",\"wordId\":\"ghar\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kahaan",
+     "heard": "कुत्ता गाड़ी में है।",
+     "asked": "कुत्ता कहाँ है?",
+     "target": "गाड़ी",
+     "wordId": "gaadi",
+     "beside": [
+      "ghar",
+      "palang"
+     ],
+     "options": [
+      "ghar",
+      "gaadi",
+      "palang"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कुत्ता गाड़ी में है।"
+      },
+      {
+       "lang": "hi",
+       "text": "कुत्ता कहाँ है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏠",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🚗",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🛏️",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कुत्ता गाड़ी में है।"
+      },
+      {
+       "lang": "hi",
+       "text": "गाड़ी।"
+      }
+     ],
+     "steps": [
+      "कुत्ता गाड़ी में है।",
+      "गाड़ी।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "कुत्ता गाड़ी में है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "गाड़ी।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🚗",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "गाड़ी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is car."
+    },
+    "skillId": "H-2E9",
+    "level": 2,
+    "seed": 9,
+    "key": "H-2E9|2|{\"ask\":\"mentioned\",\"asked\":\"कुत्ता कहाँ है?\",\"beside\":[\"ghar\",\"palang\"],\"heard\":\"कुत्ता गाड़ी में है।\",\"question\":\"kahaan\",\"target\":\"गाड़ी\",\"wordId\":\"gaadi\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kahaan",
+     "heard": "चूहा कुर्सी पर है।",
+     "asked": "चूहा कहाँ है?",
+     "target": "कुर्सी",
+     "wordId": "kursi",
+     "beside": [
+      "palang",
+      "ped"
+     ],
+     "options": [
+      "palang",
+      "kursi",
+      "ped"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "चूहा कुर्सी पर है।"
+      },
+      {
+       "lang": "hi",
+       "text": "चूहा कहाँ है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🛏️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🪑",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🌳",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "चूहा कुर्सी पर है।"
+      },
+      {
+       "lang": "hi",
+       "text": "कुर्सी।"
+      }
+     ],
+     "steps": [
+      "चूहा कुर्सी पर है।",
+      "कुर्सी।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "चूहा कुर्सी पर है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "कुर्सी।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🪑",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कुर्सी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is chair."
+    },
+    "skillId": "H-2E9",
+    "level": 2,
+    "seed": 10,
+    "key": "H-2E9|2|{\"ask\":\"mentioned\",\"asked\":\"चूहा कहाँ है?\",\"beside\":[\"palang\",\"ped\"],\"heard\":\"चूहा कुर्सी पर है।\",\"question\":\"kahaan\",\"target\":\"कुर्सी\",\"wordId\":\"kursi\"}"
+   }
+  ],
+  "3": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kaun",
+     "heard": "कुत्ता खाता है।",
+     "asked": "कौन खाता है?",
+     "target": "कुत्ता",
+     "wordId": "kutta",
+     "beside": [
+      "billi",
+      "khargosh"
+     ],
+     "options": [
+      "billi",
+      "kutta",
+      "khargosh"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कुत्ता खाता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "कौन खाता है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐱",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐰",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कुत्ता खाता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "कुत्ता।"
+      }
+     ],
+     "steps": [
+      "कुत्ता खाता है।",
+      "कुत्ता।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "कुत्ता खाता है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "कुत्ता।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कुत्ता"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is dog."
+    },
+    "skillId": "H-2E9",
+    "level": 3,
+    "seed": 1,
+    "key": "H-2E9|3|{\"ask\":\"mentioned\",\"asked\":\"कौन खाता है?\",\"beside\":[\"billi\",\"khargosh\"],\"heard\":\"कुत्ता खाता है।\",\"question\":\"kaun\",\"target\":\"कुत्ता\",\"wordId\":\"kutta\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kaun",
+     "heard": "घोड़ा दौड़ता है।",
+     "asked": "कौन दौड़ता है?",
+     "target": "घोड़ा",
+     "wordId": "ghoda",
+     "beside": [
+      "bhaloo",
+      "chidiya"
+     ],
+     "options": [
+      "bhaloo",
+      "chidiya",
+      "ghoda"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "घोड़ा दौड़ता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "कौन दौड़ता है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐻",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐦",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐴",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "घोड़ा दौड़ता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "घोड़ा।"
+      }
+     ],
+     "steps": [
+      "घोड़ा दौड़ता है।",
+      "घोड़ा।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "घोड़ा दौड़ता है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "घोड़ा।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐴",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "घोड़ा"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is horse."
+    },
+    "skillId": "H-2E9",
+    "level": 3,
+    "seed": 2,
+    "key": "H-2E9|3|{\"ask\":\"mentioned\",\"asked\":\"कौन दौड़ता है?\",\"beside\":[\"bhaloo\",\"chidiya\"],\"heard\":\"घोड़ा दौड़ता है।\",\"question\":\"kaun\",\"target\":\"घोड़ा\",\"wordId\":\"ghoda\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kaun",
+     "heard": "कुत्ता दौड़ता है।",
+     "asked": "कौन दौड़ता है?",
+     "target": "कुत्ता",
+     "wordId": "kutta",
+     "beside": [
+      "bhaloo",
+      "khargosh"
+     ],
+     "options": [
+      "khargosh",
+      "bhaloo",
+      "kutta"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कुत्ता दौड़ता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "कौन दौड़ता है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐰",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐻",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कुत्ता दौड़ता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "कुत्ता।"
+      }
+     ],
+     "steps": [
+      "कुत्ता दौड़ता है।",
+      "कुत्ता।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "कुत्ता दौड़ता है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "कुत्ता।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कुत्ता"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is dog."
+    },
+    "skillId": "H-2E9",
+    "level": 3,
+    "seed": 3,
+    "key": "H-2E9|3|{\"ask\":\"mentioned\",\"asked\":\"कौन दौड़ता है?\",\"beside\":[\"bhaloo\",\"khargosh\"],\"heard\":\"कुत्ता दौड़ता है।\",\"question\":\"kaun\",\"target\":\"कुत्ता\",\"wordId\":\"kutta\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kaun",
+     "heard": "घोड़ा सोता है।",
+     "asked": "कौन सोता है?",
+     "target": "घोड़ा",
+     "wordId": "ghoda",
+     "beside": [
+      "bhaloo",
+      "machhli"
+     ],
+     "options": [
+      "ghoda",
+      "machhli",
+      "bhaloo"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "घोड़ा सोता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "कौन सोता है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐴",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐟",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐻",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "घोड़ा सोता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "घोड़ा।"
+      }
+     ],
+     "steps": [
+      "घोड़ा सोता है।",
+      "घोड़ा।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "घोड़ा सोता है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "घोड़ा।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐴",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "घोड़ा"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is horse."
+    },
+    "skillId": "H-2E9",
+    "level": 3,
+    "seed": 4,
+    "key": "H-2E9|3|{\"ask\":\"mentioned\",\"asked\":\"कौन सोता है?\",\"beside\":[\"bhaloo\",\"machhli\"],\"heard\":\"घोड़ा सोता है।\",\"question\":\"kaun\",\"target\":\"घोड़ा\",\"wordId\":\"ghoda\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kaun",
+     "heard": "चिड़िया सोती है।",
+     "asked": "कौन सोता है?",
+     "target": "चिड़िया",
+     "wordId": "chidiya",
+     "beside": [
+      "bakri",
+      "billi"
+     ],
+     "options": [
+      "chidiya",
+      "bakri",
+      "billi"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "चिड़िया सोती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "कौन सोता है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐦",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐐",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐱",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "चिड़िया सोती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "चिड़िया।"
+      }
+     ],
+     "steps": [
+      "चिड़िया सोती है।",
+      "चिड़िया।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "चिड़िया सोती है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "चिड़िया।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐦",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "चिड़िया"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is bird."
+    },
+    "skillId": "H-2E9",
+    "level": 3,
+    "seed": 5,
+    "key": "H-2E9|3|{\"ask\":\"mentioned\",\"asked\":\"कौन सोता है?\",\"beside\":[\"bakri\",\"billi\"],\"heard\":\"चिड़िया सोती है।\",\"question\":\"kaun\",\"target\":\"चिड़िया\",\"wordId\":\"chidiya\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kaun",
+     "heard": "कुत्ता खाता है।",
+     "asked": "कौन खाता है?",
+     "target": "कुत्ता",
+     "wordId": "kutta",
+     "beside": [
+      "bakri",
+      "ghoda"
+     ],
+     "options": [
+      "bakri",
+      "kutta",
+      "ghoda"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कुत्ता खाता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "कौन खाता है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐐",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐴",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कुत्ता खाता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "कुत्ता।"
+      }
+     ],
+     "steps": [
+      "कुत्ता खाता है।",
+      "कुत्ता।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "कुत्ता खाता है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "कुत्ता।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कुत्ता"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is dog."
+    },
+    "skillId": "H-2E9",
+    "level": 3,
+    "seed": 6,
+    "key": "H-2E9|3|{\"ask\":\"mentioned\",\"asked\":\"कौन खाता है?\",\"beside\":[\"bakri\",\"ghoda\"],\"heard\":\"कुत्ता खाता है।\",\"question\":\"kaun\",\"target\":\"कुत्ता\",\"wordId\":\"kutta\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kya",
+     "heard": "नमन टमाटर खाता है।",
+     "asked": "नमन क्या खाता है?",
+     "target": "टमाटर",
+     "wordId": "tamatar",
+     "beside": [
+      "angoor",
+      "santara"
+     ],
+     "options": [
+      "angoor",
+      "tamatar",
+      "santara"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "नमन टमाटर खाता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "नमन क्या खाता है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍇",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍅",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍊",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "नमन टमाटर खाता है।"
+      },
+      {
+       "lang": "hi",
+       "text": "टमाटर।"
+      }
+     ],
+     "steps": [
+      "नमन टमाटर खाता है।",
+      "टमाटर।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "नमन टमाटर खाता है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "टमाटर।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍅",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "टमाटर"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is tomato."
+    },
+    "skillId": "H-2E9",
+    "level": 3,
+    "seed": 7,
+    "key": "H-2E9|3|{\"ask\":\"mentioned\",\"asked\":\"नमन क्या खाता है?\",\"beside\":[\"angoor\",\"santara\"],\"heard\":\"नमन टमाटर खाता है।\",\"question\":\"kya\",\"target\":\"टमाटर\",\"wordId\":\"tamatar\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kya",
+     "heard": "गीता टमाटर खाती है।",
+     "asked": "गीता क्या खाती है?",
+     "target": "टमाटर",
+     "wordId": "tamatar",
+     "beside": [
+      "gajar",
+      "seb"
+     ],
+     "options": [
+      "tamatar",
+      "seb",
+      "gajar"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गीता टमाटर खाती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "गीता क्या खाती है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍅",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🍎",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥕",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गीता टमाटर खाती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "टमाटर।"
+      }
+     ],
+     "steps": [
+      "गीता टमाटर खाती है।",
+      "टमाटर।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "गीता टमाटर खाती है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "टमाटर।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🍅",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "टमाटर"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is tomato."
+    },
+    "skillId": "H-2E9",
+    "level": 3,
+    "seed": 8,
+    "key": "H-2E9|3|{\"ask\":\"mentioned\",\"asked\":\"गीता क्या खाती है?\",\"beside\":[\"gajar\",\"seb\"],\"heard\":\"गीता टमाटर खाती है।\",\"question\":\"kya\",\"target\":\"टमाटर\",\"wordId\":\"tamatar\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kya",
+     "heard": "सीमा रस पीती है।",
+     "asked": "सीमा क्या पीती है?",
+     "target": "रस",
+     "wordId": "ras",
+     "beside": [
+      "doodh",
+      "pani"
+     ],
+     "options": [
+      "pani",
+      "doodh",
+      "ras"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "सीमा रस पीती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "सीमा क्या पीती है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🥛",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧃",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "सीमा रस पीती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "रस।"
+      }
+     ],
+     "steps": [
+      "सीमा रस पीती है।",
+      "रस।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "सीमा रस पीती है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "रस।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🧃",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "रस"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is juice."
+    },
+    "skillId": "H-2E9",
+    "level": 3,
+    "seed": 9,
+    "key": "H-2E9|3|{\"ask\":\"mentioned\",\"asked\":\"सीमा क्या पीती है?\",\"beside\":[\"doodh\",\"pani\"],\"heard\":\"सीमा रस पीती है।\",\"question\":\"kya\",\"target\":\"रस\",\"wordId\":\"ras\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "mentioned",
+     "question": "kaun",
+     "heard": "बकरी कूदती है।",
+     "asked": "कौन कूदता है?",
+     "target": "बकरी",
+     "wordId": "bakri",
+     "beside": [
+      "bhaloo",
+      "khargosh"
+     ],
+     "options": [
+      "bhaloo",
+      "khargosh",
+      "bakri"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "बकरी कूदती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "कौन कूदता है?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐻",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐰",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐐",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "बकरी कूदती है।"
+      },
+      {
+       "lang": "hi",
+       "text": "बकरी।"
+      }
+     ],
+     "steps": [
+      "बकरी कूदती है।",
+      "बकरी।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "बकरी कूदती है।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "बकरी।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🐐",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "बकरी"
+       }
+      ]
+     },
+     "hint": {
+      "text": "पूरी बात ध्यान से सुनो।",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "पूरी बात ध्यान से सुनो।"
+       }
+      ]
+     },
+     "english": "The answer is goat."
+    },
+    "skillId": "H-2E9",
+    "level": 3,
+    "seed": 10,
+    "key": "H-2E9|3|{\"ask\":\"mentioned\",\"asked\":\"कौन कूदता है?\",\"beside\":[\"bhaloo\",\"khargosh\"],\"heard\":\"बकरी कूदती है।\",\"question\":\"kaun\",\"target\":\"बकरी\",\"wordId\":\"bakri\"}"
+   }
+  ]
+ }
+}

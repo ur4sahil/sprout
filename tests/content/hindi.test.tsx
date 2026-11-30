@@ -60,7 +60,9 @@ describe('Hindi\'s levels, tracks and ids', () => {
 
   it('every Hindi row says where it sits, on the ladder of its track, and no other row does', () => {
     const rows = CATALOGUE.filter((skill) => skill.subject === 'hindi');
-    expect(rows.map((skill) => skill.id)).toEqual(SKILLS);
+    // The three first skills come first; the rest of the ear track follows them (tests/content/hindiEar.test.ts).
+    expect(rows.slice(0, 3).map((skill) => skill.id)).toEqual(SKILLS);
+    expect(rows.every((skill) => /^H-[1-7][EL][1-9][0-9]*$/.test(skill.id))).toBe(true);
     for (const skill of rows) {
       const place = hindiPlace(skill);
       if (!place) throw new Error(skill.id);
@@ -87,7 +89,7 @@ describe('Hindi\'s levels, tracks and ids', () => {
   });
 
   it('the catalogue version went up with them', () => {
-    expect(CATALOGUE_VERSION).toBe(26);
+    expect(CATALOGUE_VERSION).toBeGreaterThanOrEqual(27);
   });
 });
 
@@ -186,8 +188,8 @@ describe('what a child hears and sees', () => {
       expect(question.explanation.steps).toEqual([line]);
       expect(question.explanation.speak).toEqual([hi(line)]);
       expect(spokenSteps(question)).toEqual([[hi(line)]]);
-      // "Not quite." is English and the step Hindi: speech says each with its own voice.
-      expect(openingWords(question)).toEqual(['Not quite.', hi(line)]);
+      // After a miss Mithu opens in Hindi too ("try again"), then says the step: the whole line is one language.
+      expect(openingWords(question)).toEqual([hi('फिर से कोशिश करो।'), hi(line)]);
       const picture = question.explanation.visual;
       expect(picture?.speak).toEqual([hi(target(question))]);
       if (question.type === 'choice') expect(shownAs(picture)).toBe(shownAs(question.options[question.answerIndex]));

@@ -53,7 +53,10 @@ describe('the garden', () => {
     const grove = layout.areas.find((area) => area.subject === 'hindi');
     expect(grove?.beds.map((bed) => bed.id)).toEqual(['hindi-ear']);
     const plants = grove?.beds.flatMap((bed) => bed.plants) ?? [];
-    expect(plants.map((plant) => [plant.skillId, plant.stage, plant.today])).toEqual([['H-1E1', 4, false], ['H-1E2', 2, true], ['H-1E3', 0, false]]);
+    // One plant for each skill of the ear track, in ladder order; the first three are the ones this child has met.
+    expect(plants.map((plant) => plant.skillId)).toEqual(LADDERS.find((ladder) => ladder.id === 'hindi-ear')?.skillIds);
+    expect(plants.slice(0, 3).map((plant) => [plant.skillId, plant.stage, plant.today])).toEqual([['H-1E1', 4, false], ['H-1E2', 2, true], ['H-1E3', 0, false]]);
+    expect(plants.slice(3).every((plant) => plant.stage === 0 && !plant.today)).toBe(true);
     for (const plant of plants) expect(plant.x).toBeGreaterThan(grove?.x ?? Infinity);
     // The path's Hindi stone stands in front of its plant.
     expect(layout.stones.map((stone) => stone.skillId)).toEqual(['M-K-A2', 'H-1E2']);

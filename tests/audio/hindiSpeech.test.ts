@@ -240,16 +240,16 @@ describe('the server\'s Hindi voice', () => {
     expect(asked).toEqual([{ text: 'Great job.' }]);
   });
 
-  it('a Hindi question is fetched early in Hindi, and its English "Not quite" in English', async () => {
+  it('a Hindi question is fetched early in Hindi, its "try again" too: nothing of it is asked of an English voice', async () => {
     setVoiceOn(true);
     hindiReply = (text) => audio(text);
     const question = generateQuestion('H-1E1', 1, 5);
     warmQuestion(question, 'mithu');
     await new Promise((resolve) => setTimeout(resolve, 20));
     const hindi = asked.filter((each) => each.lang === 'hi').map((each) => each.text);
-    expect(hindi).toHaveLength(2); // the question, and the one step of its explanation
+    expect(hindi).toHaveLength(3); // the question, Mithu's "try again", and the one step of its explanation
     for (const text of hindi) expect(isHindiText(text)).toBe(true);
-    expect(asked.filter((each) => each.lang !== 'hi')).toEqual([{ text: 'Not quite.' }]);
+    expect(asked.filter((each) => each.lang !== 'hi')).toEqual([]);
     for (const each of asked) if (each.lang !== 'hi') expect(hasDevanagari(each.text)).toBe(false);
   });
 });

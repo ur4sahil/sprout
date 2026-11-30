@@ -1,6 +1,7 @@
 import type { SkillGrade } from '../engine/types';
 import type { Subject } from './catalogue';
 import { HINDI_LADDERS } from './hindiLevels';
+import { HINDI_EAR_LADDER } from './generators/hindi/earRows';
 import { LADDER_STEPS as H1_STEPS } from './waves/h1/ladders';
 import { LADDER_STEPS as H2_STEPS } from './waves/h2/ladders';
 import { LADDER_STEPS as H3_STEPS } from './waves/h3/ladders';
@@ -56,7 +57,7 @@ const BASE_LADDERS: Ladder[] = [
   { id: 'words-numbers', subject: 'reasoning', skillIds: ['R-A9', 'R-A14', 'R-A15', 'R-A16', 'R-A8', 'R-A10', 'R-A11', 'R-A17'] },
   // Hindi (plan section 22): one ladder for each track, in level order. A track with nothing built yet is an empty
   // ladder: every reader of LADDERS copes with one, and the check-in leaves it out (diagnosticLadders).
-  { id: HINDI_LADDERS.ear, subject: 'hindi', skillIds: ['H-1E1', 'H-1E2', 'H-1E3'] },
+  { id: HINDI_LADDERS.ear, subject: 'hindi', skillIds: [...HINDI_EAR_LADDER] },
   { id: HINDI_LADDERS.letters, subject: 'hindi', skillIds: [] },
 ];
 

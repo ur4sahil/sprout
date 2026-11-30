@@ -21,6 +21,7 @@ import { LESSONS as reasoning } from './more/reasoning';
 import { LESSONS as kPictures } from './more/kPictures';
 import { LESSONS as g1Pictures } from './more/g1Pictures';
 import { LESSONS as reasoningShapes } from './more/reasoningShapes';
+import { LESSONS as hindiEar } from './more/hindiEar';
 import { LESSONS as kMathAPart2 } from './part2/kMathA';
 import { LESSONS as kMathBPart2 } from './part2/kMathB';
 import { LESSONS as kMathCPart2 } from './part2/kMathC';
@@ -34,7 +35,7 @@ import type { Lesson, Moment } from './types';
 
 // The skills that have a lesson that teaches (plan section 16). Any other skill keeps its old four beats.
 const WRITTEN: Readonly<Record<string, () => Lesson>> = {
-  ...kCount, ...kAdd, ...kShapes, ...kEla1, ...kEla2, ...g1Place, ...g1Add, ...g1Measure, ...g1Ela1, ...g1Ela2, ...reasoning, ...kPictures, ...g1Pictures, ...reasoningShapes,
+  ...kCount, ...kAdd, ...kShapes, ...kEla1, ...kEla2, ...g1Place, ...g1Add, ...g1Measure, ...g1Ela1, ...g1Ela2, ...reasoning, ...kPictures, ...g1Pictures, ...reasoningShapes, ...hindiEar,
   'M-K-A1': countLesson,
   'M-K-C1': addPicturesLesson,
   'M-K-D1': teenLesson,
@@ -53,7 +54,9 @@ const SKILLS = new Map(CATALOGUE.map((skill) => [skill.id, skill]));
 function finished(skillId: string, lesson: Lesson): Lesson {
   const skill = SKILLS.get(skillId);
   const look = rich(lesson, skill ? backdropFor(skill) : 'table');
-  return { ...look, parts: look.parts.map((part) => (part.kind === 'show' ? { kind: 'show', moment: spelled(part.moment) } : { kind: 'turn', turn: { ...part.turn, why: part.turn.why.map(spelled) } })) };
+  // A Hindi lesson is Mithu's, whatever place it stands in (plan section 22: Mithu says everything inside Hindi).
+  const host = skill?.subject === 'hindi' ? { host: 'mithu' as const } : {};
+  return { ...look, ...host, parts: look.parts.map((part) => (part.kind === 'show' ? { kind: 'show', moment: spelled(part.moment) } : { kind: 'turn', turn: { ...part.turn, why: part.turn.why.map(spelled) } })) };
 }
 const richly = (written: Readonly<Record<string, () => Lesson>>): Readonly<Record<string, () => Lesson>> =>
   Object.fromEntries(Object.entries(written).map(([skillId, make]) => [skillId, () => finished(skillId, make())]));

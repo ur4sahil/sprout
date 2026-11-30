@@ -1,0 +1,2215 @@
+{
+ "skillId": "H-1E10",
+ "version": 1,
+ "example": {
+  "type": "choice",
+  "mode": "listen",
+  "facts": {
+   "ask": "command",
+   "said": "हाथ हिलाओ।",
+   "target": "हाथ हिलाओ",
+   "commandId": "wave",
+   "beside": [
+    "clap",
+    "touch-feet"
+   ],
+   "options": [
+    "touch-feet",
+    "clap",
+    "wave"
+   ]
+  },
+  "prompt": {
+   "text": "सही चित्र चुनो।",
+   "speak": [
+    {
+     "lang": "hi",
+     "text": "हाथ हिलाओ।"
+    }
+   ]
+  },
+  "options": [
+   {
+    "kind": "emojiGroup",
+    "emoji": "🦶",
+    "count": 1,
+    "layout": "row"
+   },
+   {
+    "kind": "emojiGroup",
+    "emoji": "👏",
+    "count": 1,
+    "layout": "row"
+   },
+   {
+    "kind": "emojiGroup",
+    "emoji": "👋",
+    "count": 1,
+    "layout": "row"
+   }
+  ],
+  "answerIndex": 2,
+  "explanation": {
+   "speak": [
+    {
+     "lang": "hi",
+     "text": "हाथ हिलाओ।"
+    },
+    {
+     "lang": "hi",
+     "text": "अब तुम करो!"
+    }
+   ],
+   "steps": [
+    "हाथ हिलाओ।",
+    "अब तुम करो!"
+   ],
+   "stepsSay": [
+    [
+     {
+      "lang": "hi",
+      "text": "हाथ हिलाओ।"
+     }
+    ],
+    [
+     {
+      "lang": "hi",
+      "text": "अब तुम करो!"
+     }
+    ]
+   ],
+   "visual": {
+    "kind": "emojiGroup",
+    "emoji": "👋",
+    "count": 1,
+    "layout": "row",
+    "speak": [
+     {
+      "lang": "hi",
+      "text": "हाथ हिलाओ"
+     }
+    ]
+   },
+   "hint": {
+    "text": "हर चित्र में क्या हो रहा है?",
+    "say": [
+     {
+      "lang": "hi",
+      "text": "हर चित्र में क्या हो रहा है?"
+     }
+    ]
+   },
+   "english": "It means: Wave your hand."
+  },
+  "skillId": "H-1E10",
+  "level": 1,
+  "seed": 2210,
+  "key": "H-1E10|1|{\"ask\":\"command\",\"beside\":[\"clap\",\"touch-feet\"],\"commandId\":\"wave\",\"said\":\"हाथ हिलाओ।\",\"target\":\"हाथ हिलाओ\"}"
+ },
+ "levels": {
+  "1": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "पैर छुओ।",
+     "target": "पैर छुओ",
+     "commandId": "touch-feet",
+     "beside": [
+      "hands-up",
+      "wave"
+     ],
+     "options": [
+      "hands-up",
+      "touch-feet",
+      "wave"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पैर छुओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🙌",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🦶",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👋",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पैर छुओ।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "पैर छुओ।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "पैर छुओ।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🦶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पैर छुओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Touch your feet."
+    },
+    "skillId": "H-1E10",
+    "level": 1,
+    "seed": 1,
+    "key": "H-1E10|1|{\"ask\":\"command\",\"beside\":[\"hands-up\",\"wave\"],\"commandId\":\"touch-feet\",\"said\":\"पैर छुओ।\",\"target\":\"पैर छुओ\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "पैर छुओ।",
+     "target": "पैर छुओ",
+     "commandId": "touch-feet",
+     "beside": [
+      "clap",
+      "touch-ear"
+     ],
+     "options": [
+      "touch-feet",
+      "clap",
+      "touch-ear"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पैर छुओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🦶",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👏",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👂",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पैर छुओ।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "पैर छुओ।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "पैर छुओ।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🦶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पैर छुओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Touch your feet."
+    },
+    "skillId": "H-1E10",
+    "level": 1,
+    "seed": 2,
+    "key": "H-1E10|1|{\"ask\":\"command\",\"beside\":[\"clap\",\"touch-ear\"],\"commandId\":\"touch-feet\",\"said\":\"पैर छुओ।\",\"target\":\"पैर छुओ\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "पैर छुओ।",
+     "target": "पैर छुओ",
+     "commandId": "touch-feet",
+     "beside": [
+      "laugh",
+      "touch-ear"
+     ],
+     "options": [
+      "laugh",
+      "touch-ear",
+      "touch-feet"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पैर छुओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👂",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🦶",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पैर छुओ।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "पैर छुओ।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "पैर छुओ।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🦶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पैर छुओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Touch your feet."
+    },
+    "skillId": "H-1E10",
+    "level": 1,
+    "seed": 3,
+    "key": "H-1E10|1|{\"ask\":\"command\",\"beside\":[\"laugh\",\"touch-ear\"],\"commandId\":\"touch-feet\",\"said\":\"पैर छुओ।\",\"target\":\"पैर छुओ\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "सो जाओ।",
+     "target": "सो जाओ",
+     "commandId": "sleep",
+     "beside": [
+      "laugh",
+      "touch-nose"
+     ],
+     "options": [
+      "sleep",
+      "laugh",
+      "touch-nose"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "सो जाओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👃",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "सो जाओ।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "सो जाओ।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "सो जाओ।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "सो जाओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Go to sleep."
+    },
+    "skillId": "H-1E10",
+    "level": 1,
+    "seed": 4,
+    "key": "H-1E10|1|{\"ask\":\"command\",\"beside\":[\"laugh\",\"touch-nose\"],\"commandId\":\"sleep\",\"said\":\"सो जाओ।\",\"target\":\"सो जाओ\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "पैर छुओ।",
+     "target": "पैर छुओ",
+     "commandId": "touch-feet",
+     "beside": [
+      "hands-up",
+      "touch-ear"
+     ],
+     "options": [
+      "touch-feet",
+      "hands-up",
+      "touch-ear"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पैर छुओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🦶",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🙌",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👂",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पैर छुओ।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "पैर छुओ।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "पैर छुओ।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🦶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "पैर छुओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Touch your feet."
+    },
+    "skillId": "H-1E10",
+    "level": 1,
+    "seed": 5,
+    "key": "H-1E10|1|{\"ask\":\"command\",\"beside\":[\"hands-up\",\"touch-ear\"],\"commandId\":\"touch-feet\",\"said\":\"पैर छुओ।\",\"target\":\"पैर छुओ\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "कान छुओ।",
+     "target": "कान छुओ",
+     "commandId": "touch-ear",
+     "beside": [
+      "laugh",
+      "touch-feet"
+     ],
+     "options": [
+      "touch-ear",
+      "touch-feet",
+      "laugh"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कान छुओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "👂",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🦶",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कान छुओ।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "कान छुओ।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "कान छुओ।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "👂",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कान छुओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Touch your ear."
+    },
+    "skillId": "H-1E10",
+    "level": 1,
+    "seed": 6,
+    "key": "H-1E10|1|{\"ask\":\"command\",\"beside\":[\"laugh\",\"touch-feet\"],\"commandId\":\"touch-ear\",\"said\":\"कान छुओ।\",\"target\":\"कान छुओ\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "ताली बजाओ।",
+     "target": "ताली बजाओ",
+     "commandId": "clap",
+     "beside": [
+      "sleep",
+      "touch-feet"
+     ],
+     "options": [
+      "sleep",
+      "clap",
+      "touch-feet"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "ताली बजाओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👏",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🦶",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "ताली बजाओ।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "ताली बजाओ।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "ताली बजाओ।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "👏",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "ताली बजाओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Clap your hands."
+    },
+    "skillId": "H-1E10",
+    "level": 1,
+    "seed": 7,
+    "key": "H-1E10|1|{\"ask\":\"command\",\"beside\":[\"sleep\",\"touch-feet\"],\"commandId\":\"clap\",\"said\":\"ताली बजाओ।\",\"target\":\"ताली बजाओ\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "हाथ हिलाओ।",
+     "target": "हाथ हिलाओ",
+     "commandId": "wave",
+     "beside": [
+      "clap",
+      "sleep"
+     ],
+     "options": [
+      "sleep",
+      "wave",
+      "clap"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "हाथ हिलाओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👋",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👏",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "हाथ हिलाओ।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "हाथ हिलाओ।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "हाथ हिलाओ।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "👋",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "हाथ हिलाओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Wave your hand."
+    },
+    "skillId": "H-1E10",
+    "level": 1,
+    "seed": 8,
+    "key": "H-1E10|1|{\"ask\":\"command\",\"beside\":[\"clap\",\"sleep\"],\"commandId\":\"wave\",\"said\":\"हाथ हिलाओ।\",\"target\":\"हाथ हिलाओ\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "हाथ हिलाओ।",
+     "target": "हाथ हिलाओ",
+     "commandId": "wave",
+     "beside": [
+      "laugh",
+      "touch-nose"
+     ],
+     "options": [
+      "touch-nose",
+      "laugh",
+      "wave"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "हाथ हिलाओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "👃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👋",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "हाथ हिलाओ।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "हाथ हिलाओ।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "हाथ हिलाओ।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "👋",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "हाथ हिलाओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Wave your hand."
+    },
+    "skillId": "H-1E10",
+    "level": 1,
+    "seed": 9,
+    "key": "H-1E10|1|{\"ask\":\"command\",\"beside\":[\"laugh\",\"touch-nose\"],\"commandId\":\"wave\",\"said\":\"हाथ हिलाओ।\",\"target\":\"हाथ हिलाओ\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "कान छुओ।",
+     "target": "कान छुओ",
+     "commandId": "touch-ear",
+     "beside": [
+      "clap",
+      "hands-up"
+     ],
+     "options": [
+      "hands-up",
+      "clap",
+      "touch-ear"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कान छुओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🙌",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👏",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👂",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कान छुओ।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "कान छुओ।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "कान छुओ।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "👂",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कान छुओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Touch your ear."
+    },
+    "skillId": "H-1E10",
+    "level": 1,
+    "seed": 10,
+    "key": "H-1E10|1|{\"ask\":\"command\",\"beside\":[\"clap\",\"hands-up\"],\"commandId\":\"touch-ear\",\"said\":\"कान छुओ।\",\"target\":\"कान छुओ\"}"
+   }
+  ],
+  "2": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "आँखें खोलो।",
+     "target": "आँखें खोलो",
+     "commandId": "open-eyes",
+     "beside": [
+      "run",
+      "sleep"
+     ],
+     "options": [
+      "sleep",
+      "run",
+      "open-eyes"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "आँखें खोलो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👀",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "आँखें खोलो।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "आँखें खोलो।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "आँखें खोलो।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "👀",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "आँखें खोलो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Open your eyes."
+    },
+    "skillId": "H-1E10",
+    "level": 2,
+    "seed": 1,
+    "key": "H-1E10|2|{\"ask\":\"command\",\"beside\":[\"run\",\"sleep\"],\"commandId\":\"open-eyes\",\"said\":\"आँखें खोलो।\",\"target\":\"आँखें खोलो\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "दौड़ो।",
+     "target": "दौड़ो",
+     "commandId": "run",
+     "beside": [
+      "drink-water",
+      "open-eyes"
+     ],
+     "options": [
+      "drink-water",
+      "run",
+      "open-eyes"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दौड़ो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "💧",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👀",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दौड़ो।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "दौड़ो।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "दौड़ो।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "दौड़ो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Run."
+    },
+    "skillId": "H-1E10",
+    "level": 2,
+    "seed": 2,
+    "key": "H-1E10|2|{\"ask\":\"command\",\"beside\":[\"drink-water\",\"open-eyes\"],\"commandId\":\"run\",\"said\":\"दौड़ो।\",\"target\":\"दौड़ो\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "दौड़ो।",
+     "target": "दौड़ो",
+     "commandId": "run",
+     "beside": [
+      "open-mouth",
+      "touch-ear"
+     ],
+     "options": [
+      "run",
+      "touch-ear",
+      "open-mouth"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दौड़ो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👂",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😮",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दौड़ो।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "दौड़ो।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "दौड़ो।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "दौड़ो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Run."
+    },
+    "skillId": "H-1E10",
+    "level": 2,
+    "seed": 3,
+    "key": "H-1E10|2|{\"ask\":\"command\",\"beside\":[\"open-mouth\",\"touch-ear\"],\"commandId\":\"run\",\"said\":\"दौड़ो।\",\"target\":\"दौड़ो\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "गाना गाओ।",
+     "target": "गाना गाओ",
+     "commandId": "sing",
+     "beside": [
+      "clap",
+      "hands-up"
+     ],
+     "options": [
+      "sing",
+      "clap",
+      "hands-up"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गाना गाओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🎤",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👏",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🙌",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "गाना गाओ।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "गाना गाओ।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "गाना गाओ।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🎤",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "गाना गाओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Sing a song."
+    },
+    "skillId": "H-1E10",
+    "level": 2,
+    "seed": 4,
+    "key": "H-1E10|2|{\"ask\":\"command\",\"beside\":[\"clap\",\"hands-up\"],\"commandId\":\"sing\",\"said\":\"गाना गाओ।\",\"target\":\"गाना गाओ\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "मुँह खोलो।",
+     "target": "मुँह खोलो",
+     "commandId": "open-mouth",
+     "beside": [
+      "dance",
+      "wash-hands"
+     ],
+     "options": [
+      "open-mouth",
+      "dance",
+      "wash-hands"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुँह खोलो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "😮",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "💃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🧼",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मुँह खोलो।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "मुँह खोलो।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मुँह खोलो।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "😮",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "मुँह खोलो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Open your mouth."
+    },
+    "skillId": "H-1E10",
+    "level": 2,
+    "seed": 5,
+    "key": "H-1E10|2|{\"ask\":\"command\",\"beside\":[\"dance\",\"wash-hands\"],\"commandId\":\"open-mouth\",\"said\":\"मुँह खोलो।\",\"target\":\"मुँह खोलो\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "घूमो।",
+     "target": "घूमो",
+     "commandId": "turn-round",
+     "beside": [
+      "close-eyes",
+      "sleep"
+     ],
+     "options": [
+      "turn-round",
+      "close-eyes",
+      "sleep"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "घूमो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🔄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😌",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "घूमो।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "घूमो।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "घूमो।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🔄",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "घूमो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Turn round and round."
+    },
+    "skillId": "H-1E10",
+    "level": 2,
+    "seed": 6,
+    "key": "H-1E10|2|{\"ask\":\"command\",\"beside\":[\"close-eyes\",\"sleep\"],\"commandId\":\"turn-round\",\"said\":\"घूमो।\",\"target\":\"घूमो\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "ताली बजाओ।",
+     "target": "ताली बजाओ",
+     "commandId": "clap",
+     "beside": [
+      "turn-round",
+      "wave"
+     ],
+     "options": [
+      "turn-round",
+      "clap",
+      "wave"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "ताली बजाओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🔄",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👏",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👋",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "ताली बजाओ।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "ताली बजाओ।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "ताली बजाओ।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "👏",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "ताली बजाओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Clap your hands."
+    },
+    "skillId": "H-1E10",
+    "level": 2,
+    "seed": 7,
+    "key": "H-1E10|2|{\"ask\":\"command\",\"beside\":[\"turn-round\",\"wave\"],\"commandId\":\"clap\",\"said\":\"ताली बजाओ।\",\"target\":\"ताली बजाओ\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "नाक छुओ।",
+     "target": "नाक छुओ",
+     "commandId": "touch-nose",
+     "beside": [
+      "hands-up",
+      "run"
+     ],
+     "options": [
+      "hands-up",
+      "touch-nose",
+      "run"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "नाक छुओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "🙌",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👃",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🏃",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "नाक छुओ।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "नाक छुओ।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "नाक छुओ।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "👃",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "नाक छुओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Touch your nose."
+    },
+    "skillId": "H-1E10",
+    "level": 2,
+    "seed": 8,
+    "key": "H-1E10|2|{\"ask\":\"command\",\"beside\":[\"hands-up\",\"run\"],\"commandId\":\"touch-nose\",\"said\":\"नाक छुओ।\",\"target\":\"नाक छुओ\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "कान छुओ।",
+     "target": "कान छुओ",
+     "commandId": "touch-ear",
+     "beside": [
+      "clap",
+      "sleep"
+     ],
+     "options": [
+      "clap",
+      "touch-ear",
+      "sleep"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कान छुओ।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "👏",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👂",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "😴",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कान छुओ।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "कान छुओ।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "कान छुओ।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "👂",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "कान छुओ"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Touch your ear."
+    },
+    "skillId": "H-1E10",
+    "level": 2,
+    "seed": 9,
+    "key": "H-1E10|2|{\"ask\":\"command\",\"beside\":[\"clap\",\"sleep\"],\"commandId\":\"touch-ear\",\"said\":\"कान छुओ।\",\"target\":\"कान छुओ\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "ask": "command",
+     "said": "नीचे देखो।",
+     "target": "नीचे देखो",
+     "commandId": "look-down",
+     "beside": [
+      "open-eyes",
+      "touch-ear"
+     ],
+     "options": [
+      "look-down",
+      "open-eyes",
+      "touch-ear"
+     ]
+    },
+    "prompt": {
+     "text": "सही चित्र चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "नीचे देखो।"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "⬇️",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👀",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👂",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "नीचे देखो।"
+      },
+      {
+       "lang": "hi",
+       "text": "अब तुम करो!"
+      }
+     ],
+     "steps": [
+      "नीचे देखो।",
+      "अब तुम करो!"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "नीचे देखो।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "अब तुम करो!"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "⬇️",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "lang": "hi",
+        "text": "नीचे देखो"
+       }
+      ]
+     },
+     "hint": {
+      "text": "हर चित्र में क्या हो रहा है?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "हर चित्र में क्या हो रहा है?"
+       }
+      ]
+     },
+     "english": "It means: Look down."
+    },
+    "skillId": "H-1E10",
+    "level": 2,
+    "seed": 10,
+    "key": "H-1E10|2|{\"ask\":\"command\",\"beside\":[\"open-eyes\",\"touch-ear\"],\"commandId\":\"look-down\",\"said\":\"नीचे देखो।\",\"target\":\"नीचे देखो\"}"
+   }
+  ]
+ }
+}

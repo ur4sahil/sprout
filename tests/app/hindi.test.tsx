@@ -222,7 +222,7 @@ describe('with Hindi off a child sees no trace of it; with it on Hindi is offere
     // Hindi has one board, like Reasoning, with a sticker for each level and track that has skills. No new kind of award.
     expect(boards(child(true))).toContain('hindi');
     const hindiAwards = allAwards(awardSkills(child(true))).filter((award) => award.board === 'hindi');
-    expect(hindiAwards.filter((award) => award.family === 'category').map((award) => award.id)).toEqual(['category:hindi:1E']);
+    expect(hindiAwards.filter((award) => award.family === 'category').map((award) => award.id)).toEqual(['category:hindi:1E', 'category:hindi:2E']);
     expect(new Set(hindiAwards.map((award) => award.family))).toEqual(new Set(['mastered', 'category']));
     // The milestones are the same either way.
     const milestones = (who: Child): string[] => allAwards(awardSkills(who)).filter((award) => award.board === 'milestones').map((award) => award.id);

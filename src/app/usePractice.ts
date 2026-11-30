@@ -6,6 +6,7 @@ import type { Who } from '../cast';
 import { newVoicesOn } from '../audio/engine';
 import { playSfx } from '../audio/sfx';
 import { speak, stop } from '../audio/speech';
+import { HINDI_PRAISE, isHindiQuestion, pickMithuCheer } from '../audio/hindiLines';
 import { openingWords } from '../audio/stepSay';
 import type { Skill } from '../content/catalogue';
 import { ladderPrerequisite } from '../content/ladders';
@@ -68,7 +69,17 @@ export const FRIEND_PRAISE_AFTER = 3;
 // The words, and whose voice says them: a friend's own cheer is in that friend's voice; the usual praise is the
 // friend's too once the server speaks with the new voices (plan section 20: inside a subject its friend says
 // everything), and Sprout's until then, as before the switch.
+// A Hindi question is praised in Hindi, by Mithu: the usual praise and Mithu's own cheers both (plan section 22).
 export function praiseFor(q: Question, rightBefore: number, who: Who, last: { index: number | null }): { say: Say; who: Who } {
+  if (isHindiQuestion(q)) {
+    const usual = { say: makeRng(q.seed).pick(HINDI_PRAISE), who };
+    if (rightBefore < FRIEND_PRAISE_AFTER) return usual;
+    const chance = makeRng((q.seed ^ 0x2f6b1d) >>> 0);
+    if (chance.int(0, 2) !== 0) return usual;
+    const cheer = pickMithuCheer(last.index, chance);
+    last.index = cheer.index;
+    return { say: cheer.say, who };
+  }
   const praise = { say: makeRng(q.seed).pick(PRAISE).say, who: newVoicesOn() ? who : ('sprout' as Who) };
   if (rightBefore < FRIEND_PRAISE_AFTER) return praise;
   const roll = makeRng((q.seed ^ 0x2f6b1d) >>> 0);

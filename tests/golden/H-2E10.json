@@ -1,0 +1,3027 @@
+{
+ "skillId": "H-2E10",
+ "version": 1,
+ "example": {
+  "type": "choice",
+  "mode": "listen",
+  "fixedOrder": true,
+  "facts": {
+   "ask": "same",
+   "pairId": "length-कर-कार",
+   "first": "b",
+   "second": "b",
+   "heard": [
+    "कार",
+    "कार"
+   ],
+   "target": "कार",
+   "options": [
+    "same",
+    "different"
+   ]
+  },
+  "prompt": {
+   "text": "सुनो और चुनो।",
+   "speak": [
+    {
+     "lang": "hi",
+     "text": "कार।"
+    },
+    {
+     "lang": "hi",
+     "text": "कार।"
+    },
+    {
+     "lang": "hi",
+     "text": "एक जैसे या अलग?"
+    }
+   ]
+  },
+  "options": [
+   {
+    "kind": "row",
+    "children": [
+     {
+      "kind": "shape",
+      "shape": "circle",
+      "color": "blue",
+      "size": "s",
+      "rotation": 0
+     },
+     {
+      "kind": "shape",
+      "shape": "circle",
+      "color": "blue",
+      "size": "s",
+      "rotation": 0
+     }
+    ]
+   },
+   {
+    "kind": "row",
+    "children": [
+     {
+      "kind": "shape",
+      "shape": "circle",
+      "color": "blue",
+      "size": "s",
+      "rotation": 0
+     },
+     {
+      "kind": "shape",
+      "shape": "square",
+      "color": "orange",
+      "size": "s",
+      "rotation": 0
+     }
+    ]
+   }
+  ],
+  "answerIndex": 0,
+  "explanation": {
+   "speak": [
+    {
+     "lang": "hi",
+     "text": "कार। कार।"
+    },
+    {
+     "lang": "hi",
+     "text": "दोनों एक जैसे हैं।"
+    }
+   ],
+   "steps": [
+    "कार। कार।",
+    "दोनों एक जैसे हैं।"
+   ],
+   "stepsSay": [
+    [
+     {
+      "lang": "hi",
+      "text": "कार। कार।"
+     }
+    ],
+    [
+     {
+      "lang": "hi",
+      "text": "दोनों एक जैसे हैं।"
+     }
+    ]
+   ],
+   "visual": {
+    "kind": "row",
+    "children": [
+     {
+      "kind": "shape",
+      "shape": "circle",
+      "color": "blue",
+      "size": "s",
+      "rotation": 0
+     },
+     {
+      "kind": "shape",
+      "shape": "circle",
+      "color": "blue",
+      "size": "s",
+      "rotation": 0
+     }
+    ]
+   },
+   "hint": {
+    "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+    "say": [
+     {
+      "lang": "hi",
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+     }
+    ]
+   },
+   "english": "It is one word, said twice: car."
+  },
+  "skillId": "H-2E10",
+  "level": 1,
+  "seed": 2230,
+  "key": "H-2E10|1|{\"ask\":\"same\",\"first\":\"b\",\"heard\":[\"कार\",\"कार\"],\"pairId\":\"length-कर-कार\",\"second\":\"b\",\"target\":\"कार\"}"
+ },
+ "levels": {
+  "1": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-दल-दाल",
+     "first": "a",
+     "second": "b",
+     "heard": [
+      "दल",
+      "दाल"
+     ],
+     "target": "दाल",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दल।"
+      },
+      {
+       "lang": "hi",
+       "text": "दाल।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दल। दाल।"
+      },
+      {
+       "lang": "hi",
+       "text": "ये अलग हैं।"
+      }
+     ],
+     "steps": [
+      "दल। दाल।",
+      "ये अलग हैं।",
+      "दाल में आवाज़ लंबी है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "दल। दाल।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "ये अलग हैं।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दाल में आवाज़ लंबी है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "They are two words: \"team\" and \"dal\"."
+    },
+    "skillId": "H-2E10",
+    "level": 1,
+    "seed": 1,
+    "key": "H-2E10|1|{\"ask\":\"same\",\"first\":\"a\",\"heard\":[\"दल\",\"दाल\"],\"pairId\":\"length-दल-दाल\",\"second\":\"b\",\"target\":\"दाल\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-दल-दाल",
+     "first": "a",
+     "second": "a",
+     "heard": [
+      "दल",
+      "दल"
+     ],
+     "target": "दल",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दल।"
+      },
+      {
+       "lang": "hi",
+       "text": "दल।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दल। दल।"
+      },
+      {
+       "lang": "hi",
+       "text": "दोनों एक जैसे हैं।"
+      }
+     ],
+     "steps": [
+      "दल। दल।",
+      "दोनों एक जैसे हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "दल। दल।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दोनों एक जैसे हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "It is one word, said twice: team."
+    },
+    "skillId": "H-2E10",
+    "level": 1,
+    "seed": 2,
+    "key": "H-2E10|1|{\"ask\":\"same\",\"first\":\"a\",\"heard\":[\"दल\",\"दल\"],\"pairId\":\"length-दल-दाल\",\"second\":\"a\",\"target\":\"दल\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-दल-दाल",
+     "first": "a",
+     "second": "a",
+     "heard": [
+      "दल",
+      "दल"
+     ],
+     "target": "दल",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दल।"
+      },
+      {
+       "lang": "hi",
+       "text": "दल।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दल। दल।"
+      },
+      {
+       "lang": "hi",
+       "text": "दोनों एक जैसे हैं।"
+      }
+     ],
+     "steps": [
+      "दल। दल।",
+      "दोनों एक जैसे हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "दल। दल।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दोनों एक जैसे हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "It is one word, said twice: team."
+    },
+    "skillId": "H-2E10",
+    "level": 1,
+    "seed": 3,
+    "key": "H-2E10|1|{\"ask\":\"same\",\"first\":\"a\",\"heard\":[\"दल\",\"दल\"],\"pairId\":\"length-दल-दाल\",\"second\":\"a\",\"target\":\"दल\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-दम-दाम",
+     "first": "a",
+     "second": "a",
+     "heard": [
+      "दम",
+      "दम"
+     ],
+     "target": "दम",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दम।"
+      },
+      {
+       "lang": "hi",
+       "text": "दम।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दम। दम।"
+      },
+      {
+       "lang": "hi",
+       "text": "दोनों एक जैसे हैं।"
+      }
+     ],
+     "steps": [
+      "दम। दम।",
+      "दोनों एक जैसे हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "दम। दम।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दोनों एक जैसे हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "It is one word, said twice: breath."
+    },
+    "skillId": "H-2E10",
+    "level": 1,
+    "seed": 4,
+    "key": "H-2E10|1|{\"ask\":\"same\",\"first\":\"a\",\"heard\":[\"दम\",\"दम\"],\"pairId\":\"length-दम-दाम\",\"second\":\"a\",\"target\":\"दम\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-दल-दाल",
+     "first": "b",
+     "second": "b",
+     "heard": [
+      "दाल",
+      "दाल"
+     ],
+     "target": "दाल",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दाल।"
+      },
+      {
+       "lang": "hi",
+       "text": "दाल।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दाल। दाल।"
+      },
+      {
+       "lang": "hi",
+       "text": "दोनों एक जैसे हैं।"
+      }
+     ],
+     "steps": [
+      "दाल। दाल।",
+      "दोनों एक जैसे हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "दाल। दाल।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दोनों एक जैसे हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "It is one word, said twice: dal."
+    },
+    "skillId": "H-2E10",
+    "level": 1,
+    "seed": 5,
+    "key": "H-2E10|1|{\"ask\":\"same\",\"first\":\"b\",\"heard\":[\"दाल\",\"दाल\"],\"pairId\":\"length-दल-दाल\",\"second\":\"b\",\"target\":\"दाल\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-जल-जाल",
+     "first": "a",
+     "second": "b",
+     "heard": [
+      "जल",
+      "जाल"
+     ],
+     "target": "जाल",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "जल।"
+      },
+      {
+       "lang": "hi",
+       "text": "जाल।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "जल। जाल।"
+      },
+      {
+       "lang": "hi",
+       "text": "ये अलग हैं।"
+      }
+     ],
+     "steps": [
+      "जल। जाल।",
+      "ये अलग हैं।",
+      "जाल में आवाज़ लंबी है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "जल। जाल।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "ये अलग हैं।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "जाल में आवाज़ लंबी है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "They are two words: \"water\" and \"net\"."
+    },
+    "skillId": "H-2E10",
+    "level": 1,
+    "seed": 6,
+    "key": "H-2E10|1|{\"ask\":\"same\",\"first\":\"a\",\"heard\":[\"जल\",\"जाल\"],\"pairId\":\"length-जल-जाल\",\"second\":\"b\",\"target\":\"जाल\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-कम-काम",
+     "first": "a",
+     "second": "b",
+     "heard": [
+      "कम",
+      "काम"
+     ],
+     "target": "काम",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कम।"
+      },
+      {
+       "lang": "hi",
+       "text": "काम।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कम। काम।"
+      },
+      {
+       "lang": "hi",
+       "text": "ये अलग हैं।"
+      }
+     ],
+     "steps": [
+      "कम। काम।",
+      "ये अलग हैं।",
+      "काम में आवाज़ लंबी है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "कम। काम।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "ये अलग हैं।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "काम में आवाज़ लंबी है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "They are two words: \"less\" and \"work\"."
+    },
+    "skillId": "H-2E10",
+    "level": 1,
+    "seed": 7,
+    "key": "H-2E10|1|{\"ask\":\"same\",\"first\":\"a\",\"heard\":[\"कम\",\"काम\"],\"pairId\":\"length-कम-काम\",\"second\":\"b\",\"target\":\"काम\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-बल-बाल",
+     "first": "b",
+     "second": "b",
+     "heard": [
+      "बाल",
+      "बाल"
+     ],
+     "target": "बाल",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "बाल।"
+      },
+      {
+       "lang": "hi",
+       "text": "बाल।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "बाल। बाल।"
+      },
+      {
+       "lang": "hi",
+       "text": "दोनों एक जैसे हैं।"
+      }
+     ],
+     "steps": [
+      "बाल। बाल।",
+      "दोनों एक जैसे हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "बाल। बाल।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दोनों एक जैसे हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "It is one word, said twice: hair."
+    },
+    "skillId": "H-2E10",
+    "level": 1,
+    "seed": 8,
+    "key": "H-2E10|1|{\"ask\":\"same\",\"first\":\"b\",\"heard\":[\"बाल\",\"बाल\"],\"pairId\":\"length-बल-बाल\",\"second\":\"b\",\"target\":\"बाल\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-बल-बाल",
+     "first": "b",
+     "second": "b",
+     "heard": [
+      "बाल",
+      "बाल"
+     ],
+     "target": "बाल",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "बाल।"
+      },
+      {
+       "lang": "hi",
+       "text": "बाल।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "बाल। बाल।"
+      },
+      {
+       "lang": "hi",
+       "text": "दोनों एक जैसे हैं।"
+      }
+     ],
+     "steps": [
+      "बाल। बाल।",
+      "दोनों एक जैसे हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "बाल। बाल।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दोनों एक जैसे हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "It is one word, said twice: hair."
+    },
+    "skillId": "H-2E10",
+    "level": 1,
+    "seed": 9,
+    "key": "H-2E10|1|{\"ask\":\"same\",\"first\":\"b\",\"heard\":[\"बाल\",\"बाल\"],\"pairId\":\"length-बल-बाल\",\"second\":\"b\",\"target\":\"बाल\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-जल-जाल",
+     "first": "b",
+     "second": "a",
+     "heard": [
+      "जाल",
+      "जल"
+     ],
+     "target": "जल",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "जाल।"
+      },
+      {
+       "lang": "hi",
+       "text": "जल।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "जाल। जल।"
+      },
+      {
+       "lang": "hi",
+       "text": "ये अलग हैं।"
+      }
+     ],
+     "steps": [
+      "जाल। जल।",
+      "ये अलग हैं।",
+      "जाल में आवाज़ लंबी है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "जाल। जल।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "ये अलग हैं।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "जाल में आवाज़ लंबी है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "They are two words: \"net\" and \"water\"."
+    },
+    "skillId": "H-2E10",
+    "level": 1,
+    "seed": 10,
+    "key": "H-2E10|1|{\"ask\":\"same\",\"first\":\"b\",\"heard\":[\"जाल\",\"जल\"],\"pairId\":\"length-जल-जाल\",\"second\":\"a\",\"target\":\"जल\"}"
+   }
+  ],
+  "2": [
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-दिन-दीन",
+     "first": "a",
+     "second": "b",
+     "heard": [
+      "दिन",
+      "दीन"
+     ],
+     "target": "दीन",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दिन।"
+      },
+      {
+       "lang": "hi",
+       "text": "दीन।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दिन। दीन।"
+      },
+      {
+       "lang": "hi",
+       "text": "ये अलग हैं।"
+      }
+     ],
+     "steps": [
+      "दिन। दीन।",
+      "ये अलग हैं।",
+      "दीन में आवाज़ लंबी है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "दिन। दीन।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "ये अलग हैं।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दीन में आवाज़ लंबी है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "They are two words: \"day\" and \"poor\"."
+    },
+    "skillId": "H-2E10",
+    "level": 2,
+    "seed": 1,
+    "key": "H-2E10|2|{\"ask\":\"same\",\"first\":\"a\",\"heard\":[\"दिन\",\"दीन\"],\"pairId\":\"length-दिन-दीन\",\"second\":\"b\",\"target\":\"दीन\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-पिता-पीता",
+     "first": "a",
+     "second": "a",
+     "heard": [
+      "पिता",
+      "पिता"
+     ],
+     "target": "पिता",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पिता।"
+      },
+      {
+       "lang": "hi",
+       "text": "पिता।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पिता। पिता।"
+      },
+      {
+       "lang": "hi",
+       "text": "दोनों एक जैसे हैं।"
+      }
+     ],
+     "steps": [
+      "पिता। पिता।",
+      "दोनों एक जैसे हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "पिता। पिता।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दोनों एक जैसे हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "It is one word, said twice: father."
+    },
+    "skillId": "H-2E10",
+    "level": 2,
+    "seed": 2,
+    "key": "H-2E10|2|{\"ask\":\"same\",\"first\":\"a\",\"heard\":[\"पिता\",\"पिता\"],\"pairId\":\"length-पिता-पीता\",\"second\":\"a\",\"target\":\"पिता\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-पिता-पीता",
+     "first": "a",
+     "second": "a",
+     "heard": [
+      "पिता",
+      "पिता"
+     ],
+     "target": "पिता",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पिता।"
+      },
+      {
+       "lang": "hi",
+       "text": "पिता।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "पिता। पिता।"
+      },
+      {
+       "lang": "hi",
+       "text": "दोनों एक जैसे हैं।"
+      }
+     ],
+     "steps": [
+      "पिता। पिता।",
+      "दोनों एक जैसे हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "पिता। पिता।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दोनों एक जैसे हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "It is one word, said twice: father."
+    },
+    "skillId": "H-2E10",
+    "level": 2,
+    "seed": 3,
+    "key": "H-2E10|2|{\"ask\":\"same\",\"first\":\"a\",\"heard\":[\"पिता\",\"पिता\"],\"pairId\":\"length-पिता-पीता\",\"second\":\"a\",\"target\":\"पिता\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-सुना-सूना",
+     "first": "a",
+     "second": "a",
+     "heard": [
+      "सुना",
+      "सुना"
+     ],
+     "target": "सुना",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "सुना।"
+      },
+      {
+       "lang": "hi",
+       "text": "सुना।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "सुना। सुना।"
+      },
+      {
+       "lang": "hi",
+       "text": "दोनों एक जैसे हैं।"
+      }
+     ],
+     "steps": [
+      "सुना। सुना।",
+      "दोनों एक जैसे हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "सुना। सुना।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दोनों एक जैसे हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "It is one word, said twice: heard."
+    },
+    "skillId": "H-2E10",
+    "level": 2,
+    "seed": 4,
+    "key": "H-2E10|2|{\"ask\":\"same\",\"first\":\"a\",\"heard\":[\"सुना\",\"सुना\"],\"pairId\":\"length-सुना-सूना\",\"second\":\"a\",\"target\":\"सुना\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-मिल-मील",
+     "first": "b",
+     "second": "b",
+     "heard": [
+      "मील",
+      "मील"
+     ],
+     "target": "मील",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मील।"
+      },
+      {
+       "lang": "hi",
+       "text": "मील।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "मील। मील।"
+      },
+      {
+       "lang": "hi",
+       "text": "दोनों एक जैसे हैं।"
+      }
+     ],
+     "steps": [
+      "मील। मील।",
+      "दोनों एक जैसे हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "मील। मील।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दोनों एक जैसे हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "It is one word, said twice: mile."
+    },
+    "skillId": "H-2E10",
+    "level": 2,
+    "seed": 5,
+    "key": "H-2E10|2|{\"ask\":\"same\",\"first\":\"b\",\"heard\":[\"मील\",\"मील\"],\"pairId\":\"length-मिल-मील\",\"second\":\"b\",\"target\":\"मील\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-दम-दाम",
+     "first": "a",
+     "second": "b",
+     "heard": [
+      "दम",
+      "दाम"
+     ],
+     "target": "दाम",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दम।"
+      },
+      {
+       "lang": "hi",
+       "text": "दाम।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दम। दाम।"
+      },
+      {
+       "lang": "hi",
+       "text": "ये अलग हैं।"
+      }
+     ],
+     "steps": [
+      "दम। दाम।",
+      "ये अलग हैं।",
+      "दाम में आवाज़ लंबी है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "दम। दाम।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "ये अलग हैं।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दाम में आवाज़ लंबी है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "They are two words: \"breath\" and \"price\"."
+    },
+    "skillId": "H-2E10",
+    "level": 2,
+    "seed": 6,
+    "key": "H-2E10|2|{\"ask\":\"same\",\"first\":\"a\",\"heard\":[\"दम\",\"दाम\"],\"pairId\":\"length-दम-दाम\",\"second\":\"b\",\"target\":\"दाम\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-कम-काम",
+     "first": "a",
+     "second": "b",
+     "heard": [
+      "कम",
+      "काम"
+     ],
+     "target": "काम",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कम।"
+      },
+      {
+       "lang": "hi",
+       "text": "काम।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "कम। काम।"
+      },
+      {
+       "lang": "hi",
+       "text": "ये अलग हैं।"
+      }
+     ],
+     "steps": [
+      "कम। काम।",
+      "ये अलग हैं।",
+      "काम में आवाज़ लंबी है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "कम। काम।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "ये अलग हैं।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "काम में आवाज़ लंबी है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "They are two words: \"less\" and \"work\"."
+    },
+    "skillId": "H-2E10",
+    "level": 2,
+    "seed": 7,
+    "key": "H-2E10|2|{\"ask\":\"same\",\"first\":\"a\",\"heard\":[\"कम\",\"काम\"],\"pairId\":\"length-कम-काम\",\"second\":\"b\",\"target\":\"काम\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-नम-नाम",
+     "first": "b",
+     "second": "b",
+     "heard": [
+      "नाम",
+      "नाम"
+     ],
+     "target": "नाम",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "नाम।"
+      },
+      {
+       "lang": "hi",
+       "text": "नाम।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "नाम। नाम।"
+      },
+      {
+       "lang": "hi",
+       "text": "दोनों एक जैसे हैं।"
+      }
+     ],
+     "steps": [
+      "नाम। नाम।",
+      "दोनों एक जैसे हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "नाम। नाम।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दोनों एक जैसे हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "It is one word, said twice: name."
+    },
+    "skillId": "H-2E10",
+    "level": 2,
+    "seed": 8,
+    "key": "H-2E10|2|{\"ask\":\"same\",\"first\":\"b\",\"heard\":[\"नाम\",\"नाम\"],\"pairId\":\"length-नम-नाम\",\"second\":\"b\",\"target\":\"नाम\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-नम-नाम",
+     "first": "b",
+     "second": "b",
+     "heard": [
+      "नाम",
+      "नाम"
+     ],
+     "target": "नाम",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "नाम।"
+      },
+      {
+       "lang": "hi",
+       "text": "नाम।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "नाम। नाम।"
+      },
+      {
+       "lang": "hi",
+       "text": "दोनों एक जैसे हैं।"
+      }
+     ],
+     "steps": [
+      "नाम। नाम।",
+      "दोनों एक जैसे हैं।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "नाम। नाम।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दोनों एक जैसे हैं।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "It is one word, said twice: name."
+    },
+    "skillId": "H-2E10",
+    "level": 2,
+    "seed": 9,
+    "key": "H-2E10|2|{\"ask\":\"same\",\"first\":\"b\",\"heard\":[\"नाम\",\"नाम\"],\"pairId\":\"length-नम-नाम\",\"second\":\"b\",\"target\":\"नाम\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "same",
+     "pairId": "length-दम-दाम",
+     "first": "b",
+     "second": "a",
+     "heard": [
+      "दाम",
+      "दम"
+     ],
+     "target": "दम",
+     "options": [
+      "same",
+      "different"
+     ]
+    },
+    "prompt": {
+     "text": "सुनो और चुनो।",
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दाम।"
+      },
+      {
+       "lang": "hi",
+       "text": "दम।"
+      },
+      {
+       "lang": "hi",
+       "text": "एक जैसे या अलग?"
+      }
+     ]
+    },
+    "options": [
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "lang": "hi",
+       "text": "दाम। दम।"
+      },
+      {
+       "lang": "hi",
+       "text": "ये अलग हैं।"
+      }
+     ],
+     "steps": [
+      "दाम। दम।",
+      "ये अलग हैं।",
+      "दाम में आवाज़ लंबी है।"
+     ],
+     "stepsSay": [
+      [
+       {
+        "lang": "hi",
+        "text": "दाम। दम।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "ये अलग हैं।"
+       }
+      ],
+      [
+       {
+        "lang": "hi",
+        "text": "दाम में आवाज़ लंबी है।"
+       }
+      ]
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "shape",
+        "shape": "circle",
+        "color": "blue",
+        "size": "s",
+        "rotation": 0
+       },
+       {
+        "kind": "shape",
+        "shape": "square",
+        "color": "orange",
+        "size": "s",
+        "rotation": 0
+       }
+      ]
+     },
+     "hint": {
+      "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?",
+      "say": [
+       {
+        "lang": "hi",
+        "text": "दोनों को फिर से सुनो। आवाज़ छोटी है या लंबी?"
+       }
+      ]
+     },
+     "english": "They are two words: \"price\" and \"breath\"."
+    },
+    "skillId": "H-2E10",
+    "level": 2,
+    "seed": 10,
+    "key": "H-2E10|2|{\"ask\":\"same\",\"first\":\"b\",\"heard\":[\"दाम\",\"दम\"],\"pairId\":\"length-दम-दाम\",\"second\":\"a\",\"target\":\"दम\"}"
+   }
+  ]
+ }
+}
