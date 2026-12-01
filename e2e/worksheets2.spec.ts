@@ -340,7 +340,7 @@ test.describe('worksheets, overhauled', () => {
     await expect(keySwitch).toBeHidden();
     expect(await shown('[data-watch-me]')).toBe(2);
     expect(await shown('[data-answer-key] li[data-answer]')).toBe(12);
-    expect(await shown('article[aria-label="Worksheet"] [data-script]')).toBe(6);
+    expect(await shown('article[aria-label="Worksheet"] li[data-question] [data-script]')).toBe(6);
     await expect(key.getByRole('heading', { name: 'Answer key' })).toBeVisible();
     const columns = await key.locator('li[data-answer]').evaluateAll((all) => new Set(all.map((each) => Math.round(each.getBoundingClientRect().left))).size);
     // Paper is always wide enough for three; a phone's screen, standing in for the paper here, holds two.
@@ -362,7 +362,7 @@ test.describe('worksheets, overhauled', () => {
     expect(await shown('[data-answer-key] li[data-answer]')).toBe(0);
     await expect(key.getByRole('heading', { name: 'Answer key' })).toBeHidden();
     // The words a grown-up must read aloud are with their questions, so they still print.
-    expect(await shown('article[aria-label="Worksheet"] [data-script]')).toBe(6);
+    expect(await shown('article[aria-label="Worksheet"] li[data-question] [data-script]')).toBe(6);
     expect(await printClipping(page, 'article[aria-label="Worksheet"]')).toEqual([]);
     // The sheet itself is the same: the same questions with the same numbers, and the same key behind it.
     expect(await held()).toEqual(before);
