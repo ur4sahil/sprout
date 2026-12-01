@@ -134,7 +134,7 @@ export default function Worksheet() {
             {(found.sheet.young || found.sheet.readAloud) && (
               <p className={styles.grownUp} data-grown-up={found.sheet.young ? '' : undefined} data-read-aloud-note={found.sheet.readAloud ? '' : undefined}>
                 Grown-up: {found.sheet.young ? 'read each question aloud. ' : ''}
-                {found.sheet.readAloud ? `For a question with the ear, say the words under its number in Read aloud, on the ${choice.answerKey ? 'answer key' : 'last'} page. ` : ''}
+                {found.sheet.readAloud ? 'For a question with the ear, say the words written with it. ' : ''}
                 The little picture by each question shows what to do.
               </p>
             )}
@@ -144,24 +144,9 @@ export default function Worksheet() {
             ))}
             <p className={styles.seed}>Sheet {seed}</p>
           </article>
-          <article className={`${styles.sheet} ${styles.key}`} aria-label="Answer key" data-answer-key="" data-scripts={found.sheet.readAloud ? '' : undefined}>
+          <article className={`${styles.sheet} ${styles.key}`} aria-label="Answer key" data-answer-key="">
             <h2 className={`${styles.title} ${styles.keyOnly}`}>Answer key</h2>
-            {found.sheet.readAloud && (
-              <section aria-label="Read aloud" data-read-aloud="">
-                <h3 className={styles.sectionTitle}>Read aloud</h3>
-                <ol className={`${styles.answers} ${styles.keyColumns}`}>
-                  {found.sheet.items
-                    .filter((item) => item.readAloud)
-                    .map((item) => (
-                      <li key={item.number} value={item.number} data-script={item.number}>
-                        Say: “{item.script}”
-                      </li>
-                    ))}
-                </ol>
-              </section>
-            )}
             <div className={styles.keyOnly} data-key-answers="">
-              {found.sheet.readAloud && <h3 className={styles.sectionTitle}>Answers</h3>}
               <ol className={`${styles.answers} ${styles.keyColumns}`}>
                 {found.sheet.items.map((item) => (
                   <li key={item.number} value={item.number} data-answer={item.number}>

@@ -248,17 +248,16 @@ test.describe('worksheets, overhauled', () => {
     // One note for the grown-up on a kindergarten sheet, which also says where the read-aloud words are.
     await expect(sheet.locator('[data-grown-up]')).toHaveCount(1);
     await expect(sheet.locator('[data-grown-up]')).toContainText('Grown-up: read each question aloud.');
-    await expect(sheet.locator('[data-read-aloud-note]')).toContainText('Read aloud, on the answer key page');
-    // A listening question shows the ear and never its words; they are on the answer key, numbered like the questions.
+    await expect(sheet.locator('[data-read-aloud-note]')).toContainText('say the words written with it');
+    // A listening question shows the ear, with the grown-up's words printed beside it.
     const listening = sheet.locator('[data-sheet-section="E-K-B1"] li[data-question]');
     await expect(listening.locator('[data-read-aloud]')).toHaveCount(6);
     await expect(listening.locator('[data-how="listen"]').first()).toBeVisible();
     const key = page.getByRole('article', { name: 'Answer key' });
-    const scripts = key.getByRole('region', { name: 'Read aloud' }).locator('li[data-script]');
+    const scripts = listening.locator('[data-script]');
     await expect(scripts).toHaveCount(6);
-    const listenNumbers = await listening.evaluateAll((all) => all.map((each) => each.getAttribute('data-question')));
-    expect(await scripts.evaluateAll((all) => all.map((each) => each.getAttribute('data-script')))).toEqual(listenNumbers);
-    for (const script of await scripts.all()) await expect(script).toHaveText(/^Say: “.{8,}”$/);
+    for (const script of await scripts.all()) await expect(script).toHaveText(/^Grown-up, say: “.{8,}”$/);
+    await expect(key.locator('[data-script]')).toHaveCount(0);
     await expect(key.locator('[data-answer]')).toHaveCount(12);
     await checkScreen(page, 'a made worksheet', 44);
 
@@ -326,7 +325,7 @@ test.describe('worksheets, overhauled', () => {
     // What the sheet holds, whatever is printed: every question as drawn, and every line of the key.
     const held = async () => ({
       questions: await sheet.locator('li[data-question]').evaluateAll((all) => all.map((each) => `${each.getAttribute('data-question') ?? ''}|${each.textContent ?? ''}|${each.querySelectorAll('[data-visual], svg').length}`)),
-      answers: await key.locator('li[data-answer], li[data-script]').evaluateAll((all) => all.map((each) => each.textContent ?? '')),
+      answers: await key.locator('li[data-answer]').evaluateAll((all) => all.map((each) => each.textContent ?? '')),
     });
     const shown = (selector: string): Promise<number> => page.locator(selector).evaluateAll((all) => all.filter((each) => (each as HTMLElement).getClientRects().length > 0).length);
 
@@ -335,13 +334,13 @@ test.describe('worksheets, overhauled', () => {
     await expect(examplesSwitch).toBeChecked();
     const before = await held();
     expect(before.questions).toHaveLength(12);
-    expect(before.answers).toHaveLength(18);
+    expect(before.answers).toHaveLength(12);
     await checkScreen(page, 'a made worksheet with its print choices', 44);
     await page.emulateMedia({ media: 'print' });
     await expect(keySwitch).toBeHidden();
     expect(await shown('[data-watch-me]')).toBe(2);
     expect(await shown('[data-answer-key] li[data-answer]')).toBe(12);
-    expect(await shown('[data-answer-key] li[data-script]')).toBe(6);
+    expect(await shown('article[aria-label="Worksheet"] [data-script]')).toBe(6);
     await expect(key.getByRole('heading', { name: 'Answer key' })).toBeVisible();
     const columns = await key.locator('li[data-answer]').evaluateAll((all) => new Set(all.map((each) => Math.round(each.getBoundingClientRect().left))).size);
     // Paper is always wide enough for three; a phone's screen, standing in for the paper here, holds two.
@@ -355,16 +354,15 @@ test.describe('worksheets, overhauled', () => {
     await expect(examplesSwitch).not.toBeChecked();
     expect(await shown('[data-watch-me]')).toBe(2);
     expect(await shown('[data-answer-key] li[data-answer]')).toBe(12);
-    await expect(sheet.locator('[data-read-aloud-note]')).toContainText('Read aloud, on the last page');
+    await expect(sheet.locator('[data-read-aloud-note]')).toContainText('say the words written with it');
     await page.emulateMedia({ media: 'print' });
     expect(await shown('[data-watch-me]')).toBe(0);
     expect(await shown('[data-together]')).toBe(2);
     expect(await shown('article[aria-label="Worksheet"] li[data-question]')).toBe(12);
     expect(await shown('[data-answer-key] li[data-answer]')).toBe(0);
     await expect(key.getByRole('heading', { name: 'Answer key' })).toBeHidden();
-    // The words a grown-up must read aloud are needed to do the sheet, so they still print.
-    expect(await shown('[data-answer-key] li[data-script]')).toBe(6);
-    await expect(key.getByRole('heading', { name: 'Read aloud' })).toBeVisible();
+    // The words a grown-up must read aloud are with their questions, so they still print.
+    expect(await shown('article[aria-label="Worksheet"] [data-script]')).toBe(6);
     expect(await printClipping(page, 'article[aria-label="Worksheet"]')).toEqual([]);
     // The sheet itself is the same: the same questions with the same numbers, and the same key behind it.
     expect(await held()).toEqual(before);

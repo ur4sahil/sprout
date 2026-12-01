@@ -63,7 +63,7 @@ export interface Sheet {
   items: SheetItem[]; // every numbered question, in order, for the answer key
   left: { skill: Skill; why: string }[]; // skills that could not go on paper
   young: boolean; // below grade 1: a grown-up reads the questions aloud
-  readAloud: boolean; // some questions are read aloud from the script on the answer key page
+  readAloud: boolean; // some questions are read aloud: the grown-up's words are printed with each one
 }
 
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];

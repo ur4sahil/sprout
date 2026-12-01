@@ -1,5 +1,6 @@
 import type { SheetExample } from '../../../app/worksheet';
 import styles from '../Worksheet.module.css';
+import GrownUpSay from './GrownUpSay';
 import PaperQuestion from './PaperQuestion';
 
 // Watch me: a worked example at the top of a section, its answer marked and its steps written out (plan section 21).
@@ -8,11 +9,7 @@ export default function WatchMe({ example }: { example: SheetExample }) {
   return (
     <div className={styles.watch} data-watch-me="">
       <p className={styles.stage}>Watch me</p>
-      {example.readAloud && (
-        <p className={styles.script} data-watch-script="">
-          Grown-up, say: “{example.script}”
-        </p>
-      )}
+      {example.readAloud && <GrownUpSay script={example.script} />}
       <PaperQuestion question={example.question} form={example.form} prompt={example.prompt} show="worked" readAloud={example.readAloud} />
       <p className={styles.workedAnswer}>
         Answer: <strong>{example.answer}</strong>

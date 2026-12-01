@@ -197,10 +197,9 @@
   }
 
   /* The print choices by the Print button: the Watch me boxes and the answer key can stay off the paper. The
-     read-aloud scripts are needed to do the sheet, so they print even with the key off. */
+     read-aloud words print with their questions, so nothing the sheet needs is on the key. */
   .page[data-print-examples='off'] .watch,
-  .page[data-print-key='off'] .keyOnly,
-  .page[data-print-key='off'] .key:not([data-scripts]) {
+  .page[data-print-key='off'] .key {
     display: none;
   }
 }

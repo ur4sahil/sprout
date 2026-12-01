@@ -139,7 +139,7 @@ export default function Worksheets() {
       )}
       {child && found && (
         <section className={styles.panel} aria-label="Make a worksheet">
-          <p className={styles.soft}>A worksheet and its answer key, ready to print on Letter paper. A question a child answers by listening goes on the sheet with only pictures, and its words for a grown-up to read aloud are on the answer key page.</p>
+          <p className={styles.soft}>A worksheet and its answer key, ready to print on Letter paper. A question a child answers by listening goes on the sheet with only pictures, and the words for a grown-up to read aloud are printed with it.</p>
           <SelectField label="What to practise" value={source} options={SOURCES} onValue={(value) => setSource(value as Source)} />
           {source === 'choose' && (
             <>

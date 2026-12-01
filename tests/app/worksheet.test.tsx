@@ -110,7 +110,7 @@ describe('a worksheet', () => {
 });
 
 // Read-aloud sheets (plan section 21, W4): a listen skill goes on paper with only pictures on the child's page,
-// and the grown-up's script on the answer key page.
+// and the grown-up's words printed with each question (the owner's choice, Dec 1, 2026).
 const gradeOf = (skill: Skill): Grade => (skill.grade === 'all' ? '1' : skill.grade);
 // The app's own rule 14: the target as a whole word.
 const showsTarget = (text: string, question: Question): boolean => {
@@ -260,17 +260,18 @@ describe('the worksheet pages', () => {
         const li = sheet.querySelector(`li[data-question="${item.number}"]`)!;
         expect(li.querySelector('[data-read-aloud] [data-how="listen"] svg'), skillId).not.toBeNull();
         expect(li.querySelector('[data-how="listen"]')?.textContent).toBe(item.prompt);
-        // The words the child hears are never on the child's page, nor the target in any line of words.
-        expect(sheet.textContent).not.toContain(item.script);
-        for (const line of li.querySelectorAll('p')) expect(showsTarget(line.textContent ?? '', item.question), `${skillId} ${line.textContent}`).toBe(false);
+        // The grown-up's words are printed with the question; no other line of words names the target.
+        expect(li.querySelector('[data-script]')?.textContent).toBe(`Grown-up, say: “${item.script}”`);
+        for (const line of li.querySelectorAll('p:not([data-script])')) expect(showsTarget(line.textContent ?? '', item.question), `${skillId} ${line.textContent}`).toBe(false);
       }
       const key = screen.getByRole('article', { name: 'Answer key' });
-      const scripts = within(key).getByRole('region', { name: 'Read aloud' });
-      expect([...scripts.querySelectorAll('li[data-script]')].map((li) => [li.getAttribute('value'), li.textContent])).toEqual(heard.map((item) => [String(item.number), `Say: “${item.script}”`]));
+      // Nothing to read aloud is left on the answer key.
+      expect(within(key).queryByRole('region', { name: 'Read aloud' })).toBeNull();
+      expect(key.querySelector('[data-script]')).toBeNull();
       expect(key.querySelectorAll('[data-answer]')).toHaveLength(8);
       const watch = sheet.querySelector(`[data-sheet-section="${skillId}"] [data-watch-me]`);
       const example = expected.sections[0]?.example;
-      if (example) expect(watch?.querySelector('[data-watch-script]')?.textContent).toBe(`Grown-up, say: “${example.script}”`);
+      if (example) expect(watch?.querySelector('[data-script]')?.textContent).toBe(`Grown-up, say: “${example.script}”`);
     }
     expect(recentErrors()).toEqual([]);
   });
@@ -307,7 +308,7 @@ describe('the print choices', () => {
   const ADDRESS = '/parent/worksheet?child=kid-1&skills=E-K-C1,M-K-B2&n=6&shift=0&seed=12';
   const page = () => document.querySelector('main[data-parent-page="worksheet"]')!;
   const questions = () => [...page().querySelectorAll('li[data-question]')].map((li) => li.outerHTML);
-  const key = () => [...page().querySelectorAll('li[data-answer], li[data-script]')].map((li) => li.outerHTML);
+  const key = () => [...page().querySelectorAll('li[data-answer], [data-script]')].map((li) => li.outerHTML);
   const open = async (address = ADDRESS) => {
     const user = openApp(address);
     const sheet = await screen.findByRole('article', { name: 'Worksheet' });
@@ -324,7 +325,7 @@ describe('the print choices', () => {
     expect(page().getAttribute('data-print-key')).toBe('on');
     expect(page().getAttribute('data-print-examples')).toBe('on');
     expect((await (await openRepo()).repo.getDeviceState()).printAnswerKey).toBe(true);
-    expect(page().querySelector('[data-read-aloud-note]')?.textContent).toContain('on the answer key page');
+    expect(page().querySelector('[data-read-aloud-note]')?.textContent).toContain('say the words written with it');
   });
 
   it('switching them off marks the page for the printer and changes no question, number or answer', async () => {
@@ -341,21 +342,17 @@ describe('the print choices', () => {
     expect(key()).toEqual(before.key);
     expect(page().querySelectorAll('[data-watch-me]')).toHaveLength(before.watch);
     expect(page().querySelectorAll('[data-together]')).toHaveLength(before.together);
-    // A sheet with listening questions keeps its scripts: the key article is marked as holding them, the title and
-    // the answers are the parts that go, and the note says where the scripts are now.
+    // The grown-up's words are with their questions, so the whole key can go; the note does not change.
     const article = screen.getByRole('article', { name: 'Answer key' });
-    expect(article.getAttribute('data-scripts')).toBe('');
-    expect(article.querySelector('[data-read-aloud] [class*="keyOnly"]')).toBeNull();
-    expect(article.querySelector('[data-key-answers]')?.className).toMatch(/keyOnly/);
-    expect(article.querySelector('h2')?.className).toMatch(/keyOnly/);
-    expect(page().querySelector('[data-read-aloud-note]')?.textContent).toContain('in Read aloud, on the last page');
+    expect(article.querySelector('[data-script]')).toBeNull();
+    expect(page().querySelector('[data-read-aloud-note]')?.textContent).toContain('say the words written with it');
     expect(recentErrors()).toEqual([]);
   });
 
-  it('a sheet with nothing to read aloud has no scripts to keep', async () => {
+  it('a sheet with nothing to read aloud has no words for a grown-up', async () => {
     await setUp('1');
     await open('/parent/worksheet?child=kid-1&skills=M-1-B1&n=4&shift=0&seed=4242');
-    expect(screen.getByRole('article', { name: 'Answer key' }).hasAttribute('data-scripts')).toBe(false);
+    expect(page().querySelector('[data-script]')).toBeNull();
   });
 
   it('the choice is remembered on the device for the next sheet', async () => {
