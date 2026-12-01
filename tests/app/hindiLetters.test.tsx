@@ -235,11 +235,14 @@ describe('the letters track on paper', () => {
         expect(each.getAttribute('data-paper-type')).toBe(type);
         if (type === 'trace') expect(each.querySelector('[data-practice-block]')).not.toBeNull();
         else expect(each.querySelectorAll('[data-tile-bank] [data-hindi]').length).toBeGreaterThanOrEqual(4);
-        // A heard word is read aloud by the grown-up: the child's page shows the listen instruction, not the words.
+        // A heard word is read aloud by the grown-up: the question shows the listen instruction, and the words only in
+        // the grown-up's line printed with it.
         if (type === 'aksharaTiles') {
           expect(each.getAttribute('data-read-aloud')).toBe('');
           expect(each.textContent).toContain('Listen to your grown-up.');
-          expect(each.textContent).not.toContain('यह शब्द बनाओ');
+          expect(each.querySelector('[data-script]')?.textContent).toMatch(/^Grown-up, say: “.+यह शब्द बनाओ।”$/);
+          const rest = [...each.childNodes].filter((node) => !(node instanceof Element && node.hasAttribute('data-script'))).map((node) => node.textContent ?? '').join('');
+          expect(rest).not.toContain('यह शब्द बनाओ');
         }
       }
       view.unmount();
