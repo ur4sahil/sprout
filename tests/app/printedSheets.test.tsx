@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { loadChildDay } from '../../src/app/childDay';
 import { mixedBagOrder } from '../../src/app/mixedBag';
@@ -169,6 +169,20 @@ describe('a printed sheet', () => {
     expect(within(list).getByRole('button', { name: 'Mark' })).toBeTruthy();
     expect(within(list).getByRole('button', { name: 'Print again' })).toBeTruthy();
     expect(list.textContent).toContain('Not marked yet');
+  });
+
+  it('Print opens the print box in the tap itself, before the sheet is saved (an iPhone ignores it after a wait)', async () => {
+    await setUp('1');
+    openApp('/parent/worksheet?child=kid-1&skills=M-1-B1&n=4&shift=0&seed=4041');
+    await screen.findByRole('article', { name: 'Worksheet' });
+    const printing: string[] = [];
+    window.print = () => printing.push('printed');
+    fireEvent.click(screen.getByRole('button', { name: /^Print$/ }));
+    // Synchronously, in the same tap: nothing awaited first.
+    expect(printing).toEqual(['printed']);
+    // The sheet is still kept, alongside.
+    await waitFor(async () => expect(await (await repo()).listPrintedSheets('kid-1')).toHaveLength(1));
+    expect(recentErrors()).toEqual([]);
   });
 
   it('is built again exactly from its record, whatever the scores are now', async () => {

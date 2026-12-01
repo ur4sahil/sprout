@@ -93,22 +93,26 @@ export default function Worksheet() {
       setChoiceError(true);
     }
   };
-  // Print keeps a new sheet in the child's printed sheets first, so it can be marked; a kept one just prints again.
-  const print = async (): Promise<void> => {
+  // Print opens the print box at once, in the tap itself: an iPhone ignores window.print() once anything has been
+  // awaited after the tap, so a sheet saved first never printed on a slower phone (Dec 1, 2026). A new sheet is kept in
+  // the child's printed sheets alongside, so it can be marked; a kept one just prints again.
+  const print = (): void => {
     if (found === null || found === 'missing') return;
+    setSaveError(false);
     if (!record) {
       const made = printedSheetFor(found.child, found.request, found.states, 'Worksheet');
-      try {
-        const { repo } = await openRepo();
-        await repo.savePrintedSheet(made);
-      } catch (error) {
-        logError(error);
-        setSaveError(true);
-        return;
-      }
       setRecord(made);
+      void (async () => {
+        try {
+          const { repo } = await openRepo();
+          await repo.savePrintedSheet(made);
+        } catch (error) {
+          logError(error);
+          setRecord(null);
+          setSaveError(true);
+        }
+      })();
     }
-    setSaveError(false);
     window.print();
   };
   if (!passed) return <Gate onPass={() => setPassed((n) => n + 1)} onCancel={() => void navigate('/', { replace: true })} />;
@@ -121,7 +125,7 @@ export default function Worksheet() {
       <div className={`${styles.screenOnly} ${styles.controls}`} data-print-controls="">
         <CenterRow>
           {found !== 'missing' && (
-            <BigButton onClick={() => void print()}>
+            <BigButton onClick={print}>
               <Icon name="printer" />
               Print
             </BigButton>
@@ -132,7 +136,7 @@ export default function Worksheet() {
           </BigButton>
         </CenterRow>
         {found !== 'missing' && <PrintChoices choice={choice} onChange={(next) => void choose(next)} />}
-        {saveError && <Notice role="alert">This sheet could not be kept in Printed sheets, so it was not printed. Tap Print to try again.</Notice>}
+        {saveError && <Notice role="alert">This sheet could not be kept in Printed sheets, so it cannot be marked yet. Tap Print again to keep it.</Notice>}
         {choiceError && <Notice role="alert">This choice could not be saved. It still applies to this sheet.</Notice>}
       </div>
       {found === 'missing' ? (
