@@ -318,6 +318,8 @@ export const deviceStateSchema = z.object({
   catalogueVersion: z.number().int().min(0).default(0),
   removedVideos: z.array(z.string()).default([]), // from before online storage. Moved into the family record, and no longer read
   movedOnline: z.boolean().default(false), // this device's older records have been sent up to the server
+  printAnswerKey: z.boolean().default(true), // worksheets: the answer key goes to the printer (a print choice only)
+  printWorkedExamples: z.boolean().default(true), // worksheets: the Watch me boxes go to the printer
   errors: z.array(loggedErrorSchema).max(20).default([]), // last 20
 });
 export type DeviceState = z.infer<typeof deviceStateSchema>;

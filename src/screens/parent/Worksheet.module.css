@@ -67,13 +67,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-2) var(--space-3);
 }
 
 .option {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .letter {
@@ -82,7 +82,7 @@
 
 .box {
   display: inline-block;
-  min-width: var(--tap-min);
+  min-width: var(--size-write-box);
   min-height: var(--space-6);
   border: var(--border-thin) solid var(--color-ink);
   vertical-align: middle;
@@ -177,6 +177,30 @@
   }
 
   .screenOnly {
+    display: none;
+  }
+
+  /* Plain blocks, one under the other: every browser breaks pages between them (a flex column or a grid can be
+     moved to the next page whole, which left pages half empty). */
+  .sheet,
+  .section {
+    display: block;
+  }
+
+  .sheet > * + *,
+  .section > * + * {
+    margin-top: var(--space-3);
+  }
+
+  .seed {
+    text-align: right;
+  }
+
+  /* The print choices by the Print button: the Watch me boxes and the answer key can stay off the paper. The
+     read-aloud scripts are needed to do the sheet, so they print even with the key off. */
+  .page[data-print-examples='off'] .watch,
+  .page[data-print-key='off'] .keyOnly,
+  .page[data-print-key='off'] .key:not([data-scripts]) {
     display: none;
   }
 }
@@ -641,14 +665,24 @@
   align-items: start;
 }
 
+/* Your turn is lines of questions side by side, each line a row of inline boxes: a page breaks between lines in
+   every browser, and a question is never split. */
 .yours {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-5);
+  display: block;
+  orphans: 1;
+  widows: 1;
 }
 
-.wide {
-  grid-column: 1 / -1;
+.yours > .numbered {
+  display: inline-flex;
+  vertical-align: top;
+  box-sizing: border-box;
+  width: 50%;
+  padding: 0 var(--space-4) var(--space-3) 0;
+}
+
+.yours > .wide {
+  width: 100%;
 }
 
 .trace {
@@ -657,6 +691,135 @@
 
 /* A heading never ends a page on its own: it goes over with what follows it. */
 .stage,
-.sectionTitle {
+.sectionTitle,
+.part {
   break-after: avoid;
+}
+
+/* A plan part's name ("Review", "Math practice") sits on the line of its first skill's heading. */
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  break-after: avoid;
+}
+
+.sectionHead > .sectionTitle {
+  flex: 1 1 auto;
+}
+
+/* Fewer pages (owner's choice, Nov 30, 2026: Today's plan printed on 36). The same questions and the same
+   pictures, with less empty paper. Watch me and Try with me stay together. */
+.lead {
+  break-inside: avoid;
+}
+
+/* A picture grid: its boxes are as big as their pictures need, not a tap target. */
+.sheet [data-visual='matrix'] [data-cell] {
+  min-width: var(--size-sheet-cell);
+  min-height: var(--size-sheet-cell);
+  padding: var(--space-1);
+}
+
+/* A 3 by 3 grid of shapes is drawn smaller, and its four choices fit one row, so six fit a page. */
+.sheet [data-visual='matrix']:has(> [data-cell]:nth-child(9)) [data-visual='shape'] {
+  width: var(--size-sheet-cell-picture);
+}
+
+.question:has([data-visual='matrix'] > [data-cell]:nth-child(9)) .options [data-visual='shape'] {
+  width: var(--size-sheet-choice);
+}
+
+/* The question's words and what to do with the pencil, in one block: the drawing beside both lines. A listen
+   question has two drawings, the ear and what to do, side by side. */
+.ask {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-2);
+  align-items: center;
+}
+
+.ask > .how {
+  display: contents;
+}
+
+.ask .howPicture {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.ask > .prompt,
+.ask .howWords {
+  grid-column: 2;
+}
+
+.ask > .prompt,
+.askListen > [data-how='listen'] .howWords {
+  grid-row: 1;
+  align-self: end;
+}
+
+.ask > .how:last-child .howWords {
+  grid-row: 2;
+  align-self: start;
+}
+
+.askListen {
+  grid-template-columns: auto auto minmax(0, 1fr);
+}
+
+.askListen > .how:last-child .howPicture {
+  grid-column: 2;
+}
+
+.askListen .howWords {
+  grid-column: 3;
+}
+
+/* Single pictures in a line (a line of animals behind a flag) stay on one line: the wide gap is for groups. */
+.sheet :is([data-visual='row'], [data-visual='sequence']):not(:has([data-item]:nth-child(2))) {
+  column-gap: var(--space-4);
+}
+
+/* The row to trace at the end of a young child's section: the drawing, then the row, on one line where it fits. */
+.sectionTrace {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+}
+
+/* The alphabet or 0 to 9 under a circle-then-trace question, on one line. */
+.traceRowTight {
+  gap: 0;
+}
+
+/* The answer key in three columns: the number and the answer. */
+.keyColumns {
+  display: block;
+  padding-left: 0;
+  font-size: var(--text-s);
+  columns: 3 var(--size-key-column);
+  column-gap: var(--space-5);
+}
+
+.keyColumns > li {
+  margin: 0 0 0 var(--space-5);
+  line-height: 1.4;
+  break-inside: avoid;
+}
+
+/* The key's title and answers: left off the paper when the answer key is switched off. */
+.keyOnly {
+  display: block;
+}
+
+/* The print choices, on the screen only. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-3);
 }

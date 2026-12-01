@@ -1,5 +1,5 @@
 import { heardFor } from '../../app/hindiGate';
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { hasPass } from '../../app/pin';
 import { printedSheetFor, requestSkills } from '../../app/planSheet';
@@ -16,11 +16,15 @@ import type { Child, PrintedSheet, SkillState } from '../../storage/schema';
 import Gate from './Gate';
 import styles from './Worksheet.module.css';
 import PaperSection from './worksheet/PaperSection';
+import type { PrintChoice } from './worksheet/PrintChoices';
+import PrintChoices from './worksheet/PrintChoices';
 
 // /parent/worksheet?child=&skills=&n=&shift=&seed=. A worksheet and its answer key, laid out for US Letter
 // paper (plan section 21). The address holds everything, so the same sheet prints again. Only the sheet
 // is printed: the buttons stay on the screen. Print keeps the sheet in the child's printed sheets (W2), so it
 // can be marked. /parent/worksheet?child=&sheet=<id> builds a printed sheet again from its record, the same sheet.
+// The two print choices (answer key, worked examples) only keep those parts off the paper; they are remembered in
+// the device record. The questions, their numbers, the marking and the kept record never depend on them.
 export default function Worksheet() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -28,6 +32,8 @@ export default function Worksheet() {
   const [found, setFound] = useState<{ child: Child; sheet: Sheet; request: SheetRequest; states: SkillState[] } | null | 'missing'>(null);
   const [record, setRecord] = useState<PrintedSheet | null>(null);
   const [saveError, setSaveError] = useState(false);
+  const [choice, setChoice] = useState<PrintChoice>({ answerKey: true, workedExamples: true });
+  const [choiceError, setChoiceError] = useState(false);
   const passed = hasPass();
   const childId = params.get('child') ?? '';
   const skillIds = (params.get('skills') ?? '').split(',').filter((id) => id.length > 0);
@@ -55,7 +61,9 @@ export default function Worksheet() {
       }
       const states = kept ? [] : await repo.getSkillStates(child.id);
       const sheet = buildSheet(skills, states, request);
+      const device = await repo.getDeviceState();
       if (!alive) return;
+      setChoice({ answerKey: device.printAnswerKey, workedExamples: device.printWorkedExamples });
       setRecord(kept);
       setFound({ child, sheet, request, states });
     })().catch((error: unknown) => {
@@ -70,6 +78,18 @@ export default function Worksheet() {
 
   const back = (): void => {
     void navigate(`/parent/worksheets/${encodeURIComponent(childId)}`, { replace: true });
+  };
+  // A print choice applies at once and is remembered on this device for the next sheet.
+  const choose = async (next: PrintChoice): Promise<void> => {
+    setChoice(next);
+    try {
+      const { repo } = await openRepo();
+      await repo.updateDeviceState({ printAnswerKey: next.answerKey, printWorkedExamples: next.workedExamples });
+      setChoiceError(false);
+    } catch (error) {
+      logError(error);
+      setChoiceError(true);
+    }
   };
   // Print keeps a new sheet in the child's printed sheets first, so it can be marked; a kept one just prints again.
   const print = async (): Promise<void> => {
@@ -94,7 +114,7 @@ export default function Worksheet() {
   const day = now().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const seed = found === 'missing' ? 0 : found.request.seed;
   return (
-    <main className={styles.page} data-parent-page="worksheet">
+    <main className={styles.page} data-parent-page="worksheet" data-print-key={choice.answerKey ? 'on' : 'off'} data-print-examples={choice.workedExamples ? 'on' : 'off'}>
       {found === 'missing' ? (
         <Notice role="alert">This worksheet could not be made. Go back and choose again.</Notice>
       ) : (
@@ -114,29 +134,22 @@ export default function Worksheet() {
             {(found.sheet.young || found.sheet.readAloud) && (
               <p className={styles.grownUp} data-grown-up={found.sheet.young ? '' : undefined} data-read-aloud-note={found.sheet.readAloud ? '' : undefined}>
                 Grown-up: {found.sheet.young ? 'read each question aloud. ' : ''}
-                {found.sheet.readAloud ? 'For a question with the ear, say the words under its number in Read aloud, on the answer key page. ' : ''}
+                {found.sheet.readAloud ? `For a question with the ear, say the words under its number in Read aloud, on the ${choice.answerKey ? 'answer key' : 'last'} page. ` : ''}
                 The little picture by each question shows what to do.
               </p>
             )}
             {found.sheet.sections.map((section, index) => (
-              <Fragment key={`${index}|${section.skill.id}`}>
-                {/* Today's plan: a small heading where each part starts. */}
-                {section.part !== '' && section.part !== found.sheet.sections[index - 1]?.part && (
-                  <h2 className={styles.title} data-sheet-part={section.kind}>
-                    {section.part}
-                  </h2>
-                )}
-                <PaperSection section={section} />
-              </Fragment>
+              // Today's plan: the part's name where each part starts, on the line of its first skill's heading.
+              <PaperSection key={`${index}|${section.skill.id}`} section={section} startsPart={section.part !== '' && section.part !== found.sheet.sections[index - 1]?.part} />
             ))}
             <p className={styles.seed}>Sheet {seed}</p>
           </article>
-          <article className={`${styles.sheet} ${styles.key}`} aria-label="Answer key" data-answer-key="">
-            <h2 className={styles.title}>Answer key</h2>
+          <article className={`${styles.sheet} ${styles.key}`} aria-label="Answer key" data-answer-key="" data-scripts={found.sheet.readAloud ? '' : undefined}>
+            <h2 className={`${styles.title} ${styles.keyOnly}`}>Answer key</h2>
             {found.sheet.readAloud && (
               <section aria-label="Read aloud" data-read-aloud="">
                 <h3 className={styles.sectionTitle}>Read aloud</h3>
-                <ol className={styles.answers}>
+                <ol className={`${styles.answers} ${styles.keyColumns}`}>
                   {found.sheet.items
                     .filter((item) => item.readAloud)
                     .map((item) => (
@@ -147,20 +160,25 @@ export default function Worksheet() {
                 </ol>
               </section>
             )}
-            {found.sheet.readAloud && <h3 className={styles.sectionTitle}>Answers</h3>}
-            <ol className={styles.answers}>
-              {found.sheet.items.map((item) => (
-                <li key={item.number} value={item.number} data-answer={item.number}>
-                  {item.answer} <span className={styles.from}>({item.skill.code} {item.skill.name}{item.together ? ', done together' : ''})</span>
-                </li>
-              ))}
-            </ol>
+            <div className={styles.keyOnly} data-key-answers="">
+              {found.sheet.readAloud && <h3 className={styles.sectionTitle}>Answers</h3>}
+              <ol className={`${styles.answers} ${styles.keyColumns}`}>
+                {found.sheet.items.map((item) => (
+                  <li key={item.number} value={item.number} data-answer={item.number}>
+                    {item.answer}
+                    {item.together && <span className={styles.from}> (together)</span>}
+                  </li>
+                ))}
+              </ol>
+            </div>
             <p className={styles.seed}>Sheet {seed}</p>
           </article>
         </>
       )}
       <div className={styles.screenOnly}>
         {saveError && <Notice role="alert">This sheet could not be kept in Printed sheets, so it was not printed. Tap Print to try again.</Notice>}
+        {choiceError && <Notice role="alert">This choice could not be saved. It still applies to this sheet.</Notice>}
+        {found !== 'missing' && <PrintChoices choice={choice} onChange={(next) => void choose(next)} />}
         <CenterRow>
           {found !== 'missing' && (
             <BigButton onClick={() => void print()}>

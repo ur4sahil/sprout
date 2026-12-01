@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { awardSkills } from '../../src/app/awardsRun';
 import { buildSheet, LISTEN_PROMPT, onPaper, pageWords, paperAnswer, paperForm, paperPrompt } from '../../src/app/worksheet';
@@ -9,6 +9,7 @@ import { CATALOGUE, skillById } from '../../src/content/catalogue';
 import type { Skill } from '../../src/content/catalogue';
 import { generateQuestion } from '../../src/content/registry';
 import { recentErrors } from '../../src/lib/errorLog';
+import { openRepo } from '../../src/storage/index';
 import { openApp, setUp } from './practiceHelpers';
 
 const skills = (...ids: string[]) => ids.map((id) => skillById(id)!);
@@ -297,5 +298,102 @@ describe('the printed sheet after the owner looked at it', () => {
     await waitFor(() => expect(sheet.querySelectorAll('li[data-question]').length).toBeGreaterThan(0));
     const notes = sheet.querySelectorAll('[data-grown-up], [data-read-aloud-note]');
     expect(new Set(notes).size).toBe(1);
+  });
+});
+
+// The two print choices by the Print button (plan section 21, "Fewer pages"): the answer key and the worked
+// examples can stay off the paper. Only that: the sheet, its numbers, its key and the kept record are the same.
+describe('the print choices', () => {
+  const ADDRESS = '/parent/worksheet?child=kid-1&skills=E-K-C1,M-K-B2&n=6&shift=0&seed=12';
+  const page = () => document.querySelector('main[data-parent-page="worksheet"]')!;
+  const questions = () => [...page().querySelectorAll('li[data-question]')].map((li) => li.outerHTML);
+  const key = () => [...page().querySelectorAll('li[data-answer], li[data-script]')].map((li) => li.outerHTML);
+  const open = async (address = ADDRESS) => {
+    const user = openApp(address);
+    const sheet = await screen.findByRole('article', { name: 'Worksheet' });
+    await waitFor(() => expect(sheet.querySelectorAll('li[data-question]').length).toBeGreaterThan(0));
+    return user;
+  };
+
+  it('both are on until a grown-up switches one off, and everything is on the page', async () => {
+    await setUp('K');
+    await open();
+    const choices = screen.getByRole('group', { name: 'What to print' });
+    expect((within(choices).getByRole('switch', { name: 'Answer key' }) as HTMLInputElement).checked).toBe(true);
+    expect((within(choices).getByRole('switch', { name: /Worked examples/ }) as HTMLInputElement).checked).toBe(true);
+    expect(page().getAttribute('data-print-key')).toBe('on');
+    expect(page().getAttribute('data-print-examples')).toBe('on');
+    expect((await (await openRepo()).repo.getDeviceState()).printAnswerKey).toBe(true);
+    expect(page().querySelector('[data-read-aloud-note]')?.textContent).toContain('on the answer key page');
+  });
+
+  it('switching them off marks the page for the printer and changes no question, number or answer', async () => {
+    await setUp('K');
+    const user = await open();
+    const before = { questions: questions(), key: key(), watch: page().querySelectorAll('[data-watch-me]').length, together: page().querySelectorAll('[data-together]').length };
+    expect(before.watch).toBe(2);
+    await user.click(screen.getByRole('switch', { name: 'Answer key' }));
+    await user.click(screen.getByRole('switch', { name: /Worked examples/ }));
+    await waitFor(() => expect(page().getAttribute('data-print-examples')).toBe('off'));
+    expect(page().getAttribute('data-print-key')).toBe('off');
+    // The same sheet is still there: what is left off is decided by the print style alone.
+    expect(questions()).toEqual(before.questions);
+    expect(key()).toEqual(before.key);
+    expect(page().querySelectorAll('[data-watch-me]')).toHaveLength(before.watch);
+    expect(page().querySelectorAll('[data-together]')).toHaveLength(before.together);
+    // A sheet with listening questions keeps its scripts: the key article is marked as holding them, the title and
+    // the answers are the parts that go, and the note says where the scripts are now.
+    const article = screen.getByRole('article', { name: 'Answer key' });
+    expect(article.getAttribute('data-scripts')).toBe('');
+    expect(article.querySelector('[data-read-aloud] [class*="keyOnly"]')).toBeNull();
+    expect(article.querySelector('[data-key-answers]')?.className).toMatch(/keyOnly/);
+    expect(article.querySelector('h2')?.className).toMatch(/keyOnly/);
+    expect(page().querySelector('[data-read-aloud-note]')?.textContent).toContain('in Read aloud, on the last page');
+    expect(recentErrors()).toEqual([]);
+  });
+
+  it('a sheet with nothing to read aloud has no scripts to keep', async () => {
+    await setUp('1');
+    await open('/parent/worksheet?child=kid-1&skills=M-1-B1&n=4&shift=0&seed=4242');
+    expect(screen.getByRole('article', { name: 'Answer key' }).hasAttribute('data-scripts')).toBe(false);
+  });
+
+  it('the choice is remembered on the device for the next sheet', async () => {
+    await setUp('K');
+    const user = await open();
+    await user.click(screen.getByRole('switch', { name: /Worked examples/ }));
+    await waitFor(async () => expect((await (await openRepo()).repo.getDeviceState()).printWorkedExamples).toBe(false));
+    expect((await (await openRepo()).repo.getDeviceState()).printAnswerKey).toBe(true);
+    cleanup();
+    await open('/parent/worksheet?child=kid-1&skills=M-K-B2&n=4&shift=0&seed=9');
+    await waitFor(() => expect((screen.getByRole('switch', { name: /Worked examples/ }) as HTMLInputElement).checked).toBe(false));
+    expect((screen.getByRole('switch', { name: 'Answer key' }) as HTMLInputElement).checked).toBe(true);
+    expect(page().getAttribute('data-print-examples')).toBe('off');
+    expect(page().getAttribute('data-print-key')).toBe('on');
+  });
+
+  it('the kept printed sheet is the same whatever is switched off', async () => {
+    const kept = async (off: boolean) => {
+      await setUp('K');
+      const user = await open();
+      if (off) {
+        await user.click(screen.getByRole('switch', { name: 'Answer key' }));
+        await user.click(screen.getByRole('switch', { name: /Worked examples/ }));
+        await waitFor(() => expect(page().getAttribute('data-print-examples')).toBe('off'));
+      }
+      let printed = 0;
+      window.print = () => {
+        printed += 1;
+      };
+      await user.click(screen.getByRole('button', { name: /^Print$/ }));
+      await waitFor(() => expect(printed).toBe(1));
+      const [sheet] = await (await openRepo()).repo.listPrintedSheets('kid-1');
+      cleanup();
+      return { title: sheet?.title, day: sheet?.day, request: sheet?.request, markedAt: sheet?.markedAt, mixedSize: sheet?.mixedSize };
+    };
+    const on = await kept(false);
+    const off = await kept(true);
+    expect(on.request).toBeDefined();
+    expect(off).toEqual(on);
   });
 });

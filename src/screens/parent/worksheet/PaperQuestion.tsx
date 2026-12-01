@@ -4,6 +4,7 @@ import type { Question } from '../../../engine/types';
 import Words from '../../../components/Words';
 import VisualView from '../../../visuals/VisualView';
 import styles from '../Worksheet.module.css';
+import type { HowPicture } from './PaperHow';
 import PaperHow from './PaperHow';
 import PaperOwnAnswer from './PaperOwnAnswer';
 import PaperEquation from './PaperEquation';
@@ -25,6 +26,8 @@ function writtenAnswer(question: Question): string {
 // show: 'faint' for Try with me (the answer marked lightly, to do together), 'worked' for Watch me (the answer
 // marked in ink). readAloud: a listen question, whose words the grown-up reads from the script, so the page shows
 // the drawn listen instruction in their place and never the words heard.
+// The words and what to do with the pencil share one block at the top (the drawing beside both lines), so a
+// question takes less paper; a type with a paper form of its own keeps its instruction with its answer.
 export default function PaperQuestion({ question, form, prompt, show, readAloud = false }: { question: Question; form: PaperForm; prompt: string; show?: 'faint' | 'worked'; readAloud?: boolean }) {
   const isRight = (i: number): boolean => (question.type === 'choice' ? i === question.answerIndex : question.type === 'multiSelect' ? question.answerIndexes.includes(i) : false);
   const ring = show === 'worked' ? styles.ringInk : styles.ringFaint;
@@ -34,15 +37,33 @@ export default function PaperQuestion({ question, form, prompt, show, readAloud 
   const stimulus = question.stimulus;
   const sumToWrite = form === 'write' && stimulus?.kind === 'equation' && stimulus.parts.includes('blank') ? stimulus : null;
   const words = (text: string): string => pageWords(text, question);
+  const picks = question.type === 'choice' || question.type === 'multiSelect';
+  const how: [HowPicture, string] | null =
+    form === 'circle' && picks
+      ? ['circle', question.type === 'choice' ? 'Circle the answer.' : 'Circle every answer.']
+      : form === 'write'
+        ? ['write', 'Write the answer in the box.']
+        : form === 'tracePick' && question.type === 'choice'
+          ? ['trace', 'Trace the one you choose.']
+          : form === 'circleTrace'
+            ? ['circleTrace', question.type === 'choice' ? 'Circle the answer. Then trace it in the row.' : 'Find the answer in the row. Circle it, then trace it.']
+            : null;
+  const asked = readAloud ? <PaperHow picture="listen" words={prompt} /> : <p className={styles.prompt}><Words text={prompt} /></p>;
   return (
     <div className={styles.question} data-paper-type={question.type} data-paper-form={form} data-read-aloud={readAloud ? '' : undefined}>
-      {readAloud ? <PaperHow picture="listen" words={prompt} /> : <p className={styles.prompt}><Words text={prompt} /></p>}
+      {how ? (
+        <div className={readAloud ? `${styles.ask} ${styles.askListen}` : styles.ask} data-ask="">
+          {asked}
+          <PaperHow picture={how[0]} words={words(how[1])} />
+        </div>
+      ) : (
+        asked
+      )}
       {question.stimulus && (sumToWrite ? <PaperEquation visual={sumToWrite} answer={answerText} {...(show ? { show } : {})} /> : <VisualView visual={question.stimulus} />)}
       {question.type === 'columnSum' && <VisualView visual={{ kind: 'text', value: `${question.top} ${question.op === '+' ? '+' : '−'} ${question.bottom}`, size: 'l' }} />}
       {form === 'own' && <PaperOwnAnswer question={question} />}
-      {form === 'circle' && (question.type === 'choice' || question.type === 'multiSelect') && (
+      {form === 'circle' && picks && (
         <>
-          <PaperHow picture="circle" words={words(question.type === 'choice' ? 'Circle the answer.' : 'Circle every answer.')} />
           <div className={styles.options}>
             {question.options.map((option, i) => (
               <div key={i} className={marked(i)}>
@@ -55,13 +76,11 @@ export default function PaperQuestion({ question, form, prompt, show, readAloud 
       )}
       {form === 'write' && (
         <>
-          <PaperHow picture="write" words={words('Write the answer in the box.')} />
           {!sumToWrite && <span className={styles.writeBox}>{show === 'worked' ? <strong className={styles.inkAnswer}>{answerText}</strong> : show === 'faint' ? <TraceText text={answerText} faint /> : null}</span>}
         </>
       )}
       {form === 'tracePick' && question.type === 'choice' && (
         <>
-          <PaperHow picture="trace" words={words('Trace the one you choose.')} />
           <div className={styles.options}>
             {question.options.map((option, i) => (
               <div key={i} className={marked(i)}>
@@ -73,7 +92,6 @@ export default function PaperQuestion({ question, form, prompt, show, readAloud 
       )}
       {form === 'circleTrace' && (
         <>
-          <PaperHow picture="circleTrace" words={words(question.type === 'choice' ? 'Circle the answer. Then trace it in the row.' : 'Find the answer in the row. Circle it, then trace it.')} />
           {question.type === 'choice' && (
             <div className={styles.options}>
               {question.options.map((option, i) => (
@@ -83,7 +101,7 @@ export default function PaperQuestion({ question, form, prompt, show, readAloud 
               ))}
             </div>
           )}
-          <div className={styles.traceRow} data-trace-row="">
+          <div className={`${styles.traceRow} ${styles.traceRowTight}`} data-trace-row="">
             {(/^\d$/.test(answerText) ? DIGIT_ROW : answerText === answerText.toUpperCase() ? UPPER : LOWER).map((each) => (
               <span key={each} className={show !== undefined && each === answerText ? ring : undefined}>
                 <TraceText text={each} small />

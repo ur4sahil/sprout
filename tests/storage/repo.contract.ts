@@ -111,6 +111,8 @@ export function repoContract(name: string, open: () => Promise<Backend>): void {
           catalogueVersion: 0,
           removedVideos: [],
           movedOnline: false,
+          printAnswerKey: true,
+          printWorkedExamples: true,
           errors: [],
         });
       });

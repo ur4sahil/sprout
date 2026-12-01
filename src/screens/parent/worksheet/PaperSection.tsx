@@ -1,3 +1,4 @@
+import { isWide } from "../../../app/sheetLayout";
 import type { SheetSection } from "../../../app/worksheet";
 import styles from "../Worksheet.module.css";
 import PaperHow from "./PaperHow";
@@ -5,23 +6,9 @@ import PaperQuestion from "./PaperQuestion";
 import TraceText from "./TraceText";
 import WatchMe from "./WatchMe";
 
-// Questions that need the whole width of the page; the rest sit two to a row (owner's choice, Nov 30, 2026).
-const WIDE = new Set([
-  "match",
-  "sort",
-  "buildBar",
-  "order",
-  "numberLineTap",
-  "tiles",
-  "dragWord",
-  "aksharaTiles",
-  "matraBuilder",
-  "trace",
-]);
-
 // One skill on the sheet: its heading, Watch me, Try with me, then Your turn, and for a young child a row to
-// trace at the end (plan section 21).
-export default function PaperSection({ section }: { section: SheetSection }) {
+// trace at the end (plan section 21). startsPart: the first skill of a plan part ("Review") carries the part's name.
+export default function PaperSection({ section, startsPart = false }: { section: SheetSection; startsPart?: boolean }) {
   const [together, ...yours] = section.items;
   return (
     <section
@@ -29,9 +16,16 @@ export default function PaperSection({ section }: { section: SheetSection }) {
       aria-label={section.skill.name}
       data-sheet-section={section.skill.id}
     >
-      <h2 className={styles.sectionTitle}>
-        {section.skill.code} {section.skill.name}
-      </h2>
+      <div className={styles.sectionHead}>
+        {startsPart && (
+          <h2 className={`${styles.title} ${styles.part}`} data-sheet-part={section.kind}>
+            {section.part}
+          </h2>
+        )}
+        <h2 className={styles.sectionTitle}>
+          {section.skill.code} {section.skill.name}
+        </h2>
+      </div>
       <div className={styles.lead}>
         {section.example && <WatchMe example={section.example} />}
         {together && (
@@ -64,12 +58,7 @@ export default function PaperSection({ section }: { section: SheetSection }) {
             {yours.map((item) => (
               <li
                 key={item.number}
-                className={
-                  WIDE.has(item.question.type) ||
-                  (item.form === "circleTrace" && !/^\d$/.test(item.answer))
-                    ? `${styles.numbered} ${styles.wide}`
-                    : styles.numbered
-                }
+                className={isWide(item) ? `${styles.numbered} ${styles.wide}` : styles.numbered}
                 data-question={item.number}
               >
                 <span className={styles.number} aria-hidden="true">
@@ -87,7 +76,7 @@ export default function PaperSection({ section }: { section: SheetSection }) {
         </>
       )}
       {section.traceRow.length > 0 && (
-        <div className={styles.item} data-section-trace="">
+        <div className={`${styles.item} ${styles.sectionTrace}`} data-section-trace="">
           <PaperHow picture="trace" words="Trace each one." />
           <div className={styles.traceRow}>
             {section.traceRow.map((each) => (

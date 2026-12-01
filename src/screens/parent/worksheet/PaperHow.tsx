@@ -101,7 +101,7 @@ export default function PaperHow({ picture, words }: { picture: HowPicture; word
       <svg className={styles.howPicture} viewBox="0 0 24 24" aria-hidden="true">
         {drawing(picture)}
       </svg>
-      {words}
+      <span className={styles.howWords}>{words}</span>
     </p>
   );
 }
