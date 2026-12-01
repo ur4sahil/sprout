@@ -325,7 +325,8 @@ test.describe('worksheets, overhauled', () => {
     // What the sheet holds, whatever is printed: every question as drawn, and every line of the key.
     const held = async () => ({
       questions: await sheet.locator('li[data-question]').evaluateAll((all) => all.map((each) => `${each.getAttribute('data-question') ?? ''}|${each.textContent ?? ''}|${each.querySelectorAll('[data-visual], svg').length}`)),
-      answers: await key.locator('li[data-answer]').evaluateAll((all) => all.map((each) => each.textContent ?? '')),
+      // By its attribute: a role locator skips an article hidden on paper.
+      answers: await page.locator('[data-answer-key] li[data-answer]').evaluateAll((all) => all.map((each) => each.textContent ?? '')),
     });
     const shown = (selector: string): Promise<number> => page.locator(selector).evaluateAll((all) => all.filter((each) => (each as HTMLElement).getClientRects().length > 0).length);
 
