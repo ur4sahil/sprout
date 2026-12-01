@@ -189,6 +189,9 @@ export const sheetRequestSchema = z.object({
   // Hindi letters skills (plan section 22, the listening gate): the words.ts ids the child had heard by ear when the
   // sheet was made, kept so the sheet is built the same again. Left out, nothing is held back.
   heard: z.array(z.string()).optional(),
+  // Made on or after Dec 1, 2026: a question that shows what one already on the sheet shows (the same pictures in another
+  // order) is left off while the level has others. Left out on sheets printed before, which are built as they were.
+  distinct: z.boolean().optional(),
 });
 export const printedSheetSchema = z.object({
   id: z.string().min(1),

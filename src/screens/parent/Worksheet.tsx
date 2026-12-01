@@ -50,7 +50,7 @@ export default function Worksheet() {
       const child = (await repo.listChildren()).find((each) => each.id === childId);
       const kept = child && sheetId !== null ? ((await repo.listPrintedSheets(child.id)).find((each) => each.id === sheetId) ?? null) : null;
       // A printed sheet is built from its own record, with the levels kept in it; a new one from the address.
-      const made: SheetRequest | null = kept ? kept.request : child && sheetId === null ? { skillIds, count, shift, seed: Number(params.get('seed') ?? '1') || 1, grade: child.grade } : null;
+      const made: SheetRequest | null = kept ? kept.request : child && sheetId === null ? { skillIds, count, shift, seed: Number(params.get('seed') ?? '1') || 1, grade: child.grade, distinct: true } : null;
       // A new sheet with Hindi letters skills keeps the words the child has heard by ear (the listening gate).
       const heard = child && made && !kept ? await heardFor(repo, child.id, requestSkills(made)) : null;
       const request: SheetRequest | null = made && heard ? { ...made, heard: [...heard].sort() } : made;

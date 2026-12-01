@@ -391,6 +391,8 @@ describe('the print choices', () => {
     const on = await kept(false);
     const off = await kept(true);
     expect(on.request).toBeDefined();
+    // A sheet made now leaves off repeated picture sets (sameContent), and keeps saying so when it is built again.
+    expect(on.request?.distinct).toBe(true);
     expect(off).toEqual(on);
   });
 });

@@ -368,6 +368,39 @@ function levelFor(skill: Skill, states: readonly SkillState[], request: SheetReq
 
 const kindOf = (request: SheetRequest, skillId: string): SheetKind => request.sections?.find((entry) => entry.skillId === skillId)?.kind ?? 'custom';
 
+// What a question shows, whatever order its options, pictures or tiles are in: its skill and level, its words (what
+// is said too, for a listen question hides its target), its picture, and the sorted list of things shown. Two
+// questions with the same content are the same question shuffled (the same story pictures in another order, the same
+// numbers to put in order). A type with nothing to shuffle is its key.
+export function sameContent(question: Question): string {
+  const things = (list: readonly unknown[]): string[] => list.map((each) => JSON.stringify(each)).sort();
+  const shownThings = (): string[] | null => {
+    switch (question.type) {
+      case 'choice':
+      case 'multiSelect':
+      case 'dragWord':
+        return things(question.options);
+      case 'order':
+        return things(question.items);
+      case 'sort':
+        return [...things(question.items), ...things(question.bins.map((bin) => bin.label))];
+      case 'match':
+        return [...things(question.left), '|', ...things(question.right)];
+      case 'tiles':
+      case 'aksharaTiles':
+        return things(question.bank);
+      case 'matraBuilder':
+        return [...things(question.consonants), '|', ...things(question.matras)];
+      default:
+        return null;
+    }
+  };
+  const list = shownThings();
+  if (list === null) return question.key;
+  const extra = question.type === 'dragWord' ? [question.before, question.after] : [];
+  return JSON.stringify([question.skillId, question.level, question.prompt.text, question.prompt.speak, question.stimulus ?? null, extra, list]);
+}
+
 // The level of every skill on a sheet as it is printed now, kept with the printed sheet (W2).
 export function sheetLevels(skills: readonly Skill[], states: readonly SkillState[], request: SheetRequest): Record<string, Level> {
   return Object.fromEntries(skills.map((skill) => [skill.id, levelFor(skill, states, request, kindOf(request, skill.id))]));
@@ -396,6 +429,7 @@ export function buildSheet(skills: readonly Skill[], states: readonly SkillState
       })
     : usable.map((skill, index) => ({ skill, count: share(index), kind: 'custom' as const, part: '' }));
   const seen = new Set<string>();
+  const shown = new Set<string>(); // what each question shows (sameContent), for a sheet made with `distinct`
   const sections: SheetSection[] = [];
   const items: SheetItem[] = [];
   entries.forEach(({ skill, count, kind, part }, index) => {
@@ -407,12 +441,30 @@ export function buildSheet(skills: readonly Skill[], states: readonly SkillState
     // is passed over. Held back, they fill the section only when nothing else is left to ask.
     const accept = request.heard ? gateFor(skill, new Set(request.heard)) : undefined;
     const held: Question[] = [];
+    // A sheet made with `distinct` also holds back a question that shows what one already on the sheet shows (the same
+    // pictures in another order): it fills the section only when the level has nothing else to ask.
+    const repeats: Question[] = [];
     for (let n = 0; questions.length < wanted && n < wanted * TRIES; n += 1) {
       const question = generateQuestion(skill.id, level, base + n);
       if (!onPaper(question) || seen.has(question.key)) continue;
+      // A repeat is not on the sheet until it is used, so it can still be another section's question or a Watch me.
+      if (request.distinct && (!accept || accept(question)) && shown.has(sameContent(question))) {
+        if (!repeats.some((each) => each.key === question.key)) repeats.push(question);
+        continue;
+      }
       seen.add(question.key);
       if (accept && !accept(question)) held.push(question);
-      else questions.push(question);
+      else {
+        questions.push(question);
+        if (request.distinct) shown.add(sameContent(question));
+      }
+    }
+    while (questions.length < wanted && repeats.length > 0) {
+      const repeat = repeats.shift() as Question;
+      // The same key can come again later with other pictures and be taken then: a key is never on a sheet twice.
+      if (seen.has(repeat.key)) continue;
+      seen.add(repeat.key);
+      questions.push(repeat);
     }
     while (questions.length < wanted && held.length > 0) questions.push(held.shift() as Question);
     if (questions.length === 0) return;
@@ -426,12 +478,30 @@ export function buildSheet(skills: readonly Skill[], states: readonly SkillState
     // For a listen skill its script is on the child's page, so it never asks for a target the section asks for.
     const targets = new Set(questions.map(listenTarget).filter((target): target is string => target !== null));
     let example: SheetExample | null = null;
-    for (const question of questions) {
-      const worked = exampleFor(question);
-      if (!worked || !onPaper(worked) || seen.has(worked.key)) continue;
+    // With `distinct`, a worked example that shows what a question on the sheet shows is taken only when no other is.
+    function* workedOnes(): Generator<Question> {
+      if (request.distinct) {
+        for (const question of questions) {
+          const worked = exampleFor(question);
+          if (worked && !shown.has(sameContent(worked))) yield worked;
+        }
+        // None of the hints' examples is new: another question of the level, from seeds past the ones the section tried.
+        for (let n = 0; n < TRIES * 4; n += 1) {
+          const other = generateQuestion(skill.id, level, base + wanted * TRIES + n);
+          if (!shown.has(sameContent(other))) yield other;
+        }
+      }
+      for (const question of questions) {
+        const worked = exampleFor(question);
+        if (worked) yield worked;
+      }
+    }
+    for (const worked of workedOnes()) {
+      if (!onPaper(worked) || seen.has(worked.key)) continue;
       const target = listenTarget(worked);
       if (target !== null && targets.has(target)) continue;
       seen.add(worked.key);
+      if (request.distinct) shown.add(sameContent(worked));
       const form = paperForm(worked, request.grade, 0);
       const readAloud = isReadAloud(worked);
       example = { question: worked, form, prompt: readAloud ? listenPrompt(worked) : form === 'circleRow' ? ORDER_ROWS_QUESTION : paperPrompt(worked), answer: paperAnswer(worked, form), steps: worked.explanation.steps, readAloud, script: readAloudScript(worked) };
