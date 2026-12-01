@@ -300,6 +300,110 @@ test.describe('worksheets, overhauled', () => {
     await checkScreen(page, 'marking a sheet', 44);
   });
 
+  test('the print choices: switched off, the answer key and the Watch me boxes stay off the paper, the read-aloud scripts stay, no question changes, and the choice is remembered', async ({ page }) => {
+    test.setTimeout(240_000);
+    await countPrints(page);
+    await signUp(page);
+    await addChild(page, 'Robin', 'Kindergarten');
+    await openHome(page, 'Robin');
+    await openWorksheets(page, 'Robin');
+    const form = page.getByRole('region', { name: 'Make a worksheet' });
+    const make = async (listening: boolean): Promise<void> => {
+      await form.getByLabel('What to practise').selectOption('choose');
+      await form.getByRole('switch', { name: 'C.4 Add to 10' }).click();
+      if (listening) {
+        await form.getByLabel('Subject and grade').selectOption({ label: 'Language Arts, Kindergarten' });
+        await form.getByRole('switch', { name: 'B.1 First letter of a word' }).click();
+      }
+      await form.getByRole('button', { name: /Make the worksheet/ }).click();
+      await expect(page.getByRole('article', { name: 'Worksheet' }).locator('li[data-question]').first()).toBeVisible();
+    };
+    await make(true);
+    const sheet = page.getByRole('article', { name: 'Worksheet' });
+    const key = page.getByRole('article', { name: 'Answer key' });
+    const keySwitch = page.getByRole('switch', { name: 'Answer key' });
+    const examplesSwitch = page.getByRole('switch', { name: /Worked examples/ });
+    // What the sheet holds, whatever is printed: every question as drawn, and every line of the key.
+    const held = async () => ({
+      questions: await sheet.locator('li[data-question]').evaluateAll((all) => all.map((each) => `${each.getAttribute('data-question') ?? ''}|${each.textContent ?? ''}|${each.querySelectorAll('[data-visual], svg').length}`)),
+      answers: await key.locator('li[data-answer], li[data-script]').evaluateAll((all) => all.map((each) => each.textContent ?? '')),
+    });
+    const shown = (selector: string): Promise<number> => page.locator(selector).evaluateAll((all) => all.filter((each) => (each as HTMLElement).getClientRects().length > 0).length);
+
+    // Both are on to begin with, and on paper everything prints: the key's answers in three columns.
+    await expect(keySwitch).toBeChecked();
+    await expect(examplesSwitch).toBeChecked();
+    const before = await held();
+    expect(before.questions).toHaveLength(12);
+    expect(before.answers).toHaveLength(18);
+    await checkScreen(page, 'a made worksheet with its print choices', 44);
+    await page.emulateMedia({ media: 'print' });
+    await expect(keySwitch).toBeHidden();
+    expect(await shown('[data-watch-me]')).toBe(2);
+    expect(await shown('[data-answer-key] li[data-answer]')).toBe(12);
+    expect(await shown('[data-answer-key] li[data-script]')).toBe(6);
+    await expect(key.getByRole('heading', { name: 'Answer key' })).toBeVisible();
+    const columns = await key.locator('li[data-answer]').evaluateAll((all) => new Set(all.map((each) => Math.round(each.getBoundingClientRect().left))).size);
+    // Paper is always wide enough for three; a phone's screen, standing in for the paper here, holds two.
+    expect(columns, 'the answers are in columns').toBe((page.viewportSize()?.width ?? 0) >= 700 ? 3 : 2);
+    await page.emulateMedia({ media: 'screen' });
+
+    // Switched off: on the screen nothing goes, on paper the Watch me boxes and the answers do.
+    await keySwitch.click();
+    await examplesSwitch.click();
+    await expect(keySwitch).not.toBeChecked();
+    await expect(examplesSwitch).not.toBeChecked();
+    expect(await shown('[data-watch-me]')).toBe(2);
+    expect(await shown('[data-answer-key] li[data-answer]')).toBe(12);
+    await expect(sheet.locator('[data-read-aloud-note]')).toContainText('Read aloud, on the last page');
+    await page.emulateMedia({ media: 'print' });
+    expect(await shown('[data-watch-me]')).toBe(0);
+    expect(await shown('[data-together]')).toBe(2);
+    expect(await shown('article[aria-label="Worksheet"] li[data-question]')).toBe(12);
+    expect(await shown('[data-answer-key] li[data-answer]')).toBe(0);
+    await expect(key.getByRole('heading', { name: 'Answer key' })).toBeHidden();
+    // The words a grown-up must read aloud are needed to do the sheet, so they still print.
+    expect(await shown('[data-answer-key] li[data-script]')).toBe(6);
+    await expect(key.getByRole('heading', { name: 'Read aloud' })).toBeVisible();
+    expect(await printClipping(page, 'article[aria-label="Worksheet"]')).toEqual([]);
+    // The sheet itself is the same: the same questions with the same numbers, and the same key behind it.
+    expect(await held()).toEqual(before);
+    await page.emulateMedia({ media: 'screen' });
+
+    // Print keeps the sheet as always; opened again, the same sheet comes back and the choice is remembered.
+    await page.getByRole('button', { name: 'Print', exact: true }).click();
+    await expect.poll(() => printsSoFar(page)).toBe(1);
+    await page.getByRole('button', { name: /Back/ }).click();
+    const row = page.getByRole('region', { name: 'Printed sheets' }).locator('[data-printed-sheet]');
+    await expect(row).toHaveCount(1);
+    await row.getByRole('button', { name: 'Print again' }).click();
+    await expect(sheet.locator('li[data-question]')).toHaveCount(12);
+    await expect(keySwitch).not.toBeChecked();
+    await expect(examplesSwitch).not.toBeChecked();
+    expect(await held()).toEqual(before);
+    await page.getByRole('button', { name: /Back/ }).click();
+    // Marking is the same: a switch for each counted question.
+    await row.getByRole('button', { name: 'Mark', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Marking' }).getByRole('switch')).toHaveCount(10);
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(form).toBeVisible();
+
+    // A sheet with nothing to read aloud: with the key off its key page does not print at all.
+    await make(false);
+    await expect(keySwitch).not.toBeChecked();
+    await expect(key.locator('li[data-answer]')).toHaveCount(11);
+    await page.emulateMedia({ media: 'print' });
+    await expect(key).toBeHidden();
+    await page.emulateMedia({ media: 'screen' });
+    await expect(key).toBeVisible();
+    // Switched back on, both print again.
+    await keySwitch.click();
+    await examplesSwitch.click();
+    await page.emulateMedia({ media: 'print' });
+    expect(await shown('[data-watch-me]')).toBe(1);
+    expect(await shown('[data-answer-key] li[data-answer]')).toBe(11);
+  });
+
   // Every kind of paper practice offered for a kindergartner (kindsFor('K') in src/app/paperPractice.ts), in order.
   const KINDS: [string, string][] = [
     ['traceLetters', 'Trace letters'],
