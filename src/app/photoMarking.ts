@@ -6,7 +6,7 @@ import type { Child, PrintedSheet, SkillState } from '../storage/schema';
 import type { Marking } from './paperMarking';
 import { countedItems, markSheet } from './paperMarking';
 import type { PaperForm, Sheet, SheetItem } from './worksheet';
-import { LETTERS, paperAnswer } from './worksheet';
+import { LETTERS, orderRows, ordersNumbers, paperAnswer } from './worksheet';
 
 // Photo marking (plan section 21, W6, the owner's choices of Nov 29, 2026). A grown-up photographs a finished sheet;
 // the marking computer at home reads what the child wrote or circled for each question and nothing else. It is
@@ -74,6 +74,8 @@ export function jobQuestion(item: SheetItem): JobQuestion {
     case 'dragWord':
       return { ...base, marks: 'letter', how: 'A sentence with a gap, and options printed with letters A, B, C. The child circles one. Report the letter circled.', options: lettered(question.options) };
     case 'order':
+      // Circle the right row: the rows are not listed, since which numbers each row holds comes from the answer.
+      if (form === 'circleRow') return { ...base, marks: 'letter', how: 'Three rows of the same numbers, lettered A, B, C. The child circles one whole row. Report the letter of the row circled.' };
       return { ...base, marks: 'numbers', how: `${question.items.length} pictures in a row, each with a box. The child writes 1, 2, 3 in the boxes. Report the numbers in the boxes from left to right, separated by commas.` };
     case 'sort':
       return { ...base, marks: 'groups', how: 'Numbered things, and groups with names. The child writes each thing\'s number in a group. Report each group as "name: numbers", groups separated by semicolons.', groups: question.bins.map((bin) => bin.label) };
@@ -171,6 +173,12 @@ export function readingIsRight(item: SheetItem, reading: string | undefined): bo
     case 'setClock':
       return clock(text) !== null && clock(text) === clock(describeAnswer(question));
     case 'order':
+      // Circle the right row: its letter, or the row's numbers read out in order.
+      if (form === 'circleRow' && ordersNumbers(question)) {
+        const { rows, right } = orderRows(question);
+        const letter = oneLetter(text);
+        return letter !== null ? letter === LETTERS[right] : sameList(numberList(text), numberList((rows[right] ?? []).join(' ')));
+      }
       // The box under each picture holds its place in the order.
       return sameList(
         numberList(text),

@@ -27,8 +27,10 @@ export type SheetRequest = z.infer<typeof sheetRequestSchema>;
 // How a question is answered on paper (plan section 21, "A mix of answer forms").
 // circle: circle the right one. write: write the number in a box. tracePick: every option is dotted and the
 // child traces the one they choose. circleTrace: circle the answer, then trace it in a dotted row.
+// circleRow: numbers to put in order print as three rows of the same numbers, lettered A, B, C; the child circles the
+// row in order (the owner's choice, Dec 1, 2026: writing 1, 2, 3 in boxes was not clear to a small child).
 // own: the question type has a paper form of its own (number them, sort, draw a line, draw the hands...).
-export type PaperForm = 'circle' | 'write' | 'tracePick' | 'circleTrace' | 'own';
+export type PaperForm = 'circle' | 'write' | 'tracePick' | 'circleTrace' | 'circleRow' | 'own';
 
 export interface SheetItem {
   number: number;
@@ -77,6 +79,7 @@ export function isYoung(grade: Grade): boolean {
 
 const isNumeral = (visual: Visual): boolean => visual.kind === 'text' && /^-?\d[\d,]*$/.test(visual.value);
 const isLetter = (visual: Visual): boolean => visual.kind === 'text' && /^[A-Za-z]$/.test(visual.value);
+const numberOf = (text: string): number => Number(text.replace(/,/g, ''));
 // "Which number is greater?" asks about the options themselves: without them there is no one answer to write.
 const COMPARES_OPTIONS = /\bWhich number is (more|less|greater|smaller|bigger|fewer|closer)\b/;
 
@@ -111,9 +114,76 @@ function formFor(question: Question, grade: Grade, place: number): PaperForm {
       return young && question.answer >= 0 && question.answer <= 9 && place % 2 === 1 ? 'circleTrace' : 'write';
     case 'columnSum':
       return 'write';
+    case 'order':
+      return ordersNumbers(question) && question.mode !== 'listen' ? 'circleRow' : 'own';
     default:
       return 'own';
   }
+}
+
+// ---- Circle the right row (the owner's choice, Dec 1, 2026) ----
+// A question that puts 3 or more numbers in order prints as three rows of the same numbers: the right order and
+// two wrong ones. Pictures, words and sentences to put in order keep the boxes to number.
+
+type OrderQuestion = Extract<Question, { type: 'order' }>;
+const MAX_ROW_ITEMS = 6; // every order of up to 6 things can be listed to find two wrong rows
+
+export function ordersNumbers(question: Question): question is OrderQuestion {
+  return question.type === 'order' && question.items.length >= 3 && question.items.length <= MAX_ROW_ITEMS && question.items.every(isNumeral);
+}
+
+export interface OrderRows {
+  rows: string[][]; // the numbers of each row, A first
+  right: number; // which row is in order
+  descending: boolean; // biggest first
+}
+
+// Every order of 0..n-1, first to last in dictionary order.
+function permutations(n: number): number[][] {
+  if (n === 0) return [[]];
+  const out: number[][] = [];
+  for (let first = 0; first < n; first += 1) for (const rest of permutations(n - 1)) out.push([first, ...rest.map((each) => (each >= first ? each + 1 : each))]);
+  return out;
+}
+
+// A fixed place for the right row from the question's key (32-bit FNV-1a), so it is not always A and a reprinted
+// or re-marked sheet is the same. Not randomness: the same question always gives the same place.
+function placeFrom(key: string, places: number): number {
+  let hash = 0x811c9dc5;
+  for (const byte of new TextEncoder().encode(key)) {
+    hash ^= byte;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash % places;
+}
+
+// The three rows, built only from the question: the right order, then the first two different wrong ones of the
+// order as given, the right order backwards, and every other order in turn.
+export function orderRows(question: OrderQuestion): OrderRows {
+  const valueAt = (index: number): string => {
+    const item = question.items[index];
+    return item?.kind === 'text' ? item.value : '';
+  };
+  const asRow = (order: readonly number[]): string[] => order.map(valueAt);
+  const same = (one: readonly string[], two: readonly string[]): boolean => one.join(' ') === two.join(' ');
+  const right = asRow(question.answerOrder);
+  const shown = question.items.map((_, index) => index);
+  const wrong: string[][] = [];
+  for (const order of [shown, [...question.answerOrder].reverse(), ...permutations(question.items.length)]) {
+    if (wrong.length === 2) break;
+    const row = asRow(order);
+    if (!same(row, right) && !wrong.some((each) => same(each, row))) wrong.push(row);
+  }
+  const at = placeFrom(question.key, wrong.length + 1);
+  const rows = [...wrong];
+  rows.splice(at, 0, right);
+  return { rows, right: at, descending: numberOf(right[0] ?? '0') > numberOf(right[right.length - 1] ?? '0') };
+}
+
+// The words of a circle-the-row question: the question, then what to do.
+export const ORDER_ROWS_QUESTION = 'Which row is in order?';
+export function orderRowsHow(rows: OrderRows): string {
+  return `Circle the row that goes from ${rows.descending ? 'biggest to smallest' : 'smallest to biggest'}.`;
 }
 
 // The question's words on paper: nothing to tap, drag or slide.
@@ -151,8 +221,11 @@ export function paperAnswer(question: Question, form: PaperForm = 'circle'): str
       return String(question.answer);
     case 'tapCount':
       return `circle ${question.answer}`;
-    case 'order':
-      return question.answerOrder.map((index) => index + 1).join(', ');
+    case 'order': {
+      if (form !== 'circleRow' || !ordersNumbers(question)) return question.answerOrder.map((index) => index + 1).join(', ');
+      const { rows, right } = orderRows(question);
+      return `${LETTERS[right] ?? ''}: ${(rows[right] ?? []).join(' ')}`;
+    }
     case 'sort':
       return question.bins.map((bin, b) => `${bin.label}: ${question.answerBin.flatMap((at, item) => (at === b ? [item + 1] : [])).join(', ')}`).join('; ');
     case 'match':
@@ -304,7 +377,7 @@ export function buildSheet(skills: readonly Skill[], states: readonly SkillState
     const sectionItems = questions.map((question, i): SheetItem => {
       const form = paperForm(question, request.grade, items.length + i);
       const readAloud = isReadAloud(question);
-      return { number: items.length + i + 1, skill, question, form, prompt: readAloud ? listenPrompt(question) : paperPrompt(question), answer: paperAnswer(question, form), together: i === 0, readAloud, script: readAloudScript(question) };
+      return { number: items.length + i + 1, skill, question, form, prompt: readAloud ? listenPrompt(question) : form === 'circleRow' ? ORDER_ROWS_QUESTION : paperPrompt(question), answer: paperAnswer(question, form), together: i === 0, readAloud, script: readAloudScript(question) };
     });
     items.push(...sectionItems);
     // Watch me: another question of the same skill and level, never one the child answers on this sheet.
@@ -319,7 +392,7 @@ export function buildSheet(skills: readonly Skill[], states: readonly SkillState
       seen.add(worked.key);
       const form = paperForm(worked, request.grade, 0);
       const readAloud = isReadAloud(worked);
-      example = { question: worked, form, prompt: readAloud ? listenPrompt(worked) : paperPrompt(worked), answer: paperAnswer(worked, form), steps: worked.explanation.steps, readAloud, script: readAloudScript(worked) };
+      example = { question: worked, form, prompt: readAloud ? listenPrompt(worked) : form === 'circleRow' ? ORDER_ROWS_QUESTION : paperPrompt(worked), answer: paperAnswer(worked, form), steps: worked.explanation.steps, readAloud, script: readAloudScript(worked) };
       break;
     }
     sections.push({ skill, kind, part, example, items: sectionItems, traceRow: traceRowFor(sectionItems, request.grade) });

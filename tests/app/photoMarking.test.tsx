@@ -7,7 +7,7 @@ import type { PhotoJob } from '../../src/app/photoMarking';
 import { UNCLEAR, jobQuestion, markFromPhoto, photoJob, readingIsRight, sameValue, wrongFromReadings } from '../../src/app/photoMarking';
 import { printedSheetFor, requestSkills } from '../../src/app/planSheet';
 import type { SheetItem, SheetRequest } from '../../src/app/worksheet';
-import { LETTERS, buildSheet } from '../../src/app/worksheet';
+import { LETTERS, buildSheet, orderRows } from '../../src/app/worksheet';
 import { CATALOGUE } from '../../src/content/catalogue';
 import { describeVisual } from '../../src/engine/describe';
 import type { Question } from '../../src/engine/types';
@@ -44,8 +44,12 @@ function rightReading(item: SheetItem): string {
       return q.answer;
     case 'trace':
       return 'traced';
-    case 'order':
-      return q.items.map((_, i) => q.answerOrder.indexOf(i) + 1).join(', ');
+    case 'order': {
+      if (item.form !== 'circleRow') return q.items.map((_, i) => q.answerOrder.indexOf(i) + 1).join(', ');
+      // Circle the right row: the letter of the row that holds the numbers in the right order.
+      const inOrder = q.answerOrder.map((i) => describeVisual(q.items[i] ?? 'blank')).join(' ');
+      return LETTERS[orderRows(q as Parameters<typeof orderRows>[0]).rows.findIndex((row) => row.join(' ') === inOrder)] ?? '';
+    }
     case 'sort':
       return q.bins.map((bin, b) => `${bin.label}: ${q.answerBin.flatMap((at, i) => (at === b ? [i + 1] : [])).join(', ')}`).join('; ');
     case 'match':
@@ -138,7 +142,9 @@ describe('comparing a reading with the key', () => {
   it('a wrong reading, "unclear", an empty one and a missing one are all wrong', () => {
     for (const item of ALL_ITEMS) {
       const other = { ...item, question: otherAnswer(item.question) };
-      expect(readingIsRight(other, rightReading(item)), `${item.skill.id} ${item.question.type}`).toBe(false);
+      // A circled row's place comes from the question, not its answer, so a wrong row is any other letter.
+      if (item.form === 'circleRow') for (const letter of LETTERS.slice(0, 3).filter((each) => each !== rightReading(item))) expect(readingIsRight(item, letter), `${item.skill.id} ${letter}`).toBe(false);
+      else expect(readingIsRight(other, rightReading(item)), `${item.skill.id} ${item.question.type}`).toBe(false);
       expect(readingIsRight(item, UNCLEAR)).toBe(false);
       expect(readingIsRight(item, ' Unclear ')).toBe(false);
       expect(readingIsRight(item, '')).toBe(false);

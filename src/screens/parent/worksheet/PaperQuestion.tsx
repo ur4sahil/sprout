@@ -1,5 +1,5 @@
 import type { PaperForm } from '../../../app/worksheet';
-import { DIGIT_ROW, LETTERS, pageWords } from '../../../app/worksheet';
+import { DIGIT_ROW, LETTERS, orderRows, orderRowsHow, ordersNumbers, pageWords } from '../../../app/worksheet';
 import type { Question } from '../../../engine/types';
 import Words from '../../../components/Words';
 import VisualView from '../../../visuals/VisualView';
@@ -30,7 +30,9 @@ function writtenAnswer(question: Question): string {
 // The words and what to do with the pencil share one block at the top (the drawing beside both lines), so a
 // question takes less paper; a type with a paper form of its own keeps its instruction with its answer.
 export default function PaperQuestion({ question, form, prompt, show, readAloud = false, script }: { question: Question; form: PaperForm; prompt: string; show?: 'faint' | 'worked'; readAloud?: boolean; script?: string }) {
-  const isRight = (i: number): boolean => (question.type === 'choice' ? i === question.answerIndex : question.type === 'multiSelect' ? question.answerIndexes.includes(i) : false);
+  // Circle the right row: three rows of the order's numbers, one of them in order.
+  const rows = form === 'circleRow' && ordersNumbers(question) ? orderRows(question) : null;
+  const isRight = (i: number): boolean => (rows ? i === rows.right : question.type === 'choice' ? i === question.answerIndex : question.type === 'multiSelect' ? question.answerIndexes.includes(i) : false);
   const ring = show === 'worked' ? styles.ringInk : styles.ringFaint;
   const marked = (i: number): string => (show !== undefined && isRight(i) ? `${styles.option} ${ring}` : (styles.option ?? ''));
   const answerText = writtenAnswer(question);
@@ -48,7 +50,9 @@ export default function PaperQuestion({ question, form, prompt, show, readAloud 
           ? ['trace', 'Trace the one you choose.']
           : form === 'circleTrace'
             ? ['circleTrace', question.type === 'choice' ? 'Circle the answer. Then trace it in the row.' : 'Find the answer in the row. Circle it, then trace it.']
-            : null;
+            : rows
+              ? ['circle', orderRowsHow(rows)]
+              : null;
   const asked = readAloud ? <PaperHow picture="listen" words={prompt} /> : <p className={styles.prompt}><Words text={prompt} /></p>;
   return (
     <div className={styles.question} data-paper-type={question.type} data-paper-form={form} data-read-aloud={readAloud ? '' : undefined}>
@@ -64,6 +68,20 @@ export default function PaperQuestion({ question, form, prompt, show, readAloud 
       {question.stimulus && (sumToWrite ? <PaperEquation visual={sumToWrite} answer={answerText} {...(show ? { show } : {})} /> : <VisualView visual={question.stimulus} />)}
       {question.type === 'columnSum' && <VisualView visual={{ kind: 'text', value: `${question.top} ${question.op === '+' ? '+' : '−'} ${question.bottom}`, size: 'l' }} />}
       {form === 'own' && <PaperOwnAnswer question={question} />}
+      {rows && (
+        <div className={styles.orderRows} data-order-rows="">
+          {rows.rows.map((row, i) => (
+            <div key={i} className={`${marked(i)} ${styles.orderRow}`} data-row={LETTERS[i]} data-circled={show !== undefined && isRight(i) ? show : undefined}>
+              <span className={styles.letter}>{LETTERS[i]}</span>
+              {row.map((value, n) => (
+                <span key={n} className={styles.orderNumber}>
+                  {value}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
       {form === 'circle' && picks && (
         <>
           <div className={styles.options}>
