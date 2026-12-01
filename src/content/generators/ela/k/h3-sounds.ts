@@ -356,9 +356,9 @@ export const moreClapsGenerator: SkillGenerator = {
 // Levels: first or last / first, middle or last. The places sit in fixed order and say their names.
 
 const PLACES = ['first', 'middle', 'last'] as const;
-// The letter in its place, with a gap for each other letter: t _ _ is first.
+// The letter in its place, in a row of three boxes: [t][ ][ ] is first (boxes, the owner's choice, Dec 1, 2026).
 const slots = (place: string, letter: string): string => (place === 'first' ? `${letter} _ _` : place === 'middle' ? `_ ${letter} _` : `_ _ ${letter}`);
-const placeVisual = (place: string, letter: string): Visual => ({ kind: 'text', value: slots(place, letter), size: 'l', speak: [place] });
+const placeVisual = (place: string, letter: string): Visual => ({ kind: 'text', value: slots(place, letter), size: 'l', boxes: true, speak: [place] });
 const placePrompt = (letter: string, word: string): Line => ({ text: `Where is the letter ${letter} in ${word}?`, speak: ['Where is the letter', { letter }, 'in', { word }, '?'] });
 const DISTINCT = CVC_WORDS.filter((each) => new Set(each.word).size === 3);
 

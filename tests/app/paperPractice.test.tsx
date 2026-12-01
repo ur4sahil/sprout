@@ -352,7 +352,7 @@ describe('the practice sheet pages', () => {
       expect(page.textContent).toContain('Sheet 4242');
       const blocks = page.querySelectorAll('[data-practice-block]');
       expect(blocks.length, kind).toBeGreaterThan(0);
-      for (const block of blocks) expect(block.querySelector('[data-how] svg'), `${kind} block`).not.toBeNull();
+      for (const block of blocks) expect(block.querySelector('[data-how]'), `${kind} block`).not.toBeNull();
       const expected = buildPractice({ kind, items: items.split(',').filter((each) => each.length > 0), seed: 4242, grade });
       const key = screen.queryByRole('article', { name: 'Answer key' });
       if (expected.answers.length === 0) expect(key, kind).toBeNull();

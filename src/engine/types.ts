@@ -71,7 +71,7 @@ export type Visual = VisualBase &
         // Words printed under the picture, for a picture that stands for something done: "eat breakfast".
         caption?: string;
       }
-    | { kind: 'text'; value: string; size: 'm' | 'l' | 'xl' }
+    | { kind: 'text'; value: string; size: 'm' | 'l' | 'xl'; boxes?: true } // boxes: each letter in a box of its own, '_' an empty box
     | {
         kind: 'shape';
         shape: ShapeName;

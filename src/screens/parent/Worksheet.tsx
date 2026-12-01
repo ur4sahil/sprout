@@ -134,8 +134,7 @@ export default function Worksheet() {
             {(found.sheet.young || found.sheet.readAloud) && (
               <p className={styles.grownUp} data-grown-up={found.sheet.young ? '' : undefined} data-read-aloud-note={found.sheet.readAloud ? '' : undefined}>
                 Grown-up: {found.sheet.young ? 'read each question aloud. ' : ''}
-                {found.sheet.readAloud ? 'For a question with the ear, say the words written with it. ' : ''}
-                The little picture by each question shows what to do.
+                {found.sheet.readAloud ? 'For a question with the ear, say the words written with it.' : ''}
               </p>
             )}
             {found.sheet.sections.map((section, index) => (

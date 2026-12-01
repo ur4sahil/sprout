@@ -444,6 +444,21 @@
   stroke-dasharray: var(--glyph-trace-dash);
 }
 
+/* Traced words and numbers (TraceText): round dots, bolder than a writing row's, since they print smaller. */
+.traceDots {
+  fill: none;
+  stroke: var(--color-ink-soft);
+  stroke-width: 9;
+  stroke-dasharray: 0.5 13;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* For Try with me: the same dots, lighter. */
+.traceDotsFaint {
+  stroke: var(--color-line);
+}
+
 .glyphDot {
   fill: var(--color-ink);
 }

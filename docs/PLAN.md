@@ -2729,6 +2729,7 @@ Replaces section 15.6 where they differ. The questions still come from the same 
   - The answer key is three columns of number and answer, with "(together)" on a Try with me answer and no skill name. The read-aloud words are not on the key: each listening question has "Grown-up, say: “…”" printed with it (owner's choice, Dec 1, 2026).
   - A page breaks between rows of questions, never inside a question, and a heading never ends a page.
 - **Two print choices (owner's choice, Nov 30, 2026).** By the Print button, on the screen only: "Answer key" and "Worked examples" (the Watch me boxes), both on until a grown-up switches one off, and remembered on the device. They only keep those parts off the paper. The sheet, its numbers, its key, tap and photo marking and the kept printed sheet are the same either way. The read-aloud words are printed with their questions, so they print whatever is chosen. Try with me always prints.
+- **Owner's edits, Dec 1, 2026, after seeing his child's 21-page plan sheet.** (1) The little drawn 3 beside circle, write and trace instructions is gone: it read as part of the question; the words stay (the ear and the cut, glue and colour pictures stay). (2) "Where is the letter" choices are three boxes in a row with the letter in its box ([x][ ][ ]), on screen and paper (`text` visual `boxes`, E-K-B13 version 4). (3) Tracing is one dotted line along each stroke (`TraceText` draws `LETTER_STROKES`), never a dotted outline; a sign the strokes do not hold falls back to the outline.
 
 ### Build order
 

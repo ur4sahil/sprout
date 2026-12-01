@@ -86,6 +86,21 @@
   font-size: var(--text-xxl);
 }
 
+/* Letters in boxes of their own, side by side: an empty box is a place with no letter shown. */
+.boxes {
+  display: inline-flex;
+}
+
+.box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.3em;
+  height: 1.4em;
+  border: var(--border) solid var(--color-ink);
+  margin-left: calc(-1 * var(--border));
+}
+
 .line {
   display: inline-flex;
   flex-wrap: wrap;

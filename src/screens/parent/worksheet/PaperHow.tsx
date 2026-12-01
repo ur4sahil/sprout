@@ -4,45 +4,24 @@ import styles from '../Worksheet.module.css';
 // (plan section 21: below grade 1 the instructions are drawn pictures).
 export type HowPicture = 'circle' | 'write' | 'trace' | 'circleTrace' | 'line' | 'number' | 'dot' | 'colour' | 'listen' | 'scissors' | 'glue' | 'crayon';
 
+// Circle, write and trace had a little drawn 3, which read as part of the question (the owner, Dec 1, 2026): they
+// are words alone now. The other pictures show something a 3 cannot be mistaken for.
+const WORDS_ONLY: ReadonlySet<HowPicture> = new Set(['circle', 'write', 'trace', 'circleTrace', 'number']);
+
 function drawing(picture: HowPicture) {
   switch (picture) {
     case 'circle':
-      return (
-        <>
-          <ellipse cx="12" cy="12" rx="9" ry="8" className={styles.howPen} />
-          <text x="12" y="16" textAnchor="middle" className={styles.howMark}>3</text>
-        </>
-      );
     case 'write':
-      return (
-        <>
-          <rect x="3" y="3" width="18" height="18" className={styles.howInk} />
-          <text x="12" y="17" textAnchor="middle" className={styles.howPenText}>3</text>
-        </>
-      );
     case 'trace':
-      return <text x="12" y="18" textAnchor="middle" className={styles.howDots}>3</text>;
     case 'circleTrace':
-      return (
-        <>
-          <ellipse cx="7" cy="12" rx="6" ry="7" className={styles.howPen} />
-          <text x="7" y="16" textAnchor="middle" className={styles.howMark}>3</text>
-          <text x="18" y="17" textAnchor="middle" className={styles.howDots}>3</text>
-        </>
-      );
+    case 'number':
+      return null;
     case 'line':
       return (
         <>
           <circle cx="4" cy="12" r="2.5" className={styles.howFill} />
           <path d="M6 12h12" className={styles.howPen} />
           <circle cx="20" cy="12" r="2.5" className={styles.howFill} />
-        </>
-      );
-    case 'number':
-      return (
-        <>
-          <rect x="3" y="3" width="18" height="18" className={styles.howInk} />
-          <text x="12" y="17" textAnchor="middle" className={styles.howPenText}>1</text>
         </>
       );
     case 'dot':
@@ -98,9 +77,11 @@ function drawing(picture: HowPicture) {
 export default function PaperHow({ picture, words }: { picture: HowPicture; words: string }) {
   return (
     <p className={styles.how} data-how={picture}>
-      <svg className={styles.howPicture} viewBox="0 0 24 24" aria-hidden="true">
-        {drawing(picture)}
-      </svg>
+      {!WORDS_ONLY.has(picture) && (
+        <svg className={styles.howPicture} viewBox="0 0 24 24" aria-hidden="true">
+          {drawing(picture)}
+        </svg>
+      )}
       <span className={styles.howWords}>{words}</span>
     </p>
   );
