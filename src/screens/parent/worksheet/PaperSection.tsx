@@ -1,7 +1,6 @@
 import { isWide } from "../../../app/sheetLayout";
 import type { SheetSection } from "../../../app/worksheet";
 import styles from "../Worksheet.module.css";
-import GrownUpSay from "./GrownUpSay";
 import PaperHow from "./PaperHow";
 import PaperQuestion from "./PaperQuestion";
 import TraceText from "./TraceText";
@@ -37,13 +36,13 @@ export default function PaperSection({ section, startsPart = false }: { section:
                 <span className={styles.number} aria-hidden="true">
                   {together.number}
                 </span>
-                {together.readAloud && <GrownUpSay script={together.script} />}
                 <PaperQuestion
                   question={together.question}
                   form={together.form}
                   prompt={together.prompt}
                   show="faint"
                   readAloud={together.readAloud}
+                  script={together.script}
                 />
               </li>
             </ol>
@@ -66,12 +65,12 @@ export default function PaperSection({ section, startsPart = false }: { section:
                 <span className={styles.number} aria-hidden="true">
                   {item.number}
                 </span>
-                {item.readAloud && <GrownUpSay script={item.script} />}
                 <PaperQuestion
                   question={item.question}
                   form={item.form}
                   prompt={item.prompt}
                   readAloud={item.readAloud}
+                  script={item.script}
                 />
               </li>
             ))}

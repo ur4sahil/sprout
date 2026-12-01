@@ -262,8 +262,12 @@
 }
 
 /* W4: a listen skill's Watch me, done aloud by the grown-up, carries its script. */
-.script {
-  composes: grownUp;
+/* The words a grown-up reads aloud, on the question's own first line: small, plain, no box. */
+.say {
+  margin: 0;
+  font-size: var(--text-s);
+  font-weight: 700;
+  color: var(--color-ink);
 }
 
 .steps {

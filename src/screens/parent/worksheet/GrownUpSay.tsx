@@ -4,7 +4,7 @@ import styles from '../Worksheet.module.css';
 // Dec 1, 2026: next to the question, not on a page of their own). Shared by Watch me, Try with me and Your turn.
 export default function GrownUpSay({ script }: { script: string }) {
   return (
-    <p className={styles.script} data-script="">
+    <p className={styles.say} data-script="">
       Grown-up, say: “{script}”
     </p>
   );

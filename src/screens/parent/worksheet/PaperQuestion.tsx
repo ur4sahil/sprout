@@ -5,6 +5,7 @@ import Words from '../../../components/Words';
 import VisualView from '../../../visuals/VisualView';
 import styles from '../Worksheet.module.css';
 import type { HowPicture } from './PaperHow';
+import GrownUpSay from './GrownUpSay';
 import PaperHow from './PaperHow';
 import PaperOwnAnswer from './PaperOwnAnswer';
 import PaperEquation from './PaperEquation';
@@ -25,10 +26,10 @@ function writtenAnswer(question: Question): string {
 // One question as it goes on paper: its words, its picture, then a place to answer in its answer form.
 // show: 'faint' for Try with me (the answer marked lightly, to do together), 'worked' for Watch me (the answer
 // marked in ink). readAloud: a listen question, whose words the grown-up reads from the script, so the page shows
-// the drawn listen instruction in their place and never the words heard.
+// the drawn listen instruction in their place, with the grown-up's words (script) printed above it.
 // The words and what to do with the pencil share one block at the top (the drawing beside both lines), so a
 // question takes less paper; a type with a paper form of its own keeps its instruction with its answer.
-export default function PaperQuestion({ question, form, prompt, show, readAloud = false }: { question: Question; form: PaperForm; prompt: string; show?: 'faint' | 'worked'; readAloud?: boolean }) {
+export default function PaperQuestion({ question, form, prompt, show, readAloud = false, script }: { question: Question; form: PaperForm; prompt: string; show?: 'faint' | 'worked'; readAloud?: boolean; script?: string }) {
   const isRight = (i: number): boolean => (question.type === 'choice' ? i === question.answerIndex : question.type === 'multiSelect' ? question.answerIndexes.includes(i) : false);
   const ring = show === 'worked' ? styles.ringInk : styles.ringFaint;
   const marked = (i: number): string => (show !== undefined && isRight(i) ? `${styles.option} ${ring}` : (styles.option ?? ''));
@@ -51,6 +52,7 @@ export default function PaperQuestion({ question, form, prompt, show, readAloud 
   const asked = readAloud ? <PaperHow picture="listen" words={prompt} /> : <p className={styles.prompt}><Words text={prompt} /></p>;
   return (
     <div className={styles.question} data-paper-type={question.type} data-paper-form={form} data-read-aloud={readAloud ? '' : undefined}>
+      {readAloud && script !== undefined && <GrownUpSay script={script} />}
       {how ? (
         <div className={readAloud ? `${styles.ask} ${styles.askListen}` : styles.ask} data-ask="">
           {asked}
