@@ -20,6 +20,7 @@ import CopySentence from './worksheet/CopySentence';
 import CutAndGlue from './worksheet/CutAndGlue';
 import TraceBlock from './worksheet/TraceBlock';
 import WriteNumbers from './worksheet/WriteNumbers';
+import { usePaperFit } from './worksheet/usePaperFit';
 
 // /parent/practice-sheet?child=&kind=&items=&seed=. A paper-only practice sheet (plan section 21, W5), laid out
 // for US Letter paper like a worksheet, with its answer key on a page of its own when it has answers. The
@@ -57,6 +58,7 @@ export default function PracticeSheet() {
   const [params] = useSearchParams();
   const [, setPassed] = useState(0);
   const [found, setFound] = useState<{ child: Child; sheet: Sheet } | null | 'missing'>(null);
+  const fit = usePaperFit();
   const passed = hasPass();
   const childId = params.get('child') ?? '';
   const kind = params.get('kind') ?? '';
@@ -89,7 +91,22 @@ export default function PracticeSheet() {
   if (found === null) return null;
   const day = now().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   return (
-    <main className={styles.page} data-parent-page="practice-sheet">
+    <main ref={fit.ref} style={fit.style} className={styles.page} data-parent-page="practice-sheet">
+      {/* The buttons first, above the sheet, as on a worksheet; they never print. */}
+      <div className={`${styles.screenOnly} ${styles.controls}`} data-print-controls="">
+        <CenterRow>
+          {found !== 'missing' && (
+            <BigButton onClick={() => window.print()}>
+              <Icon name="printer" />
+              Print
+            </BigButton>
+          )}
+          <BigButton tone="quiet" onClick={() => void navigate(`/parent/worksheets/${encodeURIComponent(childId)}`, { replace: true })}>
+            <Icon name="back" />
+            Back
+          </BigButton>
+        </CenterRow>
+      </div>
       {found === 'missing' ? (
         <Notice role="alert">This practice sheet could not be made. Go back and choose again.</Notice>
       ) : (
@@ -125,20 +142,6 @@ export default function PracticeSheet() {
           )}
         </>
       )}
-      <div className={styles.screenOnly}>
-        <CenterRow>
-          {found !== 'missing' && (
-            <BigButton onClick={() => window.print()}>
-              <Icon name="printer" />
-              Print
-            </BigButton>
-          )}
-          <BigButton tone="quiet" onClick={() => void navigate(`/parent/worksheets/${encodeURIComponent(childId)}`, { replace: true })}>
-            <Icon name="back" />
-            Back
-          </BigButton>
-        </CenterRow>
-      </div>
     </main>
   );
 }

@@ -344,8 +344,8 @@ test.describe('worksheets, overhauled', () => {
     expect(await shown('article[aria-label="Worksheet"] li[data-question] [data-script]')).toBe(6);
     await expect(key.getByRole('heading', { name: 'Answer key' })).toBeVisible();
     const columns = await key.locator('li[data-answer]').evaluateAll((all) => new Set(all.map((each) => Math.round(each.getBoundingClientRect().left))).size);
-    // Paper is always wide enough for three; a phone's screen, standing in for the paper here, holds two.
-    expect(columns, 'the answers are in columns').toBe((page.viewportSize()?.width ?? 0) >= 700 ? 3 : 2);
+    // Three columns on paper from every device: the sheet is laid out at the paper's width, not the screen's.
+    expect(columns, 'the answers are in three columns').toBe(3);
     await page.emulateMedia({ media: 'screen' });
 
     // Switched off: on the screen nothing goes, on paper the Watch me boxes and the answers do.

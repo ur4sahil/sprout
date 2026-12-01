@@ -18,9 +18,10 @@ import styles from './Worksheet.module.css';
 import PaperSection from './worksheet/PaperSection';
 import type { PrintChoice } from './worksheet/PrintChoices';
 import PrintChoices from './worksheet/PrintChoices';
+import { usePaperFit } from './worksheet/usePaperFit';
 
 // /parent/worksheet?child=&skills=&n=&shift=&seed=. A worksheet and its answer key, laid out for US Letter
-// paper (plan section 21). The address holds everything, so the same sheet prints again. Only the sheet
+// paper (plan section 21): the same page on every device, shown smaller on a narrow screen. The address holds everything, so the same sheet prints again. Only the sheet
 // is printed: the buttons stay on the screen. Print keeps the sheet in the child's printed sheets (W2), so it
 // can be marked. /parent/worksheet?child=&sheet=<id> builds a printed sheet again from its record, the same sheet.
 // The two print choices (answer key, worked examples) only keep those parts off the paper; they are remembered in
@@ -34,6 +35,7 @@ export default function Worksheet() {
   const [saveError, setSaveError] = useState(false);
   const [choice, setChoice] = useState<PrintChoice>({ answerKey: true, workedExamples: true });
   const [choiceError, setChoiceError] = useState(false);
+  const fit = usePaperFit();
   const passed = hasPass();
   const childId = params.get('child') ?? '';
   const skillIds = (params.get('skills') ?? '').split(',').filter((id) => id.length > 0);
@@ -114,7 +116,25 @@ export default function Worksheet() {
   const day = now().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const seed = found === 'missing' ? 0 : found.request.seed;
   return (
-    <main className={styles.page} data-parent-page="worksheet" data-print-key={choice.answerKey ? 'on' : 'off'} data-print-examples={choice.workedExamples ? 'on' : 'off'}>
+    <main ref={fit.ref} style={fit.style} className={styles.page} data-parent-page="worksheet" data-print-key={choice.answerKey ? 'on' : 'off'} data-print-examples={choice.workedExamples ? 'on' : 'off'}>
+      {/* The buttons and the print choices come first, above the sheet, and never print (the owner's choice, Dec 1, 2026). */}
+      <div className={`${styles.screenOnly} ${styles.controls}`} data-print-controls="">
+        <CenterRow>
+          {found !== 'missing' && (
+            <BigButton onClick={() => void print()}>
+              <Icon name="printer" />
+              Print
+            </BigButton>
+          )}
+          <BigButton tone="quiet" onClick={back}>
+            <Icon name="back" />
+            Back
+          </BigButton>
+        </CenterRow>
+        {found !== 'missing' && <PrintChoices choice={choice} onChange={(next) => void choose(next)} />}
+        {saveError && <Notice role="alert">This sheet could not be kept in Printed sheets, so it was not printed. Tap Print to try again.</Notice>}
+        {choiceError && <Notice role="alert">This choice could not be saved. It still applies to this sheet.</Notice>}
+      </div>
       {found === 'missing' ? (
         <Notice role="alert">This worksheet could not be made. Go back and choose again.</Notice>
       ) : (
@@ -159,23 +179,6 @@ export default function Worksheet() {
           </article>
         </>
       )}
-      <div className={styles.screenOnly}>
-        {saveError && <Notice role="alert">This sheet could not be kept in Printed sheets, so it was not printed. Tap Print to try again.</Notice>}
-        {choiceError && <Notice role="alert">This choice could not be saved. It still applies to this sheet.</Notice>}
-        {found !== 'missing' && <PrintChoices choice={choice} onChange={(next) => void choose(next)} />}
-        <CenterRow>
-          {found !== 'missing' && (
-            <BigButton onClick={() => void print()}>
-              <Icon name="printer" />
-              Print
-            </BigButton>
-          )}
-          <BigButton tone="quiet" onClick={back}>
-            <Icon name="back" />
-            Back
-          </BigButton>
-        </CenterRow>
-      </div>
     </main>
   );
 }
