@@ -115,27 +115,42 @@ function formFor(question: Question, grade: Grade, place: number): PaperForm {
     case 'columnSum':
       return 'write';
     case 'order':
-      return ordersNumbers(question) && question.mode !== 'listen' ? 'circleRow' : 'own';
+      return circlesRow(question) && question.mode !== 'listen' ? 'circleRow' : 'own';
     default:
       return 'own';
   }
 }
 
-// ---- Circle the right row (the owner's choice, Dec 1, 2026) ----
-// A question that puts 3 or more numbers in order prints as three rows of the same numbers: the right order and
-// two wrong ones. Pictures, words and sentences to put in order keep the boxes to number.
+// ---- Circle the right row (the owner's choices, Dec 1, 2026) ----
+// A question that puts 3 or more numbers, or 3 or more pictures (shapes by size, bars, a picture story), in order
+// prints as three rows of the same things: the right order and two wrong ones. Words and sentences to put in order
+// keep the boxes to number.
 
 type OrderQuestion = Extract<Question, { type: 'order' }>;
 const MAX_ROW_ITEMS = 6; // every order of up to 6 things can be listed to find two wrong rows
 
+const orderSized = (question: Question): question is OrderQuestion => question.type === 'order' && question.items.length >= 3 && question.items.length <= MAX_ROW_ITEMS;
+
 export function ordersNumbers(question: Question): question is OrderQuestion {
-  return question.type === 'order' && question.items.length >= 3 && question.items.length <= MAX_ROW_ITEMS && question.items.every(isNumeral);
+  return orderSized(question) && question.items.every(isNumeral);
+}
+
+// Pictures to put in order: no words or numbers in them.
+export function ordersPictures(question: Question): question is OrderQuestion {
+  return orderSized(question) && question.items.every((item) => item.kind !== 'text');
+}
+
+// Whether an order question prints as rows to circle.
+export function circlesRow(question: Question): question is OrderQuestion {
+  return ordersNumbers(question) || ordersPictures(question);
 }
 
 export interface OrderRows {
-  rows: string[][]; // the numbers of each row, A first
+  orders: number[][]; // each row as the places of the question's items, A first
+  rows: string[][]; // what each row shows: the numbers, a bar's length, or each picture described
   right: number; // which row is in order
-  descending: boolean; // biggest first
+  descending: boolean; // numbers biggest first
+  how: string; // what to do: "Circle the row that goes from smallest to biggest."
 }
 
 // Every order of 0..n-1, first to last in dictionary order.
@@ -157,33 +172,50 @@ function placeFrom(key: string, places: number): number {
   return hash % places;
 }
 
+// The other end of an order the app names by its first word ("shortest first"): bars lying down are long or short.
+const OTHER_END: Record<string, string> = { smallest: 'biggest', biggest: 'smallest', largest: 'smallest', tallest: 'shortest', longest: 'shortest', shortest: 'tallest' };
+
+// What to do, in the app's own words for the order: "from smallest to biggest", "the story in order".
+function rowsHow(question: OrderQuestion, descending: boolean): string {
+  if (question.items.every(isNumeral)) return `Circle the row that goes from ${descending ? 'biggest to smallest' : 'smallest to biggest'}.`;
+  const text = question.prompt.text;
+  if (/first, next, last/.test(text)) return 'Circle the row that tells the story in order.';
+  const span = /\bfrom (\w+) to (\w+)/.exec(text);
+  if (span) return `Circle the row that goes from ${span[1]} to ${span[2]}.`;
+  const first = /\b(\w+est) first\b/.exec(text)?.[1];
+  const lying = question.items.every((item) => item.kind === 'bar' && item.orientation === 'horizontal');
+  const other = first === 'shortest' && lying ? 'longest' : first ? OTHER_END[first] : undefined;
+  return first && other ? `Circle the row that goes from ${first} to ${other}.` : 'Circle the row that is in order.';
+}
+
 // The three rows, built only from the question: the right order, then the first two different wrong ones of the
 // order as given, the right order backwards, and every other order in turn.
 export function orderRows(question: OrderQuestion): OrderRows {
-  const valueAt = (index: number): string => {
+  const label = (index: number): string => {
     const item = question.items[index];
-    return item?.kind === 'text' ? item.value : '';
+    return item === undefined ? '' : item.kind === 'text' ? item.value : item.kind === 'bar' ? String(item.length) : describeVisual(item);
   };
-  const asRow = (order: readonly number[]): string[] => order.map(valueAt);
-  const same = (one: readonly string[], two: readonly string[]): boolean => one.join(' ') === two.join(' ');
-  const right = asRow(question.answerOrder);
+  const sameness = (order: readonly number[]): string => JSON.stringify(order.map((index) => question.items[index] ?? null));
+  const right = question.answerOrder;
   const shown = question.items.map((_, index) => index);
-  const wrong: string[][] = [];
-  for (const order of [shown, [...question.answerOrder].reverse(), ...permutations(question.items.length)]) {
+  const wrong: number[][] = [];
+  for (const order of [shown, [...right].reverse(), ...permutations(question.items.length)]) {
     if (wrong.length === 2) break;
-    const row = asRow(order);
-    if (!same(row, right) && !wrong.some((each) => same(each, row))) wrong.push(row);
+    if (sameness(order) !== sameness(right) && !wrong.some((each) => sameness(each) === sameness(order))) wrong.push(order);
   }
   const at = placeFrom(question.key, wrong.length + 1);
-  const rows = [...wrong];
-  rows.splice(at, 0, right);
-  return { rows, right: at, descending: numberOf(right[0] ?? '0') > numberOf(right[right.length - 1] ?? '0') };
+  const orders = [...wrong];
+  orders.splice(at, 0, [...right]);
+  const first = question.items[right[0] ?? 0];
+  const last = question.items[right[right.length - 1] ?? 0];
+  const descending = first?.kind === 'text' && last?.kind === 'text' && numberOf(first.value) > numberOf(last.value);
+  return { orders, rows: orders.map((order) => order.map(label)), right: at, descending, how: rowsHow(question, descending) };
 }
 
 // The words of a circle-the-row question: the question, then what to do.
 export const ORDER_ROWS_QUESTION = 'Which row is in order?';
 export function orderRowsHow(rows: OrderRows): string {
-  return `Circle the row that goes from ${rows.descending ? 'biggest to smallest' : 'smallest to biggest'}.`;
+  return rows.how;
 }
 
 // The question's words on paper: nothing to tap, drag or slide.
@@ -208,6 +240,12 @@ export function paperPrompt(question: Question): string {
   return text;
 }
 
+// An order question on paper with a box by each thing: the number to write in each box, in the order the boxes
+// are printed, which is that thing's place in the order (1 for the first).
+export function boxRanks(question: OrderQuestion): number[] {
+  return question.items.map((_, index) => question.answerOrder.indexOf(index) + 1);
+}
+
 // What the answer key says: the real answer, never only a letter to look up.
 export function paperAnswer(question: Question, form: PaperForm = 'circle'): string {
   switch (question.type) {
@@ -222,9 +260,13 @@ export function paperAnswer(question: Question, form: PaperForm = 'circle'): str
     case 'tapCount':
       return `circle ${question.answer}`;
     case 'order': {
-      if (form !== 'circleRow' || !ordersNumbers(question)) return question.answerOrder.map((index) => index + 1).join(', ');
+      // The boxes: what goes in each box, left to right, which is each thing's place in the order.
+      if (form !== 'circleRow' || !circlesRow(question)) return boxRanks(question).join(', ');
       const { rows, right } = orderRows(question);
-      return `${LETTERS[right] ?? ''}: ${(rows[right] ?? []).join(' ')}`;
+      const row = rows[right] ?? [];
+      // Numbers as printed ("B: 2 3 5"); bars by their lengths ("B: bars 3, 5, 7 long"); other pictures named.
+      const shown = question.items.every(isNumeral) ? row.join(' ') : question.items.every((item) => item.kind === 'bar') ? `bars ${row.join(', ')} long` : row.join(', ');
+      return `${LETTERS[right] ?? ''}: ${shown}`;
     }
     case 'sort':
       return question.bins.map((bin, b) => `${bin.label}: ${question.answerBin.flatMap((at, item) => (at === b ? [item + 1] : [])).join(', ')}`).join('; ');

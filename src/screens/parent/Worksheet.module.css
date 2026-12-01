@@ -861,3 +861,23 @@
   font-size: var(--text-l);
   font-weight: var(--weight-display);
 }
+
+/* Rows of pictures to put in order: no bigger gap than numbers, and shapes and standing bars drawn smaller, every
+   one by the same amount, so their sizes still compare. */
+.pictureRows .orderRow {
+  gap: var(--space-3);
+}
+
+.rowPicture,
+.rowPictureSmall {
+  display: inline-flex;
+  align-items: flex-end;
+}
+
+.rowPictureSmall {
+  zoom: 0.55;
+}
+
+.pictureRows .orderRow:has([data-visual='bar'][aria-label]) {
+  align-items: flex-end;
+}

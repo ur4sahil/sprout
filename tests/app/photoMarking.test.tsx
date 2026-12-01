@@ -47,8 +47,8 @@ function rightReading(item: SheetItem): string {
     case 'order': {
       if (item.form !== 'circleRow') return q.items.map((_, i) => q.answerOrder.indexOf(i) + 1).join(', ');
       // Circle the right row: the letter of the row that holds the numbers in the right order.
-      const inOrder = q.answerOrder.map((i) => describeVisual(q.items[i] ?? 'blank')).join(' ');
-      return LETTERS[orderRows(q as Parameters<typeof orderRows>[0]).rows.findIndex((row) => row.join(' ') === inOrder)] ?? '';
+      const inOrder = q.answerOrder.join(' ');
+      return LETTERS[orderRows(q).orders.findIndex((order) => order.join(' ') === inOrder)] ?? '';
     }
     case 'sort':
       return q.bins.map((bin, b) => `${bin.label}: ${q.answerBin.flatMap((at, i) => (at === b ? [i + 1] : [])).join(', ')}`).join('; ');
