@@ -1,6 +1,6 @@
 import { isHindiPart } from '../engine/lang';
 import type { Say } from '../engine/types';
-import { canonical } from '../hindi/text';
+import { canonical, lineWords } from '../hindi/text';
 import { now } from '../lib/clock';
 import { recordingsApi } from './recordingsApi';
 
@@ -90,17 +90,19 @@ export async function loadRecordings(): Promise<void> {
 }
 
 // The key of the one recorded thing a piece of speech is, or null: a single Hindi part that is exactly a recorded
-// letter, akshara or word once its closing stop is set aside. A sentence is never one.
+// letter, akshara or word once its closing stop is set aside, or exactly one of Mithu's recorded lines (its words,
+// whatever its stops). Any other sentence is never one.
 export function recordingKeyFor(piece: Say): string | null {
   const only = piece.length === 1 ? piece[0] : undefined;
   if (only === undefined || !isHindiPart(only)) return null;
+  const line = `hi:line:${lineWords(only.text)}`;
   const text = canonical(only.text.replace(/^[\s,.!?-]+|[\s,.!?।-]+$/g, '').replace(/\s+/g, ' '));
-  if (text === '' || /[,.!?।-]/.test(text)) return null;
+  if (text === '' || /[,.!?।-]/.test(text)) return known.has(line) ? line : null;
   for (const kind of ['letter', 'akshara', 'word'] as const) {
     const key = `hi:${kind}:${text}`;
     if (known.has(key)) return key;
   }
-  return null;
+  return known.has(line) ? line : null;
 }
 
 function fetchBytes(key: string, etag: string): Promise<ArrayBuffer | null> {

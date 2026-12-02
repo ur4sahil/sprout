@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { RECORDING_LIST, RECORDING_SESSIONS, SESSION_SIZE, aksharaKey, letterKey, nextSession, recordedCount, recordingItem, wordKey } from '../../src/audio/recordingList';
+import { HINDI_HINT_EXAMPLE, HINDI_HINT_NUDGE, HINDI_NOT_QUITE, HINDI_PRAISE, MITHU_CHEERS } from '../../src/audio/hindiLines';
+import { RECORDING_LIST, RECORDING_SESSIONS, SESSION_SIZE, aksharaKey, letterKey, lineKey, nextSession, recordedCount, recordingItem, wordKey } from '../../src/audio/recordingList';
+import { hindiWords } from '../../src/engine/lang';
 import { CONTRASTS } from '../../src/content/data/hindi/contrasts';
 import { saySounds } from '../../src/content/data/hindi/say';
 import { HINDI_WORDS } from '../../src/content/data/hindi/words';
@@ -16,8 +18,8 @@ describe('the recording list', () => {
   it('names each thing once, by a key in canonical spelling', () => {
     expect(new Set(keys).size).toBe(keys.length);
     for (const item of RECORDING_LIST) {
-      expect(item.key).toBe(`hi:${item.kind}:${canonical(item.hi)}`);
-      expect(item.key, item.key).toMatch(/^hi:(letter|akshara|word):[\u0900-\u097F ]+$/);
+      expect(item.key).toBe(item.kind === 'line' ? lineKey(item.hi) : `hi:${item.kind}:${canonical(item.hi)}`);
+      expect(item.key, item.key).toMatch(/^hi:(letter|akshara|word|line):[\u0900-\u097F ]+$/);
       expect(recordingItem(item.key)).toBe(item);
     }
   });
@@ -29,7 +31,9 @@ describe('the recording list', () => {
     const words = new Set([...HINDI_WORDS.filter((word) => word.level <= 2).map((word) => canonical(word.hi)), ...CONTRASTS.flatMap((pair) => [canonical(pair.a.hi), canonical(pair.b.hi)])]);
     expect(of('word')).toHaveLength(words.size);
     expect(HINDI_WORDS.filter((word) => word.level <= 2).length).toBeGreaterThan(240);
-    expect(RECORDING_LIST).toHaveLength(54 + 7 + words.size);
+    const mithu = HINDI_PRAISE.length + MITHU_CHEERS.length + 3;
+    expect(of('line')).toHaveLength(mithu);
+    expect(RECORDING_LIST).toHaveLength(54 + 7 + words.size + mithu);
     // The keys are stable: a recording made today is found tomorrow. These must never change.
     expect(keys.slice(0, 3)).toEqual(['hi:letter:क', 'hi:letter:ब', 'hi:letter:स']);
     expect(keys).toContain('hi:akshara:का');
@@ -71,6 +75,16 @@ describe('the recording list', () => {
     // A letter or an akshara is one akshara on screen; a word's say is in the scheme of say.ts.
     for (const item of [...of('letter'), ...of('akshara')]) expect(aksharas(item.hi), item.hi).toHaveLength(1);
     for (const item of of('word')) expect(() => saySounds(item.say), item.key).not.toThrow();
+  });
+
+  it('ends with every one of Mithu’s Hindi lines, by its words, with how it is said and what it means', () => {
+    const lines = [...HINDI_PRAISE, ...MITHU_CHEERS, HINDI_NOT_QUITE, HINDI_HINT_NUDGE, HINDI_HINT_EXAMPLE].map((say) => hindiWords(say));
+    expect(RECORDING_LIST.slice(-lines.length).map((item) => item.hi)).toEqual(lines);
+    expect(lineKey('वाह! सही जवाब।')).toBe('hi:line:वाह सही जवाब');
+    for (const item of of('line')) {
+      expect(item.group).toBe("Mithu's lines");
+      for (const word of item.say.split(' ')) expect(() => saySounds(word), item.key).not.toThrow();
+    }
   });
 
   it('puts the most useful first: the first letters, level 1 words theme by theme, the pairs, then the rest', () => {

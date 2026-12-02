@@ -8,7 +8,7 @@ import type { Harness } from './harness';
 import { makeHarness } from './harness';
 
 // The Hindi voice (plan section 22). Mithu's voice is the Hindi voice, made by a machine of its own at
-// HINDI_VOICE_URL. Until that setting exists a request for it is answered 503; once it does, the sentence is sent
+// HINDI_VOICE_URL. Until that setting exists a sentence not made ahead is answered 404; once it does, the sentence is sent
 // on like a Piper sentence, as the voice "mithu", and kept under its own prefix. English is untouched either way.
 
 const TIMING = '{"d":0.9,"v":[[0,"closed"],[0.1,"wide"],[0.7,"closed"]]}';
@@ -66,10 +66,10 @@ for (const engine of ['kokoro', 'piper'] as const) {
       expect(hindi).toEqual([]);
     });
 
-    it('says 503 while there is no Hindi voice machine, and never hands Hindi to the English one', async () => {
+    it('says 404 not_made for a sentence that was not made ahead, and never hands Hindi to the English one', async () => {
       const reply = await ask({ text: WHERE, who: 'mithu', lang: 'hi' });
-      expect(reply.status).toBe(503);
-      expect(await reply.json()).toEqual({ error: 'no_voice' });
+      expect(reply.status).toBe(404);
+      expect(await reply.json()).toEqual({ error: 'not_made' });
       expect(english).toEqual([]);
       await h.flush();
       expect(h.voice.keys()).toEqual([]);
@@ -90,7 +90,7 @@ for (const engine of ['kokoro', 'piper'] as const) {
       expect(english).toEqual([]);
       await h.flush();
       const key = await hindiKey(WHERE);
-      expect(key).toMatch(/^hindi-mithu-1\/[0-9a-f]{64}\.mp3$/);
+      expect(key).toMatch(/^hindi-chatterbox-1\/[0-9a-f]{64}\.mp3$/);
       expect(key.startsWith(`${HINDI_VOICE_ID}/`)).toBe(true);
       expect(h.voice.keys()).toEqual([timingKey(key), key].sort());
       // Apart from every English file: no English folder holds it.
@@ -108,7 +108,7 @@ for (const engine of ['kokoro', 'piper'] as const) {
       expect(reply.headers.get('X-Voice')).toBe('saved');
       expect(reply.headers.get('X-Timing')).toBe(TIMING);
       expect(hindi).toHaveLength(1);
-      expect((await ask({ text: 'कुत्ता कहाँ है?', lang: 'hi' })).status).toBe(503);
+      expect((await ask({ text: 'कुत्ता कहाँ है?', lang: 'hi' })).status).toBe(404);
     });
 
     it('says 502 when the Hindi machine does not answer', async () => {

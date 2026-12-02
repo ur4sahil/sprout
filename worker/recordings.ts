@@ -17,9 +17,10 @@ export const MAX_RECORDING_UPLOAD = 420 * 1024; // the same written as base64 in
 export const MAX_RECORDING_SECONDS = 10;
 export const RECORDING_TYPES: readonly string[] = ['audio/wav', 'audio/mp4', 'audio/webm'];
 
-// What can be recorded: a letter, a first-set akshara or a word, named in Devanagari (the app's canonical
-// spelling, so no joiners). The Worker imports nothing from the app, so it knows the forms, not the lists.
-const KEY = /^hi:(?:letter:[\u0900-\u097F]{1,4}|akshara:[\u0900-\u097F]{2,4}|word:[\u0900-\u097F]{1,24}(?: [\u0900-\u097F]{1,24}){0,2})$/;
+// What can be recorded: a letter, a first-set akshara, a word or one of Mithu's lines (its words, no stops), named in
+// Devanagari (the app's canonical spelling, so no joiners). The Worker imports nothing from the app, so it knows the
+// forms, not the lists.
+const KEY = /^hi:(?:letter:[\u0900-\u097F]{1,4}|akshara:[\u0900-\u097F]{2,4}|word:[\u0900-\u097F]{1,24}(?: [\u0900-\u097F]{1,24}){0,2}|line:[\u0900-\u097F]{1,24}(?: [\u0900-\u097F]{1,24}){0,7})$/;
 export const isRecordingKey = (key: string): boolean => key.length <= 80 && KEY.test(key);
 
 export const RECORDING_ROUTE = /^\/api\/recording\/([^/]+)$/;

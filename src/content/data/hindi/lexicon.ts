@@ -136,6 +136,18 @@ const EXTRA: Readonly<Record<string, string>> = {
   शाबाश: 'shaa-baash',
   सुबह: 'su-bah',
   रसोई: 'ra-so-ee',
+  // Mithu's Hindi lines (src/audio/hindiLines.ts), said on the recording page (recordingList.ts)
+  बिलकुल: "bil'-kul",
+  सही: 'sa-hee',
+  बढ़िया: 'ba-Rhi-yaa',
+  वाह: 'vaah',
+  जवाब: 'ja-vaab',
+  तुमने: "tum'-ne",
+  सुना: 'su-naa',
+  यही: 'ya-hee',
+  ऐसे: 'ai-se',
+  ऐसा: 'ai-saa',
+  रहो: 'ra-ho',
 };
 
 // Words said differently from their spelling (say.ts): an "a" beside ह is said like the e of "bed".

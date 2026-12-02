@@ -200,7 +200,15 @@ describe('the server\'s Hindi voice', () => {
     expect(asked).toHaveLength(1);
   });
 
-  for (const status of [503, 404]) {
+  it('a 404 (a sentence not made ahead) is for that sentence only: the next Hindi sentence is asked for', async () => {
+    setVoiceOn(true);
+    hindiReply = (text) => (text === 'बिल्ली कहाँ है?' ? refused(404) : audio(text));
+    expect(await readyVoice(WHERE, 500, 'normal', 'mithu')).toBeNull();
+    expect(bytesText(await readyVoice(THIS, 500, 'normal', 'mithu'))).not.toBeNull();
+    expect(asked.filter((each) => each.lang === 'hi')).toHaveLength(2);
+  });
+
+  for (const status of [503]) {
     it(`a ${status} stops the app asking for Hindi, and English is asked for as before`, async () => {
       setVoiceOn(true);
       hindiReply = () => refused(status);

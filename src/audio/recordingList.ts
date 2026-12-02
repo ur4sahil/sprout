@@ -1,8 +1,12 @@
 import { CONTRASTS } from '../content/data/hindi/contrasts';
+import { sayLine } from '../content/data/hindi/lexicon';
+import { hindiWords } from '../engine/lang';
+import type { Say } from '../engine/types';
+import { HINDI_HINT_EXAMPLE, HINDI_HINT_NUDGE, HINDI_NOT_QUITE, HINDI_PRAISE, MITHU_CHEERS } from './hindiLines';
 import type { ContrastKind } from '../content/data/hindi/contrasts';
 import { HINDI_WORDS } from '../content/data/hindi/words';
 import type { HindiWord } from '../content/data/hindi/words';
-import { ANUSVARA, CONSONANTS, FIRST_SET, MATRAS, NUKTA, SPECIAL_CONJUNCTS, VISARGA, VOWELS, canonical, withMatra } from '../hindi/text';
+import { ANUSVARA, CONSONANTS, FIRST_SET, MATRAS, NUKTA, SPECIAL_CONJUNCTS, VISARGA, VOWELS, canonical, lineWords, withMatra } from '../hindi/text';
 
 // What a parent records (plan section 22: "a parent records the letter sounds, the hard pairs and the core words";
 // sentences keep the computer voice). Pure: the same list on every device, so a recording made on one is found on
@@ -11,11 +15,14 @@ import { ANUSVARA, CONSONANTS, FIRST_SET, MATRAS, NUKTA, SPECIAL_CONJUNCTS, VISA
 //   hi:letter:<letter>    a letter said the way a Hindi teacher says it ("ka" for क)
 //   hi:akshara:<akshara>  a first-set consonant with its long-a sign (का)
 //   hi:word:<word>        a word, in its canonical spelling (src/hindi/text.ts)
+//   hi:line:<words>       one of Mithu's own lines (hindiLines.ts), its words in canonical spelling, one space
+//                         between them and no stops (the owner's choice, Dec 1, 2026: a line the computer voice
+//                         cannot say cleanly is recorded by a parent; a recording is played in its place)
 //
 // The order is the order of use: the first letters, the level 1 words theme by theme, the hard pairs, then the
-// level 2 words and the rest of the letters. It is cut into short sittings of about 20.
+// level 2 words and the rest of the letters, then Mithu's lines. It is cut into short sittings of about 20.
 
-export type RecordingKind = 'letter' | 'akshara' | 'word';
+export type RecordingKind = 'letter' | 'akshara' | 'word' | 'line';
 
 export interface RecordingItem {
   key: string;
@@ -37,6 +44,8 @@ export const SESSION_SIZE = 20;
 export const letterKey = (letter: string): string => `hi:letter:${canonical(letter)}`;
 export const aksharaKey = (akshara: string): string => `hi:akshara:${canonical(akshara)}`;
 export const wordKey = (word: string): string => `hi:word:${canonical(word)}`;
+// A line by its words, without its stops: "वाह! सही जवाब।" is hi:line:वाह सही जवाब.
+export const lineKey = (line: string): string => `hi:line:${lineWords(line)}`;
 
 // How a teacher says each consonant: its sound with a short "a".
 const CONSONANT_SAY: Readonly<Record<string, string>> = {
@@ -118,11 +127,27 @@ function pairWords(): RecordingItem[] {
   return CONTRASTS.flatMap((pair) => [pair.a, pair.b].map((side): RecordingItem => ({ key: wordKey(side.hi), kind: 'word', hi: side.hi, say: side.say, en: side.en, group: `Hard pairs: ${KIND_NAMES[pair.kind]}` })));
 }
 
+// Mithu's own lines, with what each means.
+const LINE_MEANINGS: readonly (readonly [Say, string])[] = [
+  ...HINDI_PRAISE.map((say, i) => [say, ['Well done!', 'Very good!', 'Exactly right!', 'Excellent!', 'Wow! The right answer.'][i] ?? ''] as const),
+  ...MITHU_CHEERS.map((say, i) => [say, ['Wow! You heard it right.', "Well done! That's it.", 'Your ears are very sharp!', 'Very good! Keep listening like this.', 'Wow! That was fun.'][i] ?? ''] as const),
+  [HINDI_NOT_QUITE, 'Come, let us look again.'],
+  [HINDI_HINT_NUDGE, 'Listen to this.'],
+  [HINDI_HINT_EXAMPLE, 'Look at another one just like it.'],
+];
+
+function mithuLines(): RecordingItem[] {
+  return LINE_MEANINGS.map(([say, en]): RecordingItem => {
+    const hi = hindiWords(say);
+    return { key: lineKey(hi), kind: 'line', hi, say: sayLine(hi), en, group: "Mithu's lines" };
+  });
+}
+
 function build(): RecordingItem[] {
   const seen = new Set<string>();
   const out: RecordingItem[] = [];
   // A word listed twice (a level 1 word that is also one of a hard pair) is recorded once, where it comes first.
-  for (const item of [...firstLetters(), ...wordsOf(1), ...pairWords(), ...wordsOf(2), ...otherLetters()]) {
+  for (const item of [...firstLetters(), ...wordsOf(1), ...pairWords(), ...wordsOf(2), ...otherLetters(), ...mithuLines()]) {
     if (seen.has(item.key)) continue;
     seen.add(item.key);
     out.push(item);
