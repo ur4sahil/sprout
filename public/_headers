@@ -12,3 +12,8 @@
 
 /build.json
   Cache-Control: no-store
+
+# The built files, fonts among them, may be read from a page of no origin: the browser that makes worksheet PDFs
+# draws the sheet as a page of its own, and a font from another origin loads only with this (plan section 21).
+/assets/*
+  Access-Control-Allow-Origin: *

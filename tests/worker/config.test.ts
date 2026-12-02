@@ -68,6 +68,11 @@ describe('the browser for worksheet PDFs (plan section 21)', () => {
       expect(config.browser, file).toEqual({ binding: 'BROWSER' });
     }
   });
+
+  it('may read the app’s fonts: the built files allow any origin (the PDF page has none)', () => {
+    const headers = readFileSync('public/_headers', 'utf8');
+    expect(headers).toMatch(/^\/assets\/\*\n {2}Access-Control-Allow-Origin: \*$/m);
+  });
 });
 
 describe('parseParentEmails', () => {
