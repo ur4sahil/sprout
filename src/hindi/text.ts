@@ -363,3 +363,9 @@ export function withMatra(consonant: string, matra: string): string {
 export function barakhadi(consonant: string): string[] {
   return BARAKHADI_SIGNS.map((sign) => withMatra(consonant, sign));
 }
+
+// A line of speech by its words alone, for naming it: its stops taken out, one space between words, each word in
+// canonical spelling ("वाह! सही जवाब।" gives "वाह सही जवाब").
+export function lineWords(line: string): string {
+  return canonical(line.replace(/[,.!?\u0964\u0965-]+/g, ' ').replace(/\s+/g, ' ').trim());
+}

@@ -19,7 +19,11 @@ cuts it short or says another word):
   spaces, no nukta, no halant, chandrabindu as anusvara). One or two words must match exactly (the owner turned
   down शाबाश heard as "का बाश"); a longer text may differ by at most MAX_CER of its characters;
 - with its silence trimmed it must last between MIN_S_PER_CHAR and max_seconds for the text's length.
-A clip that fails is made again with the next seed (SHORT_SEEDS for one or two words, SEEDS otherwise); a sentence
+A clip that fails is made again with the next seed (SHORT_SEEDS for one or two words, SEEDS otherwise), and the
+tries take turns over a few ways of writing the same words for the voice (`said_forms`: as written, then with "!" as
+a full stop or a comma, then without the stops inside): the owner's choice, Dec 1, 2026, because Chatterbox said
+some short lines cleanly only when written another way. The clip is still kept under the Worker's key for the text
+as the app sends it, and Whisper's hearing is compared with that text. A sentence
 with no clip that passes is left out (the device's own Hindi voice says it) and listed in <work dir>/made.jsonl with
 "status": "failed". A lone letter or akshara never reaches this script: scripts/hindi-ahead.ts leaves it to the
 family's recording or the device's voice, because Chatterbox could not say one cleanly (अ came out as आ, इ as "इड").
@@ -48,10 +52,21 @@ def max_seconds(text):
     return 1.0 + 0.35 * len(norm(text))
 
 def words(text):
-    return [w for w in re.split(r"[\s।॥?!,.\-:;]+", text) if w]
+    return [w for w in re.split(r"[\s\u0964\u0965?!,.\-:;]+", text) if w]
 
 def short(text):
     return len(words(text)) <= 2
+
+def said_forms(text):
+    """The ways of writing a text for the voice that the tries take turns over, as written first."""
+    inner = re.sub(r"[!?,\u0964]+(?=\s)", "", text)
+    bare = re.sub(r"[!?,\u0964]+$", "", text)
+    forms = [text, text.replace("!", "\u0964"), text.replace("!", ","), inner, inner.replace("!", "\u0964"), bare]
+    out = []
+    for form in forms:
+        form = re.sub(r"\s+", " ", form).strip()
+        if form and form not in out: out.append(form)
+    return out
 
 def accept(text, seconds, heard):
     """Whether a clip of `seconds` that Whisper heard as `heard` says `text` (see the top of this file)."""
@@ -128,15 +143,16 @@ def main():
             limit = max_seconds(text)
             cap["tokens"] = int(TOKENS_PER_S * (limit + 1.0))
             best = None; tries = []
-            for seed in (SHORT_SEEDS if short(text) else SEEDS):
+            forms = said_forms(text)
+            for turn, seed in enumerate(SHORT_SEEDS if short(text) else SEEDS):
                 t0 = time.perf_counter()
-                said = text
+                said = forms[turn % len(forms)]
                 try:
                     torch.manual_seed(seed)
                     try:
                         wav = model.generate(said, language_id="hi")
                     except IndexError:  # a lone letter can trip the alignment check in 0.1.7: once more with a stop
-                        said = text + "।"; torch.manual_seed(seed); wav = model.generate(said, language_id="hi")
+                        said = said + "\u0964"; torch.manual_seed(seed); wav = model.generate(said, language_id="hi")
                 except Exception as error:
                     tries.append({"seed": seed, "error": f"{type(error).__name__}: {error}"[:120]}); continue
                 audio = trim(wav.squeeze().cpu().numpy().astype(np.float32), model.sr)
@@ -147,7 +163,7 @@ def main():
                 got = heard(tmp)
                 score = cer(text, got)
                 ok = accept(text, seconds, got)
-                tries.append({"seed": seed, "seconds": round(seconds, 2), "cer": round(score, 3), "heard": got, "work": round(time.perf_counter() - t0, 1)})
+                tries.append({"seed": seed, "said": said, "seconds": round(seconds, 2), "cer": round(score, 3), "heard": got, "work": round(time.perf_counter() - t0, 1)})
                 if ok:
                     best = (seed, audio, seconds, score); break
             entry = {"key": key, "text": text, "tries": tries}

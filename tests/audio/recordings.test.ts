@@ -180,6 +180,15 @@ describe('which piece of speech is a recording', () => {
     // A stop in the middle makes it more than one thing.
     expect(recordingKeyFor([hi('बिल्ली, बिल्ली')])).toBeNull();
   });
+
+  it('one of Mithu’s lines a parent recorded is found by its words, whatever its stops; another sentence is not', async () => {
+    server.set('hi:line:वाह सही जवाब', { etag: 'v5', body: 'ours:vaah' });
+    await loadRecordings();
+    expect(recordingKeyFor([hi('वाह! सही जवाब।')])).toBe('hi:line:वाह सही जवाब');
+    expect(recordingKeyFor([hi('वाह, सही जवाब')])).toBe('hi:line:वाह सही जवाब');
+    expect(recordingKeyFor([hi('वाह! सही जवाब है।')])).toBeNull();
+    expect(recordingKeyFor([hi('शाबाश!')])).toBeNull(); // not recorded by this family
+  });
 });
 
 describe('what is said', () => {
