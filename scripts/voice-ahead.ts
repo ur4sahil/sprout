@@ -440,7 +440,7 @@ export async function voiceAhead(options: { seeds?: number } = {}): Promise<Ahea
 // The app is built by Vite, which turns a style sheet into its class names and fills in import.meta.env. Node does
 // neither, so while this script runs two loader hooks stand in: a style sheet loads as an empty module, and
 // import.meta.env reads as in the live app's build. Nothing is drawn, so neither is ever looked at.
-const VITE_STAND_INS = `
+export const VITE_STAND_INS = `
 export async function load(url, context, nextLoad) {
   if (url.startsWith('file:') && new URL(url).pathname.endsWith('.css')) return { format: 'module', source: 'export default {};', shortCircuit: true };
   const loaded = await nextLoad(url, context);

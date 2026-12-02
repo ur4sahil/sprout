@@ -241,23 +241,30 @@ export async function piperVoice(store: VoiceStore, maker: PiperMaker | null, re
 
 // ---- Hindi (plan section 22) ----
 
-// Hindi sentences are made by a voice machine of their own, at the plain setting HINDI_VOICE_URL (beside VOICE_URL,
-// answering to the same VOICE_KEY), which speaks like Piper: { text, voice: "mithu" } in, an MP3 and its timing out.
-// They are kept under their own prefix in the voice bucket, apart from every English file. Until the setting
-// exists a Hindi request is answered 503 (a sentence kept before is still served), and the app then says the Hindi
-// with the device's own Hindi voice, or not at all; it never falls back to an English voice.
-export const HINDI_VOICE_ID = 'hindi-mithu-1';
+// Mithu's voice is Chatterbox Multilingual (the owner's choice, Dec 1, 2026). It is far too slow to make a sentence
+// while a child waits, so every Hindi sentence the app can say is made ahead on the home Mac (scripts/hindi-ahead.ts
+// lists them, scripts/hindi-voice/ makes and uploads them) and kept in the voice bucket under its own prefix, apart
+// from every English file. The Worker serves what is kept. A sentence that is not kept is answered 404 (not_made):
+// the app says that one sentence with the device's own Hindi voice and goes on asking for the others; it never falls
+// back to an English voice.
+// A live voice machine may still be named by the plain setting HINDI_VOICE_URL (beside VOICE_URL, answering to the
+// same VOICE_KEY, Piper's request and replies: { text, voice: "mithu" } in, an MP3 and its timing out); what it makes
+// is kept in the same folder, so it must speak in the same voice. None is set: the owner chose made-ahead only.
+// Change HINDI_VOICE_ID when the voice changes, so no file of the old voice is served.
+export const HINDI_VOICE_ID = 'hindi-chatterbox-1';
 
 export async function hindiKey(text: string): Promise<string> {
   return `${HINDI_VOICE_ID}/${await sha256Hex(text)}.mp3`;
 }
 
 async function hindiVoice(store: VoiceStore, maker: PiperMaker | null, sentence: string, defer: (work: Promise<void>) => void): Promise<Response> {
-  return madeOrSaved(store, maker, await hindiKey(sentence), sentence, PIPER_VOICE.mithu, defer);
+  return madeOrSaved(store, maker, await hindiKey(sentence), sentence, PIPER_VOICE.mithu, defer, 'not_made');
 }
 
 // One sentence in one Piper-style voice: from the bucket when it was made before, else from the machine, then kept.
-async function madeOrSaved(store: VoiceStore, maker: PiperMaker | null, key: string, sentence: string, voice: PiperVoice, defer: (work: Promise<void>) => void): Promise<Response> {
+// `missing`: what to answer when the sentence is not kept and there is no machine: 503 no_voice (the app stops asking
+// that voice), or 404 not_made (made-ahead Hindi: the app gives up on that sentence only).
+async function madeOrSaved(store: VoiceStore, maker: PiperMaker | null, key: string, sentence: string, voice: PiperVoice, defer: (work: Promise<void>) => void, missing: 'no_voice' | 'not_made' = 'no_voice'): Promise<Response> {
   const savedTiming = async (): Promise<string | null> => {
     try {
       return await store.getJson(timingKey(key));
@@ -267,7 +274,7 @@ async function madeOrSaved(store: VoiceStore, maker: PiperMaker | null, key: str
   };
   const [saved, timing] = await Promise.all([store.get(key), savedTiming()]);
   if (saved) return audio(saved, 'saved', cleanTiming(timing));
-  if (!maker) return json(503, { error: 'no_voice' });
+  if (!maker) return missing === 'not_made' ? json(404, { error: 'not_made' }) : json(503, { error: 'no_voice' });
   const made = await maker.make(sentence, voice);
   if (!made) return json(502, { error: 'voice_down' });
   const madeTiming = cleanTiming(made.timing);

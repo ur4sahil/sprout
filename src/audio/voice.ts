@@ -198,7 +198,9 @@ async function send(text: string, pace: Pace, who: Who): Promise<ArrayBuffer | n
 async function sendHindi(text: string): Promise<ArrayBuffer | null> {
   try {
     const reply = await fetch('/api/voice', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, who: 'mithu', lang: 'hi' }) });
-    if (reply.status === 503 || reply.status === 404) goneHindi = true;
+    // 503: this server has no Hindi voice at all, so stop asking until the next launch. 404: this one sentence was
+    // not made ahead (the Worker serves only what is kept): the device's voice says it, and the next is asked for.
+    if (reply.status === 503) goneHindi = true;
     if (!reply.ok) return null;
     const body = await reply.arrayBuffer();
     if (body.byteLength === 0) return null;
