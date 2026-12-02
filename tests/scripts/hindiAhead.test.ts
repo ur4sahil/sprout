@@ -26,6 +26,9 @@ describe('the list of Hindi sentences to make ahead', () => {
     expect(ahead.lines.some((line) => line.group === 2 && line.what.startsWith('H-1E'))).toBe(true);
     expect(ahead.lines.some((line) => line.group === 3 && line.what.startsWith('H-2L'))).toBe(true);
     expect(ahead.lines.some((line) => line.group === 5 && line.what.startsWith('recording '))).toBe(true);
+    // A lone letter or akshara is left to the family's recording or the device's voice.
+    expect(ahead.lone).toEqual(expect.arrayContaining(['क', 'अ', 'का']));
+    for (const line of ahead.lines) expect(ahead.lone).not.toContain(line.sentence);
   });
 
   it('reads a sentence exactly as the Worker does, and refuses what it refuses', async () => {

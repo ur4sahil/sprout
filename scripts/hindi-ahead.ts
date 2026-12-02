@@ -11,7 +11,8 @@
 //   3. the letters track's questions, the same way
 //   4. lessons, their turns and worked examples
 //   5. the daily phrases, every word of the word list (Say it with Mithu, tapped pictures) and the recording list
-//      (letters, aksharas and words: "Hear the computer voice" on the recording page)
+//      (its words: "Hear the computer voice" on the recording page)
+// A lone letter or akshara is never listed (`lone`): the family's recording or the device's own voice says it.
 // Seeds 1 to 1,500: the list stops growing there (2,309 sentences at 50 seeds, 2,840 at 600, 2,881 at 1,500).
 // `sentence` is the text exactly as the Worker reads it and `key` the file the Worker looks up for it (hindiKey), both
 // found by running the Worker's own POST /api/voice route with a store and a voice machine that only listen.
@@ -36,6 +37,7 @@ export const HINDI_GROUP_NAMES: Record<HindiGroup, string> = {
   5: 'daily phrases, words and the recording list',
 };
 const SEEDS = 1500;
+const STOPS = /[\s,.!?।-]/g;
 
 export interface HindiLine {
   key: string;
@@ -47,6 +49,7 @@ export interface HindiLine {
 export interface HindiAhead {
   lines: HindiLine[];
   refused: string[]; // Hindi the app or the Worker will not send: the device's own voice says it
+  lone: string[]; // a lone letter or akshara, not made: the family's recording or the device's voice says it
   questions: number;
 }
 
@@ -93,12 +96,14 @@ export async function hindiAhead(options: { seeds?: number } = {}): Promise<Hind
   const { hi } = await import('../src/engine/lang');
   const { speakable } = await import('../src/items/itemProps');
   const { allLessons, lessonSays, teachingFor } = await import('../src/lessons');
+  const { aksharas } = await import('../src/hindi/text');
 
   setVoiceEngine('piper');
   try {
     const pending: { group: HindiGroup; what: string; text: string }[] = [];
     const queued = new Set<string>();
     const refused = new Set<string>();
+    const lone = new Set<string>();
     const sends = (group: HindiGroup, what: string, words: Say): void => {
       for (const piece of voicePieces(words, 'normal')) {
         if (pieceLang(piece) !== 'hi') continue;
@@ -109,6 +114,12 @@ export async function hindiAhead(options: { seeds?: number } = {}): Promise<Hind
         }
         if (queued.has(text)) continue;
         queued.add(text);
+        // A lone letter or akshara (क, अ, का, क्ष) is not made: Chatterbox cannot say one cleanly (in the trial it
+        // rambled, or said आ for अ and "इड" for इ). The family's own recording says it, else the device's voice.
+        if (aksharas(text.replace(STOPS, '')).length === 1) {
+          lone.add(text);
+          continue;
+        }
         pending.push({ group, what, text });
       }
     };
@@ -218,7 +229,7 @@ export async function hindiAhead(options: { seeds?: number } = {}): Promise<Hind
       keys.add(read.key);
       lines.push({ key: read.key, sentence: read.sentence, group: each.group, what: each.what });
     }
-    return { lines, refused: [...refused], questions };
+    return { lines, refused: [...refused], lone: [...lone], questions };
   } finally {
     resetVoiceEngine();
   }
@@ -234,6 +245,7 @@ async function main(): Promise<void> {
   for (const group of HINDI_GROUPS) console.log(`  ${group}. ${HINDI_GROUP_NAMES[group]}: ${ahead.lines.filter((line) => line.group === group).length}`);
   const chars = ahead.lines.reduce((sum, line) => sum + [...line.sentence].length, 0);
   console.log(`  ${chars} characters in all`);
+  console.log(`Lone letters and aksharas left to the family's recordings or the device voice: ${ahead.lone.length}`);
   console.log(`Not sent (the device voice says it): ${ahead.refused.length}`);
   for (const words of ahead.refused.slice(0, 10)) console.log(`  e.g. ${words}`);
 }

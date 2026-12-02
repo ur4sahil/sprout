@@ -12,15 +12,17 @@ Runs on the Mac's GPU (MPS), one sentence at a time, niced, and can be stopped a
 voice test's venv: chatterbox-tts 0.1.7, torch 2.6, lameenc); the check uses Whisper (mlx-whisper, large-v3-turbo)
 in its own venv, through scripts/hindi-voice/check.py.
 
-The guard against rambling (Chatterbox now and then runs on past the text, or says something else):
-- the number of sound tokens is capped by the text's length (CAP_*), so a runaway stops early and costs little;
-- the clip is heard back by Whisper and compared with the text (character error rate, after both are put in one
-  spelling: no stops or spaces, chandrabindu as anusvara, no nukta); it must be at most MAX_CER;
-- it must be no longer than the text allows (max_seconds), with its silence trimmed;
-- a letter or a two-letter akshara is too short for Whisper to judge, so it must be short (SHORT_MAX_S) and heard as
-  a little more than nothing.
-A clip that fails is made again with the next seed (SEEDS); a sentence with no clip that passes is left out (the
-device's own Hindi voice says it) and listed in <work dir>/made.jsonl with "status": "failed".
+The guard against rambling and wrong words (`accept`; Chatterbox now and then runs on past the text, repeats it,
+cuts it short or says another word):
+- the number of sound tokens is capped by the text's length, so a runaway stops early and costs little;
+- the clip is heard back by Whisper and compared with the text after both are put in one spelling (no stops or
+  spaces, no nukta, no halant, chandrabindu as anusvara). One or two words must match exactly (the owner turned
+  down शाबाश heard as "का बाश"); a longer text may differ by at most MAX_CER of its characters;
+- with its silence trimmed it must last between MIN_S_PER_CHAR and max_seconds for the text's length.
+A clip that fails is made again with the next seed (SHORT_SEEDS for one or two words, SEEDS otherwise); a sentence
+with no clip that passes is left out (the device's own Hindi voice says it) and listed in <work dir>/made.jsonl with
+"status": "failed". A lone letter or akshara never reaches this script: scripts/hindi-ahead.ts leaves it to the
+family's recording or the device's voice, because Chatterbox could not say one cleanly (अ came out as आ, इ as "इड").
 
 Each kept file is an MP3 (mono, 24 kHz, level evened out, about 48 kbit/s), with no timing file: the friend's mouth
 then follows the sound's loudness, as for a family's own recording."""
@@ -29,22 +31,34 @@ import numpy as np
 import torch
 import lameenc
 
-LIST, WORK, WHISPER_PY = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
 DEVICE = os.environ.get("HINDI_DEVICE", "mps")
-SEEDS = [7, 1, 2, 3, 4]
-MAX_CER = 0.2
-SHORT = 3  # characters (stops and spaces left out) at or under which a text is a letter or akshara
-SHORT_MAX_S = 1.8
+SEEDS = [7, 1, 2, 3, 4, 5]
+SHORT_SEEDS = [7, 1, 2, 3, 4, 5, 6, 8, 9, 10]
+MAX_CER = 0.15
+MIN_S_PER_CHAR = 0.06
 TOKENS_PER_S = 25  # Chatterbox's speech tokens
 SR_OUT = 24000
 
 def norm(text):
     text = unicodedata.normalize("NFC", text)
-    text = text.replace("ँ", "ं").replace("़", "")
-    return re.sub(r"[\s।॥?!,.\-:;\"'“”‘’]", "", text)
+    text = text.replace("\u0901", "\u0902").replace("\u093C", "").replace("\u094D", "")  # chandrabindu as anusvara; no nukta, no halant
+    return re.sub(r"[\s\u0964\u0965?!,.\-:;\"'\u201c\u201d\u2018\u2019]", "", text)
 
 def max_seconds(text):
-    return 1.2 + 0.42 * len(norm(text))
+    return 1.0 + 0.35 * len(norm(text))
+
+def words(text):
+    return [w for w in re.split(r"[\s।॥?!,.\-:;]+", text) if w]
+
+def short(text):
+    return len(words(text)) <= 2
+
+def accept(text, seconds, heard):
+    """Whether a clip of `seconds` that Whisper heard as `heard` says `text` (see the top of this file)."""
+    n = len(norm(text))
+    if seconds < MIN_S_PER_CHAR * n or seconds > max_seconds(text): return False
+    if short(text): return norm(heard) == norm(text)
+    return cer(text, heard) <= MAX_CER
 
 def cer(want, got):
     a, b = norm(want), norm(got)
@@ -79,6 +93,7 @@ def to_mp3(audio, sr):
     return enc.encode(pcm.tobytes()) + enc.flush()
 
 def main():
+    LIST, WORK, WHISPER_PY = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
     WORK.mkdir(parents=True, exist_ok=True)
     (WORK / "wav").mkdir(exist_ok=True)
     done_file = WORK / "made.jsonl"
@@ -112,9 +127,8 @@ def main():
         for n, (key, text) in enumerate(rows, 1):
             limit = max_seconds(text)
             cap["tokens"] = int(TOKENS_PER_S * (limit + 1.0))
-            short = len(norm(text)) <= SHORT
             best = None; tries = []
-            for seed in SEEDS:
+            for seed in (SHORT_SEEDS if short(text) else SEEDS):
                 t0 = time.perf_counter()
                 said = text
                 try:
@@ -132,7 +146,7 @@ def main():
                 sf.write(str(tmp), audio, model.sr, subtype="PCM_16")
                 got = heard(tmp)
                 score = cer(text, got)
-                ok = (seconds <= SHORT_MAX_S and 0 < len(norm(got)) <= 2 * len(norm(text)) + 2) if short else (score <= MAX_CER and seconds <= limit)
+                ok = accept(text, seconds, got)
                 tries.append({"seed": seed, "seconds": round(seconds, 2), "cer": round(score, 3), "heard": got, "work": round(time.perf_counter() - t0, 1)})
                 if ok:
                     best = (seed, audio, seconds, score); break
@@ -152,4 +166,5 @@ def main():
                 print(f"{n}/{len(rows)} made {made} failed {failed} in {spent / 60:.1f} min, about {spent / n * (len(rows) - n) / 3600:.1f} h left", flush=True)
     checker.stdin.close(); checker.wait()
 
-main()
+if __name__ == "__main__":
+    main()
