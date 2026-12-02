@@ -1,0 +1,276 @@
+import type { BrowserRunPDFOptions } from '@cloudflare/workers-types';
+import { z } from 'zod';
+import { json } from './auth';
+import type { SheetPdfStore } from './store';
+
+// Worksheet PDFs (plan section 21, the owner's choice of Dec 1, 2026: every device prints the same Letter PDF, made
+// by one print engine). The device sends the sheet it has drawn, as HTML, with the app's own stylesheets named by
+// path; Cloudflare's browser (Browser Run, the `BROWSER` binding, the `pdf` quick action) lays it out on US Letter
+// and the PDF is kept for PDF_LIFETIME_MS under a random id, so the device can open it from a plain address.
+//
+// The HTML comes from a device, so it is never trusted: the body is capped, every script, frame, form, style and
+// link element and every event attribute is taken out (`cleanSheetHtml`), the page is drawn with JavaScript off,
+// and the browser may load nothing but the app's own files (`allowRequestPattern`), so this cannot be used to fetch
+// another address or run a script.
+
+export const MAX_SHEET_BYTES = 4 * 1024 * 1024; // the request: a long plan sheet's HTML is under 1 MB
+export const MAX_STYLESHEETS = 20;
+export const PDF_LIFETIME_MS = 30 * 60 * 1000;
+export const PDF_ROUTE = /^\/api\/sheet-pdf\/([0-9a-f]{32})$/;
+const STYLESHEET_PATH = /^\/assets\/[A-Za-z0-9._-]+\.css$/;
+
+export type PdfMaker = (options: BrowserRunPDFOptions) => Promise<Response>;
+
+export interface SheetPdfDeps {
+  appOrigin: string;
+  sheetPdfs: SheetPdfStore;
+  // The browser, or null where there is none (local runs, unit tests without a stand-in).
+  pdfMaker: PdfMaker | null;
+  now: () => Date;
+  defer: (work: Promise<void>) => void;
+}
+
+const sheetBody = z.object({
+  html: z.string().min(1),
+  styles: z.array(z.string()).max(MAX_STYLESHEETS),
+  title: z.string().max(200).default('Sprout worksheet'),
+});
+
+// Elements dropped with everything inside them, and elements dropped alone (they have no content).
+const DROP_WITH_CONTENT = new Set(['script', 'style', 'iframe', 'frame', 'frameset', 'object', 'applet', 'template', 'noscript', 'noembed', 'noframes', 'xmp', 'title', 'textarea', 'select', 'form', 'portal', 'math', 'foreignobject']);
+const DROP_ALONE = new Set(['link', 'meta', 'base', 'embed', 'input', 'button', 'param', 'source', 'track', 'html', 'head', 'body']);
+const URL_ATTRIBUTES = new Set(['href', 'src', 'xlink:href', 'action', 'formaction', 'poster', 'background', 'data', 'cite', 'longdesc', 'usemap', 'manifest', 'codebase']);
+const DROP_ATTRIBUTES = new Set(['srcset', 'srcdoc', 'formaction', 'action', 'ping', 'http-equiv', 'autofocus', 'contenteditable']);
+const ATTRIBUTE_NAME = /^[A-Za-z_:][-A-Za-z0-9_:.]*$/;
+
+function decodeForCheck(value: string): string {
+  return value
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex: string) => String.fromCodePoint(Number.parseInt(hex, 16) % 0x110000))
+    .replace(/&#([0-9]+);?/g, (_, dec: string) => String.fromCodePoint(Number.parseInt(dec, 10) % 0x110000))
+    .replace(/&colon;/gi, ':')
+    .replace(/&(tab|newline);/gi, '')
+    .split('')
+    .filter((char) => {
+      const code = char.charCodeAt(0);
+      return code > 0x20 && (code < 0x7f || code > 0x9f);
+    })
+    .join('');
+}
+
+// A link inside the sheet may only point inside the app: a path, or a picture written into the page.
+export function isSafeUrl(value: string): boolean {
+  const plain = decodeForCheck(value).toLowerCase();
+  if (plain.startsWith('data:image/') && !plain.startsWith('data:image/svg')) return true;
+  if (plain.startsWith('//') || plain.startsWith('\\') || plain.startsWith('/\\')) return false;
+  const scheme = /^([a-z][a-z0-9+.-]*):/.exec(plain);
+  return scheme === null;
+}
+
+interface Attribute {
+  name: string;
+  value: string | null;
+}
+
+// Reads one tag's attributes from `at` (just after the tag name) to its closing `>`. Gives the attributes and where
+// the tag ends (after the `>`), honouring quotes so a `>` inside a value does not end the tag.
+function readAttributes(html: string, at: number): { attributes: Attribute[]; end: number } {
+  const attributes: Attribute[] = [];
+  let i = at;
+  const n = html.length;
+  while (i < n) {
+    while (i < n && /[\s/]/.test(html[i] ?? '')) i += 1;
+    if (i >= n) break;
+    if (html[i] === '>') return { attributes, end: i + 1 };
+    let name = '';
+    while (i < n && !/[\s/>=]/.test(html[i] ?? '')) {
+      name += html[i];
+      i += 1;
+    }
+    while (i < n && /\s/.test(html[i] ?? '')) i += 1;
+    let value: string | null = null;
+    if (html[i] === '=') {
+      i += 1;
+      while (i < n && /\s/.test(html[i] ?? '')) i += 1;
+      const quote = html[i];
+      if (quote === '"' || quote === "'") {
+        const close = html.indexOf(quote, i + 1);
+        const stop = close === -1 ? n : close;
+        value = html.slice(i + 1, stop);
+        i = stop + 1;
+      } else {
+        let raw = '';
+        while (i < n && !/[\s>]/.test(html[i] ?? '')) {
+          raw += html[i];
+          i += 1;
+        }
+        value = raw;
+      }
+    }
+    if (name.length > 0) attributes.push({ name, value });
+  }
+  return { attributes, end: n };
+}
+
+function keepAttribute({ name, value }: Attribute): boolean {
+  const lower = name.toLowerCase();
+  if (!ATTRIBUTE_NAME.test(name)) return false;
+  if (lower.startsWith('on')) return false;
+  if (DROP_ATTRIBUTES.has(lower)) return false;
+  if (URL_ATTRIBUTES.has(lower) && value !== null && !isSafeUrl(value)) return false;
+  return true;
+}
+
+function writeAttribute({ name, value }: Attribute): string {
+  return value === null ? ` ${name}` : ` ${name}="${value.replace(/"/g, '&quot;').replace(/</g, '&lt;')}"`;
+}
+
+// The sheet's HTML with nothing in it that runs, loads a page or leaves the app: tags are read one by one and written
+// again with only the attributes that are kept. Text between tags is kept as it is.
+export function cleanSheetHtml(html: string): string {
+  let out = '';
+  let i = 0;
+  const n = html.length;
+  while (i < n) {
+    const open = html.indexOf('<', i);
+    if (open === -1) {
+      out += html.slice(i);
+      break;
+    }
+    out += html.slice(i, open);
+    const next = html[open + 1] ?? '';
+    if (html.startsWith('<!--', open)) {
+      const close = html.indexOf('-->', open + 4);
+      i = close === -1 ? n : close + 3;
+      continue;
+    }
+    if (next === '!' || next === '?') {
+      const close = html.indexOf('>', open);
+      i = close === -1 ? n : close + 1;
+      continue;
+    }
+    const closing = next === '/';
+    const nameAt = open + (closing ? 2 : 1);
+    const nameMatch = /^[A-Za-z][A-Za-z0-9:-]*/.exec(html.slice(nameAt, nameAt + 64));
+    if (!nameMatch) {
+      out += '&lt;';
+      i = open + 1;
+      continue;
+    }
+    const tag = nameMatch[0];
+    const lower = tag.toLowerCase();
+    const { attributes, end } = readAttributes(html, nameAt + tag.length);
+    if (closing) {
+      if (!DROP_WITH_CONTENT.has(lower) && !DROP_ALONE.has(lower)) out += `</${tag}>`;
+      i = end;
+      continue;
+    }
+    if (DROP_WITH_CONTENT.has(lower)) {
+      // Everything up to its own closing tag goes too (an unclosed one takes the rest of the page).
+      const closeTag = new RegExp(`</${lower}[\\s>/]`, 'i');
+      const rest = html.slice(end);
+      const found = closeTag.exec(rest);
+      if (!found) {
+        i = n;
+        continue;
+      }
+      const after = html.indexOf('>', end + found.index);
+      i = after === -1 ? n : after + 1;
+      continue;
+    }
+    if (DROP_ALONE.has(lower)) {
+      i = end;
+      continue;
+    }
+    const selfClosing = html[end - 2] === '/';
+    out += `<${tag}${attributes.filter(keepAttribute).map(writeAttribute).join('')}${selfClosing ? ' /' : ''}>`;
+    i = end;
+  }
+  return out;
+}
+
+function escapeText(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function escapeRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+}
+
+// The page the browser draws: the cleaned sheet, the app's stylesheets from its own address, and a base address so
+// the pictures (/art/...) and the fonts load from the app.
+export function sheetDocument(appOrigin: string, body: string, styles: string[], title: string): string {
+  const links = styles.map((path) => `<link rel="stylesheet" href="${escapeText(appOrigin + path)}">`).join('');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="${escapeText(appOrigin)}/"><title>${escapeText(title)}</title>${links}</head><body>${cleanSheetHtml(body)}</body></html>`;
+}
+
+// What the browser is asked to do: Letter paper, the sheet's own @page margins, backgrounds printed, JavaScript off,
+// and only the app's own files (and pictures written into the page) loaded.
+export function pdfOptions(appOrigin: string, html: string): BrowserRunPDFOptions {
+  return {
+    html,
+    setJavaScriptEnabled: false,
+    emulateMediaType: 'print',
+    allowRequestPattern: [`^${escapeRegex(appOrigin)}/`, '^data:image/'],
+    gotoOptions: { waitUntil: 'networkidle0', timeout: 45000 },
+    viewport: { width: 816, height: 1056 },
+    cacheTTL: 0,
+    pdfOptions: { format: 'letter', printBackground: true, preferCSSPageSize: true, timeout: 60000 },
+  };
+}
+
+function newId(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+// POST /api/sheet-pdf (behind the session): { html, styles, title } → { id, url }, the PDF kept for PDF_LIFETIME_MS.
+export async function makeSheetPdf(deps: SheetPdfDeps, request: Request): Promise<Response> {
+  if (Number(request.headers.get('Content-Length') ?? '0') > MAX_SHEET_BYTES) return json(413, { error: 'too_big' });
+  const text = await request.text();
+  if (text.length > MAX_SHEET_BYTES) return json(413, { error: 'too_big' });
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return json(400, { error: 'bad_request' });
+  }
+  const parsed = sheetBody.safeParse(raw);
+  if (!parsed.success) return json(400, { error: 'bad_request' });
+  if (!parsed.data.styles.every((path) => STYLESHEET_PATH.test(path))) return json(400, { error: 'bad_styles' });
+  if (!deps.pdfMaker) return json(503, { error: 'no_pdf' });
+  const made = deps.now();
+  deps.defer(deps.sheetPdfs.sweep(new Date(made.getTime() - PDF_LIFETIME_MS)).catch(() => undefined));
+  const html = sheetDocument(deps.appOrigin, parsed.data.html, parsed.data.styles, parsed.data.title);
+  const reply = await deps.pdfMaker(pdfOptions(deps.appOrigin, html));
+  if (reply.status === 429) return json(429, { error: 'busy' });
+  const type = reply.headers.get('Content-Type') ?? '';
+  if (!reply.ok || !type.startsWith('application/pdf')) {
+    console.error('sheet pdf failed', reply.status);
+    return json(502, { error: 'pdf_failed' });
+  }
+  const pdf = await reply.arrayBuffer();
+  const id = newId();
+  await deps.sheetPdfs.put(id, pdf, made.toISOString());
+  console.log('sheet pdf made', pdf.byteLength, 'bytes', reply.headers.get('X-Browser-Ms-Used') ?? '?', 'browser ms');
+  return json(200, { id, url: `/api/sheet-pdf/${id}` });
+}
+
+// GET /api/sheet-pdf/<id>: the PDF, shown in the browser (inline), while it is fresh. The id is 128 random bits and
+// is the only key: the address opens in a view that may not hold the session (an iPhone's Home Screen app opens a
+// new-tab link in a Safari view of its own), so the session is not asked for here.
+export async function sheetPdf(deps: SheetPdfDeps, id: string): Promise<Response> {
+  const found = await deps.sheetPdfs.get(id);
+  if (!found || deps.now().getTime() - new Date(found.madeAt).getTime() > PDF_LIFETIME_MS) return json(404, { error: 'not_found' });
+  return new Response(found.pdf, {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': 'inline; filename="sprout-worksheet.pdf"',
+      'Cache-Control': 'private, no-store',
+      'X-Robots-Tag': 'noindex',
+      'Referrer-Policy': 'no-referrer',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}

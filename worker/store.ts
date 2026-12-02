@@ -923,3 +923,59 @@ export function r2RecordingStore(bucket: R2Bucket): RecordingStore {
     },
   };
 }
+
+// Worksheet PDFs (plan section 21, one print engine): a PDF made by `POST /api/sheet-pdf` is kept a short while in the
+// backups bucket as `sheet-pdfs/<id>.pdf`, with the time it was made, so the device can open it from a plain address.
+// `sweep` deletes every one made before the time given.
+export interface SheetPdfStore {
+  put(id: string, pdf: ArrayBuffer, madeAt: string): Promise<void>;
+  get(id: string): Promise<{ pdf: ArrayBuffer; madeAt: string } | null>;
+  sweep(before: Date): Promise<void>;
+}
+
+export interface MemorySheetPdfStore extends SheetPdfStore {
+  ids(): string[];
+}
+
+export function memorySheetPdfStore(): MemorySheetPdfStore {
+  const held = new Map<string, { pdf: ArrayBuffer; madeAt: string }>();
+  return {
+    ids: () => [...held.keys()].sort(),
+    async put(id, pdf, madeAt) {
+      held.set(id, { pdf: pdf.slice(0), madeAt });
+    },
+    async get(id) {
+      const found = held.get(id);
+      return found ? { pdf: found.pdf.slice(0), madeAt: found.madeAt } : null;
+    },
+    async sweep(before) {
+      for (const [id, { madeAt }] of [...held]) if (new Date(madeAt).getTime() < before.getTime()) held.delete(id);
+    },
+  };
+}
+
+const SHEET_PDF_PREFIX = 'sheet-pdfs/';
+
+export function r2SheetPdfStore(bucket: R2Bucket): SheetPdfStore {
+  return {
+    async put(id, pdf, madeAt) {
+      await bucket.put(`${SHEET_PDF_PREFIX}${id}.pdf`, pdf, { httpMetadata: { contentType: 'application/pdf' }, customMetadata: { madeAt } });
+    },
+    async get(id) {
+      const object = await bucket.get(`${SHEET_PDF_PREFIX}${id}.pdf`);
+      if (!object) return null;
+      return { pdf: await object.arrayBuffer(), madeAt: object.customMetadata?.madeAt ?? object.uploaded.toISOString() };
+    },
+    async sweep(before) {
+      const old: string[] = [];
+      let cursor: string | undefined;
+      for (let page = 0; page < 20; page += 1) {
+        const listed = await bucket.list({ prefix: SHEET_PDF_PREFIX, ...(cursor ? { cursor } : {}) });
+        for (const object of listed.objects) if (object.uploaded.getTime() < before.getTime()) old.push(object.key);
+        if (!listed.truncated) break;
+        cursor = listed.cursor;
+      }
+      for (let i = 0; i < old.length; i += 1000) await bucket.delete(old.slice(i, i + 1000));
+    },
+  };
+}

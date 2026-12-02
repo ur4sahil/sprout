@@ -36,6 +36,9 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
   config.main = path.join(root, 'worker/index.ts');
   config.assets = { ...config.assets, directory: path.join(root, 'dist') };
   config.vars = {};
+  // No Cloudflare browser on the local test server: Print finds the PDF maker unavailable and offers the device's
+  // own print, every time. Tests that want a PDF answer /api/sheet-pdf themselves.
+  delete config.browser;
   const configPath = path.join(DIR, 'wrangler.jsonc');
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2));
 

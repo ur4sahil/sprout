@@ -3,8 +3,8 @@ import type { ApiDeps } from '../../worker/index';
 import { handleApi } from '../../worker/index';
 import type { MemoryMailer } from '../../worker/mailer';
 import { memoryMailer } from '../../worker/mailer';
-import type { MemoryBackupStore, MemoryDataStore, MemoryMarkJobStore, MemoryMarkerBell, MemoryPackStore, MemoryPhotoStore, MemoryRecordingStore, MemoryVoiceStore, Store } from '../../worker/store';
-import { memoryBackupStore, memoryDataStore, memoryMarkJobStore, memoryMarkerBell, memoryPackStore, memoryPhotoStore, memoryRecordingStore, memoryStore, memoryVoiceStore } from '../../worker/store';
+import type { MemoryBackupStore, MemoryDataStore, MemoryMarkJobStore, MemoryMarkerBell, MemoryPackStore, MemoryPhotoStore, MemoryRecordingStore, MemorySheetPdfStore, MemoryVoiceStore, Store } from '../../worker/store';
+import { memoryBackupStore, memoryDataStore, memoryMarkJobStore, memoryMarkerBell, memoryPackStore, memoryPhotoStore, memoryRecordingStore, memorySheetPdfStore, memoryStore, memoryVoiceStore } from '../../worker/store';
 
 export const ORIGIN = 'https://sprout.test';
 export const PARENT = 'parent.one@example.com';
@@ -32,6 +32,7 @@ export interface Harness {
   markJobs: MemoryMarkJobStore;
   markPhotos: MemoryPhotoStore;
   markerBell: MemoryMarkerBell;
+  sheetPdfs: MemorySheetPdfStore;
   deps: ApiDeps;
   advance(ms: number): void;
   call(method: string, path: string, body?: unknown, options?: CallOptions): Promise<Response>;
@@ -59,6 +60,7 @@ export function makeHarness(): Harness {
   const markJobs = memoryMarkJobStore();
   const markPhotos = memoryPhotoStore();
   const markerBell = memoryMarkerBell();
+  const sheetPdfs = memorySheetPdfStore();
   // A real email takes time. The delay makes sure no test passes only because
   // the code happened to be sent before the test looked for it.
   const instant = mailer.sendCode;
@@ -94,6 +96,9 @@ export function makeHarness(): Harness {
     markerKey: null,
     // As the live Worker does: the first family's parents share 'family'; an invited parent has a family of their own.
     familyOf: (email) => familyFor(deps, email, 'family'),
+    sheetPdfs,
+    // No browser until a test gives it a stand-in, as on a Worker with no BROWSER binding.
+    pdfMaker: null,
   };
 
   async function call(method: string, path: string, body?: unknown, options: CallOptions = {}) {
@@ -141,6 +146,7 @@ export function makeHarness(): Harness {
     markJobs,
     markPhotos,
     markerBell,
+    sheetPdfs,
     deps,
     advance: (ms) => {
       clock += ms;

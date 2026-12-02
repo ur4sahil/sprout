@@ -33,6 +33,10 @@ import type { RecordingStore } from './store';
 import { r2RecordingStore } from './store';
 import { deleteRecording, getRecording, listRecordings, putRecording, recordingKeyOf } from './recordings';
 import { SOUND_ROUTE, sound } from './sound';
+import type { PdfMaker, SheetPdfDeps } from './sheetPdf';
+import { PDF_ROUTE, makeSheetPdf, sheetPdf } from './sheetPdf';
+import type { BrowserRun } from '@cloudflare/workers-types';
+import { r2SheetPdfStore } from './store';
 import type { PiperMaker, VoiceEngine, VoiceMaker, VoiceStore } from './voice';
 import { buildWithEngine, piperVoice, remotePiperMaker, remoteVoiceMaker, voice, voiceEngine } from './voice';
 // Routes /api. Everything else is the built app.
@@ -61,9 +65,11 @@ export interface Env {
   // Photo marking (plan section 21, W6): the marking computer's secret key, and its doorbell.
   MARKER_KEY?: string;
   MARKER_HUB?: HubNamespace;
+  // Worksheet PDFs (plan section 21): Cloudflare's browser. Left out, Print falls back to the device's own print.
+  BROWSER?: BrowserRun;
 }
 
-export interface ApiDeps extends AuthDeps, MarkDeps {
+export interface ApiDeps extends AuthDeps, MarkDeps, Pick<SheetPdfDeps, 'sheetPdfs' | 'pdfMaker'> {
   appOrigin: string;
   pack: PackStore;
   backup: BackupStore;
@@ -114,6 +120,10 @@ export async function handleApi(request: Request, deps: ApiDeps): Promise<Respon
   try {
     // The marking computer at home: its own key, never a session (the one exception, plan section 21, W6).
     if (path.startsWith('/api/marker/')) return await markerRoute(deps, request, path);
+    // A worksheet PDF made a moment ago: its random id is its key, because the view that opens it may not hold the
+    // session (an iPhone's Home Screen app opens a new-tab link in a Safari view of its own). Plan section 21.
+    const pdf = request.method === 'GET' ? PDF_ROUTE.exec(path) : null;
+    if (pdf) return await sheetPdf(deps, pdf[1] ?? '');
 
     const signIn = SIGN_IN_ROUTES[route];
     if (signIn) {
@@ -157,6 +167,8 @@ export async function handleApi(request: Request, deps: ApiDeps): Promise<Respon
         if (family === null) return json(403, { error: 'forbidden' });
         return await createMarkJob(deps, family, request);
       }
+      case 'POST /api/sheet-pdf':
+        return await makeSheetPdf(deps, request);
       case 'POST /api/voice':
         return deps.voiceEngine === 'piper' ? await piperVoice(deps.voice, deps.piperMaker, request, deps.defer, deps.hindiMaker ?? null) : await voice(deps.voice, deps.voiceMaker, request, deps.defer, deps.hindiMaker ?? null);
       case 'GET /api/voice-pack':
@@ -197,6 +209,12 @@ export async function handleApi(request: Request, deps: ApiDeps): Promise<Respon
   }
 }
 
+// The browser's PDF quick action, or null when the Worker has no browser binding.
+export function browserPdfMaker(browser: BrowserRun | undefined): PdfMaker | null {
+  // The binding's Response is the Workers runtime's own, the same object as the global one at run time.
+  return browser ? (options) => browser.quickAction('pdf', options) as unknown as Promise<Response> : null;
+}
+
 export function buildDeps(env: Env, ctx: { waitUntil(work: Promise<unknown>): void }): ApiDeps | null {
   if (!env.AUTH_PEPPER || env.AUTH_PEPPER.length < 32) return null;
   const dev = env.ENVIRONMENT === 'dev';
@@ -229,6 +247,8 @@ export function buildDeps(env: Env, ctx: { waitUntil(work: Promise<unknown>): vo
     markerKey: env.MARKER_KEY && env.MARKER_KEY.length >= 32 ? env.MARKER_KEY : null,
     familyOf: (email) => (dev ? Promise.resolve(email) : familyFor(deps, email, FAMILY)),
     dev,
+    sheetPdfs: r2SheetPdfStore(env.BACKUPS),
+    pdfMaker: browserPdfMaker(env.BROWSER),
   };
   return deps;
 }

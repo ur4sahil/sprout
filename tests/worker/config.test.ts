@@ -61,6 +61,15 @@ describe('wrangler.staging.jsonc', () => {
   });
 });
 
+describe('the browser for worksheet PDFs (plan section 21)', () => {
+  it('is bound as BROWSER in both copies of the app', () => {
+    for (const file of ['wrangler.jsonc', 'wrangler.staging.jsonc']) {
+      const config = readConfig(file) as WranglerConfig & { browser?: { binding: string } };
+      expect(config.browser, file).toEqual({ binding: 'BROWSER' });
+    }
+  });
+});
+
 describe('parseParentEmails', () => {
   it('splits on commas, trims and lower-cases', () => {
     expect(parseParentEmails(' One@Example.com , two@example.com,, ')).toEqual([
