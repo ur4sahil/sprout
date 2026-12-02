@@ -1,5 +1,5 @@
 import { heardFor } from '../../app/hindiGate';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { hasPass } from '../../app/pin';
 import { printedSheetFor, requestSkills } from '../../app/planSheet';
@@ -8,6 +8,7 @@ import { buildSheet } from '../../app/worksheet';
 import BigButton from '../../components/BigButton';
 import CenterRow from '../../components/CenterRow';
 import Icon from '../../components/Icon';
+import LinkButton from '../../components/LinkButton';
 import Notice from '../../components/Notice';
 import { now } from '../../lib/clock';
 import { logError } from '../../lib/errorLog';
@@ -15,10 +16,10 @@ import { openRepo } from '../../storage/index';
 import type { Child, PrintedSheet, SkillState } from '../../storage/schema';
 import Gate from './Gate';
 import styles from './Worksheet.module.css';
-import OpenInSafari from './worksheet/OpenInSafari';
 import PaperSection from './worksheet/PaperSection';
 import type { PrintChoice } from './worksheet/PrintChoices';
 import PrintChoices from './worksheet/PrintChoices';
+import PrintPdf from './worksheet/PrintPdf';
 import { usePaperFit } from './worksheet/usePaperFit';
 
 // /parent/worksheet?child=&skills=&n=&shift=&seed=. A worksheet and its answer key, laid out for US Letter
@@ -37,6 +38,16 @@ export default function Worksheet() {
   const [choice, setChoice] = useState<PrintChoice>({ answerKey: true, workedExamples: true });
   const [choiceError, setChoiceError] = useState(false);
   const fit = usePaperFit();
+  // The page itself, for the PDF: the paper fit watches it too.
+  const mainBox = useRef<HTMLElement | null>(null);
+  const fitRef = fit.ref;
+  const mainRef = useCallback(
+    (box: HTMLElement | null) => {
+      mainBox.current = box;
+      fitRef(box);
+    },
+    [fitRef],
+  );
   const passed = hasPass();
   const childId = params.get('child') ?? '';
   const skillIds = (params.get('skills') ?? '').split(',').filter((id) => id.length > 0);
@@ -94,51 +105,48 @@ export default function Worksheet() {
       setChoiceError(true);
     }
   };
-  // Print opens the print box at once, in the tap itself: an iPhone ignores window.print() once anything has been
-  // awaited after the tap, so a sheet saved first never printed on a slower phone (Dec 1, 2026). A new sheet is kept in
-  // the child's printed sheets alongside, so it can be marked; a kept one just prints again.
-  const print = (): void => {
+  // Print (plan section 21): the server makes the PDF (`PrintPdf`). In the Print tap itself a new sheet is kept in the
+  // child's printed sheets, so it can be marked; a kept one is just made again.
+  const keep = (): void => {
     if (found === null || found === 'missing') return;
     setSaveError(false);
-    if (!record) {
-      const made = printedSheetFor(found.child, found.request, found.states, 'Worksheet');
-      setRecord(made);
-      void (async () => {
-        try {
-          const { repo } = await openRepo();
-          await repo.savePrintedSheet(made);
-        } catch (error) {
-          logError(error);
-          setRecord(null);
-          setSaveError(true);
-        }
-      })();
-    }
-    window.print();
+    if (record) return;
+    const made = printedSheetFor(found.child, found.request, found.states, 'Worksheet');
+    setRecord(made);
+    void (async () => {
+      try {
+        const { repo } = await openRepo();
+        await repo.savePrintedSheet(made);
+      } catch (error) {
+        logError(error);
+        setRecord(null);
+        setSaveError(true);
+      }
+    })();
   };
   if (!passed) return <Gate onPass={() => setPassed((n) => n + 1)} onCancel={() => void navigate('/', { replace: true })} />;
   if (found === null) return null;
   const day = now().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const seed = found === 'missing' ? 0 : found.request.seed;
   return (
-    <main ref={fit.ref} style={fit.style} className={styles.page} data-parent-page="worksheet" data-print-key={choice.answerKey ? 'on' : 'off'} data-print-examples={choice.workedExamples ? 'on' : 'off'}>
+    <main ref={mainRef} style={fit.style} className={styles.page} data-parent-page="worksheet" data-print-key={choice.answerKey ? 'on' : 'off'} data-print-examples={choice.workedExamples ? 'on' : 'off'}>
       {/* The buttons and the print choices come first, above the sheet, and never print (the owner's choice, Dec 1, 2026). */}
       <div className={`${styles.screenOnly} ${styles.controls}`} data-print-controls="">
+        {/* A new PDF when a print choice changes: the one made before has the old choice. */}
+        {found !== 'missing' && <PrintPdf key={`${choice.answerKey}|${choice.workedExamples}`} main={() => mainBox.current} title={`Sprout worksheet, sheet ${seed}`} onPrint={keep} />}
         <CenterRow>
-          {found !== 'missing' && (
-            <BigButton onClick={print}>
-              <Icon name="printer" />
-              Print
-            </BigButton>
-          )}
           <BigButton tone="quiet" onClick={back}>
             <Icon name="back" />
             Back
           </BigButton>
         </CenterRow>
-        {found !== 'missing' && <OpenInSafari />}
         {found !== 'missing' && <PrintChoices choice={choice} onChange={(next) => void choose(next)} />}
-        {saveError && <Notice role="alert">This sheet could not be kept in Printed sheets, so it cannot be marked yet. Tap Print again to keep it.</Notice>}
+        {saveError && (
+          <>
+            <Notice role="alert">This sheet could not be kept in Printed sheets, so it cannot be marked yet.</Notice>
+            <LinkButton onClick={keep}>Keep it in Printed sheets</LinkButton>
+          </>
+        )}
         {choiceError && <Notice role="alert">This choice could not be saved. It still applies to this sheet.</Notice>}
       </div>
       {found === 'missing' ? (

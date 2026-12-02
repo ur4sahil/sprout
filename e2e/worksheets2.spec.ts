@@ -1,7 +1,7 @@
 import { expect, signUp, test, typePin } from './support/fixtures';
 import { addChild } from './support/kid';
 import { checkScreen } from './support/layout';
-import { countPrints, giveHistory, openHome, openWorksheets, pastStickers, printClipping, printsSoFar } from './support/sheets';
+import { countPrints, giveHistory, openHome, openWorksheets, pastStickers, printClipping, printOnDevice, printsSoFar } from './support/sheets';
 
 // Worksheets as overhauled in plan section 21: W2 (they live in each child's own menu, Print today's plan, printed
 // sheets), W1 and W4 (what a sheet holds, read-aloud scripts), W3 (marking) and W5 (paper practice).
@@ -261,8 +261,8 @@ test.describe('worksheets, overhauled', () => {
     await expect(key.locator('[data-answer]')).toHaveCount(12);
     await checkScreen(page, 'a made worksheet', 44);
 
-    // Print keeps the sheet first, then prints it.
-    await page.getByRole('button', { name: 'Print', exact: true }).click();
+    // Print keeps the sheet; with no PDF maker, the device prints it.
+    await printOnDevice(page);
     await expect.poll(() => printsSoFar(page)).toBe(1);
 
     // On paper: no buttons, and the whole sheet, however many pages it runs to.
@@ -370,7 +370,7 @@ test.describe('worksheets, overhauled', () => {
     await page.emulateMedia({ media: 'screen' });
 
     // Print keeps the sheet as always; opened again, the same sheet comes back and the choice is remembered.
-    await page.getByRole('button', { name: 'Print', exact: true }).click();
+    await printOnDevice(page);
     await expect.poll(() => printsSoFar(page)).toBe(1);
     await page.getByRole('button', { name: /Back/ }).click();
     const row = page.getByRole('region', { name: 'Printed sheets' }).locator('[data-printed-sheet]');

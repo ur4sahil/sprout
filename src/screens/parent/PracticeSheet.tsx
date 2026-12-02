@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { PracticeSheet as Sheet } from '../../app/paperPractice';
 import { buildPractice, hasTopLine, hindiRepeats, isPracticeKind, kindName, kindsFor } from '../../app/paperPractice';
@@ -14,18 +14,19 @@ import { openRepo } from '../../storage/index';
 import type { Child } from '../../storage/schema';
 import Gate from './Gate';
 import styles from './Worksheet.module.css';
-import OpenInSafari from './worksheet/OpenInSafari';
 import ColourByNumber from './worksheet/ColourByNumber';
 import ColourPictureView from './worksheet/ColourPictureView';
 import CopySentence from './worksheet/CopySentence';
 import CutAndGlue from './worksheet/CutAndGlue';
 import TraceBlock from './worksheet/TraceBlock';
 import WriteNumbers from './worksheet/WriteNumbers';
+import PrintPdf from './worksheet/PrintPdf';
 import { usePaperFit } from './worksheet/usePaperFit';
 
 // /parent/practice-sheet?child=&kind=&items=&seed=. A paper-only practice sheet (plan section 21, W5), laid out
 // for US Letter paper like a worksheet, with its answer key on a page of its own when it has answers. The
-// address holds everything, so the same sheet prints again. Only the sheet is printed: the buttons stay on screen.
+// address holds everything, so the same sheet prints again. Print makes the sheet as a PDF on the server (`PrintPdf`);
+// only the sheet is in it: the buttons stay on screen.
 function body(sheet: Sheet) {
   switch (sheet.kind) {
     case 'traceLetters':
@@ -60,6 +61,16 @@ export default function PracticeSheet() {
   const [, setPassed] = useState(0);
   const [found, setFound] = useState<{ child: Child; sheet: Sheet } | null | 'missing'>(null);
   const fit = usePaperFit();
+  // The page itself, for the PDF: the paper fit watches it too.
+  const mainBox = useRef<HTMLElement | null>(null);
+  const fitRef = fit.ref;
+  const mainRef = useCallback(
+    (box: HTMLElement | null) => {
+      mainBox.current = box;
+      fitRef(box);
+    },
+    [fitRef],
+  );
   const passed = hasPass();
   const childId = params.get('child') ?? '';
   const kind = params.get('kind') ?? '';
@@ -92,22 +103,16 @@ export default function PracticeSheet() {
   if (found === null) return null;
   const day = now().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   return (
-    <main ref={fit.ref} style={fit.style} className={styles.page} data-parent-page="practice-sheet">
+    <main ref={mainRef} style={fit.style} className={styles.page} data-parent-page="practice-sheet">
       {/* The buttons first, above the sheet, as on a worksheet; they never print. */}
       <div className={`${styles.screenOnly} ${styles.controls}`} data-print-controls="">
+        {found !== 'missing' && <PrintPdf main={() => mainBox.current} title={`Sprout practice sheet, sheet ${seed}`} />}
         <CenterRow>
-          {found !== 'missing' && (
-            <BigButton onClick={() => window.print()}>
-              <Icon name="printer" />
-              Print
-            </BigButton>
-          )}
           <BigButton tone="quiet" onClick={() => void navigate(`/parent/worksheets/${encodeURIComponent(childId)}`, { replace: true })}>
             <Icon name="back" />
             Back
           </BigButton>
         </CenterRow>
-        {found !== 'missing' && <OpenInSafari />}
       </div>
       {found === 'missing' ? (
         <Notice role="alert">This practice sheet could not be made. Go back and choose again.</Notice>

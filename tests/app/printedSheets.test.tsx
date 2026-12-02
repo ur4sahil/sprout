@@ -20,6 +20,7 @@ import type { Child, PrintedSheet, SkillState } from '../../src/storage/schema';
 import { defaultSettings, newSkillState } from '../../src/storage/schema';
 import { NOW, PIN, openApp, setUp } from './practiceHelpers';
 import type { User } from './practiceHelpers';
+import { standInPdf } from '../helpers/sheetPdf';
 
 // Worksheets in each child's menu, Print today's plan, printed sheets (plan section 21, W2) and marking them (W3).
 
@@ -156,13 +157,14 @@ describe('a printed sheet', () => {
     await setUp('1');
     const user = openApp('/parent/worksheet?child=kid-1&skills=M-1-B1&n=4&shift=0&seed=4040');
     await screen.findByRole('article', { name: 'Worksheet' });
-    const printing: string[] = [];
-    window.print = () => printing.push('printed');
+    // The PDF maker is busy the first time; Try again makes it.
+    const pdf = standInPdf('busy', `/api/sheet-pdf/${'b'.repeat(32)}`);
     await user.click(screen.getByRole('button', { name: /^Print$/ }));
-    await waitFor(() => expect(printing).toEqual(['printed']));
-    await user.click(screen.getByRole('button', { name: /Print/ }));
+    await user.click(await screen.findByRole('button', { name: /Try again/ }));
+    expect(await screen.findByRole('link', { name: /Open PDF/ })).toBeTruthy();
+    expect(pdf.sent).toHaveLength(2);
     const sheets = await (await repo()).listPrintedSheets('kid-1');
-    expect(sheets).toHaveLength(1); // printed twice from one page, kept once
+    expect(sheets).toHaveLength(1); // two taps on one page, kept once
     expect(sheets[0]?.request).toMatchObject({ skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 4040, grade: '1' });
     await user.click(screen.getByRole('button', { name: /Back/ }));
     const list = await screen.findByRole('region', { name: 'Printed sheets' });
@@ -171,18 +173,65 @@ describe('a printed sheet', () => {
     expect(list.textContent).toContain('Not marked yet');
   });
 
-  it('Print opens the print box in the tap itself, before the sheet is saved (an iPhone ignores it after a wait)', async () => {
+  it('Print sends the sheet for a PDF, says so, and keeps the sheet in the tap itself', async () => {
     await setUp('1');
     openApp('/parent/worksheet?child=kid-1&skills=M-1-B1&n=4&shift=0&seed=4041');
     await screen.findByRole('article', { name: 'Worksheet' });
+    const url = `/api/sheet-pdf/${'c'.repeat(32)}`;
+    const pdf = standInPdf(url);
     const printing: string[] = [];
     window.print = () => printing.push('printed');
     fireEvent.click(screen.getByRole('button', { name: /^Print$/ }));
-    // Synchronously, in the same tap: nothing awaited first.
-    expect(printing).toEqual(['printed']);
-    // The sheet is still kept, alongside.
+    expect(screen.getByRole('status').textContent).toBe('Making your PDF…');
+    expect((screen.getByRole('button', { name: /^Print$/ }) as HTMLButtonElement).disabled).toBe(true);
+    // The PDF, ready: opened by a tap of its own, in a new tab (an iPhone's Home Screen app: a Safari view with Share).
+    const open = await screen.findByRole('link', { name: /Open PDF/ });
+    expect(open.getAttribute('href')).toBe(url);
+    expect(open.getAttribute('target')).toBe('_blank');
+    expect(open.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(printing).toEqual([]);
+    // What was sent: the page with the sheet and its key, without the buttons, and its print choices.
+    const sent = pdf.sent[0];
+    expect(sent?.html.startsWith('<main')).toBe(true);
+    expect(sent?.html).toContain('data-print-key="on"');
+    expect(sent?.html).toContain('aria-label="Worksheet"');
+    expect(sent?.html).toContain('aria-label="Answer key"');
+    expect(sent?.html).not.toContain('data-print-controls');
+    expect(sent?.html).not.toContain('Open PDF');
     await waitFor(async () => expect(await (await repo()).listPrintedSheets('kid-1')).toHaveLength(1));
     expect(recentErrors()).toEqual([]);
+  });
+
+  it('when the PDF cannot be made, says why and prints from the device in a tap of its own', async () => {
+    await setUp('1');
+    openApp('/parent/worksheet?child=kid-1&skills=M-1-B1&n=4&shift=0&seed=4042');
+    await screen.findByRole('article', { name: 'Worksheet' });
+    standInPdf('offline');
+    const printing: string[] = [];
+    window.print = () => printing.push('printed');
+    fireEvent.click(screen.getByRole('button', { name: /^Print$/ }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/^This device is offline, so the PDF could not be made\. You can print from this device instead/);
+    fireEvent.click(screen.getByRole('button', { name: /Print from this device/ }));
+    // Synchronously, in the same tap: an iPhone ignores the print box after a wait.
+    expect(printing).toEqual(['printed']);
+    // The sheet is still kept.
+    await waitFor(async () => expect(await (await repo()).listPrintedSheets('kid-1')).toHaveLength(1));
+    expect(recentErrors()).toEqual([]);
+  });
+
+  it('a changed print choice makes a new PDF, with the choice in it', async () => {
+    await setUp('1');
+    const user = openApp('/parent/worksheet?child=kid-1&skills=M-1-B1&n=4&shift=0&seed=4043');
+    await screen.findByRole('article', { name: 'Worksheet' });
+    const pdf = standInPdf();
+    await user.click(screen.getByRole('button', { name: /^Print$/ }));
+    await screen.findByRole('link', { name: /Open PDF/ });
+    await user.click(screen.getByRole('switch', { name: 'Answer key' }));
+    // The old PDF is gone; Print makes one with the key left off.
+    expect(screen.queryByRole('link', { name: /Open PDF/ })).toBeNull();
+    await user.click(screen.getByRole('button', { name: /^Print$/ }));
+    await screen.findByRole('link', { name: /Open PDF/ });
+    expect(pdf.sent[1]?.html).toContain('data-print-key="off"');
   });
 
   it('is built again exactly from its record, whatever the scores are now', async () => {

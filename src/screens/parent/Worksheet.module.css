@@ -160,11 +160,18 @@
 
 /* On paper: the sheet, then the key on a page of its own, with no buttons. */
 /* Under Print in the Home Screen app: a way to print from Safari when the print box does not open (OpenInSafari). */
-.openInSafari {
-  margin: 0;
-  text-align: center;
-  font-size: var(--text-s);
-  color: var(--color-ink-soft);
+.printPdf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--space-3);
+}
+
+/* Open PDF: a link (a new tab, the tap's own), drawn as the screen's main button. */
+.openPdf {
+  composes: button from '../../components/BigButton.module.css';
+  text-decoration: none;
 }
 
 @page {

@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, signUp, test } from './support/fixtures';
 import { addChild } from './support/kid';
 import { checkScreen } from './support/layout';
-import { countPrints, openHome, openWorksheets } from './support/sheets';
+import { countPrints, openHome, openWorksheets, printAsPdf } from './support/sheets';
 
 // The owner's complaint (Dec 1, 2026): "The printed worksheets change based on mobile view. They should always be
 // 8.5x11. Also the print option and other options should be at the top of the page." A printed sheet is laid out
@@ -109,9 +109,13 @@ test.describe('a printed sheet is the same on every device', () => {
     const printed = await expectSamePaperEverywhere(page, 'the worksheet');
     expect(printed.sheets).toHaveLength(2);
     expect(printed.keyColumns, 'the answers are in three columns').toBe(3);
-    // Print still prints the sheet.
-    await page.getByRole('button', { name: 'Print', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Print', exact: true })).toBeVisible();
+    // Print sends the sheet for a PDF (here a stand-in maker): the page with its key, its stylesheets, no buttons.
+    const sent = await printAsPdf(page);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.html).toContain('aria-label="Answer key"');
+    expect(sent[0]?.html).not.toContain('data-print-controls');
+    expect(sent[0]?.styles.length).toBeGreaterThan(0);
+    await expect(page.getByRole('link', { name: /Open PDF/ })).toHaveAttribute('target', '_blank');
   });
 
   test('a paper practice sheet and its key print the same from every screen, with Print at the top', async ({ page }) => {

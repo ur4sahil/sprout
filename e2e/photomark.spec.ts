@@ -3,7 +3,7 @@ import { expect, signUp, test } from './support/fixtures';
 import { addChild } from './support/kid';
 import { checkScreen } from './support/layout';
 import { BASE_URL, MARKER_KEY } from './support/paths';
-import { countPrints, openHome, openWorksheets } from './support/sheets';
+import { countPrints, openHome, openWorksheets, printOnDevice } from './support/sheets';
 
 // Photo marking (plan section 21, W6): a grown-up photographs a finished sheet, the marking computer at home reads
 // what the child wrote, and the app compares that with its own key and saves the marks. There is no marking
@@ -66,7 +66,7 @@ async function printedSheetToMark(page: Page): Promise<{ sheetId: string; answer
   await form.getByRole('switch', { name: 'C.4 Add to 10' }).click();
   await form.getByRole('button', { name: /Make the worksheet/ }).click();
   await expect(page.getByRole('article', { name: 'Worksheet' }).locator('li[data-question]')).toHaveCount(11);
-  await page.getByRole('button', { name: 'Print', exact: true }).click();
+  await printOnDevice(page);
   await page.getByRole('button', { name: /Back/ }).click();
   await page.getByRole('region', { name: 'Printed sheets' }).locator('[data-printed-sheet]').getByRole('button', { name: 'Mark', exact: true }).click();
   const marking = page.getByRole('region', { name: 'Marking' });

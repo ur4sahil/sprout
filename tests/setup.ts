@@ -2,6 +2,7 @@ import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { useAppStore } from '../src/app/store';
 import { setMarkPhotoApiForTests } from '../src/app/markPhotoApi';
+import { setSheetPdfApiForTests } from '../src/app/sheetPdf';
 import { resetVoiceEngine } from '../src/audio/engine';
 import { resetRecordings } from '../src/audio/recordings';
 import { setRecordingsApiForTests } from '../src/audio/recordingsApi';
@@ -26,6 +27,7 @@ afterEach(() => {
   // As at launch: the server has not said it speaks with the new voices.
   resetVoiceEngine();
   setMarkPhotoApiForTests(null);
+  setSheetPdfApiForTests(null);
   // No family recordings, no stand-in server for them and no stand-in microphone.
   resetRecordings();
   setRecordingsApiForTests(null);

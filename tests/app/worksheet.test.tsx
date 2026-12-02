@@ -10,6 +10,7 @@ import type { Skill } from '../../src/content/catalogue';
 import { generateQuestion } from '../../src/content/registry';
 import { recentErrors } from '../../src/lib/errorLog';
 import { openRepo } from '../../src/storage/index';
+import { standInPdf } from '../helpers/sheetPdf';
 import { openApp, setUp } from './practiceHelpers';
 
 const skills = (...ids: string[]) => ids.map((id) => skillById(id)!);
@@ -378,12 +379,10 @@ describe('the print choices', () => {
         await user.click(screen.getByRole('switch', { name: /Worked examples/ }));
         await waitFor(() => expect(page().getAttribute('data-print-examples')).toBe('off'));
       }
-      let printed = 0;
-      window.print = () => {
-        printed += 1;
-      };
+      standInPdf();
       await user.click(screen.getByRole('button', { name: /^Print$/ }));
-      await waitFor(() => expect(printed).toBe(1));
+      await screen.findByRole('link', { name: /Open PDF/ });
+      await waitFor(async () => expect((await (await openRepo()).repo.listPrintedSheets('kid-1')).length).toBeGreaterThan(0));
       const [sheet] = await (await openRepo()).repo.listPrintedSheets('kid-1');
       cleanup();
       return { title: sheet?.title, day: sheet?.day, request: sheet?.request, markedAt: sheet?.markedAt, mixedSize: sheet?.mixedSize };

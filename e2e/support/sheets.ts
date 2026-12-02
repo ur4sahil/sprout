@@ -15,7 +15,30 @@ export async function countPrints(page: Page): Promise<void> {
   });
 }
 
-export const printsSoFar = (page: Page): Promise<number> => page.evaluate(() => (window as unknown as { printed: number }).printed);
+// Print on a sheet (plan section 21): the local test server has no Cloudflare browser, so the PDF maker answers that
+// it is not there, and "Print from this device" opens the device's own print box, which `countPrints` counts.
+export async function printOnDevice(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Print', exact: true }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'The PDF maker is not available right now.' })).toBeVisible();
+  await page.getByRole('button', { name: /Print from this device/ }).click();
+}
+
+// Print with a stand-in PDF maker: `/api/sheet-pdf` answers with a made-up address, whose PDF is a tiny file. Gives
+// the sheets the page sent.
+export async function printAsPdf(page: Page): Promise<{ html: string; styles: string[] }[]> {
+  const sent: { html: string; styles: string[] }[] = [];
+  const id = 'e'.repeat(32);
+  await page.route('**/api/sheet-pdf', async (route) => {
+    sent.push(route.request().postDataJSON() as { html: string; styles: string[] });
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id, url: `/api/sheet-pdf/${id}` }) });
+  });
+  await page.route(`**/api/sheet-pdf/${id}`, (route) => route.fulfill({ status: 200, contentType: 'application/pdf', body: '%PDF-1.7\n%%EOF\n' }));
+  await page.getByRole('button', { name: 'Print', exact: true }).click();
+  await expect(page.getByRole('link', { name: /Open PDF/ })).toBeVisible();
+  return sent;
+}
+
+export const printsSoFar =(page: Page): Promise<number> => page.evaluate(() => (window as unknown as { printed: number }).printed);
 
 // From home: opens a child's own picture and waits for home, tapping past a "New sticker" card.
 export async function openHome(page: Page, name: string): Promise<void> {
