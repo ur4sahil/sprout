@@ -28,6 +28,8 @@ describe('the list of Hindi sentences to make ahead', () => {
     expect(ahead.lines.some((line) => line.group === 5 && line.what.startsWith('recording '))).toBe(true);
     // A lone letter or akshara is left to the family's recording or the device's voice.
     expect(ahead.lone).toEqual(expect.arrayContaining(['क', 'अ', 'का']));
+    // A word of one akshara is still made.
+    for (const word of ['दो', 'है', 'क्या']) expect(ahead.lone).not.toContain(word);
     for (const line of ahead.lines) expect(ahead.lone).not.toContain(line.sentence);
   });
 

@@ -12,7 +12,8 @@
 //   4. lessons, their turns and worked examples
 //   5. the daily phrases, every word of the word list (Say it with Mithu, tapped pictures) and the recording list
 //      (its words: "Hear the computer voice" on the recording page)
-// A lone letter or akshara is never listed (`lone`): the family's recording or the device's own voice says it.
+// A letter said on its own (one of the recording list's letters or aksharas: क, अ, का, क्ष) is never listed (`lone`):
+// the family's recording or the device's own voice says it. A word of one akshara (दो, है, क्या) is listed as usual.
 // Seeds 1 to 1,500: the list stops growing there (2,309 sentences at 50 seeds, 2,840 at 600, 2,881 at 1,500).
 // `sentence` is the text exactly as the Worker reads it and `key` the file the Worker looks up for it (hindiKey), both
 // found by running the Worker's own POST /api/voice route with a store and a voice machine that only listen.
@@ -49,7 +50,7 @@ export interface HindiLine {
 export interface HindiAhead {
   lines: HindiLine[];
   refused: string[]; // Hindi the app or the Worker will not send: the device's own voice says it
-  lone: string[]; // a lone letter or akshara, not made: the family's recording or the device's voice says it
+  lone: string[]; // a letter said on its own, not made: the family's recording or the device's voice says it
   questions: number;
 }
 
@@ -96,7 +97,8 @@ export async function hindiAhead(options: { seeds?: number } = {}): Promise<Hind
   const { hi } = await import('../src/engine/lang');
   const { speakable } = await import('../src/items/itemProps');
   const { allLessons, lessonSays, teachingFor } = await import('../src/lessons');
-  const { aksharas } = await import('../src/hindi/text');
+  const { canonical } = await import('../src/hindi/text');
+  const letters = new Set(RECORDING_LIST.filter((item) => item.kind === 'letter' || item.kind === 'akshara').map((item) => canonical(item.hi)));
 
   setVoiceEngine('piper');
   try {
@@ -114,9 +116,9 @@ export async function hindiAhead(options: { seeds?: number } = {}): Promise<Hind
         }
         if (queued.has(text)) continue;
         queued.add(text);
-        // A lone letter or akshara (क, अ, का, क्ष) is not made: Chatterbox cannot say one cleanly (in the trial it
+        // A letter said on its own (क, अ, का, क्ष) is not made: Chatterbox cannot say one cleanly (in the trial it
         // rambled, or said आ for अ and "इड" for इ). The family's own recording says it, else the device's voice.
-        if (aksharas(text.replace(STOPS, '')).length === 1) {
+        if (letters.has(canonical(text.replace(STOPS, '')))) {
           lone.add(text);
           continue;
         }
