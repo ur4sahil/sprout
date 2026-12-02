@@ -15,6 +15,7 @@ import { openRepo } from '../../storage/index';
 import type { Child, PrintedSheet, SkillState } from '../../storage/schema';
 import Gate from './Gate';
 import styles from './Worksheet.module.css';
+import OpenInSafari from './worksheet/OpenInSafari';
 import PaperSection from './worksheet/PaperSection';
 import type { PrintChoice } from './worksheet/PrintChoices';
 import PrintChoices from './worksheet/PrintChoices';
@@ -135,6 +136,7 @@ export default function Worksheet() {
             Back
           </BigButton>
         </CenterRow>
+        {found !== 'missing' && <OpenInSafari />}
         {found !== 'missing' && <PrintChoices choice={choice} onChange={(next) => void choose(next)} />}
         {saveError && <Notice role="alert">This sheet could not be kept in Printed sheets, so it cannot be marked yet. Tap Print again to keep it.</Notice>}
         {choiceError && <Notice role="alert">This choice could not be saved. It still applies to this sheet.</Notice>}

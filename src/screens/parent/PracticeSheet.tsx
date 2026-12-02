@@ -14,6 +14,7 @@ import { openRepo } from '../../storage/index';
 import type { Child } from '../../storage/schema';
 import Gate from './Gate';
 import styles from './Worksheet.module.css';
+import OpenInSafari from './worksheet/OpenInSafari';
 import ColourByNumber from './worksheet/ColourByNumber';
 import ColourPictureView from './worksheet/ColourPictureView';
 import CopySentence from './worksheet/CopySentence';
@@ -106,6 +107,7 @@ export default function PracticeSheet() {
             Back
           </BigButton>
         </CenterRow>
+        {found !== 'missing' && <OpenInSafari />}
       </div>
       {found === 'missing' ? (
         <Notice role="alert">This practice sheet could not be made. Go back and choose again.</Notice>
