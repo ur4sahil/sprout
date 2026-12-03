@@ -55,6 +55,9 @@
   min-height: 0;
   min-width: 0;
   overflow-y: auto;
+  /* A swipe that starts in here scrolls this box from the first touch and never chains on to the frame. */
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -83,6 +86,8 @@
 .body[data-menu] {
   flex-direction: column;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .body[data-menu] > .main {

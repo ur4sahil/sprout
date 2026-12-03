@@ -386,7 +386,9 @@ body {
   color: var(--color-ink);
   background: var(--color-bg);
   overscroll-behavior: none;
-  overflow-x: hidden;
+  /* The page itself never scrolls: each screen scrolls inside the app's frame. If the page could move even a
+     pixel, the iPhone home-screen app handed it the first swipe and the screen stood still until a second one. */
+  overflow: hidden;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
 }
