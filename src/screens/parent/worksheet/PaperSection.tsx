@@ -32,7 +32,7 @@ export default function PaperSection({ section, startsPart = false }: { section:
           <div className={styles.together} data-together="">
             <p className={styles.stage}>Try with me</p>
             <ol className={styles.items} start={together.number}>
-              <li className={styles.numbered} data-question={together.number}>
+              <li className={styles.numbered} data-question={together.number} data-pdf-place={`q${together.number}`}>
                 <span className={styles.number} aria-hidden="true">
                   {together.number}
                 </span>
@@ -61,6 +61,7 @@ export default function PaperSection({ section, startsPart = false }: { section:
                 key={item.number}
                 className={isWide(item) ? `${styles.numbered} ${styles.wide}` : styles.numbered}
                 data-question={item.number}
+                data-pdf-place={`q${item.number}`}
               >
                 <span className={styles.number} aria-hidden="true">
                   {item.number}

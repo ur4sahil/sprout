@@ -5,6 +5,7 @@ import { listSkills } from '../../app/awardsRun';
 import { SUBJECT_NAMES } from '../../content/catalogue';
 import { loadChildDay } from '../../app/childDay';
 import { GRADE_NAME, troubleSpots } from '../../app/parentData';
+import { unmarkedSheets } from '../../app/photoPages';
 import { newSheetSeed, planSheetRequest, printedPlanFor, requestSkills } from '../../app/planSheet';
 import { useAppStore } from '../../app/store';
 import BigButton from '../../components/BigButton';
@@ -128,6 +129,39 @@ export default function Worksheets() {
     <ParentArea page="worksheets" title={child ? `Worksheets for ${child.name}` : 'Worksheets'} done={home}>
       {loaded === 'missing' && <Notice role="alert">This child could not be found.</Notice>}
       {message && <Notice role={message.alert ? 'alert' : 'status'}>{message.text}</Notice>}
+      {child && printed && (
+        // Marking first (the owner's choice of Dec 4, 2026): the newest sheet not marked yet opens straight on its
+        // photos; the others not marked are listed under it.
+        <section className={styles.panel} aria-label="Mark a sheet" data-mark-finished="">
+          {(() => {
+            const [newest, ...others] = unmarkedSheets(printed);
+            const markPage = (sheet: PrintedSheet): void => void navigate(`/parent/worksheets/${encodeURIComponent(child.id)}/mark/${encodeURIComponent(sheet.id)}`, { replace: true });
+            if (!newest) return <p className={styles.soft} data-nothing-to-mark="">Every printed sheet is marked. Print one below; when it is done, mark it here from photos.</p>;
+            return (
+              <>
+                <BigButton onClick={() => markPage(newest)} data-mark-newest={newest.id}>
+                  <Icon name="camera" />
+                  Mark a finished sheet
+                </BigButton>
+                <p className={styles.soft}>
+                  Opens {newest.title} · {newest.day} · sheet {newest.request.seed}, ready for photos.
+                </p>
+                {others.length > 0 && (
+                  <ul className={styles.soft} aria-label="Other sheets to mark">
+                    {others.map((sheet) => (
+                      <li key={sheet.id} data-mark-other={sheet.id}>
+                        <LinkButton onClick={() => markPage(sheet)}>
+                          {sheet.title} · {sheet.day}
+                        </LinkButton>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            );
+          })()}
+        </section>
+      )}
       {child && found && (
         <section className={styles.panel} aria-label="Today's plan on paper">
           <p className={styles.soft}>The whole of {child.name}'s plan for today on one sheet, with its answer key: reviews, practice, the new skill and the Mixed bag. Parts already done are left off.</p>

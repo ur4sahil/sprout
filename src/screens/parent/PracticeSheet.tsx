@@ -135,7 +135,9 @@ export default function PracticeSheet() {
           </article>
           {found.sheet.answers.length > 0 && (
             <article className={`${styles.sheet} ${styles.key}`} aria-label="Answer key" data-answer-key="">
-              <h2 className={styles.title}>Answer key</h2>
+              <h2 className={styles.title} data-pdf-place="key">
+                Answer key
+              </h2>
               {found.sheet.kind === 'colourByNumber' && <ColourPictureView picture={found.sheet.picture} sums={found.sheet.sums} coloured />}
               <ul className={styles.answers}>
                 {found.sheet.answers.map((answer, i) => (

@@ -2,7 +2,9 @@ import { heardFor } from '../../app/hindiGate';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { hasPass } from '../../app/pin';
+import { pageLayoutFor } from '../../app/photoPages';
 import { printedSheetFor, requestSkills } from '../../app/planSheet';
+import type { SheetLayout } from '../../app/sheetPdf';
 import type { Sheet, SheetRequest, Shift } from '../../app/worksheet';
 import { buildSheet } from '../../app/worksheet';
 import BigButton from '../../components/BigButton';
@@ -33,7 +35,13 @@ export default function Worksheet() {
   const [params] = useSearchParams();
   const [, setPassed] = useState(0);
   const [found, setFound] = useState<{ child: Child; sheet: Sheet; request: SheetRequest; states: SkillState[] } | null | 'missing'>(null);
-  const [record, setRecord] = useState<PrintedSheet | null>(null);
+  const [record, setRecordState] = useState<PrintedSheet | null>(null);
+  // The record as it is now, for the PDF's answer, which comes after the tap that kept it.
+  const recordNow = useRef<PrintedSheet | null>(null);
+  const setRecord = (next: PrintedSheet | null): void => {
+    recordNow.current = next;
+    setRecordState(next);
+  };
   const [saveError, setSaveError] = useState(false);
   const [choice, setChoice] = useState<PrintChoice>({ answerKey: true, workedExamples: true });
   const [choiceError, setChoiceError] = useState(false);
@@ -124,6 +132,25 @@ export default function Worksheet() {
       }
     })();
   };
+  // The PDF is made: where it put each question is kept on the printed sheet, so it can be photographed page by page
+  // for marking (Dec 4, 2026). The PDF made last is the one printed, so its layout replaces any before it.
+  const pdfMade = (layout: SheetLayout | null): void => {
+    const current = recordNow.current;
+    if (found === null || found === 'missing' || !current || current.markedAt !== null) return;
+    const pageLayout = pageLayoutFor(found.sheet, layout);
+    if (JSON.stringify(pageLayout) === JSON.stringify(current.pageLayout)) return;
+    const next: PrintedSheet = { ...current, pageLayout, updatedAt: now().toISOString() };
+    setRecord(next);
+    void (async () => {
+      try {
+        const { repo } = await openRepo();
+        await repo.savePrintedSheet(next);
+      } catch (error) {
+        // Not kept: the sheet can still be marked from photos, without page numbers.
+        logError(error);
+      }
+    })();
+  };
   if (!passed) return <Gate onPass={() => setPassed((n) => n + 1)} onCancel={() => void navigate('/', { replace: true })} />;
   if (found === null) return null;
   const day = now().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -133,7 +160,7 @@ export default function Worksheet() {
       {/* The buttons and the print choices come first, above the sheet, and never print (the owner's choice, Dec 1, 2026). */}
       <div className={`${styles.screenOnly} ${styles.controls}`} data-print-controls="">
         {/* A new PDF when a print choice changes: the one made before has the old choice. */}
-        {found !== 'missing' && <PrintPdf key={`${choice.answerKey}|${choice.workedExamples}`} main={() => mainBox.current} title={`Sprout worksheet, sheet ${seed}`} onPrint={keep} />}
+        {found !== 'missing' && <PrintPdf key={`${choice.answerKey}|${choice.workedExamples}`} main={() => mainBox.current} title={`Sprout worksheet, sheet ${seed}`} onPrint={keep} onMade={pdfMade} />}
         <CenterRow>
           <BigButton tone="quiet" onClick={back}>
             <Icon name="back" />
@@ -178,7 +205,9 @@ export default function Worksheet() {
             <p className={styles.seed}>Sheet {seed}</p>
           </article>
           <article className={`${styles.sheet} ${styles.key}`} aria-label="Answer key" data-answer-key="">
-            <h2 className={`${styles.title} ${styles.keyOnly}`}>Answer key</h2>
+            <h2 className={`${styles.title} ${styles.keyOnly}`} data-pdf-place="key">
+              Answer key
+            </h2>
             <div className={styles.keyOnly} data-key-answers="">
               <ol className={`${styles.answers} ${styles.keyColumns}`}>
                 {found.sheet.items.map((item) => (

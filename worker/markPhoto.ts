@@ -9,7 +9,12 @@ import { markPhotoKey } from './store';
 // rung when a job arrives, and then claims jobs over plain HTTPS until none are left. What it read comes back here,
 // the photos are deleted at once, and the app fetches the reading and marks the sheet itself against its key.
 
-export const MAX_PHOTOS = 6; // one photo a page
+// Since Dec 4, 2026 (the owner's choice: up to 30 pages a sheet, each photo sent as soon as it is taken) the app sends
+// one photo a job, so a page takes the marking computer 20 to 40 seconds, well inside STUCK_MS, and one upload stays
+// small. MAX_PHOTOS stays 6 so a job sent by an app from before that day is still taken. What a family may have
+// waiting at once is capped instead: a sheet of 30 pages, its retakes and a second sheet.
+export const MAX_PHOTOS = 6; // photos in one job
+export const MAX_OPEN_JOBS = 80; // a family's jobs whose photos are still here (sent, not yet read)
 export const MAX_PHOTO_BYTES = 4 * 1024 * 1024; // one photo, after the app has made it smaller
 export const MAX_JOB_BYTES = 64 * 1024; // the job description
 export const MAX_RESULT_BYTES = 64 * 1024; // what the marking computer read
@@ -89,6 +94,7 @@ export async function createMarkJob(deps: MarkDeps, family: string, request: Req
   }
 
   await sweepOld(deps);
+  if ((await deps.markJobs.openCount(family)) >= MAX_OPEN_JOBS) return json(429, { error: 'too_many' });
   const id = randomToken();
   for (const [n, bytes] of images.entries()) await deps.markPhotos.put(markPhotoKey(id, n), bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
   await deps.markJobs.create({ id, family, status: 'waiting', createdAt: deps.now().toISOString(), claimedAt: null, job: jobText, result: null, photos: images.length, photosGone: false });

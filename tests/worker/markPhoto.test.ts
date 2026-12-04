@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MAX_PHOTOS, PHOTO_LIFE_MS, STUCK_MS } from '../../worker/markPhoto';
+import { MAX_OPEN_JOBS, MAX_PHOTOS, PHOTO_LIFE_MS, STUCK_MS } from '../../worker/markPhoto';
 import { markPhotoKey } from '../../worker/store';
 import type { Harness } from './harness';
 import { OTHER_PARENT, makeHarness } from './harness';
@@ -50,6 +50,27 @@ describe('the app routes', () => {
     expect((await upload({ job: job(), photos: [btoa('not a picture')] })).status).toBe(400);
     expect((await upload({ job: job(), photos: Array.from({ length: MAX_PHOTOS + 1 }, () => jpeg('x')) })).status).toBe(400);
     expect(h.markJobs.rows()).toEqual([]);
+  });
+
+  it('page by page: a 30-page sheet is 30 one-photo jobs, all taken; a family may not pile up more than MAX_OPEN_JOBS', async () => {
+    for (let page = 1; page <= 30; page += 1) expect((await upload({ job: { ...job(), sheetPage: page, sheetPages: 30 }, photos: [jpeg(`page ${page}`)] })).status).toBe(200);
+    expect(h.markJobs.rows()).toHaveLength(30);
+    expect(h.markJobs.rows().every((row) => row.photos === 1)).toBe(true);
+    // The description is kept as sent, the page with it.
+    expect(h.markJobs.rows().map((row) => (JSON.parse(row.job) as { sheetPage: number }).sheetPage).sort((a, b) => a - b)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+    for (let more = 30; more < MAX_OPEN_JOBS; more += 1) expect((await upload()).status).toBe(200);
+    const refused = await upload();
+    expect(refused.status).toBe(429);
+    expect(await refused.json()).toEqual({ error: 'too_many' });
+    expect(h.markJobs.rows()).toHaveLength(MAX_OPEN_JOBS);
+    // One read (its photos deleted) makes room again.
+    const claimed = await next();
+    await machine('POST', `/api/marker/result/${claimed.job?.id ?? ''}`, { readings: { '1': '4' } });
+    expect((await upload()).status).toBe(200);
+    // Another family is not held back by this one.
+    h.deps.familyOf = async (email) => (email === OTHER_PARENT ? 'family-two' : 'family');
+    const other = await h.signUp(OTHER_PARENT);
+    expect((await upload(undefined, other)).status).toBe(200);
   });
 
   it("keeps to the family: another family's parent never sees the job", async () => {

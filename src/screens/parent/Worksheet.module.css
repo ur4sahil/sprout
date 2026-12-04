@@ -179,6 +179,36 @@
   margin: 0.4in;
 }
 
+/* "Page N of M" at the foot of every page of a sheet, and "Answer key" on the key's pages (the owner's choice of Dec
+   4, 2026, so a grown-up can photograph the pages in order for marking). The sheet's pages are the named page
+   sheet-page and the key's answer-key-page (below, under print): worker/sheetPdf.ts names them too, and makes the PDF
+   again with M written as the sheet's own pages when a key follows them, since counter(pages) counts the key's too.
+   The words sit in a slightly deeper bottom margin, at its top, clear of a printer's edge. Chrome (the PDF maker, and
+   a computer's own print) draws them; Safari's own print box does not draw margin boxes and leaves them off. */
+@page sheet-page {
+  margin-bottom: 0.55in;
+
+  @bottom-center {
+    content: 'Page ' counter(page) ' of ' counter(pages);
+    vertical-align: top;
+    font-family: var(--font-family);
+    font-size: var(--text-s);
+    color: var(--color-ink-soft);
+  }
+}
+
+@page answer-key-page {
+  margin-bottom: 0.55in;
+
+  @bottom-center {
+    content: 'Answer key';
+    vertical-align: top;
+    font-family: var(--font-family);
+    font-size: var(--text-s);
+    color: var(--color-ink-soft);
+  }
+}
+
 @media screen {
   .sheet {
     zoom: var(--set-paper-zoom, 1);
@@ -202,10 +232,15 @@
     width: var(--paper-content);
     border: none;
     padding: 0;
+    page: sheet-page;
   }
 
   .key {
     break-before: page;
+  }
+
+  .sheet.key {
+    page: answer-key-page;
   }
 
   /* The buttons and choices. Named twice: .controls is a flex box written later in this file, and a rule of the

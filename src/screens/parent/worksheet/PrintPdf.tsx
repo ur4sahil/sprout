@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { PdfProblem } from '../../../app/sheetPdf';
+import type { PdfProblem, SheetLayout } from '../../../app/sheetPdf';
 import { PdfError, sheetForPdf, sheetPdfApi } from '../../../app/sheetPdf';
 import BigButton from '../../../components/BigButton';
 import CenterRow from '../../../components/CenterRow';
@@ -16,7 +16,8 @@ import styles from '../Worksheet.module.css';
 // once something has been awaited after a tap. When the PDF cannot be made (offline, the service busy or missing),
 // "Print from this device" opens the device's own print box, in its own tap. When the first ask gets no answer in
 // time, the app asks once more by itself and says "Still making your PDF…" (the owner's choice, Dec 4, 2026).
-// `onPrint` runs in the Print tap itself (the worksheet keeps its printed-sheet record there).
+// `onPrint` runs in the Print tap itself (the worksheet keeps its printed-sheet record there). `onMade` hears where
+// the server found each numbered question in the PDF made (null when it could not tell), for photo marking.
 
 type Stage = { at: 'idle' } | { at: 'making'; again: boolean } | { at: 'ready'; url: string; file: File | null } | { at: 'failed'; problem: PdfProblem };
 
@@ -33,6 +34,7 @@ interface Props {
   main: () => HTMLElement | null;
   title: string;
   onPrint?: () => void;
+  onMade?: (layout: SheetLayout | null) => void;
 }
 
 function canShareFile(file: File): boolean {
@@ -44,7 +46,7 @@ function canShareFile(file: File): boolean {
   }
 }
 
-export default function PrintPdf({ main, title, onPrint }: Props) {
+export default function PrintPdf({ main, title, onPrint, onMade }: Props) {
   const [stage, setStage] = useState<Stage>({ at: 'idle' });
   const alive = useRef(true);
   useEffect(() => {
@@ -66,11 +68,12 @@ export default function PrintPdf({ main, title, onPrint }: Props) {
     void (async () => {
       try {
         const api = sheetPdfApi();
-        const url = await api.make(sheet, {
+        const { url, layout } = await api.make(sheet, {
           onRetry: () => {
             if (alive.current) setStage({ at: 'making', again: true });
           },
         });
+        onMade?.(layout);
         // The file itself too, for the share sheet; without it, Open PDF still works.
         const file = await api
           .fetchPdf(url)

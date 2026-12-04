@@ -1,9 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { JobState, MarkPhotoApi } from '../../src/app/markPhotoApi';
-import { setMarkPhotoApiForTests, shrunkSize } from '../../src/app/markPhotoApi';
+import { shrunkSize } from '../../src/app/markPhotoApi';
 import { countedItems } from '../../src/app/paperMarking';
-import type { PhotoJob } from '../../src/app/photoMarking';
 import { UNCLEAR, jobQuestion, markFromPhoto, photoJob, readingIsRight, sameValue, wrongFromReadings } from '../../src/app/photoMarking';
 import { printedSheetFor, requestSkills } from '../../src/app/planSheet';
 import type { SheetItem, SheetRequest } from '../../src/app/worksheet';
@@ -11,14 +8,13 @@ import { LETTERS, buildSheet, orderRows } from '../../src/app/worksheet';
 import { CATALOGUE } from '../../src/content/catalogue';
 import { describeVisual } from '../../src/engine/describe';
 import type { Question } from '../../src/engine/types';
-import { recentErrors } from '../../src/lib/errorLog';
 import { openRepo } from '../../src/storage/index';
-import { OfflineError } from '../../src/storage/online';
-import type { Child, Grade, PrintedSheet } from '../../src/storage/schema';
-import { NOW, openApp, setUp } from './practiceHelpers';
+import type { Grade, PrintedSheet } from '../../src/storage/schema';
+import { NOW, setUp } from './practiceHelpers';
 
 // Photo marking (plan section 21, W6): the job never holds the answers; readings are compared with the key, "unclear"
 // and missing count as wrong, and the marks are saved straight away through the usual marking, for the printed day.
+// The marking page itself, photos page by page (Dec 4, 2026), is tested in photoPages.test.tsx.
 
 const repo = async () => (await openRepo()).repo;
 const built = (request: SheetRequest) => buildSheet(requestSkills(request), [], request);
@@ -215,161 +211,3 @@ describe('photos', () => {
   });
 });
 
-// ---- The marking page, with a stand-in for the server ----
-
-interface FakeApi extends MarkPhotoApi {
-  sent: { job: PhotoJob; photos: string[] }[];
-  states: JobState[]; // answered in turn; the last one repeats
-  checks: number;
-  offline: boolean;
-}
-
-function fakeApi(): FakeApi {
-  const api: FakeApi = {
-    sent: [],
-    states: [],
-    checks: 0,
-    offline: false,
-    async shrink(file) {
-      return btoa(await file.text());
-    },
-    async send(job, photos) {
-      if (api.offline) throw new OfflineError();
-      api.sent.push({ job, photos });
-      return 'job-0123456789abcdef';
-    },
-    async check() {
-      api.checks += 1;
-      const state = api.states.length > 1 ? api.states.shift() : api.states[0];
-      if (!state) throw new OfflineError();
-      return state;
-    },
-  };
-  return api;
-}
-
-const photoFile = (text: string): File => new File([text], 'page.jpg', { type: 'image/jpeg' });
-
-async function openMarking(kid: Child, record: PrintedSheet) {
-  const user = openApp(`/parent/worksheets/${kid.id}/mark/${record.id}`);
-  const marking = await screen.findByRole('region', { name: 'Marking' });
-  return { user, marking };
-}
-
-async function printed(kid: Child): Promise<PrintedSheet> {
-  const record = printedSheetFor(kid, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 31, grade: '1' }, [], 'Worksheet');
-  await (await repo()).savePrintedSheet(record);
-  return record;
-}
-
-describe('the marking page: Mark from a photo', () => {
-  it('takes a photo per page, sends them with the job, reads, compares with the key and saves straight away', async () => {
-    const kid = await setUp('1');
-    const record = await printed(kid);
-    const sheet = built(record.request);
-    const counted = countedItems(sheet);
-    const api = fakeApi();
-    const readings = Object.fromEntries(counted.map((item) => [String(item.number), rightReading(item)]));
-    readings[String(counted[1]?.number)] = UNCLEAR;
-    api.states = [
-      { status: 'waiting', created: NOW.toISOString(), result: null },
-      { status: 'reading', created: NOW.toISOString(), result: null },
-      { status: 'done', created: NOW.toISOString(), result: { readings } },
-    ];
-    setMarkPhotoApiForTests(api, 10);
-    const { user, marking } = await openMarking(kid, record);
-
-    const input = marking.querySelector<HTMLInputElement>('[data-photo-input]');
-    if (!input) throw new Error('no photo input');
-    expect(input.getAttribute('capture')).toBe('environment');
-    expect(input.multiple).toBe(true);
-    expect(input.accept).toBe('image/*');
-    expect(within(marking).getByRole('button', { name: /Mark from a photo/ })).toBeTruthy();
-    await user.upload(input, photoFile('page one'));
-    expect(within(marking).getByText('1 photo ready.')).toBeTruthy();
-    await user.upload(input, photoFile('page two'));
-    expect(within(marking).getByText('2 photos ready.')).toBeTruthy();
-    await user.click(within(marking).getByRole('button', { name: /Send for marking/ }));
-
-    const status = await within(marking).findByText(/Marked from the photo: 3 of 4 right/);
-    expect(status).toBeTruthy();
-    expect(api.sent).toHaveLength(1);
-    expect(api.sent[0]?.photos).toEqual([btoa('page one'), btoa('page two')]);
-    expect(api.sent[0]?.job.questions.map((q) => q.number)).toEqual(counted.map((item) => item.number));
-    expect(api.checks).toBeGreaterThanOrEqual(3);
-    const wrongList = within(marking).getByRole('list', { name: 'Wrong on the photo' });
-    expect([...wrongList.querySelectorAll('[data-photo-wrong]')].map((li) => li.getAttribute('data-photo-wrong'))).toEqual([String(counted[1]?.number)]);
-    expect(within(marking).queryByRole('button', { name: /Save marks/ })).toBeNull();
-
-    const saved = (await (await repo()).listPrintedSheets(kid.id))[0];
-    expect(saved).toMatchObject({ right: 3, counted: 4, wrong: [counted[1]?.number], photoJob: 'job-0123456789abcdef' });
-    expect(saved?.markedAt).not.toBeNull();
-    const attempts = (await (await repo()).listAttempts(kid.id, {})).filter((attempt) => attempt.source === 'paper');
-    expect(attempts.map((attempt) => attempt.day)).toEqual(Array(4).fill(record.day));
-    // Marked: the page stops asking.
-    const checks = api.checks;
-    await new Promise((done) => setTimeout(done, 50));
-    expect(api.checks).toBe(checks);
-    expect(recentErrors()).toEqual([]);
-  });
-
-  it('keeps the job on the sheet: opened again later, it picks up the reading, and says when the computer is asleep', async () => {
-    const kid = await setUp('1');
-    const record = { ...(await printed(kid)), photoJob: 'job-from-before-0123' };
-    await (await repo()).savePrintedSheet(record);
-    const api = fakeApi();
-    // Sent two minutes ago and still waiting.
-    api.states = [{ status: 'waiting', created: new Date(NOW.getTime() - 120_000).toISOString(), result: null }];
-    setMarkPhotoApiForTests(api, 10);
-    const { marking } = await openMarking(kid, record);
-    expect(await within(marking).findByText(/Waiting for the marking computer to wake up/)).toBeTruthy();
-    // Tap-to-mark stays while it waits.
-    expect(within(marking).getAllByRole('switch')).toHaveLength(4);
-    expect(within(marking).queryByRole('button', { name: /Mark from a photo/ })).toBeNull();
-    const counted = countedItems(built(record.request));
-    api.states = [{ status: 'done', created: NOW.toISOString(), result: { readings: Object.fromEntries(counted.map((item) => [String(item.number), rightReading(item)])) } }];
-    expect(await within(marking).findByText(/Marked from the photo: 4 of 4 right/)).toBeTruthy();
-    expect(within(marking).queryByRole('list', { name: 'Wrong on the photo' })).toBeNull();
-  });
-
-  it('just sent, it says Reading the photo', async () => {
-    const kid = await setUp('1');
-    const record = { ...(await printed(kid)), photoJob: 'job-from-before-0123' };
-    await (await repo()).savePrintedSheet(record);
-    const api = fakeApi();
-    api.states = [{ status: 'waiting', created: NOW.toISOString(), result: null }];
-    setMarkPhotoApiForTests(api, 10);
-    const { marking } = await openMarking(kid, record);
-    expect(await within(marking).findByText('Reading the photo…')).toBeTruthy();
-  });
-
-  it('offline: a visible error, nothing sent, the sheet stays unmarked and tap-to-mark still works', async () => {
-    const kid = await setUp('1');
-    const record = await printed(kid);
-    const api = fakeApi();
-    api.offline = true;
-    setMarkPhotoApiForTests(api, 10);
-    const { user, marking } = await openMarking(kid, record);
-    const input = marking.querySelector<HTMLInputElement>('[data-photo-input]');
-    if (!input) throw new Error('no photo input');
-    await user.upload(input, photoFile('page one'));
-    await user.click(within(marking).getByRole('button', { name: /Send for marking/ }));
-    expect((await within(marking).findByRole('alert')).textContent).toMatch(/No internet, so the photos were not sent. The sheet is not marked/);
-    const saved = (await (await repo()).listPrintedSheets(kid.id))[0];
-    expect(saved).toMatchObject({ markedAt: null, photoJob: null });
-    expect(within(marking).getByRole('button', { name: /Save marks/ })).toBeTruthy();
-  });
-
-  it('a reading that failed: a visible error, the job is forgotten and the sheet stays unmarked', async () => {
-    const kid = await setUp('1');
-    const record = { ...(await printed(kid)), photoJob: 'job-from-before-0123' };
-    await (await repo()).savePrintedSheet(record);
-    const api = fakeApi();
-    api.states = [{ status: 'failed', created: NOW.toISOString(), result: { error: 'could_not_read' } }];
-    setMarkPhotoApiForTests(api, 10);
-    const { marking } = await openMarking(kid, record);
-    expect((await within(marking).findByRole('alert')).textContent).toMatch(/could not read the photos/);
-    await waitFor(async () => expect((await (await repo()).listPrintedSheets(kid.id))[0]).toMatchObject({ markedAt: null, photoJob: null }));
-    expect(within(marking).getByRole('button', { name: /Mark from a photo/ })).toBeTruthy();
-  });
-});

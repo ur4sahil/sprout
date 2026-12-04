@@ -82,3 +82,5 @@ create table if not exists mark_jobs (
   photos_gone integer not null default 0
 );
 create index if not exists mark_jobs_waiting on mark_jobs (photos_gone, status, created_at);
+-- Photos sent page by page (Dec 4, 2026): a family's jobs still holding photos are counted on each upload.
+create index if not exists mark_jobs_family on mark_jobs (family, photos_gone);

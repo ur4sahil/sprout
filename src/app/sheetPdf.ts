@@ -10,6 +10,13 @@
 // asked again the same way, but only while the device says it is online. The second ask waits until the app is on
 // screen again. Only when the device says it is offline is the problem 'offline'; a lost request on a device that is
 // online is 'slow'. There is never more than one second ask.
+//
+// Where things land on the paper (the owner's choice of Dec 4, 2026, for photo marking page by page): every element
+// of the page with `data-pdf-place="<name>"` (each numbered question, `q<number>`, and the answer key, `key`) gets an
+// empty link at its top in the copy sent. The browser writes each link onto the PDF page it is drawn on, and the
+// server reads them back (worker/pdfLayout.ts) and answers which page each place is on.
+
+import { z } from 'zod';
 
 export type PdfProblem = 'offline' | 'slow' | 'busy' | 'unavailable' | 'signedOut' | 'failed';
 
@@ -28,14 +35,26 @@ export interface SheetForPdf {
   title: string;
 }
 
+// What the server read back from the PDF: the sheet's own pages (the key's come after them) and the page of each place.
+export const sheetLayoutSchema = z.object({
+  pages: z.number().int().min(1),
+  sheetPages: z.number().int().min(1),
+  places: z.record(z.string(), z.number().int().min(1)),
+});
+export type SheetLayout = z.infer<typeof sheetLayoutSchema>;
+
+export interface MadePdf {
+  url: string; // the address it can be opened at for a while (same origin)
+  layout: SheetLayout | null; // null when the server could not read it back
+}
+
 export interface MakeOptions {
   // Called once, when the first ask is given up and the second one is about to be sent.
   onRetry?: () => void;
 }
 
 export interface SheetPdfApi {
-  // Makes the PDF; gives the address it can be opened at for a while (same origin).
-  make(sheet: SheetForPdf, options?: MakeOptions): Promise<string>;
+  make(sheet: SheetForPdf, options?: MakeOptions): Promise<MadePdf>;
   // The PDF itself, for the share sheet.
   fetchPdf(url: string): Promise<Blob>;
 }
@@ -54,12 +73,32 @@ export function problemOf(status: number): PdfProblem {
 }
 
 const STYLESHEET_PATH = /^\/assets\/[A-Za-z0-9._-]+\.css$/;
+export const PLACE_NAME = /^[a-z0-9-]{1,20}$/;
+// The link a place gets: empty, one pixel, out of the flow, so it changes nothing on the page. Tapped in the PDF it
+// opens the app.
+export const placeHref = (name: string): string => `/?sheet-place=${name}`;
+const PLACE_STYLE = 'position:absolute;width:1px;height:1px;overflow:hidden';
+
+function markPlaces(copy: HTMLElement, doc: Document): void {
+  for (const place of copy.querySelectorAll<HTMLElement>('[data-pdf-place]')) {
+    const name = place.getAttribute('data-pdf-place') ?? '';
+    if (!PLACE_NAME.test(name)) continue;
+    const link = doc.createElement('a');
+    link.setAttribute('href', placeHref(name));
+    link.setAttribute('aria-hidden', 'true');
+    link.setAttribute('tabindex', '-1');
+    link.setAttribute('style', PLACE_STYLE);
+    link.setAttribute('data-pdf-link', name);
+    place.prepend(link);
+  }
+}
 
 // The printable page as HTML: a copy of the page's main element (which carries the print choices as data
 // attributes) without its screen-only buttons, and the paths of the app's own stylesheets on the page.
 export function sheetForPdf(main: HTMLElement, title: string, doc: Document = document): SheetForPdf {
   const copy = main.cloneNode(true) as HTMLElement;
   for (const screenOnly of copy.querySelectorAll('[data-print-controls]')) screenOnly.remove();
+  markPlaces(copy, doc);
   const origin = doc.location?.origin ?? '';
   const styles: string[] = [];
   for (const link of doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')) {
@@ -129,9 +168,10 @@ function httpSheetPdfApi(): SheetPdfApi {
         if (!reply) throw new PdfError(lostProblem());
       }
       if (!reply.ok) throw new PdfError(problemOf(reply.status));
-      const body = (await reply.json().catch(() => ({}))) as { url?: unknown };
+      const body = (await reply.json().catch(() => ({}))) as { url?: unknown; layout?: unknown };
       if (typeof body.url !== 'string' || !body.url.startsWith('/api/sheet-pdf/')) throw new PdfError('failed');
-      return body.url;
+      const layout = sheetLayoutSchema.safeParse(body.layout);
+      return { url: body.url, layout: layout.success ? layout.data : null };
     },
     async fetchPdf(url) {
       let reply: Response;

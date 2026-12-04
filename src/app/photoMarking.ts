@@ -35,12 +35,18 @@ export interface JobQuestion {
   groups?: string[]; // sort: the groups' names
 }
 
+// Since Dec 4, 2026 (the owner's choice: photos sent page by page) each photo is a job of its own, listing only the
+// questions on its page when the page is known (`sheetPage` of `sheetPages`), or every counted question when it is
+// not. The questions' own `page` stays null, so the marking computer asks about each listed question on its one
+// photo, as it always has. The two new fields are extra: a marking computer that does not know them ignores them.
 export interface PhotoJob {
   kind: 'sprout-sheet';
   version: 1;
   sheetId: string;
   grade: string;
   photos: number;
+  sheetPage?: number | null;
+  sheetPages?: number | null;
   questions: JobQuestion[];
 }
 
@@ -100,6 +106,12 @@ export function jobQuestion(item: SheetItem): JobQuestion {
 // The whole job: every counted question (not Try with me), never an answer.
 export function photoJob(printed: PrintedSheet, built: Sheet, photos: number): PhotoJob {
   return { kind: 'sprout-sheet', version: 1, sheetId: printed.id, grade: printed.request.grade, photos, questions: countedItems(built).map(jobQuestion) };
+}
+
+// One page's job: one photo, and the questions on that page only. `page` null: the page is not known, so every
+// counted question is listed and the marking computer says "unclear" for the ones not on the photo.
+export function pageJob(printed: PrintedSheet, items: readonly SheetItem[], page: number | null, pages: number | null): PhotoJob {
+  return { kind: 'sprout-sheet', version: 1, sheetId: printed.id, grade: printed.request.grade, photos: 1, sheetPage: page, sheetPages: pages, questions: items.map(jobQuestion) };
 }
 
 // ---- Comparing a reading with the key ----

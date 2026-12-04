@@ -13,12 +13,16 @@ function questionLine(question) {
 
 // The prompt for one photo of a job: page `page` of `pages`. It asks only what the child wrote or circled, never
 // for the right answer, and for "unclear" when the model is not sure.
+// A job of one photo of a known page (sent page by page since Dec 4, 2026) names that page as `sheetPage` of
+// `sheetPages`; the prompt then says which printed page it is. Older jobs leave them out and nothing changes.
 export function buildPrompt(job, page = 1, pages = 1) {
   const questions = Array.isArray(job?.questions) ? job.questions : [];
   const here = questions.filter((question) => question.page === null || question.page === undefined || question.page === page);
   const example = Object.fromEntries(here.slice(0, 2).map((question, i) => [String(question.number), i === 0 ? '<what the child marked>' : UNCLEAR]));
+  const known = Number.isInteger(job?.sheetPage) && Number.isInteger(job?.sheetPages) && pages === 1;
+  const where = known ? `page ${job.sheetPage} of ${job.sheetPages}` : `page ${page} of ${pages}`;
   return [
-    `This is a photo of page ${page} of ${pages} of a young child's printed worksheet, filled in by hand with a pencil or crayon.`,
+    `This is a photo of ${where} of a young child's printed worksheet, filled in by hand with a pencil or crayon.`,
     'Each question has its number printed beside it. For each question listed below, report only what the child wrote, circled, traced or drew.',
     'Do not work out the questions yourself and do not correct the child. Report what is on the paper, even if it looks wrong.',
     `If a question is not on this photo, or you are not sure what the child marked, report "${UNCLEAR}".`,

@@ -69,7 +69,7 @@ export interface Env {
   BROWSER?: BrowserRun;
 }
 
-export interface ApiDeps extends AuthDeps, MarkDeps, Pick<SheetPdfDeps, 'sheetPdfs' | 'pdfMaker'> {
+export interface ApiDeps extends AuthDeps, MarkDeps, Pick<SheetPdfDeps, 'sheetPdfs' | 'pdfMaker' | 'pdfBudget'> {
   appOrigin: string;
   pack: PackStore;
   backup: BackupStore;

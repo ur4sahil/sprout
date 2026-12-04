@@ -85,6 +85,8 @@ export function printedSheetFor(child: Child, request: SheetRequest, states: rea
     right: 0,
     counted: 0,
     photoJob: null,
+    photoPages: [],
+    pageLayout: null,
     mixedSize: null,
   };
 }

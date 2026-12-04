@@ -85,29 +85,28 @@ async function printedSheetToMark(page: Page): Promise<{ sheetId: string; answer
 }
 
 test.describe('marking a sheet from a photo', () => {
-  test('a photo is chosen and sent, the page waits for the marking computer, and its reading marks the sheet with unclear answers counted wrong', async ({ page, request }) => {
+  test('photos go up one by one as they are taken, the page waits for the marking computer, and its reading marks the sheet with unclear answers counted wrong', async ({ page, request }) => {
     test.setTimeout(300_000);
     // The page's clock can be moved on, to pass the minute after which the computer is taken to be asleep.
     await page.clock.install();
     const { sheetId, answers } = await printedSheetToMark(page);
     const marking = page.getByRole('region', { name: 'Marking' });
     const area = page.locator('[data-photo-marking]');
-    await expect(area).toContainText('Take one photo of each page of the finished sheet.');
-    await expect(area.getByRole('button', { name: /Send for marking/ })).toHaveCount(0);
+    // Printed from the device: no page numbers on record, so each photo is read for every question.
+    await expect(area).toContainText('This sheet has no page numbers on record');
 
-    // One photo, then a second page.
+    // One photo with the camera, then a second page from the library: each goes up as soon as it is ready.
     const jpeg = await photo(page);
-    await page.locator('[data-photo-input]').setInputFiles({ name: 'page-1.jpg', mimeType: 'image/jpeg', buffer: jpeg });
-    await expect(area).toContainText('1 photo ready.');
+    await page.locator('[data-photo-input="camera"]').setInputFiles({ name: 'page-1.jpg', mimeType: 'image/jpeg', buffer: jpeg });
+    await expect(area.locator('[data-photo-progress]')).toHaveText('1 photo');
     await expect(area.getByRole('button', { name: /Photo of the next page/ })).toBeVisible();
-    await page.locator('[data-photo-input]').setInputFiles({ name: 'page-2.jpg', mimeType: 'image/jpeg', buffer: jpeg });
-    await expect(area).toContainText('2 photos ready.');
-    await checkScreen(page, 'photos ready to send', 44);
-
-    await area.getByRole('button', { name: /Send for marking/ }).click();
-    await expect(area.getByRole('status')).toHaveText('Reading the photo…');
+    await page.locator('[data-photo-input="library"]').setInputFiles({ name: 'page-2.jpg', mimeType: 'image/jpeg', buffer: jpeg });
+    await expect(area.locator('[data-photo-progress]')).toHaveText('2 photos');
+    await expect(area.locator('[data-photo-slot]')).toHaveCount(2);
+    await expect(area.getByRole('status')).toHaveText('Reading the photos…');
+    await checkScreen(page, 'photos sent page by page', 44);
     // Nothing is marked yet, and tapping stays possible while it waits.
-    await expect(area.getByRole('button')).toHaveCount(0);
+    await expect(area.getByRole('button', { name: /Mark from these photos/ })).toHaveCount(0);
     await expect(marking.getByRole('button', { name: /Save marks/ })).toBeEnabled();
     await expect(marking.getByRole('switch').first()).toBeEnabled();
 
@@ -119,17 +118,21 @@ test.describe('marking a sheet from a photo', () => {
     // The page picks the wait up again when it is opened later: the job is kept on the printed sheet.
     await page.getByRole('button', { name: 'Done' }).click();
     await page.getByRole('region', { name: 'Printed sheets' }).locator('[data-printed-sheet]').getByRole('button', { name: 'Mark', exact: true }).click();
-    await expect(area.getByRole('status')).toHaveText(/Reading the photo…|Waiting for the marking computer/);
+    await expect(area.getByRole('status')).toHaveText(/Reading the photos…|Waiting for the marking computer/);
 
     // The marking computer's part. Without its key nothing is handed over.
     expect((await marker(request, '/api/marker/next', {}, null)).status()).toBe(401);
     expect((await marker(request, '/api/marker/next', {}, 'not-the-key-0123456789abcdef0123456789')).status()).toBe(401);
+    // One job a photo, each of one photo.
     const job = await claim(request, sheetId);
-    expect(job.photos).toHaveLength(2);
-    for (const each of job.photos) expect(Buffer.from(each, 'base64').subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
-    expect(job.description.kind).toBe('sprout-sheet');
-    expect(job.description.photos).toBe(2);
-    // Every counted question is described, and never its answer.
+    const second = await claim(request, sheetId);
+    for (const each of [job, second]) {
+      expect(each.photos).toHaveLength(1);
+      expect(Buffer.from(each.photos[0] ?? '', 'base64').subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
+      expect(each.description.kind).toBe('sprout-sheet');
+      expect(each.description.photos).toBe(1);
+    }
+    // Every counted question is described (the pages are not known), and never its answer.
     const numbers = [...answers.keys()].sort((a, b) => a - b);
     expect(job.description.questions.map((each) => each.number)).toEqual(numbers);
     expect(JSON.stringify(job.description)).not.toMatch(/answer/i);
@@ -147,11 +150,14 @@ test.describe('marking a sheet from a photo', () => {
     expect(saved.status()).toBe(200);
     // A second result for the same job is refused.
     expect((await marker(request, `/api/marker/result/${job.id}`, { readings })).status()).toBe(409);
+    // The second photo showed none of them.
+    expect((await marker(request, `/api/marker/result/${second.id}`, { readings: Object.fromEntries(numbers.map((number) => [String(number), 'unclear'])) })).status()).toBe(200);
 
-    // The page fetches it and marks the sheet at once: 8 of 10, the two it could not read counted wrong.
+    // Both read: the grown-up marks the sheet from them. 8 of 10, the two it could not read counted wrong.
+    await area.getByRole('button', { name: /Mark from these photos/ }).click({ timeout: 30_000 });
     const done = page.locator('[data-photo-marked]');
-    await expect(done.getByRole('status')).toHaveText(/^Marked from the photo: 8 of 10 right\. These answers count for \d{4}-\d{2}-\d{2}\.$/, { timeout: 30_000 });
-    const wrong = done.getByRole('list', { name: 'Wrong on the photo' }).locator('li');
+    await expect(done.getByRole('status')).toHaveText(/^Marked from the photos: 8 of 10 right\. These answers count for \d{4}-\d{2}-\d{2}\.$/, { timeout: 30_000 });
+    const wrong = done.getByRole('list', { name: 'Wrong on the photos' }).locator('li');
     await expect(wrong).toHaveCount(2);
     expect(await wrong.evaluateAll((all) => all.map((each) => Number(each.getAttribute('data-photo-wrong'))))).toEqual([unclear, missing].sort((a, b) => a - b));
     for (const number of [unclear, missing]) {
@@ -182,14 +188,16 @@ test.describe('marking a sheet from a photo', () => {
     const { sheetId } = await printedSheetToMark(page);
     const marking = page.getByRole('region', { name: 'Marking' });
     const area = page.locator('[data-photo-marking]');
-    await page.locator('[data-photo-input]').setInputFiles({ name: 'page-1.jpg', mimeType: 'image/jpeg', buffer: await photo(page) });
-    await area.getByRole('button', { name: /Send for marking/ }).click();
-    await expect(area.getByRole('status')).toHaveText('Reading the photo…');
+    await page.locator('[data-photo-input="camera"]').setInputFiles({ name: 'page-1.jpg', mimeType: 'image/jpeg', buffer: await photo(page) });
+    await expect(area.getByRole('status')).toHaveText('Reading the photos…');
     const job = await claim(request, sheetId);
     expect((await marker(request, `/api/marker/result/${job.id}`, { error: 'the photo is too dark' })).status()).toBe(200);
-    await expect(area.getByRole('alert')).toHaveText('The marking computer could not read the photos. Mark the sheet by tapping, or send the photos again.', { timeout: 30_000 });
-    // Back to the start: a photo can be taken again, and the sheet is not marked.
-    await expect(area.getByRole('button', { name: /Mark from a photo/ })).toBeVisible();
+    // Only that photo's tile says so; tapped, it can be tried again or taken again, and the sheet is not marked.
+    const tile = area.locator('[data-photo-slot="1"]');
+    await expect(tile).toHaveAttribute('data-photo-state', 'problem', { timeout: 30_000 });
+    await tile.click();
+    await expect(area.getByRole('region', { name: 'Photo 1' }).getByRole('alert')).toHaveText('The marking computer could not read this photo. Try it again, or take it again.');
+    await expect(area.getByRole('region', { name: 'Photo 1' }).getByRole('button', { name: /Try again/ })).toBeVisible();
     await expect(page.locator('[data-photo-marked]')).toHaveCount(0);
     await marking.getByRole('switch').first().click();
     await page.getByRole('button', { name: /Save marks/ }).click();
@@ -205,9 +213,9 @@ test.describe('marking a sheet from a photo', () => {
       sent += 1;
       return route.continue();
     });
-    await page.locator('[data-photo-input]').setInputFiles({ name: 'notes.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('this is not a picture') });
-    await expect(area.getByRole('alert')).toHaveText('The photo could not be got ready. Try taking it again.');
-    await expect(area.getByRole('button', { name: /Send for marking/ })).toHaveCount(0);
+    await page.locator('[data-photo-input="camera"]').setInputFiles({ name: 'notes.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('this is not a picture') });
+    await expect(area.getByRole('alert')).toHaveText('A photo could not be got ready. Try taking it again.');
+    await expect(area.locator('[data-photo-slot]')).toHaveCount(0);
     expect(sent).toBe(0);
   });
 });

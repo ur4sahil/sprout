@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { MadePdf } from '../../src/app/sheetPdf';
 import { PDF_FIRST_WAIT_MS, PDF_RETRY_WAIT_MS, PdfError, problemOf, setSheetPdfApiForTests, sheetForPdf, sheetPdfApi } from '../../src/app/sheetPdf';
 import { recentErrors } from '../../src/lib/errorLog';
 import { standInPdf } from '../helpers/sheetPdf';
@@ -42,6 +43,23 @@ describe('the sheet sent for a PDF', () => {
     expect(main.querySelector('[data-print-controls]')).not.toBeNull();
     main.remove();
   });
+
+  it('gives each place an empty link at its top, in the copy only, so the server can find its page', () => {
+    const main = document.createElement('main');
+    main.innerHTML = '<ol><li data-pdf-place="q1">One</li><li data-pdf-place="q12">Twelve</li><li data-pdf-place="Bad name!">x</li></ol><article data-pdf-place="key">Key</article>';
+    const sheet = sheetForPdf(main, 'Sprout worksheet');
+    const copy = document.createElement('div');
+    copy.innerHTML = sheet.html;
+    const links = [...copy.querySelectorAll('a[data-pdf-link]')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/?sheet-place=q1', '/?sheet-place=q12', '/?sheet-place=key']);
+    for (const link of links) {
+      expect(link.textContent).toBe('');
+      expect(link.parentElement?.firstElementChild).toBe(link);
+      expect(link.getAttribute('style')).toContain('position:absolute');
+      expect(link.getAttribute('aria-hidden')).toBe('true');
+    }
+    expect(main.querySelector('a')).toBeNull();
+  });
 });
 
 describe('the call to the server', () => {
@@ -70,14 +88,24 @@ describe('the call to the server', () => {
       calls.push({ url, init });
       return new Response(JSON.stringify({ id: 'a'.repeat(32), url: `/api/sheet-pdf/${'a'.repeat(32)}` }), { status: 200 });
     });
-    expect(await sheetPdfApi().make(sheet)).toBe(`/api/sheet-pdf/${'a'.repeat(32)}`);
+    expect(await sheetPdfApi().make(sheet)).toEqual({ url: `/api/sheet-pdf/${'a'.repeat(32)}`, layout: null });
     expect(calls[0]?.url).toBe('/api/sheet-pdf');
     expect(calls[0]?.init?.method).toBe('POST');
     expect(new Headers(calls[0]?.init?.headers).get('Content-Type')).toBe('application/json');
     expect(JSON.parse(String(calls[0]?.init?.body))).toEqual(sheet);
   });
 
+  it('gives the layout the server read back, and null for one it cannot read', async () => {
+    const layout = { pages: 4, sheetPages: 3, places: { q1: 1, q2: 3, key: 4 } };
+    let answer: unknown = layout;
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ id: 'a'.repeat(32), url: `/api/sheet-pdf/${'a'.repeat(32)}`, layout: answer }), { status: 200 }));
+    expect((await sheetPdfApi().make(sheet)).layout).toEqual(layout);
+    answer = { pages: 'four' };
+    expect((await sheetPdfApi().make(sheet)).layout).toBeNull();
+  });
+
   it('says slow, busy, unavailable or failed', async () => {
+
     vi.stubGlobal('fetch', async () => {
       throw new TypeError('no network');
     });
@@ -129,9 +157,9 @@ describe('waiting for the PDF and asking once more', () => {
     return seen;
   }
 
-  const outcome = (work: Promise<string>): Promise<string> =>
+  const outcome = (work: Promise<MadePdf>): Promise<string> =>
     work.then(
-      (url) => url,
+      ({ url }) => url,
       (error: unknown) => (error instanceof PdfError ? error.problem : 'other'),
     );
 
@@ -256,9 +284,9 @@ describe('Print on a paper practice sheet', () => {
     let finish: (url: string) => void = () => undefined;
     setSheetPdfApiForTests({
       make: (_sheet, options) =>
-        new Promise<string>((resolve) => {
+        new Promise<MadePdf>((resolve) => {
           options?.onRetry?.();
-          finish = resolve;
+          finish = (url) => resolve({ url, layout: null });
         }),
       fetchPdf: async () => new Blob(['%PDF-1.7'], { type: 'application/pdf' }),
     });

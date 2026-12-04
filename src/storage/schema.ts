@@ -193,6 +193,29 @@ export const sheetRequestSchema = z.object({
   // order) is left off while the level has others. Left out on sheets printed before, which are built as they were.
   distinct: z.boolean().optional(),
 });
+// Photo marking page by page (the owner's choices of Dec 4, 2026). Where the PDF last made of a sheet put its numbered
+// questions: the sheet's own pages (the answer key's come after them) and each counted question's page.
+export const pageLayoutSchema = z.object({
+  sheetPages: z.number().int().min(1).max(500),
+  questionPage: z.record(z.string(), z.number().int().min(1).max(500)), // question number → page
+});
+export type PageLayout = z.infer<typeof pageLayoutSchema>;
+
+// One photo sent for marking: its own job on the server. `slot` is the page it was taken as (or its place in the
+// photos when the pages are not known, and then `page` is null and the job lists every counted question). `whole`
+// marks a job of the photos of the whole sheet at once, as sent before Dec 4, 2026. `readings` are kept as they
+// arrive, so nothing read is lost when the page closes.
+export const photoPageSchema = z.object({
+  slot: z.number().int().min(1),
+  page: z.number().int().min(1).nullable().default(null),
+  job: z.string().min(1),
+  sentAt: iso,
+  readings: z.record(z.string(), z.string()).nullable().default(null),
+  failed: z.boolean().default(false),
+  whole: z.boolean().default(false),
+});
+export type PhotoPage = z.infer<typeof photoPageSchema>;
+
 export const printedSheetSchema = z.object({
   id: z.string().min(1),
   childId: z.string().min(1),
@@ -207,6 +230,9 @@ export const printedSheetSchema = z.object({
   counted: z.number().int().min(0).default(0), // counted questions (Try with me is not counted), once marked
   // Photo marking (W6): the job its photos were sent as, so the marking page picks it up again when it opens.
   photoJob: z.string().nullable().default(null),
+  // Photo marking page by page (Dec 4, 2026): each photo's job, and where the last PDF made put each question.
+  photoPages: z.array(photoPageSchema).default([]),
+  pageLayout: pageLayoutSchema.nullable().default(null),
   // Today's plan on paper: the size the day's Mixed bag is held at once this sheet is printed (the bag answers already
   // given that day, and the bag questions on this sheet). Null on any other sheet, and on a plan sheet with no bag.
   mixedSize: z.number().int().min(1).nullable().default(null),

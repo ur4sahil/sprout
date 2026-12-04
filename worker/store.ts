@@ -633,6 +633,8 @@ export interface MarkJobStore {
   stale(before: string): Promise<MarkJobRow[]>;
   // Notes the photos deleted; a job not yet read fails with `result`.
   retire(id: string, result: string): Promise<void>;
+  // How many of a family's jobs still have their photos here (sent, not read yet).
+  openCount(family: string): Promise<number>;
 }
 
 export interface MemoryMarkJobStore extends MarkJobStore {
@@ -670,6 +672,9 @@ export function memoryMarkJobStore(): MemoryMarkJobStore {
       return byAge()
         .filter((row) => !row.photosGone && row.createdAt < before)
         .map((row) => ({ ...row }));
+    },
+    async openCount(family) {
+      return [...held.values()].filter((row) => row.family === family && !row.photosGone).length;
     },
     async retire(id, result) {
       const row = held.get(id);
@@ -728,6 +733,10 @@ export function d1MarkJobStore(db: D1Database): MarkJobStore {
     async stale(before) {
       const { results } = await db.prepare('select * from mark_jobs where photos_gone = 0 and created_at < ? order by created_at, id limit 50').bind(before).all<MarkJobRecord>();
       return results.map(markJobRow);
+    },
+    async openCount(family) {
+      const r = await db.prepare('select count(*) as n from mark_jobs where family = ? and photos_gone = 0').bind(family).first<{ n: number }>();
+      return r?.n ?? 0;
     },
     async retire(id, result) {
       await db

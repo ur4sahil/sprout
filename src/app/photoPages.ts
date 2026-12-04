@@ -1,0 +1,112 @@
+import type { PageLayout, PhotoPage, PrintedSheet } from '../storage/schema';
+import { countedItems } from './paperMarking';
+import type { PhotoJob } from './photoMarking';
+import { UNCLEAR, pageJob } from './photoMarking';
+import type { SheetLayout } from './sheetPdf';
+import type { Sheet, SheetItem } from './worksheet';
+
+// Photo marking page by page (the owner's choices of Dec 4, 2026). A sheet takes up to MAX_SHEET_PHOTOS photos, one
+// a page. Each photo goes up as soon as it is taken, as a job of its own, so a page that fails loses only that page
+// and the marking computer at home reads one small photo at a time. When the app knows where the PDF put each
+// question (`PageLayout`, read back from the PDF when it was made), a photo is a page: its job lists only the
+// questions on that page, its tile says "Page 3", and the sheet is marked once every page with questions has been
+// read. When it does not (a sheet printed before, or printed from the device), each photo's job lists every counted
+// question, and the grown-up marks the sheet from the photos once they have been read.
+//
+// Which page a photo is: the order they are taken in. The next photo goes to the first page after the last one
+// added that has no photo yet. A grown-up who shoots out of order taps a tile and moves it to its page, or takes
+// that page again. Reading the printed "Page N" off the photo was not chosen: the small vision model misreads small
+// print, and a wrong page would mark every question on two pages wrong.
+
+export const MAX_SHEET_PHOTOS = 30;
+
+// The record's layout from what the server read back. Every counted question must be on one of the sheet's pages,
+// or the layout is not used at all.
+export function pageLayoutFor(sheet: Sheet, layout: SheetLayout | null): PageLayout | null {
+  if (!layout) return null;
+  const questionPage: Record<string, number> = {};
+  for (const item of countedItems(sheet)) {
+    const page = layout.places[`q${item.number}`];
+    if (page === undefined || page > layout.sheetPages) return null;
+    questionPage[String(item.number)] = page;
+  }
+  return { sheetPages: layout.sheetPages, questionPage };
+}
+
+// How many tiles the grid has: the sheet's pages (at most MAX_SHEET_PHOTOS), or null when the pages are not known.
+export const pageCount = (layout: PageLayout | null): number | null => (layout ? Math.min(layout.sheetPages, MAX_SHEET_PHOTOS) : null);
+
+// The counted questions printed on a page.
+export const itemsOnPage = (sheet: Sheet, layout: PageLayout, page: number): SheetItem[] => countedItems(sheet).filter((item) => layout.questionPage[String(item.number)] === page);
+
+// The pages a photo is needed for: those holding a counted question.
+export function pagesToRead(sheet: Sheet, layout: PageLayout): number[] {
+  return [...new Set(countedItems(sheet).map((item) => layout.questionPage[String(item.number)] ?? 0))].filter((page) => page > 0).sort((a, b) => a - b);
+}
+
+// The job for a photo in a slot: the page's questions, or every counted question when the pages are not known. Null
+// for a page with nothing to mark (nothing is sent for it).
+export function jobForSlot(printed: PrintedSheet, sheet: Sheet, layout: PageLayout | null, slot: number): PhotoJob | null {
+  if (!layout) return pageJob(printed, countedItems(sheet), null, null);
+  const items = itemsOnPage(sheet, layout, slot);
+  return items.length === 0 ? null : pageJob(printed, items, slot, layout.sheetPages);
+}
+
+// Where the next photo goes: the first free slot after the last one added, else the first free slot. Null when every
+// slot has a photo.
+export function nextSlot(taken: ReadonlySet<number>, last: number | null, total: number | null): number | null {
+  const count = total ?? MAX_SHEET_PHOTOS;
+  const from = last === null ? 1 : last + 1;
+  for (let slot = from; slot <= count; slot += 1) if (!taken.has(slot)) return slot;
+  for (let slot = 1; slot < from && slot <= count; slot += 1) if (!taken.has(slot)) return slot;
+  return null;
+}
+
+// Every photo's readings put together. A question read clearly on one photo takes that reading; read differently
+// on two, or only "unclear", it is "unclear"; read on none, it is left out. Both of the last count as wrong.
+export function mergedReadings(entries: readonly PhotoPage[]): Record<string, string> {
+  const said = new Map<string, string[]>();
+  for (const entry of entries) {
+    for (const [number, value] of Object.entries(entry.readings ?? {})) said.set(number, [...(said.get(number) ?? []), value]);
+  }
+  const out: Record<string, string> = {};
+  for (const [number, values] of said) {
+    const clear = [...new Set(values.filter((value) => value.trim().toLowerCase() !== UNCLEAR && value.trim() !== ''))];
+    out[number] = clear.length === 1 ? (clear[0] ?? UNCLEAR) : UNCLEAR;
+  }
+  return out;
+}
+
+// A photo whose reading has not come back yet.
+export const isPending = (entry: PhotoPage): boolean => entry.readings === null && !entry.failed;
+
+// The photos still being read, oldest first: the marking computer takes the oldest job first, so they come back in
+// this order and the page asks about only the first few.
+export const pendingEntries = (entries: readonly PhotoPage[]): PhotoPage[] => entries.filter(isPending).sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+
+// Whether every page that needs reading has been read, so the sheet can be marked: with the pages known, every page
+// holding a counted question has a read photo; a whole-sheet job from before Dec 4, 2026 covers every page. Without
+// the pages known it is never complete by itself: the grown-up says when the photos are all there.
+export function readEnough(entries: readonly PhotoPage[], sheet: Sheet, layout: PageLayout | null): boolean {
+  if (entries.some((entry) => entry.whole && entry.readings !== null)) return true;
+  if (!layout) return false;
+  const pages = pagesToRead(sheet, layout);
+  return pages.length > 0 && pages.every((page) => entries.some((entry) => entry.page === page && entry.readings !== null));
+}
+
+// The photos with one slot's photo taken out, or replaced by `entry`.
+export function withEntry(entries: readonly PhotoPage[], slot: number, entry: PhotoPage | null): PhotoPage[] {
+  const others = entries.filter((each) => each.slot !== slot);
+  return entry ? [...others, entry].sort((a, b) => a.slot - b.slot) : others;
+}
+
+// A job sent before Dec 4, 2026 (all the photos of a sheet as one job) as a photo entry, so it is followed like any.
+export function legacyEntry(record: PrintedSheet): PhotoPage | null {
+  return record.photoJob === null ? null : { slot: 1, page: null, job: record.photoJob, sentAt: record.updatedAt, readings: null, failed: false, whole: true };
+}
+
+// The sheets still to mark, newest first (the owner's choice of Dec 4, 2026: "Mark a finished sheet" at the top of the
+// worksheets page opens the first of them). `sheets` is any order.
+export function unmarkedSheets(sheets: readonly PrintedSheet[]): PrintedSheet[] {
+  return sheets.filter((sheet) => sheet.markedAt === null).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
+}

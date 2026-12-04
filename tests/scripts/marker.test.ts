@@ -27,6 +27,18 @@ describe('buildPrompt', () => {
     expect(prompt).toMatch(/Reply with JSON only/);
   });
 
+  it('a one-photo job of a known page (sent page by page) says which printed page it is and lists its questions', () => {
+    const page = { sheetPage: 7, sheetPages: 16, questions: [job.questions[0], job.questions[1]].flatMap((question) => (question ? [question] : [])) };
+    const prompt = buildPrompt(page, 1, 1);
+    expect(prompt).toContain('page 7 of 16');
+    expect(prompt).toContain('Question 2:');
+    expect(prompt).toContain('Question 3:');
+    // An older job without the page: as before.
+    expect(buildPrompt({ questions: page.questions }, 1, 1)).toContain('page 1 of 1');
+    // One page's photo merges to its own readings.
+    expect(mergePages([{ '2': 'B', '3': UNCLEAR }], page)).toEqual({ '2': 'B', '3': UNCLEAR });
+  });
+
   it('says nothing about right answers: built from the job alone', () => {
     expect(buildPrompt(job)).not.toMatch(/correct answer|right answer|answer key/i);
     expect(buildPrompt({ questions: [] })).toContain('Reply with JSON only');

@@ -202,6 +202,27 @@ describe('a printed sheet', () => {
     expect(recentErrors()).toEqual([]);
   });
 
+  it('the sheet sent marks every numbered question and the key, and where the PDF put them is kept for photo marking', async () => {
+    await setUp('1');
+    const user = openApp('/parent/worksheet?child=kid-1&skills=M-1-B1&n=4&shift=0&seed=4042');
+    await screen.findByRole('article', { name: 'Worksheet' });
+    const pdf = standInPdf(`/api/sheet-pdf/${'d'.repeat(32)}`);
+    const numbers = [...document.querySelectorAll('li[data-question]')].map((li) => li.getAttribute('data-question'));
+    // The server read back: the first two questions on page 1, the rest on page 2, the key on page 3.
+    pdf.layout = { pages: 3, sheetPages: 2, places: { ...Object.fromEntries(numbers.map((n, i) => [`q${n}`, i < 2 ? 1 : 2])), key: 3 } };
+    await user.click(screen.getByRole('button', { name: /^Print$/ }));
+    await screen.findByRole('link', { name: /Open PDF/ });
+    const links = [...(pdf.sent[0]?.html.matchAll(/href="\/\?sheet-place=([a-z0-9]+)"/g) ?? [])].map((found) => found[1]);
+    expect(links).toEqual([...numbers.map((n) => `q${n}`), 'key']);
+    await waitFor(async () => expect((await (await repo()).listPrintedSheets('kid-1'))[0]?.pageLayout).not.toBeNull());
+    const [sheet] = await (await repo()).listPrintedSheets('kid-1');
+    const counted = countedItems(rebuilt(sheet as PrintedSheet)).map((item) => item.number);
+    expect(sheet?.pageLayout).toEqual({ sheetPages: 2, questionPage: Object.fromEntries(counted.map((n) => [String(n), numbers.indexOf(String(n)) < 2 ? 1 : 2])) });
+    // On the page itself the links are not there: only in the copy sent.
+    expect(document.querySelector('a[data-pdf-link]')).toBeNull();
+    expect(recentErrors()).toEqual([]);
+  });
+
   it('when the PDF cannot be made, says why and prints from the device in a tap of its own', async () => {
     await setUp('1');
     openApp('/parent/worksheet?child=kid-1&skills=M-1-B1&n=4&shift=0&seed=4042');
@@ -290,6 +311,55 @@ describe('a printed sheet', () => {
     const { printedSheets: _none, ...old } = file;
     expect(_none).toHaveLength(1);
     await expect(store.importAll(old as typeof file)).resolves.toBeTruthy();
+  });
+});
+
+describe('Mark a finished sheet, at the top of the worksheets page', () => {
+  it('opens the newest sheet not marked yet, straight on its photos, and lists the other unmarked ones under it', async () => {
+    const child = await setUp('1');
+    const older = await printed(child, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 501, grade: '1' }, 'Older sheet');
+    freezeClock(new Date(NOW.getTime() + 60_000));
+    const done = await printed(child, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 502, grade: '1' }, 'Marked sheet');
+    await mark(child, done);
+    freezeClock(new Date(NOW.getTime() + 120_000));
+    const newest = await printed(child, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 503, grade: '1' }, 'Newest sheet');
+    const user = openApp('/parent/worksheets/kid-1');
+    const top = await screen.findByRole('region', { name: 'Mark a sheet' });
+    // It comes before Print today's plan, and the printed sheets list stays at the bottom.
+    const regions = screen.getAllByRole('region').map((region) => region.getAttribute('aria-label'));
+    expect(regions.indexOf('Mark a sheet')).toBeLessThan(regions.indexOf("Today's plan on paper"));
+    expect(regions.at(-1)).toBe('Printed sheets');
+    const button = within(top).getByRole('button', { name: /Mark a finished sheet/ });
+    expect(button.getAttribute('data-mark-newest')).toBe(newest.id);
+    expect(top.textContent).toContain('Newest sheet');
+    const others = within(top).getByRole('list', { name: 'Other sheets to mark' });
+    expect([...others.querySelectorAll('[data-mark-other]')].map((li) => li.getAttribute('data-mark-other'))).toEqual([older.id]);
+    expect(others.textContent).not.toContain('Marked sheet');
+    await user.click(button);
+    const marking = await screen.findByRole('region', { name: 'Marking' });
+    expect(marking.getAttribute('data-marking')).toBe(newest.id);
+    expect(within(marking).getByRole('button', { name: /Mark from a photo/ })).toBeTruthy();
+    expect(within(marking).getByRole('button', { name: /Add photos/ })).toBeTruthy();
+  });
+
+  it('another unmarked sheet opens from the list under the button', async () => {
+    const child = await setUp('1');
+    const older = await printed(child, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 511, grade: '1' }, 'Older sheet');
+    freezeClock(new Date(NOW.getTime() + 60_000));
+    await printed(child, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 512, grade: '1' }, 'Newest sheet');
+    const user = openApp('/parent/worksheets/kid-1');
+    const others = await screen.findByRole('list', { name: 'Other sheets to mark' });
+    await user.click(within(others).getByRole('button', { name: /Older sheet/ }));
+    expect((await screen.findByRole('region', { name: 'Marking' })).getAttribute('data-marking')).toBe(older.id);
+  });
+
+  it('with nothing to mark there is no button, only a quiet note', async () => {
+    const child = await setUp('1');
+    await mark(child, await printed(child, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 521, grade: '1' }));
+    openApp('/parent/worksheets/kid-1');
+    const top = await screen.findByRole('region', { name: 'Mark a sheet' });
+    expect(within(top).queryByRole('button', { name: /Mark a finished sheet/ })).toBeNull();
+    expect(top.querySelector('[data-nothing-to-mark]')?.textContent).toMatch(/Every printed sheet is marked/);
   });
 });
 

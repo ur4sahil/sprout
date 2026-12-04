@@ -1,6 +1,8 @@
 import type { BrowserRunPDFOptions } from '@cloudflare/workers-types';
 import { z } from 'zod';
 import { json } from './auth';
+import type { PdfLayout } from './pdfLayout';
+import { readPdfLayout } from './pdfLayout';
 import type { SheetPdfStore } from './store';
 
 // Worksheet PDFs (plan section 21, the owner's choice of Dec 1, 2026: every device prints the same Letter PDF, made
@@ -28,7 +30,12 @@ export interface SheetPdfDeps {
   pdfMaker: PdfMaker | null;
   now: () => Date;
   defer: (work: Promise<void>) => void;
+  // For tests: the second render's time budget (SECOND_PASS when left out).
+  pdfBudget?: { startBeforeMs: number; replyByMs: number };
 }
+
+// The second render's time budget (see makeSheetPdf): well inside the app's first wait of 20 seconds.
+export const SECOND_PASS = { startBeforeMs: 8000, replyByMs: 15_000 };
 
 const sheetBody = z.object({
   html: z.string().min(1),
@@ -198,9 +205,37 @@ function escapeRegex(text: string): string {
 
 // The page the browser draws: the cleaned sheet, the app's stylesheets from its own address, and a base address so
 // the pictures (/art/...) and the fonts load from the app.
-export function sheetDocument(appOrigin: string, body: string, styles: string[], title: string): string {
+// `sheetPages`, when given, is the number of the sheet's own pages (the pages before the answer key): the server's
+// own rule after the app's stylesheets writes it into "Page N of M" (`pageCountStyle`).
+export function sheetDocument(appOrigin: string, body: string, styles: string[], title: string, sheetPages: number | null = null): string {
   const links = styles.map((path) => `<link rel="stylesheet" href="${escapeText(appOrigin + path)}">`).join('');
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="${escapeText(appOrigin)}/"><title>${escapeText(title)}</title>${links}</head><body>${cleanSheetHtml(body)}</body></html>`;
+  const count = sheetPages === null ? '' : `<style>${pageCountStyle(sheetPages)}</style>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="${escapeText(appOrigin)}/"><title>${escapeText(title)}</title>${links}${count}</head><body>${cleanSheetHtml(body)}</body></html>`;
+}
+
+// "Page N of M" at the foot of every page of a sheet (the owner's choice of Dec 4, 2026). The app's stylesheet
+// (Worksheet.module.css) names the sheet's pages SHEET_PAGE and the key's KEY_PAGE, and writes "Page N of M" with M
+// every page in the file, key and all, and "Answer key" on the key's pages. CSS cannot count only the sheet's own
+// pages, so when a key follows them the PDF is made a second time with this rule, which writes the real M. The
+// words at the foot sit in the page's margin, so the second PDF breaks its pages exactly as the first.
+export const SHEET_PAGE = 'sheet-page';
+export const KEY_PAGE = 'answer-key-page';
+export const KEY_PLACE = 'key';
+export const pageCountStyle = (sheetPages: number): string => `@page ${SHEET_PAGE} { @bottom-center { content: "Page " counter(page) " of ${Math.max(1, Math.floor(sheetPages))}"; } }`;
+
+// What the app is told about a made PDF: how many pages the sheet itself has (before the key) and the page each
+// numbered question is on, so a grown-up can photograph it page by page for marking.
+export interface SheetLayout {
+  pages: number; // every page, key and all
+  sheetPages: number; // the sheet's own pages
+  places: Record<string, number>;
+}
+
+export function sheetLayout(read: PdfLayout | null): SheetLayout | null {
+  if (!read) return null;
+  const key = read.places[KEY_PLACE];
+  const sheetPages = key !== undefined && key > 1 ? key - 1 : read.pages;
+  return { pages: read.pages, sheetPages, places: read.places };
 }
 
 // What the browser is asked to do: Letter paper, the sheet's own @page margins, backgrounds printed, JavaScript off,
@@ -256,11 +291,41 @@ export async function makeSheetPdf(deps: SheetPdfDeps, request: Request): Promis
     console.error('sheet pdf failed', reply.status, 'after', browserMs, 'ms');
     return json(502, { error: 'pdf_failed' });
   }
-  const pdf = await reply.arrayBuffer();
+  let pdf = await reply.arrayBuffer();
+  let layout = sheetLayout(readPdfLayout(pdf));
+  let secondMs: number | null = null;
+  // A key after the sheet: made again with the sheet's own page count at the foot, but only inside the time budget
+  // (`SECOND_PASS`), so the app's first wait (PDF_FIRST_WAIT_MS, 20 s) never runs out on a normal request and asks
+  // again: the second render starts only when the first took under `startBeforeMs`, and the reply goes back by
+  // `replyByMs` from the start whatever the second is doing. A second render that is late, busy or fails keeps the
+  // first PDF, whose feet count the key's pages too. A slow first render (the one a retry follows) never starts a
+  // second, so one print is three renders at most, never four.
+  const budget = deps.pdfBudget ?? SECOND_PASS;
+  if (layout && layout.sheetPages < layout.pages && browserMs < budget.startBeforeMs) {
+    const secondStarted = Date.now();
+    const late = new Promise<null>((resolve) => setTimeout(() => resolve(null), Math.max(0, budget.replyByMs - browserMs)));
+    const second = (async (): Promise<ArrayBuffer | null> => {
+      const again = await deps.pdfMaker?.(pdfOptions(deps.appOrigin, sheetDocument(deps.appOrigin, parsed.data.html, parsed.data.styles, parsed.data.title, layout?.sheetPages ?? null)));
+      if (!again || !again.ok || !(again.headers.get('Content-Type') ?? '').startsWith('application/pdf')) {
+        console.error('sheet pdf, second pass failed', again?.status ?? 'no maker');
+        return null;
+      }
+      return await again.arrayBuffer();
+    })().catch((error: unknown) => {
+      console.error('sheet pdf, second pass failed', error instanceof Error ? error.message : 'unknown');
+      return null;
+    });
+    const got = await Promise.race([second, late]);
+    secondMs = Date.now() - secondStarted;
+    if (got) {
+      pdf = got;
+      layout = sheetLayout(readPdfLayout(got)) ?? layout;
+    } else console.log('sheet pdf, second pass not used after', secondMs, 'ms');
+  }
   const id = newId();
   await deps.sheetPdfs.put(id, pdf, made.toISOString());
-  console.log('sheet pdf made', pdf.byteLength, 'bytes in', browserMs, 'ms');
-  return json(200, { id, url: `/api/sheet-pdf/${id}` });
+  console.log('sheet pdf made', pdf.byteLength, 'bytes in', browserMs, 'ms', secondMs === null ? '' : `+ ${secondMs} ms`, layout ? `${layout.sheetPages} of ${layout.pages} pages` : 'no layout');
+  return json(200, { id, url: `/api/sheet-pdf/${id}`, layout });
 }
 
 // GET /api/sheet-pdf/<id>: the PDF, shown in the browser (inline), while it is fresh. The id is 128 random bits and

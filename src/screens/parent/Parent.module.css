@@ -224,3 +224,13 @@
   overflow-wrap: anywhere;
 }
 
+
+/* Marking from photos (Dec 4, 2026): the pages as a grid of tiles, as many to a row as fit. */
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-photo-tile), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

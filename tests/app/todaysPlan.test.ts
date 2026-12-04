@@ -162,6 +162,8 @@ const sheet = (id: string, sections: NonNullable<PrintedSheet['request']['sectio
   right: 0,
   counted: 0,
   photoJob: null,
+  photoPages: [],
+  pageLayout: null,
   mixedSize: null,
   ...change,
 });
