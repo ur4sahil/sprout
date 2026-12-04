@@ -1,0 +1,89 @@
+/* The jobs as tiles, two to a row. */
+.tiles {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+/* Today's plan as a line that fills. */
+.progress {
+  height: var(--pa-progress);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.progress i {
+  display: block;
+  width: calc(var(--set-share) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-brand);
+}
+
+/* Three numbers side by side, each over its word. */
+.stats {
+  margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: var(--border-thin) solid var(--color-line);
+}
+
+.stats > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-2);
+  text-align: center;
+  border-inline-start: var(--border-thin) solid var(--color-line);
+}
+
+.stats > div:first-child {
+  border-inline-start: 0;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: var(--pa-title);
+  font-weight: var(--weight-display);
+  line-height: var(--pa-leading-tight);
+}
+
+.stats dt {
+  font-size: var(--pa-caption);
+  font-weight: 700;
+  color: var(--color-ink-soft);
+}
+
+/* One bar a day: its height is its share of the tallest day. */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--pa-bar-gap);
+  height: var(--pa-bars);
+  padding-top: var(--space-2);
+}
+
+.bars i {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--set-share) * 100%);
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+  background: var(--color-brand);
+  opacity: 0.85;
+}
+
+.bars i[data-today] {
+  background: var(--color-brand-deep);
+  opacity: 1;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--pa-caption);
+  font-weight: 700;
+  color: var(--color-ink-soft);
+}

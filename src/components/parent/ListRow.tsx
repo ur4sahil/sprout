@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Icon, { type IconName } from '../Icon';
+import IconTile from './IconTile';
 import styles from './ListRow.module.css';
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
   detail?: string; // at most one small line
   end?: ReactNode; // a value, a chip or one button
   onOpen?: () => void; // the row leads somewhere: the whole row is the button
-  wrap?: boolean; // let a long title take a second line instead of being cut short
+  wrap?: boolean; // let long words take a second line instead of being cut short
   name?: string; // data-row, for tests
 }
 
@@ -17,11 +18,7 @@ interface Props {
 export default function ListRow({ icon, iconTone = 'plain', title, detail, end, onOpen, wrap, name }: Props) {
   const inside = (
     <>
-      {icon && (
-        <span className={styles.icon} data-tone={iconTone}>
-          <Icon name={icon} />
-        </span>
-      )}
+      {icon && <IconTile name={icon} tone={iconTone} />}
       <span className={styles.words} data-wrap={wrap ? '' : undefined}>
         <b>{title}</b>
         {detail && <small>{detail}</small>}

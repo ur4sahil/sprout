@@ -1,5 +1,6 @@
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
+import { endVisit } from '../src/app/parentVisit';
 import { useAppStore } from '../src/app/store';
 import { setMarkPhotoApiForTests } from '../src/app/markPhotoApi';
 import { setSheetPdfApiForTests } from '../src/app/sheetPdf';
@@ -33,6 +34,8 @@ afterEach(() => {
   setRecordingsApiForTests(null);
   setMicForTests(null);
   unfreezeClock();
+  // No visit to the grown-ups area is under way.
+  endVisit();
   vi.unstubAllGlobals();
   useAppStore.getState().setAccount({ status: 'checking' });
   useAppStore.getState().setStorageSaved(true);

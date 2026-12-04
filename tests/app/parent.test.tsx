@@ -132,7 +132,7 @@ describe('first run', () => {
 });
 
 describe('the grown-ups gate on screen', () => {
-  it('"Grown-ups" asks for the PIN; a wrong one is refused and the right one opens the dashboard', async () => {
+  it('"Grown-ups" asks for the PIN; a wrong one is refused and the right one opens Home', async () => {
     await setUp('K', {}, { gate: 'closed' });
     const user = openApp();
     await screen.findByRole('button', { name: 'Robin' });
@@ -144,11 +144,11 @@ describe('the grown-ups gate on screen', () => {
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Too many tries. Wait 60 seconds, then try again.'));
     advanceClock(LOCK_MS);
     await typePin(user, PIN);
-    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Home' })).toBeTruthy();
     // "Done" goes back to the picker. Within ten minutes the gate does not ask again.
     await user.click(screen.getByRole('button', { name: 'Done' }));
     await user.click(await screen.findByRole('button', { name: 'Grown-ups' }));
-    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Home' })).toBeTruthy();
     advanceClock(PASS_MS + 1);
     await user.click(screen.getByRole('button', { name: 'Done' }));
     await user.click(await screen.findByRole('button', { name: 'Grown-ups' }));
@@ -157,7 +157,7 @@ describe('the grown-ups gate on screen', () => {
 
   it('a grown-up page opened by its address still asks for the PIN', async () => {
     await setUp('K', {}, { gate: 'closed' });
-    for (const path of ['/parent', '/parent/scores', '/parent/settings', '/parent/data', '/parent/sound']) {
+    for (const path of ['/parent', '/parent/home', '/parent/scores', '/parent/settings', '/parent/data', '/parent/sound']) {
       const view = render(
         <MemoryRouter initialEntries={[path]}>
           <App />

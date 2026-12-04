@@ -68,7 +68,7 @@ export default function ParentKit() {
       header={
         <PageHeader
           eyebrow="Layout kit"
-          title="A page name that is far too long to fit on one line of a phone"
+          title="A page name that is too long for one line of a phone"
           back={wide ? undefined : { label: 'Back', onClick: tap }}
           action={
             wide ? undefined : (

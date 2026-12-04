@@ -1,77 +1,19 @@
 import Art from '../../visuals/Art';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { loadChildDay } from '../../app/childDay';
-import { planProgress } from '../../app/todaysPlan';
-import { CHECK_IN_SUBJECTS, SUBJECT_NAME, diagnosticLadders } from '../../app/checkIn';
 import type { DayBar } from '../../app/parentData';
-import { LADDER_NAME, dayBars, ladderLevel } from '../../app/parentData';
-import { useAppStore } from '../../app/store';
-import BigButton from '../../components/BigButton';
 import DailyPhrase from '../../components/DailyPhrase';
-import { hindiLevelOf } from '../../app/hindiSpeaking';
 import Notice from '../../components/Notice';
 import Postcard from '../../components/Postcard';
 import Tabs from '../../components/Tabs';
-import { skillById } from '../../content/catalogue';
-import { addDays, daysBetween, localDayOf, localWeek, now } from '../../lib/clock';
 import type { TopicRow } from '../../app/topicLevels';
-import { topicLevels, topicRows, withWeek } from '../../app/topicLevels';
-import { levelNumber, levelWords } from '../../engine/topicLevel';
+import { changeText, levelText } from '../../app/topicLevels';
+import type { Summary } from '../../app/parentSummary';
+import { summarise } from '../../app/parentSummary';
 import { logError } from '../../lib/errorLog';
-import { openRepo } from '../../storage/index';
-import type { Child, DiagnosticResult } from '../../storage/schema';
 import ParentArea from './ParentArea';
+import SignInBanner from './SignInBanner';
 import styles from './Parent.module.css';
 import { useChildren } from './useChildren';
-
-const REMIND_DAYS = 5;
-
-interface Summary {
-  bars: DayBar[];
-  mastered: number;
-  picks: string[];
-  levels: { ladder: string; text: string }[];
-  topics: TopicRow[];
-  saveFailed: boolean;
-  hindiLevel: number; // for today's Hindi phrase (plan section 22)
-  goal: { done: number; goal: number }; // today's plan: its questions, and how many are answered
-}
-
-async function summarise(child: Child): Promise<Summary> {
-  const { repo } = await openRepo();
-  const nowIso = now().toISOString();
-  const [attempts, states, results, day] = await Promise.all([repo.listAttempts(child.id, { since: addDays(nowIso, -14) }), repo.getSkillStates(child.id), repo.listDiagnostics(child.id), loadChildDay(child)]);
-  const latest = new Map<string, DiagnosticResult>();
-  for (const result of results) latest.set(result.ladderId, result);
-  const ladders = CHECK_IN_SUBJECTS.flatMap((subject) => diagnosticLadders(subject).map((ladder) => ({ subject, ladder })));
-  // Each topic's level now, and this week's snapshot saved for the line over time.
-  const week = localWeek();
-  const levels = topicLevels(states);
-  const updated = withWeek(child, levels, week, nowIso);
-  let saveFailed = false;
-  if (updated) {
-    try {
-      await repo.saveChild(updated);
-    } catch (error) {
-      logError(error);
-      saveFailed = true;
-    }
-  }
-  return {
-    topics: topicRows(updated ?? child, levels, week),
-    saveFailed,
-    hindiLevel: hindiLevelOf(states),
-    bars: dayBars(attempts, nowIso),
-    mastered: states.filter((state) => state.masteredAt !== null).length,
-    goal: planProgress(day.plan),
-    picks: day.picks.map((pick) => skillById(pick.skillId)?.name ?? pick.skillId),
-    levels: ladders.flatMap(({ subject, ladder }) => {
-      const result = latest.get(ladder.id);
-      return result ? [{ ladder: `${SUBJECT_NAME[subject]}: ${LADDER_NAME[ladder.id] ?? ladder.id}`, text: ladderLevel(result, ladder, (id) => skillById(id)?.name ?? id) }] : [];
-    }),
-  };
-}
 
 // Bars for the last 14 days. Each bar's height is its share of the tallest.
 function Bars({ bars, value, unit }: { bars: DayBar[]; value: (bar: DayBar) => number; unit: string }) {
@@ -94,19 +36,6 @@ function Bars({ bars, value, unit }: { bars: DayBar[]; value: (bar: DayBar) => n
   );
 }
 
-function levelText(row: TopicRow): string {
-  if (row.level.kind === 'notTried') return 'not tried yet';
-  if (row.level.kind === 'above') return "above Sprout's top level";
-  const number = levelNumber(row.level.value);
-  return number ? `${levelWords(row.level.value)} (${number})` : levelWords(row.level.value);
-}
-
-function changeText(change: number | null): string | null {
-  if (change === null) return null;
-  if (change === 0) return 'same as last week';
-  return change > 0 ? `up ${change.toFixed(1)} since last week` : `down ${(-change).toFixed(1)} since last week`;
-}
-
 // The level week by week, as a small line. Drawn only once there are two weeks to join.
 function Spark({ row }: { row: TopicRow }) {
   if (row.history.length < 2) return null;
@@ -125,8 +54,6 @@ function Spark({ row }: { row: TopicRow }) {
 
 // Per child: practice over the last 14 days, the daily goal, skills mastered, today's picks, levels by topic and check-in levels.
 export default function Dashboard() {
-  const navigate = useNavigate();
-  const account = useAppStore((s) => s.account);
   const { children, child, pick } = useChildren();
   const [summary, setSummary] = useState<Summary | null>(null);
 
@@ -144,16 +71,10 @@ export default function Dashboard() {
     };
   }, [child]);
 
-  const daysLeft = account.status === 'signedIn' ? daysBetween(now().toISOString(), account.expiresAt) : null;
   const today = summary?.bars.at(-1);
   return (
     <ParentArea page="dashboard" title="Dashboard">
-      {account.status === 'signedIn' && daysLeft !== null && daysLeft <= REMIND_DAYS && (
-        <div className={styles.panel} data-signin-banner="">
-          <Notice role="alert">Sign in again by {localDayOf(account.expiresAt)}. After that day the app locks until a grown-up signs in.</Notice>
-          <BigButton onClick={() => void navigate('/signin')}>Sign in again now</BigButton>
-        </div>
-      )}
+      <SignInBanner />
       {children !== null && children.length === 0 && <Notice role="status">No children yet. Add one from Settings.</Notice>}
       {children !== null && children.length > 1 && child && <Tabs label="Child" tabs={children.map((each) => ({ id: each.id, label: each.name }))} current={child.id} onPick={pick} />}
       {child && summary && (

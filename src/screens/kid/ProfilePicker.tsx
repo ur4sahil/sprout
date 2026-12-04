@@ -146,7 +146,7 @@ export default function ProfilePicker() {
           </div>
         )}
         <div className={styles.bar} role="group" aria-label="For grown-ups">
-          <BigButton onClick={() => void navigate('/parent/dashboard')}>
+          <BigButton onClick={() => void navigate('/parent/home')}>
             <Icon name="lock" />Grown-ups
           </BigButton>
           <BigButton tone="quiet" disabled={signingOut} onClick={() => setAsking('signOut')}>

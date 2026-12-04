@@ -30,6 +30,7 @@ import PracticeSheet from '../screens/parent/PracticeSheet';
 import Data from '../screens/parent/Data';
 import Log from '../screens/parent/Log';
 import MarkSheet from '../screens/parent/MarkSheet';
+import ParentHome from '../screens/parent/ParentHome';
 import Plans from '../screens/parent/Plans';
 import Certificate from '../screens/parent/Certificate';
 import HindiRecord from '../screens/parent/HindiRecord';
@@ -57,13 +58,16 @@ export const routes: RouteObject[] = [
   { path: '/games/pairs', element: <Pairs /> },
   { path: '/facts', element: <FastFacts /> },
   { path: '/facts/:setId', element: <FactRace /> },
-  { path: '/parent', element: <Navigate to="/parent/dashboard" replace /> },
+  // Grown-ups opens on Home (the redesign of Dec 4, 2026): what is waiting, then the jobs.
+  { path: '/parent', element: <Navigate to="/parent/home" replace /> },
+  { path: '/parent/home', element: <ParentHome /> },
   { path: '/parent/dashboard', element: <Dashboard /> },
   { path: '/parent/scores', element: <Scores /> },
   { path: '/parent/certificate/:childId/:skillId', element: <Certificate /> },
   { path: '/parent/trouble', element: <Trouble /> },
   { path: '/parent/facts', element: <ParentFacts /> },
-  // Worksheets open from each child's own home menu (plan section 21, W2): the child is in the address.
+  // Worksheets open from each child's own home menu (plan section 21, W2) and from the grown-ups' Home: the child
+  // is in the address.
   { path: '/parent/worksheets/:childId', element: <Worksheets /> },
   { path: '/parent/worksheets/:childId/mark/:sheetId', element: <MarkSheet /> },
   { path: '/parent/worksheet', element: <Worksheet /> },

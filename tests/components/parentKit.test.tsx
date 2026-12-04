@@ -114,6 +114,9 @@ describe('the pieces', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Back to Home' }));
     expect(back).toHaveBeenCalledTimes(1);
     expect(screen.getAllByRole('button')).toHaveLength(2);
+    // A page's name is never cut short: a long one takes a second line (the browser tests' layout check fails on a clipped h1).
+    const title = /\.title\s*\{([^}]+)\}/.exec(css('PageHeader.module.css'))?.[1] ?? '';
+    expect(title).not.toMatch(/nowrap|ellipsis/);
   });
 
   it('a section card is a named region with a heading that shows, and its rows are a list', () => {

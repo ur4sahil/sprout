@@ -1,31 +1,30 @@
-.area {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+/* The grown-ups' frame (ParentArea): the sidebar's own few pieces. The frame itself is the layout kit's. */
+.brand {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4);
-}
-
-/* The head of every grown-up page: its name, Done, and the page menu, on one card. */
-.head {
-  composes: card from '../../components/shared.module.css';
-  padding-bottom: 0;
-  /* In a column that scrolls, it keeps its own height however long the page below it is. */
-  flex: none;
-  min-width: 0;
-}
-
-.titles {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  font-size: var(--pa-section);
+  font-weight: var(--weight-display);
 }
 
 .eyebrow {
-  composes: eyebrow from '../../components/shared.module.css';
+  composes: eyebrow from '../../components/parent/PageHeader.module.css';
+}
+
+.sideKids {
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-thin) solid var(--color-line);
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* A place's own tabs, on the top bar's lower edge: the strip's line lies on the bar's. */
+.sub {
+  min-width: 0;
+  margin-bottom: calc(var(--border-thin) * -1);
 }
 
 /* Two charts side by side when there is room. */
@@ -44,15 +43,6 @@
   background: var(--color-bg);
 }
 
-.bar {
-  width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
 .heading {
   margin: 0;
   font-size: var(--text-l);
@@ -66,7 +56,6 @@
 /* The card sets the width, never what is inside it: a row's or a grid's child may shrink below its content's
    natural width, so a long name wraps or is cut short inside the card and nothing runs under its edge. */
 .panel > *,
-.bar > *,
 .line > *,
 .charts > *,
 .invited li > * {

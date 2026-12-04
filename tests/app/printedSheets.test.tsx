@@ -73,11 +73,22 @@ describe("Worksheets in the child's own menu", () => {
     });
   }
 
-  it('is no longer a grown-ups tab', async () => {
+  // The redesign of Dec 4, 2026: the child's menu item stays, and Worksheets is also one of the grown-ups' jobs.
+  it("is also one of the grown-ups' jobs: from Home it keeps the way back, and Done leaves Grown-ups", async () => {
     await setUp('1');
-    openApp('/parent/dashboard');
-    const tabs = await screen.findByRole('tablist', { name: 'Grown-ups pages' });
-    expect(within(tabs).queryByRole('tab', { name: 'Worksheets' })).toBeNull();
+    const user = openApp('/parent/home');
+    await user.click(within(await screen.findByRole('group', { name: 'Jobs' })).getByRole('button', { name: /^Worksheets/ }));
+    expect(await screen.findByRole('heading', { name: 'Worksheets for Robin' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Print today's plan/ })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Back to Home' }));
+    expect(await screen.findByRole('heading', { name: 'Home' })).toBeTruthy();
+    await user.click(within(await screen.findByRole('group', { name: 'Jobs' })).getByRole('button', { name: /^Worksheets/ }));
+    await screen.findByRole('heading', { name: 'Worksheets for Robin' });
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    // The profile page, not Robin's home.
+    expect(await screen.findByRole('button', { name: 'Grown-ups' })).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Places to go' })).toBeNull();
+    expect(recentErrors()).toEqual([]);
   });
 });
 

@@ -1,7 +1,7 @@
 import { LADDER_NAME } from './parentData';
 import { CHECK_IN_SUBJECTS, SUBJECT_NAME, diagnosticLadders } from './checkIn';
 import type { TopicLevel } from '../engine/topicLevel';
-import { topicLevel } from '../engine/topicLevel';
+import { levelNumber, levelWords, topicLevel } from '../engine/topicLevel';
 import type { Child, SkillState } from '../storage/schema';
 
 // The grown-ups' "Levels by topic" (plan section 15.3): one row for each Math and Language Arts ladder.
@@ -54,4 +54,19 @@ export function withWeek(child: Child, levels: Map<string, TopicLevel>, week: st
   if (!held && Object.keys(values).length === 0) return null;
   const others = child.levelWeeks.filter((snapshot) => snapshot.week !== week);
   return { ...child, levelWeeks: [...others, { week, at, levels: values }].sort((a, b) => (a.week < b.week ? -1 : 1)).slice(-26) };
+}
+
+// A topic's level in words: "about early kindergarten (K.2)".
+export function levelText(row: TopicRow): string {
+  if (row.level.kind === 'notTried') return 'not tried yet';
+  if (row.level.kind === 'above') return "above Sprout's top level";
+  const number = levelNumber(row.level.value);
+  return number ? `${levelWords(row.level.value)} (${number})` : levelWords(row.level.value);
+}
+
+// How a level moved since last week, or null when there is no week to compare with.
+export function changeText(change: number | null): string | null {
+  if (change === null) return null;
+  if (change === 0) return 'same as last week';
+  return change > 0 ? `up ${change.toFixed(1)} since last week` : `down ${(-change).toFixed(1)} since last week`;
 }

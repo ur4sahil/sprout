@@ -8,6 +8,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { stickerFor, syncAwards } from '../../app/awardsRun';
 import { useChildDay } from '../../app/childDay';
 import { popSkills } from '../../app/games';
+import { setThroughHub } from '../../app/parentVisit';
 import { useAppStore } from '../../app/store';
 import { speak } from '../../audio/speech';
 import { gardenMood } from '../../audio/music';
@@ -107,6 +108,11 @@ export default function Home() {
   const go = (path: string): void => {
     void navigate(path, { replace: true });
   };
+  // This child's worksheets, by the child's own door: the page stands alone and its Done comes back here.
+  const openWorksheets = (childId: string): void => {
+    setThroughHub(false);
+    go(`/parent/worksheets/${encodeURIComponent(childId)}`);
+  };
   const say = (text: Say): void => void speak(text, child.settings.speechRate);
   if (day?.limitReached) return <DailyLimit child={child} onDone={() => go('/')} />;
   // A child who has never opened the check-in starts with it.
@@ -155,7 +161,7 @@ export default function Home() {
             {popOffered && <NavButton icon="balloon" label="Pop" onClick={() => go('/games/pop')} />}
             <NavButton icon="cards" label="Pairs" onClick={() => go('/games/pairs')} />
             {/* Worksheets for this child, behind the PIN (plan section 21, W2). */}
-            <NavButton icon="printer" label="Worksheets" data-worksheets="" onClick={() => go(`/parent/worksheets/${encodeURIComponent(child.id)}`)} />
+            <NavButton icon="printer" label="Worksheets" data-worksheets="" onClick={() => openWorksheets(child.id)} />
           </div>
         </>
       }

@@ -1,45 +1,164 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { GRADE_NAME } from '../../app/parentData';
+import type { Place } from '../../app/parentPlaces';
+import { placeOf, placePath, placesFor, worksheetsPath } from '../../app/parentPlaces';
+import { sheetsToMark } from '../../app/parentSummary';
+import { endVisit, setThroughHub, throughHub } from '../../app/parentVisit';
 import { hasPass } from '../../app/pin';
-import BigButton from '../../components/BigButton';
+import { useAppStore } from '../../app/store';
 import Tabs from '../../components/Tabs';
+import ActionButton from '../../components/parent/ActionButton';
+import Chip from '../../components/parent/Chip';
+import ChildSwitch from '../../components/parent/ChildSwitch';
+import PageHeader from '../../components/parent/PageHeader';
+import PageShell from '../../components/parent/PageShell';
+import SideItem from '../../components/parent/SideItem';
+import { localDay } from '../../lib/clock';
+import { logError } from '../../lib/errorLog';
+import { TABLET_UP, useMediaQuery } from '../../lib/useMediaQuery';
+import { openRepo } from '../../storage/index';
+import type { Child } from '../../storage/schema';
 import Gate from './Gate';
 import styles from './Parent.module.css';
+import { useChildren } from './useChildren';
 
-const PAGES = [
-  { id: 'dashboard', label: 'Dashboard' },
-  { id: 'scores', label: 'Scores' },
-  { id: 'trouble', label: 'Trouble spots' },
-  { id: 'facts', label: 'Fast facts' },
-  { id: 'log', label: 'Question log' },
-  { id: 'plans', label: 'Plans' },
-  { id: 'settings', label: 'Settings' },
-  { id: 'data', label: 'Data' },
-];
+interface Props {
+  page: string; // the page's name: it decides which place is lit, and is kept as data-parent-page
+  title: string;
+  children: ReactNode;
+  done?: () => void; // a page that was opened from somewhere: where Done (or the way back) goes
+  columns?: 'one' | 'two';
+}
 
-// Every grown-up screen sits inside this: the PIN gate first, then the page with its tabs. A page opened from a
-// child's own menu (Worksheets, plan section 21) has no tabs, and Done and Cancel go back to where it was opened.
-export default function ParentArea({ page, title, children, done }: { page: string; title: string; children: ReactNode; done?: () => void }) {
+// How many of a child's sheets wait to be marked, for the sidebar. Read only while there is a sidebar to show it.
+function useWaiting(child: Child | null, place: string): number {
+  const dataVersion = useAppStore((s) => s.dataVersion);
+  const [waiting, setWaiting] = useState(0);
+  const childId = child?.id ?? null;
+  useEffect(() => {
+    if (childId === null) return;
+    let alive = true;
+    void openRepo()
+      .then(({ repo }) => repo.listPrintedSheets(childId))
+      .then((sheets) => {
+        if (alive) setWaiting(sheetsToMark(sheets, localDay()).length);
+      })
+      .catch(logError);
+    return () => {
+      alive = false;
+    };
+    // Again on each page, and when records arrive.
+  }, [childId, place, dataVersion]);
+  return childId === null ? 0 : waiting;
+}
+
+// Every grown-up screen sits inside this: the PIN gate first, then the page in the grown-ups' frame (the redesign
+// of Dec 4, 2026). On a phone: a top bar with the way back to Home and Done, and the page. From tablet width: a
+// sidebar with the child switch, Home and the five jobs, and Done. A place with several pages (Progress, Settings)
+// shows them as tabs in its top bar.
+// Worksheets has two doors. Through the grown-ups' own pages it is one of the jobs. Opened from a child's own menu
+// (plan section 21) it stands alone: no menu, and Done and Cancel go back to where it was opened (`done`).
+export default function ParentArea({ page, title, children, done, columns = 'one' }: Props) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const params = useParams();
   const [, setPassed] = useState(0);
-  const leave = done ?? ((): void => void navigate('/', { replace: true }));
-  if (!hasPass()) return <Gate onPass={() => setPassed((n) => n + 1)} onCancel={leave} />;
+  const wide = useMediaQuery(TABLET_UP);
+  const family = useChildren();
+  const passed = hasPass();
+  const alone = done !== undefined && !throughHub();
+  const withSide = wide && !alone && passed;
+  // On a child's worksheets the child is the one in the address.
+  const inAddress = page === 'worksheets' ? (params.childId ?? null) : null;
+  const child = family.children?.find((each) => each.id === inAddress) ?? family.child;
+  const place = placeOf(page);
+  const waiting = useWaiting(withSide ? child : null, pathname);
+  const { pick } = family;
+
+  // A page of the grown-ups' own is inside the hub, however it was reached.
+  useEffect(() => {
+    if (passed && done === undefined) setThroughHub(true);
+  }, [passed, done]);
+  // The child whose worksheets are open stays the child on the pages opened next.
+  useEffect(() => {
+    if (passed && !alone && inAddress !== null) pick(inAddress);
+  }, [passed, alone, inAddress, pick]);
+
+  const go = (path: string): void => void navigate(path, { replace: true });
+  const leave = (): void => {
+    endVisit();
+    go('/');
+  };
+  const finish = alone ? done : leave;
+  if (!passed) return <Gate onPass={() => setPassed((n) => n + 1)} onCancel={finish} />;
+
+  const open = (to: Place): void => {
+    const path = placePath(to, child);
+    if (path === null) return;
+    setThroughHub(true);
+    go(path);
+  };
+  const pickChild = (id: string): void => {
+    pick(id);
+    if (page === 'worksheets') go(worksheetsPath(id));
+  };
+  const kids = (family.children ?? []).map((each) => ({ id: each.id, name: each.name, avatar: each.avatar, detail: GRADE_NAME[each.grade] ?? each.grade }));
+  // A page inside a page (marking one sheet) goes back to the page it came from; every other page, to Home.
+  const inner = done !== undefined && pathname.includes('/mark/');
+  const back = wide || alone || page === 'home' ? undefined : inner ? { label: 'Back to Worksheets', onClick: done } : { label: 'Back to Home', onClick: () => go('/parent/home') };
+
   return (
-    <main className={styles.area} data-parent-page={page}>
-      <header className={styles.head}>
-        <div className={styles.bar}>
-          <div className={styles.titles}>
-            <span className={styles.eyebrow}>Grown-ups</span>
-            <h1 className={styles.heading}>{title}</h1>
-          </div>
-          <BigButton tone="quiet" onClick={leave}>
-            Done
-          </BigButton>
-        </div>
-        {!done && <Tabs look="strip" label="Grown-ups pages" tabs={PAGES} current={page} onPick={(id) => void navigate(`/parent/${id}`, { replace: true })} />}
-      </header>
+    <PageShell
+      page={page}
+      columns={columns}
+      side={
+        withSide ? (
+          <>
+            <div className={styles.brand}>
+              <span className={styles.eyebrow}>Sprout</span>
+              <b>Grown-ups</b>
+            </div>
+            {kids.length > 0 && (
+              <div className={styles.sideKids}>
+                <ChildSwitch stacked current={child?.id ?? null} onPick={pickChild}>
+                  {kids}
+                </ChildSwitch>
+              </div>
+            )}
+            {placesFor(family.children ?? []).map((each) => (
+              <SideItem key={each.id} icon={each.icon} label={each.label} current={each.id === place.id} end={each.id === 'worksheets' && waiting > 0 ? <Chip tone="count" data-waiting={waiting}>{waiting}</Chip> : undefined} onClick={() => open(each)} />
+            ))}
+            <div className={styles.spacer} />
+            <ActionButton wide onClick={leave}>
+              Done
+            </ActionButton>
+          </>
+        ) : undefined
+      }
+      header={
+        <PageHeader
+          eyebrow={!alone && place.pages.length > 1 && place.label !== title ? place.label : 'Grown-ups'}
+          title={title}
+          back={back}
+          action={
+            withSide ? undefined : (
+              <ActionButton size="small" onClick={finish}>
+                Done
+              </ActionButton>
+            )
+          }
+        >
+          {!alone && place.pages.length > 1 && (
+            <div className={styles.sub}>
+              <Tabs look="strip" label={`${place.label} pages`} tabs={place.pages} current={page} onPick={(id) => go(`/parent/${id}`)} />
+            </div>
+          )}
+        </PageHeader>
+      }
+    >
       {children}
-    </main>
+    </PageShell>
   );
 }

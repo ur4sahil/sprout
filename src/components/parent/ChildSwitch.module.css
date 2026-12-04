@@ -1,0 +1,72 @@
+.kids {
+  min-width: 0;
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.kid {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--pa-tap);
+  padding: 0 var(--space-4) 0 var(--space-2);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--pa-body);
+  font-weight: var(--weight-display);
+  cursor: pointer;
+}
+
+.kid[aria-pressed='true'] {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-deep);
+}
+
+.kid small {
+  font-size: var(--pa-small);
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.face {
+  flex: none;
+  width: var(--pa-face);
+  height: var(--pa-face);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-round);
+  background: var(--color-bg);
+  font-size: var(--pa-section);
+}
+
+.kids[data-stacked] {
+  flex-direction: column;
+  overflow-x: visible;
+}
+
+.kids[data-stacked] .kid {
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-m);
+}
+
+.kids[data-stacked] .name {
+  flex: 1;
+  text-align: start;
+}

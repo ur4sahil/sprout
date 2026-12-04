@@ -1,0 +1,16 @@
+.tile {
+  flex: none;
+  width: var(--pa-icon);
+  height: var(--pa-icon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-m);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-deep);
+}
+
+.tile[data-tone='warn'] {
+  background: var(--color-notice-bg);
+  color: var(--color-warn);
+}

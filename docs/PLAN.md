@@ -2021,7 +2021,8 @@ The app has two sides: a kid side that follows IXL's practice flow, and a parent
 | `/awards` | Awards boards | Kid |
 | `/games/pop` | Pop | Kid |
 | `/games/pairs` | Pairs | Kid |
-| `/parent` | Parent gate | Parent |
+| `/parent` | Parent gate, then `/parent/home` | Parent |
+| `/parent/home` | Grown-ups Home: what is waiting (sheets to mark, today's plan to print, trouble spots), the five jobs, today and the last 14 days (section 23) | Parent |
 | `/parent/dashboard` | Usage and summary per child | Parent |
 | `/parent/scores` | Score grid | Parent |
 | `/parent/trouble` | Trouble spots | Parent |
@@ -2720,7 +2721,7 @@ Replaces section 15.6 where they differ. The questions still come from the same 
 - **Never marked.** A printed sheet counts for nothing until it is marked: the plan stays open in the app, and printing alone ticks nothing off.
 - **A short part counts as done (owner's choice, Nov 30, 2026).** A sheet never repeats a question, and some skill levels have fewer different questions than a part asks for (a 10-question Practice part can print 7). Once the sheet is marked, every question printed for the part is answered, so the part is ticked and counts in full in the day's goal, as a part ticked early by mastery does. A wrong answer is still an answer. This is for paper only: in the app the child can always keep answering. Levels and the no-repeat rule are unchanged.
 - **The Mixed bag stays at its printed size (owner's choice, Nov 30, 2026).** Once today's plan is printed, that day's bag is the bag answers already given in the app plus the bag questions on the sheet, whatever topics the day's other answers open, so a marked sheet reads "10 of 10". The size is kept on the printed sheet (`mixedSize`); the first plan sheet printed in a day decides. Without a printed plan the bag is as before.
-- **Where it lives.** Worksheets moves out of the grown-ups tabs into each child's own home menu, opening behind the PIN.
+- **Where it lives.** Worksheets moves out of the grown-ups tabs into each child's own home menu, opening behind the PIN. **Changed Dec 4, 2026 (section 23):** the child's menu item stays, and Worksheets is also one of the grown-ups' five jobs, reached from the grown-ups' Home (and its sidebar on an iPad) for the child picked there. It is the same page either way; only where Done goes differs.
 - **Fewer pages (owner's choice, Nov 30, 2026, after Today's plan for a kindergartner printed on 36 pages).** The same questions, numbers and pictures, with less empty paper. That sheet (77 questions in 13 sections) is 21 pages with everything printed, measured as a Letter PDF with 0.4 inch margins; it was 34. What changed is only where things are drawn:
   - The question's words and what to do with the pencil are one block, the drawing beside both lines; a listen question has its two drawings (the ear, then what to do) side by side.
   - A 3 by 3 picture grid is drawn smaller with its four choices in one row, so six fit a page; a picture grid's boxes are as big as their pictures need. Other pictures keep their size.
@@ -2738,7 +2739,7 @@ Replaces section 15.6 where they differ. The questions still come from the same 
 ### Build order
 
 1. **W1, the paper layer:** answer forms, `paperPrompt`, grouping by skill with Watch me, Try with me and Your turn, picture instructions below grade 1, an answer key that shows the real answer.
-2. **W2, where it lives and today's plan:** the Worksheets item in the child's home menu behind the PIN, Print today's plan, the Printed sheets record.
+2. **W2, where it lives and today's plan:** the Worksheets item in the child's home menu behind the PIN, Print today's plan, the Printed sheets record. (Since Dec 4, 2026 Worksheets is also inside Grown-ups: section 23.)
 3. **W3, marking:** open a printed sheet, tap the wrong ones, save as answers that count and tick off the plan.
 4. **W4, read-aloud sheets.**
 5. **W5, paper-only practice:** tracing, writing numbers and words, copying a sentence, colour by number, cut and glue.
@@ -2789,3 +2790,27 @@ Grammar is never taught as rules at these ages: gender, number and postpositions
 2. **H1, the first version:** levels 1 and 2, about 150 words, the first 7 letters and ा, the check-in, the recording page, record and compare, tracing and one worksheet of each kind.
 3. **H2:** levels 3 to 5.
 4. **H3:** levels 6 and 7, photo marking of Hindi sheets.
+
+## 23. The grown-ups area, redesigned (decided by the owner on Dec 4, 2026)
+
+An audit of every grown-ups page on a phone and an iPad found fields running past their cards, marking buried at the foot of a page outside Grown-ups, eight tabs on a strip that fits no device, and an iPad showing a phone's page with empty margins. The owner chose:
+
+- **Navigation A: a Home hub.** Grown-ups opens on **Home** (`/parent/home`): the child switch, a **To do** card, then five jobs: **Worksheets**, **Progress**, **Plans**, **Hindi voice**, **Settings**. On a phone the jobs are tiles on Home and every other page has a way back to Home. From 768 px wide they are a fixed 248 px sidebar (with the child switch and Done) that stays beside every page, and from 1024 px Home is two columns.
+- **To do holds only real things**, and the card is not drawn when there are none: sheets printed in the last 14 days and not marked (one sheet opens its marking page, several open Worksheets), today's plan on paper while it has questions left and no plan sheet was printed today (Print keeps the sheet and opens it), and trouble spots.
+- **Home also shows** today (the plan's questions answered, questions and minutes today, skills mastered), the last 14 days as bars (questions or minutes), and the levels of the topics the child has started (at most four; the rest on the Dashboard).
+- **Worksheets is inside Grown-ups and stays in the child's menu** (this changes W2 of section 21). Opened from Grown-ups the page keeps the grown-ups' menu and Done leaves Grown-ups; opened from a child's menu it stands alone and Done goes back to that child's home.
+- **Progress** holds Dashboard, Scores, Trouble spots, Fast facts and the Question log as its own tabs; **Settings** holds Settings and Data. **Hindi voice** is the recording page, and is a job only while Hindi is on for some child. The child picked is the same from page to page until Done.
+- **One layout kit** for every grown-ups page: page shell, header, section card, list row, form row and a pinned action bar; text sizes 24, 17, 16, 14 and 12; rows 56 px, buttons and fields 48 px; one filled button a page; the page itself never scrolls.
+- **Also chosen, for later phases:** marking rows get a check and a cross (phase 3); Scores lists started skills first, with "Show all" (phase 6).
+
+### Build order
+
+0. **The overflow fix:** a choice is never wider than its card; long option words become a hint line. Built.
+1. **The layout kit** and its development-only gallery (`/dev/parent-kit`). Built.
+2. **The frame, Home and navigation**, with the old pages inside it as they are. Built.
+3. Worksheets and Mark a sheet on the kit: sheets to mark first, compact marking rows with a check and a cross, a pinned Save bar with the score so far.
+4. The sheet preview's header and print choices. Print output does not change.
+5. Settings as grouped rows.
+6. Progress: Scores as rows with a filter, the log as compact rows.
+7. Plans and Hindi voice on the kit.
+8. A polish pass at all four sizes.
