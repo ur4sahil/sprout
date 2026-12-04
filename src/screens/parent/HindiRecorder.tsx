@@ -276,7 +276,7 @@ export default function HindiRecorder() {
           label="Sitting"
           value={String(session.id)}
           disabled={busy}
-          options={RECORDING_SESSIONS.map((each) => ({ value: String(each.id), label: `${each.id}. ${each.title} (${each.items.filter((one) => recorded.has(one.key)).length} of ${each.items.length})` }))}
+          options={RECORDING_SESSIONS.map((each) => ({ value: String(each.id), label: `${each.id}. ${(each.items[0]?.group ?? each.title).split(':')[0]} (${each.items.filter((one) => recorded.has(one.key)).length} of ${each.items.length})`, hint: each.title }))}
           onValue={(value) => go(null, Number(value))}
         />
       </section>

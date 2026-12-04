@@ -23,8 +23,8 @@ import PaperPracticeChooser from './worksheet/PaperPracticeChooser';
 import styles from './Parent.module.css';
 
 type Source = 'pack' | 'picks' | 'trouble' | 'choose';
-const SOURCES: { value: Source; label: string }[] = [
-  { value: 'pack', label: "This week's pack: today's picks and trouble spots" },
+const SOURCES: { value: Source; label: string; hint?: string }[] = [
+  { value: 'pack', label: "This week's pack", hint: "Today's picks and trouble spots." },
   { value: 'picks', label: "Today's picks" },
   { value: 'trouble', label: 'Trouble spots' },
   { value: 'choose', label: 'Choose skills' },

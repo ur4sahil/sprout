@@ -20,7 +20,8 @@ import ParentArea from './ParentArea';
 import styles from './Parent.module.css';
 import { useChildren } from './useChildren';
 
-const skillLabel = (skill: Skill): string => `${SUBJECTS.find((subject) => subject.id === skill.subject)?.label ?? ''} ${GRADE_NAME[skill.grade] ?? skill.grade}: ${skill.code} ${skill.name}`;
+const groupLabel = (skill: Skill): string => `${SUBJECTS.find((subject) => subject.id === skill.subject)?.label ?? ''} ${GRADE_NAME[skill.grade] ?? skill.grade}`;
+const skillLabel = (skill: Skill): string => `${groupLabel(skill)}: ${skill.code} ${skill.name}`;
 
 // Name a plan, pick skills, order them, assign children. A plan's first unmastered skill joins a child's daily picks.
 export default function Plans() {
@@ -104,7 +105,7 @@ export default function Plans() {
           <SelectField
             label="Add a skill"
             value=""
-            options={[{ value: '', label: 'Choose a skill' }, ...skills.filter((skill) => !draft.skillIds.includes(skill.id)).map((skill) => ({ value: skill.id, label: skillLabel(skill) }))]}
+            options={[{ value: '', label: 'Choose a skill' }, ...skills.filter((skill) => !draft.skillIds.includes(skill.id)).map((skill) => ({ value: skill.id, label: `${skill.code} ${skill.name}`, group: groupLabel(skill) }))]}
             onValue={(id) => {
               if (id) setDraft({ ...draft, skillIds: [...draft.skillIds, id] });
             }}

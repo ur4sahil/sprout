@@ -15,6 +15,7 @@
   padding-bottom: 0;
   /* In a column that scrolls, it keeps its own height however long the page below it is. */
   flex: none;
+  min-width: 0;
 }
 
 .titles {
@@ -59,6 +60,17 @@
 
 .panel {
   composes: card from '../../components/shared.module.css';
+  min-width: 0;
+}
+
+/* The card sets the width, never what is inside it: a row's or a grid's child may shrink below its content's
+   natural width, so a long name wraps or is cut short inside the card and nothing runs under its edge. */
+.panel > *,
+.bar > *,
+.line > *,
+.charts > *,
+.invited li > * {
+  min-width: 0;
 }
 
 .panel h2,
