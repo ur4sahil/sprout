@@ -1,0 +1,95 @@
+/* The app's frame (App.module.css) already keeps clear of the notch and the home bar with its own padding. The
+   bars and the sidebar reach back out over that padding, so their white runs to the screen's edge, and carry
+   the same room inside themselves. */
+.shell {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  font-size: var(--pa-body);
+  line-height: var(--pa-leading);
+}
+
+.shell[data-side] {
+  grid-template-columns: var(--pa-side) minmax(0, 1fr);
+}
+
+.side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  margin: calc(env(safe-area-inset-top) * -1) 0 calc(env(safe-area-inset-bottom) * -1) calc(env(safe-area-inset-left) * -1);
+  padding: calc(env(safe-area-inset-top) + var(--space-4)) var(--space-3) calc(env(safe-area-inset-bottom) + var(--space-4)) calc(env(safe-area-inset-left) + var(--space-3));
+  background: var(--color-surface);
+  border-right: var(--border-thin) solid var(--color-line);
+}
+
+.main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The one scroller. A swipe that starts in here scrolls it from the first touch and never chains on to the frame. */
+.scroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+}
+
+.content {
+  width: 100%;
+  max-width: var(--pa-content-narrow);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-4);
+}
+
+.content > * {
+  min-width: 0;
+}
+
+.content[data-columns='two'] {
+  max-width: var(--pa-content);
+  justify-items: stretch;
+}
+
+@media (min-width: 48em) {
+  .scroll {
+    padding: var(--space-5);
+  }
+
+  .content {
+    gap: var(--space-5);
+  }
+}
+
+/* An iPad held upright, with a sidebar: one column at a comfortable reading width. */
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .content[data-columns='two'] {
+    max-width: var(--pa-content-upright);
+  }
+}
+
+/* An iPad on its side: two columns. */
+@media (min-width: 64em) {
+  .content[data-columns='two'] {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}

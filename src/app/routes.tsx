@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import SignIn from '../screens/account/SignIn';
 import Gallery from '../screens/dev/Gallery';
 import HindiCheck from '../screens/dev/HindiCheck';
+import ParentKit from '../screens/dev/ParentKit';
 import DevReview from '../screens/dev/Review';
 import Awards from '../screens/kid/Awards';
 import Diagnostic from '../screens/kid/Diagnostic';
@@ -79,6 +80,7 @@ export const routes: RouteObject[] = [
     ? [
         { path: '/dev/gallery', element: <Gallery /> },
         { path: '/dev/hindi', element: <HindiCheck /> },
+        { path: '/dev/parent-kit', element: <ParentKit /> },
         { path: '/dev/review/:skillId', element: <DevReview /> },
       ]
     : []),

@@ -1,0 +1,49 @@
+.button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--pa-tap);
+  min-width: var(--pa-tap-small);
+  padding: 0 var(--space-4);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--pa-body);
+  font-weight: var(--weight-display);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:active {
+  background: var(--color-brand-soft);
+  border-color: var(--color-brand);
+}
+
+.button[data-tone='main'] {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  color: var(--color-brand-ink);
+}
+
+.button[data-tone='main']:active {
+  background: var(--color-brand-deep);
+  border-color: var(--color-brand-deep);
+}
+
+.button[data-size='small'] {
+  min-height: var(--pa-tap-small);
+  padding: 0 var(--space-3);
+  font-size: var(--pa-small);
+}
+
+.button[data-wide] {
+  width: 100%;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

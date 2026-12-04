@@ -1,0 +1,55 @@
+.brand {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-3) var(--space-3);
+  font-size: var(--pa-section);
+}
+
+.eyebrow {
+  composes: eyebrow from '../../components/parent/PageHeader.module.css';
+}
+
+.spacer {
+  flex: 1;
+}
+
+.small {
+  margin: 0;
+  font-size: var(--pa-small);
+  color: var(--color-ink-soft);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.step {
+  margin: 0;
+}
+
+.step[data-step='title'] {
+  font-size: var(--pa-title);
+  font-weight: var(--weight-display);
+}
+
+.step[data-step='section'] {
+  font-size: var(--pa-section);
+  font-weight: var(--weight-display);
+}
+
+.step[data-step='body'] {
+  font-size: var(--pa-body);
+}
+
+.step[data-step='small'] {
+  font-size: var(--pa-small);
+  color: var(--color-ink-soft);
+}
+
+.step[data-step='caption'] {
+  font-size: var(--pa-caption);
+  font-weight: var(--weight-display);
+}

@@ -366,6 +366,34 @@
   --season-fall: 14s; /* one fall, top to bottom */
   --season-sway: 2600ms; /* one sway from side to side */
   --season-swing: 10px;
+  /* the grown-ups pages (redesign, Dec 4, 2026): the layout kit in src/components/parent. Five text sizes and
+     nothing else; rows 56, buttons and fields 48, nothing a finger taps under 44. Spacing is the scale above. */
+  --pa-title: 1.5rem; /* 24: the page's name */
+  --pa-section: 1.0625rem; /* 17: a card's heading, a tile's name */
+  --pa-body: 1rem; /* 16: rows, fields, buttons */
+  --pa-small: 0.875rem; /* 14: the one helper line, a row's second line */
+  --pa-caption: 0.75rem; /* 12: an eyebrow, a chip */
+  --pa-leading: 1.35;
+  --pa-leading-tight: 1.15; /* the page's name */
+  --pa-row: 56px; /* a list row */
+  --pa-tap: 48px; /* a button or a field */
+  --pa-tap-small: 44px; /* a small button at the end of a row: the least a finger gets */
+  --pa-side: 248px; /* the sidebar, from tablet width */
+  --pa-bar: 72px; /* the top bar on a tablet */
+  --pa-content: 1040px; /* the widest a two-column page gets */
+  --pa-content-narrow: 720px; /* a one-column page */
+  --pa-content-upright: 640px; /* a two-column page on a tablet held upright, where it is one column */
+  --pa-icon: 40px; /* the tinted square an icon sits on at the start of a row */
+  --pa-chip: 26px;
+  --pa-label: 11rem; /* a form row's label column, from tablet width */
+  --pa-tile: 112px; /* a job's tile on the phone's Home */
+  --pa-face: 34px; /* a child's picture on the child switch */
+  --pa-progress: 10px; /* a progress line */
+  --pa-bars: 84px; /* the 14-day bars */
+  --pa-bar-gap: 4px;
+  --color-todo-bg: #fffaf2; /* a card of things waiting for a grown-up */
+  --color-todo-line: #f3d9b1;
+  --shadow-seg: 0 1px 3px rgb(22 33 58 / 0.14); /* the chosen side of a two-way choice */
 }
 
 *,

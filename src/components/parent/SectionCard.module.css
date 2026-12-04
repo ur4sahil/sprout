@@ -1,0 +1,47 @@
+.card {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+}
+
+.card[data-tone='todo'] {
+  background: var(--color-todo-bg);
+  border-color: var(--color-todo-line);
+}
+
+.head {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+
+.title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--pa-section);
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-4);
+}
+
+.body > * {
+  min-width: 0;
+}

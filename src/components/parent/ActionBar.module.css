@@ -1,0 +1,37 @@
+/* It reaches down over the frame's padding for the home bar and keeps that room inside itself. */
+.bar {
+  flex: none;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 calc(env(safe-area-inset-right) * -1) calc(env(safe-area-inset-bottom) * -1) 0;
+  padding: var(--space-3) calc(env(safe-area-inset-right) + var(--space-4)) calc(env(safe-area-inset-bottom) + var(--space-3)) var(--space-4);
+  background: var(--color-surface);
+  border-top: var(--border-thin) solid var(--color-line);
+}
+
+.sum {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--weight-display);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sum small {
+  display: block;
+  font-size: var(--pa-small);
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 48em) {
+  .bar {
+    padding-left: var(--space-5);
+    padding-right: calc(env(safe-area-inset-right) + var(--space-5));
+  }
+}

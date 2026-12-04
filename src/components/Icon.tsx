@@ -153,6 +153,22 @@ const DRAWINGS = {
       <path d="M10 11C8.500 7.500 8.500 3.500 10 3c1.500.5 2 4 1.500 7.600M14 11c1.500-3.500 1.500-7.500 0-8-1.500.5-2 4-1.500 7.600M10 15h.01M14 15h.01M11.200 17.800l.8.6.8-.6" />
     </>
   ),
+  // The grown-ups pages (redesign, Dec 4, 2026). An arrowhead: back to the page before, and on to the next.
+  chevronLeft: <path d="M15 5l-7 7 7 7" />,
+  chevronRight: <path d="M9 5l7 7-7 7" />,
+  // Three bars on a base line: progress.
+  chart: <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />,
+  // Three lines with their dots: a plan, a list.
+  list: <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
+  // A cog: settings.
+  gear: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100" />
+    </>
+  ),
+  // A triangle with a mark in it: something needs a grown-up.
+  warn: <path d="M12 4l9 16H3zM12 10v4M12 17h.01" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof DRAWINGS;
