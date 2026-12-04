@@ -242,17 +242,24 @@ export async function makeSheetPdf(deps: SheetPdfDeps, request: Request): Promis
   const made = deps.now();
   deps.defer(deps.sheetPdfs.sweep(new Date(made.getTime() - PDF_LIFETIME_MS)).catch(() => undefined));
   const html = sheetDocument(deps.appOrigin, parsed.data.html, parsed.data.styles, parsed.data.title);
+  // How long the browser took, for the logs: the binding's own X-Browser-Ms-Used header says 0 for a quick action,
+  // and one PDF took 75 seconds on Dec 4, 2026 where the same sheet took 2 to 4 (a measure only, so Date.now).
+  const started = Date.now();
   const reply = await deps.pdfMaker(pdfOptions(deps.appOrigin, html));
-  if (reply.status === 429) return json(429, { error: 'busy' });
+  const browserMs = Date.now() - started;
+  if (reply.status === 429) {
+    console.log('sheet pdf busy after', browserMs, 'ms');
+    return json(429, { error: 'busy' });
+  }
   const type = reply.headers.get('Content-Type') ?? '';
   if (!reply.ok || !type.startsWith('application/pdf')) {
-    console.error('sheet pdf failed', reply.status);
+    console.error('sheet pdf failed', reply.status, 'after', browserMs, 'ms');
     return json(502, { error: 'pdf_failed' });
   }
   const pdf = await reply.arrayBuffer();
   const id = newId();
   await deps.sheetPdfs.put(id, pdf, made.toISOString());
-  console.log('sheet pdf made', pdf.byteLength, 'bytes', reply.headers.get('X-Browser-Ms-Used') ?? '?', 'browser ms');
+  console.log('sheet pdf made', pdf.byteLength, 'bytes in', browserMs, 'ms');
   return json(200, { id, url: `/api/sheet-pdf/${id}` });
 }
 

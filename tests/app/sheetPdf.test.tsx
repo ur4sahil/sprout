@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PdfError, problemOf, sheetForPdf, sheetPdfApi } from '../../src/app/sheetPdf';
+import { PDF_FIRST_WAIT_MS, PDF_RETRY_WAIT_MS, PdfError, problemOf, setSheetPdfApiForTests, sheetForPdf, sheetPdfApi } from '../../src/app/sheetPdf';
 import { recentErrors } from '../../src/lib/errorLog';
 import { standInPdf } from '../helpers/sheetPdf';
 import { openApp, setUp } from './practiceHelpers';
@@ -77,11 +77,12 @@ describe('the call to the server', () => {
     expect(JSON.parse(String(calls[0]?.init?.body))).toEqual(sheet);
   });
 
-  it('says offline, busy, unavailable or failed', async () => {
+  it('says slow, busy, unavailable or failed', async () => {
     vi.stubGlobal('fetch', async () => {
       throw new TypeError('no network');
     });
-    expect(await problem(sheetPdfApi().make(sheet))).toBe('offline');
+    // A network error on a device that says it is online is not "offline".
+    expect(await problem(sheetPdfApi().make(sheet))).toBe('slow');
     vi.stubGlobal('fetch', async () => new Response('{}', { status: 429 }));
     expect(await problem(sheetPdfApi().make(sheet))).toBe('busy');
     vi.stubGlobal('fetch', async () => new Response('{}', { status: 503 }));
@@ -101,6 +102,117 @@ describe('the call to the server', () => {
     expect(await problem(sheetPdfApi().make(sheet))).toBe('offline');
     expect(asked).toBe(0);
     vi.restoreAllMocks();
+  });
+});
+
+describe('waiting for the PDF and asking once more', () => {
+  const sheet = { html: '<main></main>', styles: [], title: 'Sprout worksheet' };
+  const made = (): Response => new Response(JSON.stringify({ url: `/api/sheet-pdf/${'b'.repeat(32)}` }), { status: 200 });
+
+  // A fetch that answers only when told to, and fails like a real one when its request is aborted.
+  function hangingFetch(answers: ('hang' | 'network' | 'made' | 'busy')[]): { calls: number; waits: number[] } {
+    const seen = { calls: 0, waits: [] as number[] };
+    vi.stubGlobal('fetch', (_url: string, init?: RequestInit) => {
+      const answer = answers[seen.calls] ?? 'hang';
+      seen.calls += 1;
+      if (answer === 'made') return Promise.resolve(made());
+      if (answer === 'busy') return Promise.resolve(new Response('{}', { status: 429 }));
+      if (answer === 'network') return Promise.reject(new TypeError('Load failed'));
+      return new Promise((_resolve, reject) => {
+        const started = Date.now();
+        init?.signal?.addEventListener('abort', () => {
+          seen.waits.push(Date.now() - started);
+          reject(new DOMException('aborted', 'AbortError'));
+        });
+      });
+    });
+    return seen;
+  }
+
+  const outcome = (work: Promise<string>): Promise<string> =>
+    work.then(
+      (url) => url,
+      (error: unknown) => (error instanceof PdfError ? error.problem : 'other'),
+    );
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('gives up on the first ask after 20 seconds and asks once more, quietly', async () => {
+    vi.useFakeTimers();
+    const seen = hangingFetch(['hang', 'made']);
+    let retried = 0;
+    const result = outcome(sheetPdfApi().make(sheet, { onRetry: () => (retried += 1) }));
+    await vi.advanceTimersByTimeAsync(PDF_FIRST_WAIT_MS - 1);
+    expect(seen.calls).toBe(1);
+    expect(retried).toBe(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await result).toBe(`/api/sheet-pdf/${'b'.repeat(32)}`);
+    expect(seen.calls).toBe(2);
+    expect(seen.waits).toEqual([PDF_FIRST_WAIT_MS]);
+    expect(retried).toBe(1);
+  });
+
+  it('asks once more only: a second ask with no answer in its longer wait is "slow"', async () => {
+    vi.useFakeTimers();
+    const seen = hangingFetch(['hang', 'hang', 'made']);
+    const result = outcome(sheetPdfApi().make(sheet));
+    await vi.advanceTimersByTimeAsync(PDF_FIRST_WAIT_MS + PDF_RETRY_WAIT_MS - 1);
+    expect(seen.calls).toBe(2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await result).toBe('slow');
+    expect(seen.calls).toBe(2);
+    expect(seen.waits).toEqual([PDF_FIRST_WAIT_MS, PDF_RETRY_WAIT_MS]);
+  });
+
+  it('asks once more after a network error while the device is online', async () => {
+    const seen = hangingFetch(['network', 'made']);
+    let retried = 0;
+    expect(await outcome(sheetPdfApi().make(sheet, { onRetry: () => (retried += 1) }))).toBe(`/api/sheet-pdf/${'b'.repeat(32)}`);
+    expect(seen.calls).toBe(2);
+    expect(retried).toBe(1);
+  });
+
+  it('says slow after two network errors while online, and offline when the device goes offline', async () => {
+    let seen = hangingFetch(['network', 'network', 'made']);
+    expect(await outcome(sheetPdfApi().make(sheet))).toBe('slow');
+    expect(seen.calls).toBe(2);
+    // The network failed and the device now says it is offline: no second ask.
+    seen = hangingFetch(['network', 'made']);
+    const online = vi.spyOn(navigator, 'onLine', 'get');
+    online.mockReturnValueOnce(true).mockReturnValue(false);
+    expect(await outcome(sheetPdfApi().make(sheet))).toBe('offline');
+    expect(seen.calls).toBe(1);
+  });
+
+  it('never asks again after a real answer from the server', async () => {
+    const seen = hangingFetch(['busy', 'made']);
+    let retried = 0;
+    expect(await outcome(sheetPdfApi().make(sheet, { onRetry: () => (retried += 1) }))).toBe('busy');
+    expect(seen.calls).toBe(1);
+    expect(retried).toBe(0);
+  });
+
+  it('asks the second time only once the app is back on screen', async () => {
+    let state: DocumentVisibilityState = 'visible';
+    vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => state);
+    let calls = 0;
+    // The app goes to the background while the first ask is out, and the ask is lost.
+    vi.stubGlobal('fetch', () => {
+      calls += 1;
+      if (calls > 1) return Promise.resolve(made());
+      state = 'hidden';
+      return Promise.reject(new TypeError('Load failed'));
+    });
+    const result = outcome(sheetPdfApi().make(sheet));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(calls).toBe(1);
+    state = 'visible';
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(await result).toBe(`/api/sheet-pdf/${'b'.repeat(32)}`);
+    expect(calls).toBe(2);
   });
 });
 
@@ -137,5 +249,36 @@ describe('Print on a paper practice sheet', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Print$/ }));
     await screen.findByRole('link', { name: /Open PDF/ });
     expect(screen.queryByRole('button', { name: 'Share or print' })).toBeNull();
+  });
+
+  it('says "Still making your PDF…" while it asks once more, then offers the PDF', async () => {
+    await setUp('K');
+    let finish: (url: string) => void = () => undefined;
+    setSheetPdfApiForTests({
+      make: (_sheet, options) =>
+        new Promise<string>((resolve) => {
+          options?.onRetry?.();
+          finish = resolve;
+        }),
+      fetchPdf: async () => new Blob(['%PDF-1.7'], { type: 'application/pdf' }),
+    });
+    openApp('/parent/practice-sheet?child=kid-1&kind=traceLetters&items=a&seed=5');
+    await screen.findByRole('article', { name: 'Practice sheet' });
+    fireEvent.click(screen.getByRole('button', { name: /^Print$/ }));
+    expect(await screen.findByText('Still making your PDF…')).toBeTruthy();
+    finish(`/api/sheet-pdf/${'e'.repeat(32)}`);
+    expect(await screen.findByRole('link', { name: /Open PDF/ })).toBeTruthy();
+  });
+
+  it('says the PDF service was slow, not that the device is offline, and logs nothing', async () => {
+    await setUp('K');
+    standInPdf('slow');
+    openApp('/parent/practice-sheet?child=kid-1&kind=traceLetters&items=a&seed=5');
+    await screen.findByRole('article', { name: 'Practice sheet' });
+    fireEvent.click(screen.getByRole('button', { name: /^Print$/ }));
+    expect(await screen.findByText(/The PDF service was slow, so the PDF was not made\. Tap Try again\./)).toBeTruthy();
+    expect(screen.queryByText(/offline/)).toBeNull();
+    expect(screen.getByRole('button', { name: /Try again/ })).toBeTruthy();
+    expect(recentErrors()).toEqual([]);
   });
 });

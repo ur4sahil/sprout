@@ -14,13 +14,15 @@ import styles from '../Worksheet.module.css';
 // an iPhone's Home Screen app, a Safari view with Share, then Print), and where the device can share a file, "Share
 // or print" hands the PDF to the share sheet. Both are taps of their own: an iPhone refuses to open or share anything
 // once something has been awaited after a tap. When the PDF cannot be made (offline, the service busy or missing),
-// "Print from this device" opens the device's own print box, in its own tap.
+// "Print from this device" opens the device's own print box, in its own tap. When the first ask gets no answer in
+// time, the app asks once more by itself and says "Still making your PDF…" (the owner's choice, Dec 4, 2026).
 // `onPrint` runs in the Print tap itself (the worksheet keeps its printed-sheet record there).
 
-type Stage = { at: 'idle' } | { at: 'making' } | { at: 'ready'; url: string; file: File | null } | { at: 'failed'; problem: PdfProblem };
+type Stage = { at: 'idle' } | { at: 'making'; again: boolean } | { at: 'ready'; url: string; file: File | null } | { at: 'failed'; problem: PdfProblem };
 
 const PROBLEM_WORDS: Record<PdfProblem, string> = {
   offline: 'This device is offline, so the PDF could not be made.',
+  slow: 'The PDF service was slow, so the PDF was not made. Tap Try again.',
   busy: 'The PDF maker is busy. Wait a few seconds, then try again.',
   unavailable: 'The PDF maker is not available right now.',
   signedOut: 'You are signed out, so the PDF could not be made. Sign in again to make it.',
@@ -60,11 +62,15 @@ export default function PrintPdf({ main, title, onPrint }: Props) {
       return;
     }
     const sheet = sheetForPdf(page, title);
-    setStage({ at: 'making' });
+    setStage({ at: 'making', again: false });
     void (async () => {
       try {
         const api = sheetPdfApi();
-        const url = await api.make(sheet);
+        const url = await api.make(sheet, {
+          onRetry: () => {
+            if (alive.current) setStage({ at: 'making', again: true });
+          },
+        });
         // The file itself too, for the share sheet; without it, Open PDF still works.
         const file = await api
           .fetchPdf(url)
@@ -73,7 +79,7 @@ export default function PrintPdf({ main, title, onPrint }: Props) {
         if (alive.current) setStage({ at: 'ready', url, file: file && canShareFile(file) ? file : null });
       } catch (error) {
         const problem = error instanceof PdfError ? error.problem : 'failed';
-        // Offline, busy or signed out is said on the page; only a real failure goes in the error list.
+        // Offline, slow, busy or signed out is said on the page; only a real failure goes in the error list.
         if (problem === 'failed') logError(error);
         if (alive.current) setStage({ at: 'failed', problem });
       }
@@ -110,7 +116,7 @@ export default function PrintPdf({ main, title, onPrint }: Props) {
           </BigButton>
         )}
       </CenterRow>
-      {stage.at === 'making' && <Notice role="status">Making your PDF…</Notice>}
+      {stage.at === 'making' && <Notice role="status">{stage.again ? 'Still making your PDF…' : 'Making your PDF…'}</Notice>}
       {stage.at === 'ready' && <Notice role="status">Your PDF is ready. Open it, then print it from there{stage.file ? ', or share it to a printer' : ''}.</Notice>}
       {stage.at === 'failed' && (
         <>
