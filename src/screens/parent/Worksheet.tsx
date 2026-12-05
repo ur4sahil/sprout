@@ -2,6 +2,7 @@ import { heardFor } from '../../app/hindiGate';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { hasPass } from '../../app/pin';
+import { paperCodeOf, paperLayoutFor } from '../../app/paperLayout';
 import { pageLayoutFor } from '../../app/photoPages';
 import { printedSheetFor, requestSkills } from '../../app/planSheet';
 import { sameSheet } from '../../app/sheetLists';
@@ -119,13 +120,15 @@ export default function Worksheet() {
     }
   };
   // Print (plan section 21): the server makes the PDF (`PrintPdf`). In the Print tap itself a new sheet is kept in the
-  // child's printed sheets, so it can be marked; a kept one is just made again.
-  const keep = (): void => {
+  // child's printed sheets, so it can be marked; a kept one is just made again. It answers the sheet's own number,
+  // which the PDF's pages then carry in their page code (answers read on the phone, Dec 4, 2026).
+  const keep = (): { sheet: number } | void => {
     if (found === null || found === 'missing') return;
     setSaveError(false);
-    if (record) return;
+    if (record) return { sheet: paperCodeOf(record.id) };
     const made = printedSheetFor(found.child, found.request, found.states, 'Worksheet');
     setRecord(made);
+    recordNow.current = made;
     void (async () => {
       try {
         const { repo } = await openRepo();
@@ -136,6 +139,7 @@ export default function Worksheet() {
         setSaveError(true);
       }
     })();
+    return { sheet: paperCodeOf(made.id) };
   };
   // The PDF is made: where it put each question is kept on the printed sheet, so it can be photographed page by page
   // for marking (Dec 4, 2026). The PDF made last is the one printed, so its layout replaces any before it.
@@ -143,8 +147,10 @@ export default function Worksheet() {
     const current = recordNow.current;
     if (found === null || found === 'missing' || !current || current.markedAt !== null) return;
     const pageLayout = pageLayoutFor(found.sheet, layout);
-    if (JSON.stringify(pageLayout) === JSON.stringify(current.pageLayout)) return;
-    const next: PrintedSheet = { ...current, pageLayout, updatedAt: now().toISOString() };
+    // Where every choice and answer box is, when the PDF carries the page marks for this sheet.
+    const paperLayout = layout?.mark?.sheet === paperCodeOf(current.id) ? paperLayoutFor(found.sheet, layout) : null;
+    if (JSON.stringify(pageLayout) === JSON.stringify(current.pageLayout) && JSON.stringify(paperLayout) === JSON.stringify(current.paperLayout)) return;
+    const next: PrintedSheet = { ...current, pageLayout, paperLayout, updatedAt: now().toISOString() };
     setRecord(next);
     void (async () => {
       try {

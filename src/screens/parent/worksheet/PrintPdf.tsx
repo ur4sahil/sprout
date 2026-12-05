@@ -33,7 +33,8 @@ const PROBLEM_WORDS: Record<PdfProblem, string> = {
 interface Props {
   main: () => HTMLElement | null;
   title: string;
-  onPrint?: () => void;
+  // May answer the printed sheet's own number: the PDF's pages then carry the page marks and that number.
+  onPrint?: () => { sheet: number } | void;
   onMade?: (layout: SheetLayout | null) => void;
 }
 
@@ -57,13 +58,13 @@ export default function PrintPdf({ main, title, onPrint, onMade }: Props) {
   }, []);
 
   const make = (): void => {
-    onPrint?.();
+    const mark = onPrint?.();
     const page = main();
     if (!page) {
       setStage({ at: 'failed', problem: 'failed' });
       return;
     }
-    const sheet = sheetForPdf(page, title);
+    const sheet = sheetForPdf(page, title, document, mark ?? undefined);
     setStage({ at: 'making', again: false });
     void (async () => {
       try {

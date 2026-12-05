@@ -369,6 +369,48 @@
   border-radius: var(--radius-s);
 }
 
+/* A number answer: a box for each digit, side by side like a form (the owner's choice of Dec 4, 2026). The boxes
+   share their inner lines. In a sum they are sized by the sum's own text. */
+.digitBoxes {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.digitBox {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-digit-box);
+  height: var(--size-write-box);
+  border: var(--border-thick) solid var(--color-ink);
+}
+
+.digitBox + .digitBox {
+  border-left: none;
+}
+
+.digitBox:first-child {
+  border-radius: var(--radius-s) 0 0 var(--radius-s);
+}
+
+.digitBox:last-child {
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+}
+
+.digitBox:only-child {
+  border-radius: var(--radius-s);
+}
+
+.digitBoxesInSum .digitBox {
+  width: 1.15em;
+  height: 1.3em;
+}
+
+.digitBoxesInSum .digitBox:only-child {
+  width: 1.6em;
+}
+
 .inkAnswer {
   font-size: var(--text-xl);
   color: var(--color-brand-deep);
@@ -714,18 +756,7 @@
   font-weight: var(--weight-display);
 }
 
-/* The blank of a sum to write in: a solid box the size of a digit or two. */
-.sumBox {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.6em;
-  height: 1.3em;
-  border: var(--border-thick) solid var(--color-ink);
-  border-radius: var(--radius-s);
-}
-
-.sumBox .traceSmall {
+.digitBoxesInSum .traceSmall {
   height: 1em;
 }
 

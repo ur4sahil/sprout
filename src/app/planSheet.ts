@@ -87,6 +87,7 @@ export function printedSheetFor(child: Child, request: SheetRequest, states: rea
     photoJob: null,
     photoPages: [],
     pageLayout: null,
+    paperLayout: null,
     mixedSize: null,
     round: 0,
     before: null,

@@ -1,8 +1,10 @@
 import type { BrowserRunPDFOptions } from '@cloudflare/workers-types';
 import { z } from 'zod';
 import { json } from './auth';
-import type { PdfLayout } from './pdfLayout';
-import { readPdfLayout } from './pdfLayout';
+import { layoutTag } from './pageCode';
+import type { PdfBox, PdfLayout } from './pdfLayout';
+import { openPdf, readPdfBoxes, readPdfLayout } from './pdfLayout';
+import { stampPdf } from './pdfMarks';
 import type { SheetPdfStore } from './store';
 
 // Worksheet PDFs (plan section 21, the owner's choice of Dec 1, 2026: every device prints the same Letter PDF, made
@@ -41,6 +43,9 @@ const sheetBody = z.object({
   html: z.string().min(1),
   styles: z.array(z.string()).max(MAX_STYLESHEETS),
   title: z.string().max(200).default('Sprout worksheet'),
+  // The printed sheet's own number (the owner's design of Dec 4, 2026: answers read on the phone). When it is given,
+  // the sheet's pages get the page marks and the page code that says this number (worker/pdfMarks.ts).
+  mark: z.object({ sheet: z.number().int().min(0).max(0xffffffff) }).optional(),
 });
 
 // Elements dropped with everything inside them, and elements dropped alone (they have no content).
@@ -229,6 +234,20 @@ export interface SheetLayout {
   pages: number; // every page, key and all
   sheetPages: number; // the sheet's own pages
   places: Record<string, number>;
+  // When the pages were marked: where every box is (`readPdfBoxes`), and what the page codes say.
+  boxes?: Record<string, PdfBox>;
+  mark?: { sheet: number; tag: number };
+}
+
+// The boxes on the sheet's own pages, and the tag that stands for where they all are: two PDFs that lay out alike
+// have the same tag, so either print can be photographed.
+export function sheetBoxes(boxes: Record<string, PdfBox>, sheetPages: number): { boxes: Record<string, PdfBox>; tag: number } {
+  const kept: Record<string, PdfBox> = {};
+  for (const name of Object.keys(boxes).sort()) {
+    const box = boxes[name];
+    if (box && box[0] <= sheetPages) kept[name] = box;
+  }
+  return { boxes: kept, tag: layoutTag(JSON.stringify(kept)) };
 }
 
 export function sheetLayout(read: PdfLayout | null): SheetLayout | null {
@@ -321,6 +340,21 @@ export async function makeSheetPdf(deps: SheetPdfDeps, request: Request): Promis
       pdf = got;
       layout = sheetLayout(readPdfLayout(got)) ?? layout;
     } else console.log('sheet pdf, second pass not used after', secondMs, 'ms');
+  }
+  // The page marks and the page code, drawn onto the finished PDF (nothing is made again, no page break moves). A PDF
+  // that cannot be marked is sent as it is, and the app is told nothing of marks or boxes.
+  const mark = parsed.data.mark;
+  if (mark && layout) {
+    const opened = openPdf(pdf);
+    const read = opened ? readPdfBoxes(opened) : null;
+    if (opened && read) {
+      const { boxes, tag } = sheetBoxes(read, layout.sheetPages);
+      const stamped = stampPdf(pdf, layout.sheetPages, mark.sheet, tag, opened);
+      if (stamped) {
+        pdf = stamped.buffer.slice(stamped.byteOffset, stamped.byteOffset + stamped.byteLength) as ArrayBuffer;
+        layout = { ...layout, boxes, mark: { sheet: mark.sheet, tag } };
+      } else console.error('sheet pdf could not be marked');
+    }
   }
   const id = newId();
   await deps.sheetPdfs.put(id, pdf, made.toISOString());

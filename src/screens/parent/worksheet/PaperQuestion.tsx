@@ -9,6 +9,7 @@ import GrownUpSay from './GrownUpSay';
 import PaperHow from './PaperHow';
 import PaperOwnAnswer from './PaperOwnAnswer';
 import PaperEquation from './PaperEquation';
+import DigitBoxes from './DigitBoxes';
 import TraceText from './TraceText';
 
 const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -21,6 +22,14 @@ function writtenAnswer(question: Question): string {
     return option?.kind === 'text' ? option.value : '';
   }
   return question.type === 'numberPad' || question.type === 'columnSum' ? String(question.answer) : '';
+}
+
+// How many digit boxes a written number answer gets: as many digits as the question takes at the most (what the app's
+// number pad allows, or the longest number offered), never the answer's own length.
+function digitRoom(question: Question): number {
+  if (question.type === 'numberPad') return Math.max(1, question.maxDigits);
+  if (question.type === 'choice') return Math.max(1, ...question.options.map((option) => (option.kind === 'text' ? option.value.replace(/[^0-9]/g, '').length : 1)));
+  return 1;
 }
 
 // One question as it goes on paper: its words, its picture, then a place to answer in its answer form.
@@ -66,14 +75,16 @@ export default function PaperQuestion({ question, form, prompt, show, readAloud 
       ) : (
         asked
       )}
-      {question.stimulus && (sumToWrite ? <PaperEquation visual={sumToWrite} answer={answerText} {...(show ? { show } : {})} /> : <VisualView visual={question.stimulus} />)}
+      {question.stimulus && (sumToWrite ? <PaperEquation visual={sumToWrite} answer={answerText} digits={digitRoom(question)} {...(show ? { show } : {})} /> : <VisualView visual={question.stimulus} />)}
       {question.type === 'columnSum' && <VisualView visual={{ kind: 'text', value: `${question.top} ${question.op === '+' ? '+' : '−'} ${question.bottom}`, size: 'l' }} />}
       {form === 'own' && <PaperOwnAnswer question={question} />}
       {rows && question.type === 'order' && (
         <div className={pictureRows ? `${styles.orderRows} ${styles.pictureRows}` : styles.orderRows} data-order-rows="">
           {rows.orders.map((order, i) => (
-            <div key={i} className={`${marked(i)} ${styles.orderRow}`} data-row={LETTERS[i]} data-circled={show !== undefined && isRight(i) ? show : undefined}>
-              <span className={styles.letter}>{LETTERS[i]}</span>
+            <div key={i} className={`${marked(i)} ${styles.orderRow}`} data-row={LETTERS[i]} data-circled={show !== undefined && isRight(i) ? show : undefined} data-pdf-box={`o${i}`}>
+              <span className={styles.letter} data-pdf-box={`o${i}l`}>
+                {LETTERS[i]}
+              </span>
               {order.map((index, n) => {
                 const item = question.items[index];
                 if (item === undefined) return null;
@@ -97,8 +108,10 @@ export default function PaperQuestion({ question, form, prompt, show, readAloud 
         <>
           <div className={styles.options}>
             {question.options.map((option, i) => (
-              <div key={i} className={marked(i)}>
-                <span className={styles.letter}>{LETTERS[i]}</span>
+              <div key={i} className={marked(i)} data-pdf-box={`o${i}`}>
+                <span className={styles.letter} data-pdf-box={`o${i}l`}>
+                  {LETTERS[i]}
+                </span>
                 <VisualView visual={option} />
               </div>
             ))}
@@ -107,14 +120,21 @@ export default function PaperQuestion({ question, form, prompt, show, readAloud 
       )}
       {form === 'write' && (
         <>
-          {!sumToWrite && <span className={styles.writeBox}>{show === 'worked' ? <strong className={styles.inkAnswer}>{answerText}</strong> : show === 'faint' ? <TraceText text={answerText} faint /> : null}</span>}
+          {!sumToWrite &&
+            (/^\d*$/.test(answerText) ? (
+              <DigitBoxes count={digitRoom(question)} answer={answerText} {...(show ? { show } : {})} />
+            ) : (
+              <span className={styles.writeBox} data-pdf-box="w0">
+                {show === 'worked' ? <strong className={styles.inkAnswer}>{answerText}</strong> : show === 'faint' ? <TraceText text={answerText} faint /> : null}
+              </span>
+            ))}
         </>
       )}
       {form === 'tracePick' && question.type === 'choice' && (
         <>
           <div className={styles.options}>
             {question.options.map((option, i) => (
-              <div key={i} className={marked(i)}>
+              <div key={i} className={marked(i)} data-pdf-box={`o${i}`}>
                 <TraceText text={option.kind === 'text' ? option.value : ''} />
               </div>
             ))}
@@ -126,15 +146,15 @@ export default function PaperQuestion({ question, form, prompt, show, readAloud 
           {question.type === 'choice' && (
             <div className={styles.options}>
               {question.options.map((option, i) => (
-                <div key={i} className={marked(i)}>
+                <div key={i} className={marked(i)} data-pdf-box={`o${i}`}>
                   <VisualView visual={option} />
                 </div>
               ))}
             </div>
           )}
           <div className={`${styles.traceRow} ${styles.traceRowTight}`} data-trace-row="">
-            {(/^\d$/.test(answerText) ? DIGIT_ROW : answerText === answerText.toUpperCase() ? UPPER : LOWER).map((each) => (
-              <span key={each} className={show !== undefined && each === answerText ? ring : undefined}>
+            {(/^\d$/.test(answerText) ? DIGIT_ROW : answerText === answerText.toUpperCase() ? UPPER : LOWER).map((each, n) => (
+              <span key={each} className={show !== undefined && each === answerText ? ring : undefined} data-pdf-box={`t${n}`}>
                 <TraceText text={each} small />
               </span>
             ))}

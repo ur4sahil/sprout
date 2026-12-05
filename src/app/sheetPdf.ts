@@ -15,6 +15,11 @@
 // of the page with `data-pdf-place="<name>"` (each numbered question, `q<number>`, and the answer key, `key`) gets an
 // empty link at its top in the copy sent. The browser writes each link onto the PDF page it is drawn on, and the
 // server reads them back (worker/pdfLayout.ts) and answers which page each place is on.
+//
+// Reading answers on the phone (the owner's design of Dec 4, 2026): a sheet sent with `mark` (the printed sheet's own
+// number) comes back with the page marks and page code drawn on its pages. For that the app must know exactly where
+// the print engine put each choice, letter, badge and answer box, so every element with `data-pdf-box` gets a second
+// empty link, laid over the whole of it, and the server answers each one's page and rectangle (`layout.boxes`).
 
 import { z } from 'zod';
 
@@ -33,6 +38,7 @@ export interface SheetForPdf {
   html: string; // the page's main element, with the buttons left out
   styles: string[]; // the app's built stylesheets, as paths (/assets/....css)
   title: string;
+  mark?: { sheet: number }; // the printed sheet's own number: its pages get the page marks and this in their code
 }
 
 // What the server read back from the PDF: the sheet's own pages (the key's come after them) and the page of each place.
@@ -40,6 +46,9 @@ export const sheetLayoutSchema = z.object({
   pages: z.number().int().min(1),
   sheetPages: z.number().int().min(1),
   places: z.record(z.string(), z.number().int().min(1)),
+  // A sheet sent with `mark`: each box's [page, x, y, width, height] in points, and what its page codes say.
+  boxes: z.record(z.string(), z.tuple([z.number().int().min(1), z.number(), z.number(), z.number(), z.number()])).optional(),
+  mark: z.object({ sheet: z.number().int().min(0), tag: z.number().int().min(0).max(255) }).optional(),
 });
 export type SheetLayout = z.infer<typeof sheetLayoutSchema>;
 
@@ -93,11 +102,36 @@ function markPlaces(copy: HTMLElement, doc: Document): void {
   }
 }
 
+// A box link: as large as the thing it lies over, which is made the link's frame (`position: relative` moves
+// nothing). The name is the question's (`q12`, from the numbered question the thing is in) and then the thing's own
+// (`o1` the second choice, `o1l` its letter, `b` the badge, `w0` the first box to write in, `t3` a letter to trace).
+export const boxHref = (name: string): string => `/?sheet-box=${name}`;
+const BOX_STYLE = 'position:absolute;inset:0;overflow:hidden';
+
+function markBoxes(copy: HTMLElement, doc: Document): void {
+  for (const thing of copy.querySelectorAll<HTMLElement>('[data-pdf-box]')) {
+    const question = thing.closest('[data-question]')?.getAttribute('data-question') ?? '';
+    const name = `q${question}${thing.getAttribute('data-pdf-box') ?? ''}`;
+    if (!/^\d{1,3}$/.test(question) || !PLACE_NAME.test(name)) continue;
+    const style = thing.getAttribute('style') ?? '';
+    if (/position\s*:/.test(style)) continue;
+    thing.setAttribute('style', style.length > 0 ? `${style};position:relative` : 'position:relative');
+    const link = doc.createElement('a');
+    link.setAttribute('href', boxHref(name));
+    link.setAttribute('aria-hidden', 'true');
+    link.setAttribute('tabindex', '-1');
+    link.setAttribute('style', BOX_STYLE);
+    link.setAttribute('data-pdf-box-link', name);
+    thing.append(link);
+  }
+}
+
 // The printable page as HTML: a copy of the page's main element (which carries the print choices as data
 // attributes) without its screen-only buttons, and the paths of the app's own stylesheets on the page.
-export function sheetForPdf(main: HTMLElement, title: string, doc: Document = document): SheetForPdf {
+export function sheetForPdf(main: HTMLElement, title: string, doc: Document = document, mark?: { sheet: number }): SheetForPdf {
   const copy = main.cloneNode(true) as HTMLElement;
   for (const screenOnly of copy.querySelectorAll('[data-print-controls]')) screenOnly.remove();
+  if (mark) markBoxes(copy, doc);
   markPlaces(copy, doc);
   const origin = doc.location?.origin ?? '';
   const styles: string[] = [];
@@ -110,7 +144,7 @@ export function sheetForPdf(main: HTMLElement, title: string, doc: Document = do
     }
     if (address.origin === origin && STYLESHEET_PATH.test(address.pathname) && !styles.includes(address.pathname)) styles.push(address.pathname);
   }
-  return { html: copy.outerHTML, styles, title };
+  return { html: copy.outerHTML, styles, title, ...(mark ? { mark } : {}) };
 }
 
 function deviceOffline(): boolean {

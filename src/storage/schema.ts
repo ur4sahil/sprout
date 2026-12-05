@@ -228,6 +228,32 @@ export const sheetUndoSchema = z.object({
 });
 export type SheetUndo = z.infer<typeof sheetUndoSchema>;
 
+// Reading answers on the phone (the owner's design of Dec 4, 2026). Where the PDF last made of a sheet put every
+// counted question's choices, letters, badge and answer boxes, page by page, in points (src/lib/paper/layout.ts), and
+// the tag its page codes carry. Kept only for a PDF made with the page marks on it.
+const paperBox = z.tuple([z.number(), z.number(), z.number(), z.number()]);
+export const paperLayoutSchema = z.object({
+  tag: z.number().int().min(0).max(255),
+  pages: z.array(
+    z.object({
+      page: z.number().int().min(1),
+      other: z.array(paperBox).default([]),
+      questions: z.array(
+        z.object({
+          number: z.number().int().min(1),
+          kind: z.enum(['pickOne', 'pickMany', 'tracePick', 'traced', 'written']),
+          box: paperBox,
+          badge: paperBox.nullable(),
+          choices: z.array(z.object({ box: paperBox, letter: paperBox.nullable() })),
+          writes: z.array(paperBox),
+          ink: z.array(paperBox),
+        }),
+      ),
+    }),
+  ),
+});
+export type PaperLayout = z.infer<typeof paperLayoutSchema>;
+
 export const printedSheetSchema = z.object({
   id: z.string().min(1),
   childId: z.string().min(1),
@@ -245,6 +271,7 @@ export const printedSheetSchema = z.object({
   // Photo marking page by page (Dec 4, 2026): each photo's job, and where the last PDF made put each question.
   photoPages: z.array(photoPageSchema).default([]),
   pageLayout: pageLayoutSchema.nullable().default(null),
+  paperLayout: paperLayoutSchema.nullable().default(null),
   // Today's plan on paper: the size the day's Mixed bag is held at once this sheet is printed (the bag answers already
   // given that day, and the bag questions on this sheet). Null on any other sheet, and on a plan sheet with no bag.
   mixedSize: z.number().int().min(1).nullable().default(null),
