@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, typePin } from './fixtures';
 
 // Shared by the worksheet specs (plan section 21).
@@ -70,6 +70,23 @@ export async function openWorksheets(page: Page, name: string): Promise<boolean>
   await expect(title).toBeVisible();
   await expect(page.getByRole('region', { name: 'Make a worksheet' })).toBeVisible();
   return asked;
+}
+
+// On the worksheets page: opens "Earlier sheets" (every printed sheet shown, newest first, closed each time the page
+// opens: the owner's choice of Dec 4, 2026) and gives its rows.
+export async function earlierSheets(page: Page): Promise<Locator> {
+  const printed = page.getByRole('region', { name: 'Printed sheets' });
+  const toggle = printed.getByRole('button', { name: /^Earlier sheets \(\d+\)$/ });
+  await expect(toggle).toBeVisible();
+  if ((await printed.getAttribute('data-earlier-sheets')) === 'closed') {
+    // Closed, it shows no sheet at all.
+    await expect(printed.locator('[data-printed-sheet]')).toHaveCount(0);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+  }
+  await expect(printed).toHaveAttribute('data-earlier-sheets', 'open');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  return printed.locator('[data-printed-sheet]');
 }
 
 // On paper nothing may cut the sheet to one screen: no box round it that hides or scrolls what does not fit, and the

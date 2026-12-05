@@ -3,7 +3,7 @@ import { expect, signUp, test } from './support/fixtures';
 import { addChild, shoot } from './support/kid';
 import { checkScreen } from './support/layout';
 import { expectParentHome, hasSidebar, jobTiles, openParentPage, openPlace, pageScroll, sidebar } from './support/parent';
-import { countPrints } from './support/sheets';
+import { countPrints, earlierSheets } from './support/sheets';
 
 // The grown-ups' Home and the frame round every grown-ups page (the redesign of Dec 4, 2026, plan section 23,
 // navigation A): the To do card, the jobs as tiles on a phone and as a sidebar from tablet width, Worksheets inside
@@ -168,7 +168,7 @@ test.describe('the grown-ups Home and its frame', () => {
     // Back from a sheet is Worksheets, still inside Grown-ups: its menu is there.
     await page.getByRole('button', { name: /Back/ }).click();
     await expect(page.getByRole('heading', { name: 'Worksheets for Robin' })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Printed sheets' }).locator('[data-printed-sheet]')).toHaveCount(1);
+    await expect(await earlierSheets(page)).toHaveCount(1);
     await expectMenu(page, wide, false);
     if (wide) {
       await expect(sidebar(page).getByRole('button', { name: /^Worksheets/ })).toHaveAttribute('aria-current', 'page');

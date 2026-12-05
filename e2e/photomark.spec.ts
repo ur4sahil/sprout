@@ -4,7 +4,7 @@ import { addChild } from './support/kid';
 import { checkScreen } from './support/layout';
 import { openParentPage } from './support/parent';
 import { BASE_URL, MARKER_KEY } from './support/paths';
-import { countPrints, openHome, openWorksheets, printOnDevice } from './support/sheets';
+import { countPrints, earlierSheets, openHome, openWorksheets, printOnDevice } from './support/sheets';
 
 // Photo marking (plan section 21, W6): a grown-up photographs a finished sheet, the marking computer at home reads
 // what the child wrote, and the app compares that with its own key and saves the marks. There is no marking
@@ -69,7 +69,7 @@ async function printedSheetToMark(page: Page): Promise<{ sheetId: string; answer
   await expect(page.getByRole('article', { name: 'Worksheet' }).locator('li[data-question]')).toHaveCount(11);
   await printOnDevice(page);
   await page.getByRole('button', { name: /Back/ }).click();
-  await page.getByRole('region', { name: 'Printed sheets' }).locator('[data-printed-sheet]').getByRole('button', { name: 'Mark', exact: true }).click();
+  await (await earlierSheets(page)).getByRole('button', { name: 'Mark', exact: true }).click();
   const marking = page.getByRole('region', { name: 'Marking' });
   await expect(marking.getByRole('switch')).toHaveCount(10);
   const sheetId = (await marking.getAttribute('data-marking')) ?? '';
@@ -107,6 +107,7 @@ test.describe('marking a sheet from a photo', () => {
     await expect(area.getByRole('status')).toHaveText('Reading the photos…');
     await checkScreen(page, 'photos sent page by page', 44);
     // Nothing is marked yet, and tapping stays possible while it waits.
+    await expect(area.locator('[data-photo-countdown]')).toHaveCount(0);
     await expect(area.getByRole('button', { name: /Mark from these photos/ })).toHaveCount(0);
     await expect(marking.getByRole('button', { name: /Save marks/ })).toBeEnabled();
     await expect(marking.getByRole('switch').first()).toBeEnabled();
@@ -117,8 +118,11 @@ test.describe('marking a sheet from a photo', () => {
     await checkScreen(page, 'waiting for the marking computer', 44);
 
     // The page picks the wait up again when it is opened later: the job is kept on the printed sheet.
+    // The way back in is the first button on the worksheets page: the newest sheet not marked yet.
     await page.getByRole('button', { name: 'Done' }).click();
-    await page.getByRole('region', { name: 'Printed sheets' }).locator('[data-printed-sheet]').getByRole('button', { name: 'Mark', exact: true }).click();
+    const newest = page.getByRole('region', { name: 'Mark a sheet' }).getByRole('button', { name: /Mark a finished sheet/ });
+    await expect(newest).toHaveAttribute('data-mark-newest', sheetId);
+    await newest.click();
     await expect(area.getByRole('status')).toHaveText(/Reading the photos…|Waiting for the marking computer/);
 
     // The marking computer's part. Without its key nothing is handed over.
@@ -154,8 +158,17 @@ test.describe('marking a sheet from a photo', () => {
     // The second photo showed none of them.
     expect((await marker(request, `/api/marker/result/${second.id}`, { readings: Object.fromEntries(numbers.map((number) => [String(number), 'unclear'])) })).status()).toBe(200);
 
-    // Both read: the grown-up marks the sheet from them. 8 of 10, the two it could not read counted wrong.
-    await area.getByRole('button', { name: /Mark from these photos/ }).click({ timeout: 30_000 });
+    // Both read, and two questions have no clear reading: there may be another page to photograph, so the page says
+    // it will mark in 30 seconds, and marks nothing before then. No button to press.
+    const countdown = area.locator('[data-photo-countdown]');
+    await expect(countdown).toBeVisible({ timeout: 30_000 });
+    await expect(countdown).toHaveText(/^Marking in \d+ s… add another photo to wait$/);
+    expect(Number(await countdown.getAttribute('data-photo-countdown'))).toBeGreaterThan(15);
+    await expect(area.getByRole('button', { name: /Mark from these photos/ })).toHaveCount(0);
+    await expect(page.locator('[data-photo-marked]')).toHaveCount(0);
+    await expect(marking.getByRole('button', { name: /Save marks/ })).toBeEnabled();
+    // The wait over, the sheet marks itself: 8 of 10, the two it could not read counted wrong.
+    await page.clock.fastForward('00:31');
     const done = page.locator('[data-photo-marked]');
     await expect(done.getByRole('status')).toHaveText(/^Marked from the photos: 8 of 10 right\. These answers count for \d{4}-\d{2}-\d{2}\.$/, { timeout: 30_000 });
     const wrong = done.getByRole('list', { name: 'Wrong on the photos' }).locator('li');
@@ -165,6 +178,8 @@ test.describe('marking a sheet from a photo', () => {
       await expect(done.locator(`[data-photo-wrong="${number}"]`)).toContainText(`The answer is ${answers.get(number)}`);
       await expect(marking.getByRole('switch', { name: `${number} was wrong`, exact: true })).toBeChecked();
     }
+    // A photo reading can be wrong, so Undo marking is right beside the score.
+    await expect(done.getByRole('button', { name: /Undo marking/ })).toBeVisible();
     // Marked: nothing more to send or save.
     await expect(page.locator('[data-photo-marking]')).toHaveCount(0);
     await expect(marking.getByRole('button', { name: /Save marks/ })).toHaveCount(0);
@@ -173,7 +188,9 @@ test.describe('marking a sheet from a photo', () => {
 
     // It is saved: the list of printed sheets says so, and the answers are in the log as paper answers.
     await page.getByRole('button', { name: 'Done' }).click();
-    const row = page.getByRole('region', { name: 'Printed sheets' }).locator('[data-printed-sheet]');
+    // Nothing waits to be marked any more, and the sheet is among the earlier ones with its score.
+    await expect(page.locator('[data-nothing-to-mark]')).toBeVisible();
+    const row = await earlierSheets(page);
     await expect(row.locator('[data-sheet-score]')).toContainText('Marked: 8 of 10');
     await page.getByRole('button', { name: 'Done' }).click();
     await page.getByRole('button', { name: /Switch child/ }).click();

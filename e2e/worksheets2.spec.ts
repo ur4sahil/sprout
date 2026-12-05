@@ -2,7 +2,7 @@ import { expect, signUp, test, typePin } from './support/fixtures';
 import { addChild } from './support/kid';
 import { checkScreen } from './support/layout';
 import { hasSidebar, openParentPage, openPlace, sidebar } from './support/parent';
-import { countPrints, giveHistory, openHome, openWorksheets, pastStickers, printClipping, printOnDevice, printsSoFar } from './support/sheets';
+import { countPrints, earlierSheets, giveHistory, openHome, openWorksheets, pastStickers, printClipping, printOnDevice, printsSoFar } from './support/sheets';
 
 // Worksheets as overhauled in plan section 21: W2 (they live in each child's own menu, Print today's plan, printed
 // sheets), W1 and W4 (what a sheet holds, read-aloud scripts), W3 (marking) and W5 (paper practice).
@@ -35,6 +35,7 @@ test.describe('worksheets, overhauled', () => {
     await expect(page.getByRole('region', { name: "Today's plan on paper" }).getByRole('button', { name: /Print today's plan/ })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Paper practice' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Printed sheets' })).toContainText('No sheets printed yet.');
+    await expect(page.getByRole('region', { name: 'Mark a sheet' }).locator('[data-nothing-to-mark]')).toBeVisible();
     await checkScreen(page, 'worksheets for a child', 44);
     // Done goes back to the child's home, not to the start screen.
     await page.getByRole('button', { name: 'Done' }).click();
@@ -95,8 +96,17 @@ test.describe('worksheets, overhauled', () => {
     expect(await printsSoFar(page)).toBe(0);
     const seed = await sheet.getAttribute('data-sheet-seed');
     await page.getByRole('button', { name: /Back/ }).click();
-    const printed = page.getByRole('region', { name: 'Printed sheets' });
-    const row = printed.locator('[data-printed-sheet]');
+    // The sheet waits to be marked: the page's first button opens it. The list of sheets is closed until asked for.
+    await expect(page.getByRole('region', { name: 'Mark a sheet' }).getByRole('button', { name: /Mark a finished sheet/ })).toBeVisible();
+    const row = await earlierSheets(page);
+    await expect(row).toHaveCount(1);
+    // One plan sheet a day: pressed again while the plan is the same, Print today's plan opens the sheet already
+    // kept, with the same number on it, and keeps no second one.
+    await page.getByRole('button', { name: /Print today's plan/ }).click();
+    await expect(sheet.locator('li[data-question]').first()).toBeVisible();
+    expect(await sheet.getAttribute('data-sheet-seed')).toBe(seed);
+    await page.getByRole('button', { name: /Back/ }).click();
+    await earlierSheets(page);
     await expect(row).toHaveCount(1);
     await expect(row).toContainText("Today's plan");
     await expect(row).toContainText(`sheet ${seed}`);
@@ -123,6 +133,7 @@ test.describe('worksheets, overhauled', () => {
     for (const toggle of await marking.getByRole('switch').all()) await expect(toggle).toBeDisabled();
     await expect(page.locator('[data-photo-marking]')).toHaveCount(0);
     await page.getByRole('button', { name: 'Done' }).click();
+    await earlierSheets(page);
     await expect(row.locator('[data-sheet-score]')).toContainText(`Marked: ${counted - 2} of ${counted}`);
     await expect(row).toHaveAttribute('data-marked', '');
     // Its link says Marked, and opens the same locked page.
@@ -180,7 +191,7 @@ test.describe('worksheets, overhauled', () => {
     const sheet = page.getByRole('article', { name: 'Worksheet' });
     await expect(sheet.locator('li[data-question]').first()).toBeVisible();
     await page.getByRole('button', { name: /Back/ }).click();
-    const row = page.getByRole('region', { name: 'Printed sheets' }).locator('[data-printed-sheet]');
+    const row = await earlierSheets(page);
     await expect(row).toHaveCount(1);
 
     // Printed and not yet marked: nothing is ticked and nothing has moved.
@@ -194,6 +205,7 @@ test.describe('worksheets, overhauled', () => {
 
     // Every question marked; one is wrong, and a wrong answer is still an answer.
     await openWorksheets(page, 'Robin');
+    await earlierSheets(page);
     await row.getByRole('button', { name: 'Mark', exact: true }).click();
     const marking = page.getByRole('region', { name: 'Marking' });
     await expect(marking.getByRole('switch').first()).toBeVisible();
@@ -292,7 +304,7 @@ test.describe('worksheets, overhauled', () => {
 
     // Back on the worksheets page the printed sheet is kept, not marked yet.
     await page.getByRole('button', { name: /Back/ }).click();
-    const row = page.getByRole('region', { name: 'Printed sheets' }).locator('[data-printed-sheet]');
+    const row = await earlierSheets(page);
     await expect(row).toHaveCount(1);
     await expect(row).toContainText('Worksheet');
     await expect(row.locator('[data-sheet-score]')).toContainText('Not marked yet');
@@ -300,6 +312,7 @@ test.describe('worksheets, overhauled', () => {
     await row.getByRole('button', { name: 'Print again' }).click();
     await expect(page.getByRole('article', { name: 'Worksheet' }).locator('li[data-question]')).toHaveCount(12);
     await page.getByRole('button', { name: /Back/ }).click();
+    await earlierSheets(page);
     // Its marking page fits, with a switch for each counted question.
     await row.getByRole('button', { name: 'Mark', exact: true }).click();
     const marking = page.getByRole('region', { name: 'Marking' });
@@ -382,7 +395,7 @@ test.describe('worksheets, overhauled', () => {
     await printOnDevice(page);
     await expect.poll(() => printsSoFar(page)).toBe(1);
     await page.getByRole('button', { name: /Back/ }).click();
-    const row = page.getByRole('region', { name: 'Printed sheets' }).locator('[data-printed-sheet]');
+    const row = await earlierSheets(page);
     await expect(row).toHaveCount(1);
     await row.getByRole('button', { name: 'Print again' }).click();
     await expect(sheet.locator('li[data-question]')).toHaveCount(12);
@@ -390,6 +403,7 @@ test.describe('worksheets, overhauled', () => {
     await expect(examplesSwitch).not.toBeChecked();
     expect(await held()).toEqual(before);
     await page.getByRole('button', { name: /Back/ }).click();
+    await earlierSheets(page);
     // Marking is the same: a switch for each counted question.
     await row.getByRole('button', { name: 'Mark', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Marking' }).getByRole('switch')).toHaveCount(10);
@@ -458,5 +472,108 @@ test.describe('worksheets, overhauled', () => {
       await expect(page.getByRole('heading', { name: 'Worksheets for Robin' })).toBeVisible();
       await expect(chooser).toBeVisible();
     }
+  });
+
+  test('Undo marking: a marked sheet asks first, then goes back to not marked with its answers gone from the child\'s record, and can be marked again', async ({ page }) => {
+    test.setTimeout(300_000);
+    await countPrints(page);
+    await signUp(page);
+    await addChild(page, 'Robin', 'Kindergarten');
+    // Through the grown-ups' own Worksheets, so the record can be read on the pages beside it.
+    await page.getByRole('button', { name: 'Grown-ups' }).click();
+    await openPlace(page, 'Worksheets');
+    await expect(page.getByRole('heading', { name: 'Worksheets for Robin' })).toBeVisible();
+    const form = page.getByRole('region', { name: 'Make a worksheet' });
+    await form.getByLabel('What to practise').selectOption('choose');
+    await form.getByRole('switch', { name: 'C.4 Add to 10' }).click();
+    await form.getByRole('button', { name: /Make the worksheet/ }).click();
+    await expect(page.getByRole('article', { name: 'Worksheet' }).locator('li[data-question]')).toHaveCount(11);
+    await printOnDevice(page);
+    await page.getByRole('button', { name: /Back/ }).click();
+    const row = await earlierSheets(page);
+    await expect(row).toHaveCount(1);
+    // A sheet not marked has nothing to undo.
+    await expect(row.getByRole('button', { name: 'Undo marking' })).toHaveCount(0);
+    await row.getByRole('button', { name: 'Mark', exact: true }).click();
+    const marking = page.getByRole('region', { name: 'Marking' });
+    await expect(marking.getByRole('switch')).toHaveCount(10);
+    await expect(page.getByRole('button', { name: /Undo marking/ })).toHaveCount(0);
+
+    // Marked by tapping, two wrong: 8 of 10.
+    const numbers = await marking.locator('[data-mark-question]:not([data-together])').evaluateAll((rows) => rows.map((each) => Number(each.getAttribute('data-mark-question'))));
+    for (const n of [numbers[0] as number, numbers[4] as number]) await marking.getByRole('switch', { name: `${n} was wrong`, exact: true }).click();
+    await page.getByRole('button', { name: /Save marks/ }).click();
+    const marked = page.locator('[data-sheet-marked]');
+    await expect(marked.getByRole('status')).toContainText('Marked: 8 of 10 right.');
+    await expect(page.getByRole('button', { name: /Save marks/ })).toHaveCount(0);
+
+    // Its ten answers are in the child's record: the question log has them, and the skill has a score.
+    const seeRecord = async (answers: number): Promise<string> => {
+      await openParentPage(page, 'Question log');
+      const log = page.getByRole('region', { name: 'Answers' });
+      if (answers === 0) await expect(log.getByRole('status')).toHaveText('No answers to show.');
+      else await expect(log.locator('[data-log-count]')).toHaveText(`${answers} answers`);
+      await expect(log.locator('[data-log-row]')).toHaveCount(answers);
+      await expect(log.locator('[data-log-row] [data-paper]')).toHaveCount(answers);
+      await openParentPage(page, 'Scores');
+      const score = (await page.locator('[data-skill-row="M-K-C4"] [data-cell="score"]').textContent()) ?? '';
+      // Back to the sheet's marking page.
+      await openPlace(page, 'Worksheets');
+      await (await earlierSheets(page)).getByRole('button', { name: answers === 0 ? 'Mark' : 'Marked', exact: true }).click();
+      await expect(marking.getByRole('switch')).toHaveCount(10);
+      return score.trim();
+    };
+    const scoreMarked = await seeRecord(10);
+    expect(Number(scoreMarked)).toBeGreaterThan(0);
+
+    // Undo marking asks first, saying what will happen. "Keep the marks" changes nothing.
+    await marked.getByRole('button', { name: /Undo marking/ }).click();
+    const asking = page.getByRole('group', { name: 'Undo marking' });
+    await expect(asking).toContainText('Remove this sheet’s marks from Robin’s record? Its 10 answers will not count any more, and the sheet can be marked again.');
+    await checkScreen(page, 'undo marking asks first', 44);
+    await asking.getByRole('button', { name: /Keep the marks/ }).click();
+    await expect(asking).toHaveCount(0);
+    await expect(marked.getByRole('status')).toContainText('Marked: 8 of 10 right.');
+    for (const toggle of await marking.getByRole('switch').all()) await expect(toggle).toBeDisabled();
+
+    // Yes: the sheet is not marked. Nothing is switched on, Save and photo marking are back.
+    await marked.getByRole('button', { name: /Undo marking/ }).click();
+    await asking.getByRole('button', { name: /Yes, undo marking/ }).click();
+    await expect(marked).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Undo marking/ })).toHaveCount(0);
+    await expect(marking.getByRole('button', { name: /Save marks/ })).toBeEnabled();
+    await expect(page.locator('[data-photo-marking]')).toBeVisible();
+    for (const toggle of await marking.getByRole('switch').all()) {
+      await expect(toggle).toBeEnabled();
+      await expect(toggle).not.toBeChecked();
+    }
+    await checkScreen(page, 'a sheet after its marking was undone', 44);
+    // The child's record is as if it had never been marked: no answers, no score; the sheet waits again.
+    expect(await seeRecord(0)).toBe('0');
+    await openPlace(page, 'Worksheets');
+    await expect(page.getByRole('region', { name: 'Mark a sheet' }).getByRole('button', { name: /Mark a finished sheet/ })).toBeVisible();
+    await expect((await earlierSheets(page)).locator('[data-sheet-score]')).toContainText('Not marked yet');
+    await expect(row).not.toHaveAttribute('data-marked', '');
+
+    // Marked again, all right this time: 10 of 10, and only the new answers are in the record.
+    await row.getByRole('button', { name: 'Mark', exact: true }).click();
+    await expect(marking.getByRole('switch')).toHaveCount(10);
+    await page.getByRole('button', { name: /Save marks/ }).click();
+    await expect(marked.getByRole('status')).toContainText('Marked: 10 of 10 right.');
+    const scoreAgain = await seeRecord(10);
+    expect(Number(scoreAgain)).toBeGreaterThan(Number(scoreMarked));
+
+    // The list of sheets has Undo marking too, with the same question; undone there, the row says so at once.
+    await openPlace(page, 'Worksheets');
+    await earlierSheets(page);
+    await expect(row.locator('[data-sheet-score]')).toContainText('Marked: 10 of 10');
+    await row.getByRole('button', { name: 'Undo marking' }).click();
+    await expect(asking).toContainText('Its 10 answers will not count any more');
+    await asking.getByRole('button', { name: /Yes, undo marking/ }).click();
+    await expect(asking).toHaveCount(0);
+    await expect(row.locator('[data-sheet-score]')).toContainText('Not marked yet');
+    await expect(row.getByRole('button', { name: 'Undo marking' })).toHaveCount(0);
+    await expect(row.getByRole('button', { name: 'Mark', exact: true })).toBeVisible();
+    expect(await seeRecord(0)).toBe('0');
   });
 });

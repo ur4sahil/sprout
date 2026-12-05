@@ -49,6 +49,9 @@ export async function openPlace(page: Page, place: ParentPlace): Promise<void> {
   }
   // A phone has no sidebar, ever: the menu is Home's tiles.
   await expect(sidebar(page)).toHaveCount(0);
+  // A page inside Worksheets (marking one sheet) goes back to Worksheets first.
+  const inner = page.getByRole('button', { name: 'Back to Worksheets' });
+  if (await inner.isVisible()) await inner.click();
   if ((await page.locator('[data-parent-page="home"]').count()) === 0) await page.getByRole('button', { name: 'Back to Home' }).click();
   await expectParentHome(page);
   if (place !== 'Home') await jobTiles(page).getByRole('button', { name }).click();
