@@ -59,6 +59,7 @@ export function planSheetRequest(child: Child, plan: readonly PlanPart[], states
     grade: child.grade,
     sections,
     distinct: true,
+    apart: true,
   };
 }
 

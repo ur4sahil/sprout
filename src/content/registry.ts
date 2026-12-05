@@ -1,6 +1,6 @@
 import { questionKey } from '../engine/canonical';
 import { makeRng } from '../engine/rng';
-import type { Level, Question, QuestionDraft } from '../engine/types';
+import type { Facts, Level, Question, QuestionDraft } from '../engine/types';
 import type { SkillGenerator } from './generator';
 import { GENERATORS as H1_GENERATORS } from './waves/h1/generators';
 import { GENERATORS as H2_GENERATORS } from './waves/h2/generators';
@@ -300,7 +300,9 @@ const ALL: readonly SkillGenerator[] = [
 const BY_ID = new Map<string, SkillGenerator>(ALL.map((generator) => [generator.skillId, generator]));
 
 export const REPEAT_WINDOW = 6;
+export const SUBJECT_WINDOW = 3;
 const MAX_TRIES = 20;
+const SUBJECT_TRIES = 400;
 
 export function allGenerators(): readonly SkillGenerator[] {
   return ALL;
@@ -343,6 +345,72 @@ export function repeatWindow(generator: SkillGenerator, level: Level): number {
   return pool === undefined ? REPEAT_WINDOW : Math.max(0, Math.min(REPEAT_WINDOW, pool - 1));
 }
 
+// How many of the child's latest subjects to steer clear of (a generator's `subject`: the word a Hindi listening
+// question says). The owner's choice, Dec 4, 2026: never one of the last 3 words. A small level holds back two fewer
+// than it has (5 words: 3, 4 words: 2, 3 words: 1), so two words are always free and the order of the words is not
+// the same round after round; it always holds back the last one, so no word comes twice running.
+export function subjectWindow(generator: SkillGenerator, level: Level): number {
+  if (!generator.subject) return 0;
+  const pool = generator.subject.pool[level];
+  if (pool === undefined) return SUBJECT_WINDOW;
+  return pool < 2 ? 0 : Math.max(1, Math.min(SUBJECT_WINDOW, pool - 2));
+}
+
+// The subject of one of this skill's questions, read from its key (a key holds the facts, whatever its level), or
+// null: another skill's key, a key that cannot be read, a question about no one thing, a skill with no subject.
+export function subjectOfKey(generator: SkillGenerator, key: string): string | null {
+  if (!generator.subject || !key.startsWith(`${generator.skillId}|`)) return null;
+  const at = key.indexOf('|', generator.skillId.length + 1);
+  if (at < 0) return null;
+  try {
+    const facts: unknown = JSON.parse(key.slice(at + 1));
+    return facts !== null && typeof facts === 'object' && !Array.isArray(facts) ? generator.subject.of(facts as Facts) : null;
+  } catch {
+    return null;
+  }
+}
+
+// The subjects to hold back, each with its place among the child's latest (a higher place is more lately).
+function heldSubjects(generator: SkillGenerator, level: Level, recentKeys: readonly string[]): Map<string, number> {
+  const window = subjectWindow(generator, level);
+  const subjects = window === 0 ? [] : recentKeys.map((key) => subjectOfKey(generator, key)).filter((subject): subject is string => subject !== null);
+  return new Map(subjects.slice(-window).map((subject, place) => [subject, place]));
+}
+
+// When the filter refuses everything at the child's level: at each easier level in turn, the first it accepts.
+function easierAccepted(generator: SkillGenerator, level: Level, seed: number, accept: (question: Question) => boolean): Question | null {
+  for (let easier = level - 1; easier >= 1; easier -= 1) {
+    for (let tries = 0; tries < MAX_TRIES; tries += 1) {
+      const question = generateFrom(generator, easier, (seed >>> 0) + tries);
+      if (accept(question)) return question;
+    }
+  }
+  return null;
+}
+
+// The next question of a skill with a subject, some of its subjects held back. The first question whose subject is
+// not held back and that is not one of the latest questions; else the first whose subject is not held back; else
+// the one whose subject the child met longest ago. It tries more seeds than a plain pick, because with 5 words and
+// 3 held back only 2 tries in 5 are on a word that is left, and some words come up less often than others.
+function nextBySubject(generator: SkillGenerator, level: Level, seed: number, avoid: ReadonlySet<string>, held: ReadonlyMap<string, number>, accept?: (question: Question) => boolean): Question {
+  const first = generateFrom(generator, level, seed);
+  let asked: Question | null = null; // its subject is free, but the question itself is one of the latest
+  let oldest: { question: Question; place: number } | null = null;
+  for (let tries = 0; tries < SUBJECT_TRIES; tries += 1) {
+    const question = tries === 0 ? first : generateFrom(generator, level, (seed >>> 0) + tries);
+    if (accept && !accept(question)) continue;
+    const subject = generator.subject?.of(question.facts) ?? null;
+    const place = subject === null ? undefined : held.get(subject);
+    if (place === undefined) {
+      if (!avoid.has(question.key)) return question;
+      asked ??= question;
+    } else if (oldest === null || place < oldest.place) oldest = { question, place };
+  }
+  if (asked) return asked;
+  if (oldest) return oldest.question;
+  return (accept ? easierAccepted(generator, level, seed, accept) : null) ?? first;
+}
+
 // The next question for a child. recentKeys is the child's latest keys for this skill, oldest first.
 // It never throws: after 20 tries it returns the last question it made.
 // The question carries the seed that actually produced it.
@@ -350,6 +418,8 @@ export function repeatWindow(generator: SkillGenerator, level: Level): number {
 // passed over for another seed. The first one it accepts that is not a repeat is asked; else the first it accepts;
 // else, at each easier level in turn, the first it accepts there (a skill's easier levels are its word-free forms);
 // and when it accepts nothing at all, the first question made, so a child is never left with nothing.
+// A skill with a `subject` also keeps off the child's latest subjects (subjectWindow), read from the same keys. That
+// changes only which seed is asked, never what a seed makes.
 export function nextQuestionFrom(
   generator: SkillGenerator,
   level: number,
@@ -360,6 +430,8 @@ export function nextQuestionFrom(
   const clamped = clampLevel(generator, level);
   const window = repeatWindow(generator, clamped);
   const avoid = new Set(window === 0 ? [] : recentKeys.slice(-window));
+  const held = heldSubjects(generator, clamped, recentKeys);
+  if (held.size > 0) return nextBySubject(generator, clamped, seed, avoid, held, accept);
   if (!accept) {
     let question = generateFrom(generator, clamped, seed);
     for (let tries = 1; tries < MAX_TRIES && avoid.has(question.key); tries += 1) {
@@ -375,14 +447,7 @@ export function nextQuestionFrom(
     if (!avoid.has(question.key)) return question;
     accepted ??= question;
   }
-  if (accepted) return accepted;
-  for (let easier = clamped - 1; easier >= 1; easier -= 1) {
-    for (let tries = 0; tries < MAX_TRIES; tries += 1) {
-      const question = generateFrom(generator, easier, (seed >>> 0) + tries);
-      if (accept(question)) return question;
-    }
-  }
-  return first;
+  return accepted ?? easierAccepted(generator, clamped, seed, accept) ?? first;
 }
 
 export function nextQuestion(skillId: string, level: number, seed: number, recentKeys: readonly string[], accept?: (question: Question) => boolean): Question {

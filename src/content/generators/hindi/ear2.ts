@@ -11,7 +11,7 @@ import { hindiWord } from '../../data/hindi/words';
 import type { Gender } from '../../data/hindi/words';
 import type { SkillGenerator } from '../../generator';
 import type { Beat, Clashes, EarWord } from './earParts';
-import { HINT_SENTENCE, LISTEN, SHOW_ME, beats, clashes, earGenerator, earWord, earWords, explained, glossOf, spoken, wordQuestion, wordSkill } from './earParts';
+import { HINT_SENTENCE, LISTEN, SHOW_ME, asksWord, beats, clashes, countOf, earGenerator, earWord, earWords, explained, glossOf, spoken, wordQuestion, wordSkill } from './earParts';
 import { emojiPicture, line, row } from './parts';
 
 // Hindi level 2, Ear and talk (plan section 22): H-2E1 to H-2E11. Whole sentences now: "I want", "I like", "my",
@@ -96,6 +96,7 @@ export const wantGenerator = earGenerator({
   skillId: 'H-2E1',
   maxLevel: 3,
   lists: ['hindi/words', 'hindi/frames'],
+  subject: asksWord({ 1: WANTED.length, 2: WANTED.length, 3: WANTED.length }),
   exampleSeed: 2221,
   generate: wantQuestion,
   lesson: () => beats(frameBeat(earWord('pani'), 'chahiye', { thing: 'pani' }), frameBeat(earWord('roti'), 'chahiye', { thing: 'roti' }), frameBeat(earWord('gend'), 'chahiye', { thing: 'gend' })),
@@ -123,6 +124,7 @@ export const likeGenerator = earGenerator({
   skillId: 'H-2E2',
   maxLevel: 3,
   lists: ['hindi/words', 'hindi/frames'],
+  subject: asksWord({ 1: LIKED_FOOD.length, 2: LIKED.length, 3: LIKED.length }),
   exampleSeed: 2222,
   generate: likeQuestion,
   lesson: () => beats(frameBeat(earWord('aam'), 'pasand', { thing: 'aam' }), frameBeat(earWord('mithai'), 'pasand', { thing: 'mithai' }), frameBeat(earWord('billi'), 'pasand', { thing: 'billi' })),
@@ -146,6 +148,7 @@ export const mineGenerator = earGenerator({
   skillId: 'H-2E4',
   maxLevel: 2,
   lists: ['hindi/words', 'hindi/frames'],
+  subject: asksWord({ 1: OWNED.length, 2: OWNED.length }),
   exampleSeed: 2224,
   generate: mineQuestion,
   lesson: () => beats(frameBeat(earWord('ghar'), 'mera', { whose: 'mera', thing: 'ghar' }), frameBeat(earWord('kitaab'), 'mera', { whose: 'mera', thing: 'kitaab' }), frameBeat(earWord('gend'), 'mera', { whose: 'mera', thing: 'gend' })),
@@ -175,6 +178,8 @@ export const colourOfGenerator = earGenerator({
   skillId: 'H-2E6',
   maxLevel: 2,
   lists: ['hindi/words', 'hindi/frames'],
+  // Level 1 asks for the thing, level 2 for its colour.
+  subject: asksWord({ 1: countOf(COLOUR_THINGS.map((word) => word.id)), 2: countOf(COLOUR_COMBOS.map((combo) => combo.colour.id)) }),
   exampleSeed: 2226,
   generate: colourQuestion,
   lesson: () => {
@@ -216,6 +221,9 @@ const DOES: Readonly<Record<string, readonly string[]>> = {
   bakri: ['v-so', 'v-kha', 'v-kood'],
 };
 const DOERS = earWords(Object.keys(DOES));
+// Every answer the "what" and the "where" questions have.
+const ASKED_WHAT: readonly string[] = [...EATEN, ...DRUNK];
+const ASKED_WHERE: readonly string[] = Object.values(PLACE_THING);
 
 function habitual(verbId: string, gender: Gender): string {
   const verb = hindiWord(verbId).verb;
@@ -258,6 +266,8 @@ export const questionWordsGenerator = earGenerator({
   skillId: 'H-2E9',
   maxLevel: 3,
   lists: ['hindi/words', 'hindi/frames'],
+  // The answer: what is eaten or drunk, the place, who does it.
+  subject: asksWord({ 1: countOf(ASKED_WHAT), 2: countOf(ASKED_WHERE), 3: countOf([...ASKED_WHAT, ...ASKED_WHERE, ...Object.keys(DOES)]) }),
   exampleSeed: 2229,
   generate: (level, rng) => {
     if (level === 1) return whatQuestion(rng);

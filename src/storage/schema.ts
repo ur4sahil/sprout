@@ -192,6 +192,9 @@ export const sheetRequestSchema = z.object({
   // Made on or after Dec 1, 2026: a question that shows what one already on the sheet shows (the same pictures in another
   // order) is left off while the level has others. Left out on sheets printed before, which are built as they were.
   distinct: z.boolean().optional(),
+  // Made on or after Dec 4, 2026: in a section of a skill with a subject (a Hindi listening skill's word), a word is
+  // not asked again until the others have had their turn. Left out on sheets printed before, which are built as they were.
+  apart: z.boolean().optional(),
 });
 // Photo marking page by page (the owner's choices of Dec 4, 2026). Where the PDF last made of a sheet put its numbered
 // questions: the sheet's own pages (the answer key's come after them) and each counted question's page.

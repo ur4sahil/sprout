@@ -60,6 +60,8 @@ function findGenerator(skillId: string, which: 'animal' | 'colour' | 'food', exa
     maxLevel: 2,
     itemTypes: ['choice'],
     lists: [],
+    // The word asked comes round only after the others (registry: subjectWindow), whatever pictures stand beside it.
+    subject: { of: (facts) => (typeof facts.word === 'string' ? facts.word : null), pool: { 1: pool(1).length, 2: pool(2).length } },
     generate: (level, rng) => findQuestion(set, pool(level), rng),
     exampleSeed,
     example: () => findQuestion(set, pool(1), makeRng(exampleSeed)),

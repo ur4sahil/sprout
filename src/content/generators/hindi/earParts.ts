@@ -3,7 +3,7 @@ import { makeRng } from '../../../engine/rng';
 import type { Rng } from '../../../engine/rng';
 import type { Explanation, Facts, ItemType, LessonStep, Level, QuestionDraft, Say, Visual } from '../../../engine/types';
 import { hindiWord } from '../../data/hindi/words';
-import type { SkillGenerator } from '../../generator';
+import type { SkillGenerator, Subject } from '../../generator';
 import { emojiPicture, line, row } from './parts';
 
 // Pieces the ear-track skills share (plan section 22, "Ear and talk", levels 1 and 2). Every question here is
@@ -149,14 +149,25 @@ export function beats(first: Beat, second: Beat, third: Beat): LessonStep[] {
   ];
 }
 
+// The subject of a skill that asks for one word (or command) at a time: the id its questions carry in `facts.wordId`
+// (`commandId` for a command). `pool` is how many different ones each level asks. With it, a word comes round only
+// after the others (registry: subjectWindow; the owner's choice, Dec 4, 2026: never one of the last 3 words).
+export function asksWord(pool: Partial<Record<Level, number>>, idFact: 'wordId' | 'commandId' = 'wordId'): Subject {
+  return { of: (facts) => (typeof facts[idFact] === 'string' ? facts[idFact] : null), pool };
+}
+
+// How many different things a list names.
+export const countOf = (ids: readonly string[]): number => new Set(ids).size;
+
 // An ear skill's generator. Every one is checked by the hindiEar oracle.
-export function earGenerator(spec: { skillId: string; maxLevel: Level; itemTypes?: ItemType[]; pool?: Partial<Record<Level, number>>; lists: string[]; exampleSeed: number; generate: (level: Level, rng: Rng) => QuestionDraft; lesson: () => LessonStep[] }): SkillGenerator {
+export function earGenerator(spec: { skillId: string; maxLevel: Level; itemTypes?: ItemType[]; pool?: Partial<Record<Level, number>>; subject?: Subject; lists: string[]; exampleSeed: number; generate: (level: Level, rng: Rng) => QuestionDraft; lesson: () => LessonStep[] }): SkillGenerator {
   return {
     skillId: spec.skillId,
     maxLevel: spec.maxLevel,
     itemTypes: spec.itemTypes ?? ['choice'],
     lists: spec.lists,
     ...(spec.pool ? { pool: spec.pool } : {}),
+    ...(spec.subject ? { subject: spec.subject } : {}),
     generate: spec.generate,
     exampleSeed: spec.exampleSeed,
     example: () => spec.generate(1, makeRng(spec.exampleSeed)),
@@ -178,6 +189,7 @@ export function wordSkill(spec: { skillId: string; ids: readonly string[]; first
     lists: ['hindi/words'],
     exampleSeed: spec.exampleSeed,
     pool: spec.pool,
+    subject: asksWord(maxLevel === 2 ? { 1: pool(1).length, 2: pool(2).length } : { 1: pool(1).length, 2: pool(2).length, 3: pool(3).length }),
     generate: (level, rng) => findWord(pool(level), spec.wording, rng, { avoid: spec.avoid, text: spec.text, hint: spec.hint }),
     lesson: () => beats(wordBeat(a, spec.wording), wordBeat(b, spec.wording), wordBeat(c, spec.wording)),
   });

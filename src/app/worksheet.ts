@@ -1,5 +1,5 @@
 import type { Skill } from '../content/catalogue';
-import { generateQuestion } from '../content/registry';
+import { generateQuestion, generatorFor, subjectWindow } from '../content/registry';
 import { describeAnswer, describeVisual, sayText } from '../engine/describe';
 import { maxLevelFor } from '../engine/grades';
 import { levelToAsk } from '../engine/skillscore';
@@ -70,6 +70,7 @@ export interface Sheet {
 
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const TRIES = 12; // seeds tried for a question that works on paper
+const APART_TRIES = 8; // times as many for a section that keeps its words apart: most seeds ask a word asked just before
 export const DIGIT_ROW = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 const TRACE_ROW_MAX = 10;
 
@@ -444,9 +445,22 @@ export function buildSheet(skills: readonly Skill[], states: readonly SkillState
     // A sheet made with `distinct` also holds back a question that shows what one already on the sheet shows (the same
     // pictures in another order): it fills the section only when the level has nothing else to ask.
     const repeats: Question[] = [];
-    for (let n = 0; questions.length < wanted && n < wanted * TRIES; n += 1) {
+    // A sheet made with `apart` keeps a skill's subjects apart, as the app does (registry: subjectWindow): a question
+    // on a word one of the section's last few questions asked is held back, and fills the section only when the
+    // level has nothing else to ask.
+    const subjectOf = generatorFor(skill.id).subject?.of;
+    const window = request.apart ? subjectWindow(generatorFor(skill.id), level) : 0;
+    const subject = (question: Question): string | null => subjectOf?.(question.facts) ?? null;
+    const lately = (): (string | null)[] => (window === 0 ? [] : questions.map(subject).filter((each) => each !== null).slice(-window));
+    const soon: Question[] = [];
+    const span = wanted * TRIES * (window > 0 ? APART_TRIES : 1);
+    for (let n = 0; questions.length < wanted && n < span; n += 1) {
       const question = generateQuestion(skill.id, level, base + n);
       if (!onPaper(question) || seen.has(question.key)) continue;
+      if (window > 0 && lately().includes(subject(question))) {
+        if (!soon.some((each) => each.key === question.key)) soon.push(question);
+        continue;
+      }
       // A repeat is not on the sheet until it is used, so it can still be another section's question or a Watch me.
       if (request.distinct && (!accept || accept(question)) && shown.has(sameContent(question))) {
         if (!repeats.some((each) => each.key === question.key)) repeats.push(question);
@@ -465,6 +479,15 @@ export function buildSheet(skills: readonly Skill[], states: readonly SkillState
       if (seen.has(repeat.key)) continue;
       seen.add(repeat.key);
       questions.push(repeat);
+    }
+    // Short of questions (a word with one set of pictures cannot come round twice): the word asked longest ago.
+    while (questions.length < wanted && soon.length > 0) {
+      const asked = questions.map(subject);
+      const left = soon.filter((each) => !seen.has(each.key));
+      const early = left.reduce<Question | undefined>((best, each) => (best === undefined || asked.lastIndexOf(subject(each)) < asked.lastIndexOf(subject(best)) ? each : best), undefined);
+      if (!early) break;
+      seen.add(early.key);
+      questions.push(early);
     }
     while (questions.length < wanted && held.length > 0) questions.push(held.shift() as Question);
     if (questions.length === 0) return;
@@ -487,7 +510,7 @@ export function buildSheet(skills: readonly Skill[], states: readonly SkillState
         }
         // None of the hints' examples is new: another question of the level, from seeds past the ones the section tried.
         for (let n = 0; n < TRIES * 4; n += 1) {
-          const other = generateQuestion(skill.id, level, base + wanted * TRIES + n);
+          const other = generateQuestion(skill.id, level, base + span + n);
           if (!shown.has(sameContent(other))) yield other;
         }
       }

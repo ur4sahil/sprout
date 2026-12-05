@@ -6,7 +6,7 @@ import { fillFrame, frame } from '../../data/hindi/frames';
 import { hindiWord } from '../../data/hindi/words';
 import type { SkillGenerator } from '../../generator';
 import type { Beat, Clashes, EarWord } from './earParts';
-import { ALONE, CHOOSE, HINT_HAPPENING, HINT_LOOK, LISTEN, WHERE, beats, clashes, earGenerator, earWord, earWords, explained, findWord, othersFor, spoken, wordBeat, wordQuestion, wordSkill } from './earParts';
+import { ALONE, CHOOSE, HINT_HAPPENING, HINT_LOOK, LISTEN, WHERE, asksWord, beats, clashes, countOf, earGenerator, earWord, earWords, explained, findWord, othersFor, spoken, wordBeat, wordQuestion, wordSkill } from './earParts';
 import { emojiPicture, line } from './parts';
 
 // Hindi level 1, Ear and talk (plan section 22), after the three first skills: H-1E4 to H-1E15. Every one is
@@ -64,6 +64,7 @@ function commandWord(id: string): EarWord {
 }
 
 const COMMANDS: readonly EarWord[] = COMMAND_IDS.map(commandWord);
+const FIRST_COMMANDS = 8; // how many of them level 1 asks
 
 function commandQuestion(pool: readonly EarWord[], rng: Rng): QuestionDraft {
   const target = rng.pick(pool);
@@ -79,8 +80,9 @@ export const commandsGenerator = earGenerator({
   skillId: 'H-1E10',
   maxLevel: 2,
   lists: ['hindi/commands'],
+  subject: asksWord({ 1: FIRST_COMMANDS, 2: COMMANDS.length }, 'commandId'),
   exampleSeed: 2210,
-  generate: (level, rng) => commandQuestion(level === 1 ? COMMANDS.slice(0, 8) : COMMANDS, rng),
+  generate: (level, rng) => commandQuestion(level === 1 ? COMMANDS.slice(0, FIRST_COMMANDS) : COMMANDS, rng),
   lesson: () => {
     const [a, b, c] = COMMANDS as [EarWord, EarWord, EarWord, ...EarWord[]];
     return beats(commandBeat(a), commandBeat(b), commandBeat(c));
@@ -128,6 +130,8 @@ export const describingGenerator = earGenerator({
   skillId: 'H-1E11',
   maxLevel: 3,
   lists: ['hindi/words'],
+  // Only the feelings of level 3: बड़ा and छोटा are two words, and held apart they would simply take turns.
+  subject: { of: (facts) => (facts.ask === 'word' && typeof facts.wordId === 'string' ? facts.wordId : null), pool: { 3: FEELING_WORDS.length } },
   exampleSeed: 2211,
   generate: (level, rng) => (level === 3 ? findWord(FEELING_WORDS, ALONE, rng) : sizeQuestion(level, rng)),
   lesson: () => {
@@ -182,6 +186,7 @@ export const numbersGenerator = earGenerator({
   skillId: 'H-1E12',
   maxLevel: 2,
   lists: ['hindi/words'],
+  subject: asksWord({ 1: 5, 2: NUMBER_IDS.length }),
   exampleSeed: 2212,
   generate: countQuestion,
   lesson: () => {
@@ -231,6 +236,8 @@ export const yesNoGenerator = earGenerator({
   skillId: 'H-1E13',
   maxLevel: 2,
   lists: ['hindi/words', 'hindi/frames'],
+  // The word asked about: "क्या यह बिल्ली है?" is not asked twice running, whatever picture it is asked of.
+  subject: asksWord({ 1: countOf(YES_NO_LISTS.slice(0, 2).flat()), 2: countOf(YES_NO_LISTS.flat()) }),
   exampleSeed: 2213,
   generate: yesNoQuestion,
   lesson: () => {
@@ -324,6 +331,7 @@ export const allTogetherGenerator = earGenerator({
   skillId: 'H-1E15',
   maxLevel: 2,
   lists: ['hindi/words'],
+  subject: asksWord({ 1: countOf(ALL_LISTS.slice(0, 2).flatMap((list) => list.ids)), 2: countOf(ALL_LISTS.flatMap((list) => list.ids)) }),
   exampleSeed: 2215,
   generate: (level, rng) => {
     const list = rng.pick(level === 1 ? ALL_LISTS.slice(0, 2) : ALL_LISTS);
