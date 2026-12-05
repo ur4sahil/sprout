@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { markPhotoApi, photoTiming } from '../../../app/markPhotoApi';
+import { markPhotoApi } from '../../../app/markPhotoApi';
 import type { Marking } from '../../../app/paperMarking';
-import { markFromPhoto, photoResultSchema } from '../../../app/photoMarking';
-import { MAX_SHEET_PHOTOS, autoMark, itemsOnPage, jobForSlot, legacyEntry, mergedReadings, nextSlot, pageCount, pendingEntries, readEnough, withEntry } from '../../../app/photoPages';
+import { MAX_SHEET_PHOTOS, itemsOnPage, jobForSlot, nextSlot, pageCount, pendingEntries, withEntry } from '../../../app/photoPages';
+import { changeEntries, follow, readingOf, setHold, useSheetReading } from '../../../app/sheetReading';
 import type { Sheet } from '../../../app/worksheet';
 import BigButton from '../../../components/BigButton';
 import CenterRow from '../../../components/CenterRow';
@@ -13,7 +13,6 @@ import PhotoTile from '../../../components/PhotoTile';
 import SelectField from '../../../components/SelectField';
 import { now } from '../../../lib/clock';
 import { logError } from '../../../lib/errorLog';
-import { openRepo } from '../../../storage/index';
 import { OfflineError, ServerError } from '../../../storage/online';
 import type { Child, PhotoPage, PrintedSheet } from '../../../storage/schema';
 import styles from '../Parent.module.css';
@@ -28,6 +27,8 @@ import styles from '../Parent.module.css';
 // well (the owner's choice of Dec 4, 2026): at once when the photos read give every counted question a clear reading,
 // else `autoMarkMs` (30 s) after the last one was read, a wait that starts again when a photo is added or taken
 // again. Nothing marks while a photo is going up, being read or failed. The photos stay in this page's memory only.
+// The reading and the marking themselves are `app/sheetReading.ts`, the one reader every page shares, so they go on
+// when this page is left; this page takes the photos, sends them, and tells the reader of photos not settled yet.
 
 type Stage = 'waiting' | 'sending' | 'unsent' | 'sent' | 'skip';
 interface Shot {
@@ -58,14 +59,18 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
   const [selected, setSelected] = useState<number | null>(null);
   const [last, setLast] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [asleep, setAsleep] = useState(false);
-  const [offline, setOffline] = useState(false);
-  const [marking, setMarking] = useState(false);
   const [adding, setAdding] = useState(0); // photos being got ready, not on a tile yet
-  const [countdown, setCountdown] = useState<number | null>(null); // seconds until the sheet marks itself
-  // The printed sheet as this keeps it: changed only here, so two changes made close together both stay.
-  const [current, setCurrent] = useState(record);
-  const latest = useRef(record);
+  // The printed sheet as the shared reader keeps it (app/sheetReading.ts): its photos' jobs and readings, and the
+  // marking. `latest()` is the newest copy, for work that runs after a wait.
+  useSheetReading();
+  if (readingOf(record.id) === null) follow(child, record);
+  const reading = readingOf(record.id);
+  const current = reading?.record ?? record;
+  const latest = (): PrintedSheet => readingOf(record.id)?.record ?? record;
+  const asleep = reading?.asleep ?? false;
+  const offline = reading?.offline ?? false;
+  const marking = reading?.marking ?? false;
+  const countdown = reading?.countdown ?? null;
   // Each photo going up holds a token; taking it again, moving or removing it takes the token away, so an answer that
   // arrives after that is not given to the page any more.
   const sending = useRef(new Map<number, number>());
@@ -79,33 +84,19 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
     };
   }, []);
 
+  // The page above follows the sheet as kept, and is told when the photos have marked it.
+  const marked = reading?.marked ?? null;
+  useEffect(() => {
+    if (marked) onMarked(marked);
+    else if (current !== record) onRecord(current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the kept sheet
+  }, [current, marked]);
+
   const layout = current.pageLayout;
   const total = pageCount(layout);
   const entries = current.photoPages;
 
-  // Keeps the photos' jobs on the printed sheet, worked out from the newest copy, so two answers arriving together
-  // both stay.
-  async function keepEntries(change: (entries: PhotoPage[]) => PhotoPage[]): Promise<PrintedSheet> {
-    const next: PrintedSheet = { ...latest.current, photoPages: change(latest.current.photoPages), photoJob: null, updatedAt: now().toISOString() };
-    latest.current = next;
-    setCurrent(next);
-    onRecord(next);
-    try {
-      const { repo } = await openRepo();
-      await repo.savePrintedSheet(next);
-    } catch (problem) {
-      logError(problem);
-      if (alive.current) setError('This iPad could not note the photos sent. Stay on this page until the marks arrive.');
-    }
-    return next;
-  }
-
-  // A job of the whole sheet sent before Dec 4, 2026 is followed like any photo.
-  useEffect(() => {
-    const old = legacyEntry(latest.current);
-    if (old && latest.current.photoPages.length === 0) void keepEntries(() => [old]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
-  }, []);
+  const keepEntries = (change: (entries: PhotoPage[]) => PhotoPage[]): Promise<PrintedSheet | null> => changeEntries(record.id, change);
 
   const setShot = (id: number, change: Partial<Shot>): void => setShots((all) => all.map((shot) => (shot.id === id ? { ...shot, ...change } : shot)));
 
@@ -114,7 +105,7 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
     if (shots.some((shot) => shot.stage === 'sending')) return;
     const due = shots.filter((shot) => shot.stage === 'waiting').sort((a, b) => a.slot - b.slot)[0];
     if (!due) return;
-    const job = jobForSlot(latest.current, sheet, latest.current.pageLayout, due.slot);
+    const job = jobForSlot(latest(), sheet, latest().pageLayout, due.slot);
     if (!job) {
       setShot(due.id, { stage: 'skip' });
       return;
@@ -139,92 +130,12 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
       // Taken again, moved or removed while it went up: this job is not the page's any more.
       if (!still()) return;
       sending.current.delete(due.id);
-      const page = latest.current.pageLayout ? due.slot : null;
+      const page = latest().pageLayout ? due.slot : null;
       await keepEntries((all) => withEntry(all, due.slot, { slot: due.slot, page, job: id, sentAt: now().toISOString(), readings: null, failed: false, whole: false }));
       if (alive.current) setShot(due.id, { stage: 'sent' });
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the photos change
   }, [shots]);
-
-  // Marks the sheet from every photo read so far. False when it could not be saved.
-  async function markNow(): Promise<boolean> {
-    setMarking(true);
-    try {
-      const { repo } = await openRepo();
-      const saved = (await repo.listPrintedSheets(child.id)).find((each) => each.id === latest.current.id);
-      if (saved && saved.markedAt !== null) {
-        onRecord(saved);
-        return true;
-      }
-      const printed = { ...(saved ?? latest.current), photoPages: latest.current.photoPages, photoJob: null };
-      const result = markFromPhoto({ child, printed, built: sheet, states: await repo.getSkillStates(child.id), readings: mergedReadings(printed.photoPages), at: now() });
-      await repo.saveMarking(result);
-      if (alive.current) setError(null);
-      onMarked(result);
-      return true;
-    } catch (problem) {
-      logError(problem);
-      if (alive.current) setError('The marks from the photos could not be saved. Trying again.');
-      return false;
-    } finally {
-      if (alive.current) setMarking(false);
-    }
-  }
-
-  // Asks about the photos being read, a few at a time (the oldest first: they are read in that order), and keeps
-  // each reading as it arrives. Stops on leaving the page; the jobs are on the printed sheet, so it picks up again.
-  const pendingKey = pendingEntries(entries)
-    .map((entry) => entry.job)
-    .join(',');
-  useEffect(() => {
-    if (pendingKey === '' && !readEnough(latest.current.photoPages, sheet, latest.current.pageLayout)) return;
-    let stop = false;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    async function look(): Promise<void> {
-      for (const [place, entry] of pendingEntries(latest.current.photoPages).slice(0, 3).entries()) {
-        let readings: Record<string, string> | null = null;
-        let failed = false;
-        try {
-          const state = await markPhotoApi().check(entry.job);
-          if (stop) return;
-          setOffline(false);
-          if (state.status === 'done') {
-            const read = photoResultSchema.safeParse(state.result);
-            if (read.success) readings = read.data.readings;
-            else failed = true;
-          } else if (state.status === 'failed') failed = true;
-          else if (place === 0) {
-            // The oldest photo still waiting a minute: the marking computer is asleep.
-            const since = Date.parse(state.created);
-            setAsleep(state.status === 'waiting' && !Number.isNaN(since) && now().getTime() - since >= photoTiming().asleepMs);
-          }
-        } catch (problem) {
-          if (stop) return;
-          if (problem instanceof ServerError && problem.status === 404) failed = true;
-          else {
-            if (!(problem instanceof OfflineError)) logError(problem);
-            setOffline(true);
-            break;
-          }
-        }
-        if (readings !== null || failed) {
-          const found = { ...entry, readings, failed };
-          await keepEntries((all) => all.map((each) => (each.job === entry.job ? found : each)));
-        }
-      }
-      if (stop) return;
-      const ready = readEnough(latest.current.photoPages, sheet, latest.current.pageLayout);
-      if (ready && (await markNow())) return;
-      if (stop) return;
-      if (ready || pendingEntries(latest.current.photoPages).length > 0) timer = setTimeout(() => void look(), photoTiming().pollMs);
-    }
-    void look();
-    return () => {
-      stop = true;
-      if (timer) clearTimeout(timer);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the jobs still being read
-  }, [pendingKey]);
 
   const taken = new Set([...shots.map((shot) => shot.slot), ...entries.map((entry) => entry.slot)]);
   const full = nextSlot(taken, last, total) === null;
@@ -232,6 +143,8 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
   // New photos: each to the next page without one (or to `target`, taking that page again), made smaller and queued.
   async function addPhotos(files: File[], target: number | null): Promise<void> {
     setError(null);
+    // Said at once, not after the next draw: nothing may mark while this photo is on its way.
+    setHold(record.id, true);
     setAdding((count) => count + 1);
     try {
       await queuePhotos(files, target);
@@ -264,7 +177,7 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
       nextId.current += 1;
       for (const shot of shots) if (shot.slot === slot) sending.current.delete(shot.id);
       setShots((all) => [...all.filter((shot) => shot.slot !== slot), { id, slot, image, stage: 'waiting', problem: null }]);
-      if (latest.current.photoPages.some((entry) => entry.slot === slot)) await keepEntries((all) => withEntry(all, slot, null));
+      if (latest().photoPages.some((entry) => entry.slot === slot)) await keepEntries((all) => withEntry(all, slot, null));
       if (target !== null) break;
     }
     setLast(after);
@@ -273,14 +186,14 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
   function remove(slot: number): void {
     for (const shot of shots) if (shot.slot === slot) sending.current.delete(shot.id);
     setShots((all) => all.filter((shot) => shot.slot !== slot));
-    if (latest.current.photoPages.some((entry) => entry.slot === slot)) void keepEntries((all) => withEntry(all, slot, null));
+    if (latest().photoPages.some((entry) => entry.slot === slot)) void keepEntries((all) => withEntry(all, slot, null));
     setSelected(null);
   }
 
   function tryAgain(slot: number): void {
     const shot = shots.find((each) => each.slot === slot);
     if (!shot) return;
-    if (latest.current.photoPages.some((entry) => entry.slot === slot)) void keepEntries((all) => withEntry(all, slot, null));
+    if (latest().photoPages.some((entry) => entry.slot === slot)) void keepEntries((all) => withEntry(all, slot, null));
     setShot(shot.id, { stage: 'waiting', problem: null });
   }
 
@@ -298,7 +211,7 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
   // ---- What the grid shows ----
   const slots = total !== null ? Array.from({ length: total }, (_, i) => i + 1) : [...taken].sort((a, b) => a - b);
   const readCount = entries.filter((entry) => entry.readings !== null).length;
-  const reading = pendingEntries(entries).length > 0;
+  const beingRead = pendingEntries(entries).length > 0;
   const busy = shots.some((shot) => shot.stage === 'waiting' || shot.stage === 'sending');
   const needsPhoto = (slot: number): boolean => layout === null || itemsOnPage(sheet, layout, slot).length > 0;
   function tile(slot: number): { status: string; tone: 'empty' | 'busy' | 'done' | 'problem' | 'none' } {
@@ -316,42 +229,13 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
   const chosen = selected === null ? null : { slot: selected, shot: shots.find((each) => each.slot === selected) ?? null, entry: entries.find((each) => each.slot === selected) ?? null };
   const word = total !== null ? 'Page' : 'Photo';
 
-  // A sheet with no page layout marks itself from its photos: at once when every counted question has a clear reading,
-  // else after a wait in which another photo may be added. Any photo added, taken again or removed starts it afresh,
-  // and nothing happens while a photo is going up, being read or failed. A save that fails is tried again.
+  // The reader marks a sheet by itself (app/sheetReading.ts), but never while a photo here is being got ready or
+  // sent, or could not be sent.
   const unsettled = adding > 0 || busy || shots.some((shot) => shot.stage === 'unsent');
-  const auto = autoMark(entries, sheet, layout, unsettled);
-  const readKey = entries.map((entry) => entry.job).join(',');
   useEffect(() => {
-    setCountdown(null);
-    if (auto === 'no') return;
-    let stop = false;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    async function mark(): Promise<void> {
-      if (stop || (await markNow()) || stop) return;
-      timer = setTimeout(() => void mark(), photoTiming().pollMs);
-    }
-    let left = auto === 'now' ? 0 : photoTiming().autoMarkMs;
-    function tick(): void {
-      if (left <= 0) {
-        setCountdown(null);
-        void mark();
-        return;
-      }
-      setCountdown(Math.ceil(left / 1000));
-      const step = Math.min(1000, left);
-      timer = setTimeout(() => {
-        left -= step;
-        tick();
-      }, step);
-    }
-    tick();
-    return () => {
-      stop = true;
-      if (timer) clearTimeout(timer);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the photos read
-  }, [auto, readKey]);
+    setHold(record.id, unsettled);
+  }, [record.id, unsettled]);
+  useEffect(() => () => setHold(record.id, false), [record.id]);
 
   return (
     <div className={styles.panel} data-photo-marking="" data-photo-pages={total ?? 'unknown'}>
@@ -423,14 +307,14 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
           )}
         </section>
       )}
-      {reading && <Notice role="status">{asleep ? 'Waiting for the marking computer to wake up. You can leave this page and come back.' : 'Reading the photos…'}</Notice>}
-      {offline && reading && <Notice role="status">No internet just now. The marks will be fetched when it is back.</Notice>}
+      {beingRead && <Notice role="status">{asleep ? 'Waiting for the marking computer to wake up. You can leave this page and come back.' : 'Reading the photos…'}</Notice>}
+      {offline && beingRead && <Notice role="status">No internet just now. The marks will be fetched when it is back.</Notice>}
       {countdown !== null && (
         <p className={styles.soft} role="status" data-photo-countdown={countdown}>
           Marking in {countdown} s… add another photo to wait
         </p>
       )}
-      {error && <Notice role="alert">{error}</Notice>}
+      {(error ?? reading?.error) && <Notice role="alert">{error ?? reading?.error}</Notice>}
     </div>
   );
 }

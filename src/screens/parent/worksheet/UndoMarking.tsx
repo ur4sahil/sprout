@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { adopt } from '../../../app/sheetReading';
 import { undoSheetMarking } from '../../../app/undoMarking';
 import BigButton from '../../../components/BigButton';
 import ActionButton from '../../../components/parent/ActionButton';
@@ -15,12 +16,13 @@ interface Props {
   child: Child;
   sheet: PrintedSheet; // a marked sheet
   look?: 'button' | 'row'; // a small button in a list's row, a big one on the marking page
+  label?: string; // the button's words, where a row has no room for both
   onUndone: (sheet: PrintedSheet) => void; // the sheet as kept, not marked any more
 }
 
 // "Undo marking" on a marked printed sheet (the owner's choice, Dec 4, 2026: a photo reading can be wrong). It asks
 // first; then the sheet's answers leave the child's record (app/undoMarking.ts) and the sheet can be marked again.
-export default function UndoMarking({ child, sheet, look = 'button', onUndone }: Props) {
+export default function UndoMarking({ child, sheet, look = 'button', label = 'Undo marking', onUndone }: Props) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -32,6 +34,8 @@ export default function UndoMarking({ child, sheet, look = 'button', onUndone }:
       const { repo } = await openRepo();
       const kept = await undoSheetMarking(repo, child, sheet.id, now());
       setAsking(false);
+      // The shared reader of the sheet's photos goes on from the sheet as it is now.
+      adopt(kept);
       onUndone(kept);
     } catch (error) {
       logError(error);
@@ -42,8 +46,8 @@ export default function UndoMarking({ child, sheet, look = 'button', onUndone }:
 
   if (!asking) {
     return look === 'row' ? (
-      <ActionButton size="small" onClick={() => setAsking(true)}>
-        Undo marking
+      <ActionButton size="small" aria-label={label === 'Undo marking' ? undefined : `Undo marking of sheet ${sheet.request.seed}`} onClick={() => setAsking(true)}>
+        {label}
       </ActionButton>
     ) : (
       <BigButton tone="quiet" onClick={() => setAsking(true)}>

@@ -7,6 +7,7 @@ import { GRADE_NAME } from '../../app/parentData';
 import type { Summary } from '../../app/parentSummary';
 import { countOf, dayWords, homeTodo, summarise } from '../../app/parentSummary';
 import { markPath, printTodaysPlan, sheetPath } from '../../app/printPlan';
+import { readingLine, useSheetReading } from '../../app/sheetReading';
 import { changeText, levelText } from '../../app/topicLevels';
 import { knownRecordings, onRecordingsChange, recordingsLoaded } from '../../audio/recordings';
 import { RECORDING_LIST, recordedCount } from '../../audio/recordingList';
@@ -95,6 +96,8 @@ export default function ParentHome() {
     setBusy(false);
   }
 
+  // Re-drawn as photos of a sheet are read (app/sheetReading.ts), for the To do row.
+  useSheetReading();
   const todo = summary ? homeTodo(summary) : null;
   const today = summary?.bars.at(-1);
   const started = summary ? summary.topics.filter((row) => row.level.kind !== 'notTried') : [];
@@ -129,7 +132,7 @@ export default function ParentHome() {
                 name="mark"
                 icon="pencil"
                 iconTone="warn"
-                title={`${countOf(todo.toMark.length, 'sheet')} to mark`}
+                title={readingLine(todo.toMark) ?? `${countOf(todo.toMark.length, 'sheet')} to mark`}
                 detail={[...new Set(todo.toMark.map((sheet) => sheet.title))].join(' · ')}
                 end={
                   <ActionButton tone="main" size="small" data-todo-mark={todo.toMark.length} onClick={() => go(todo.toMark.length === 1 && todo.toMark[0] ? markPath(todo.toMark[0]) : worksheetsPath(child.id))}>

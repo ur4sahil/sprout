@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { followAll } from '../../app/sheetReading';
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { GRADE_NAME } from '../../app/parentData';
@@ -43,6 +44,9 @@ function useWaiting(child: Child | null, place: string): number {
     void openRepo()
       .then(({ repo }) => repo.listPrintedSheets(childId))
       .then((sheets) => {
+        // Photos being read are followed on every grown-ups page, so the readings arrive and the sheet is marked
+        // wherever the grown-up is (app/sheetReading.ts).
+        if (alive && child) followAll(child, sheets);
         if (alive) setWaiting(sheetsToMark(sheets, localDay()).length);
       })
       .catch(logError);
@@ -50,6 +54,7 @@ function useWaiting(child: Child | null, place: string): number {
       alive = false;
     };
     // Again on each page, and when records arrive.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the child by its id
   }, [childId, place, dataVersion]);
   return childId === null ? 0 : waiting;
 }

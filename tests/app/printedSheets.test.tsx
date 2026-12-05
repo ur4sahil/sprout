@@ -352,9 +352,11 @@ describe('Mark a finished sheet, at the top of the worksheets page', () => {
     expect(button.getAttribute('data-mark-newest')).toBe(newest.id);
     expect(top.textContent).toContain('Newest sheet');
     expect(within(top).queryByRole('list')).toBeNull();
-    expect(within(top).getAllByRole('button')).toHaveLength(1);
     expect(top.textContent).not.toContain('Older sheet');
-    expect(top.textContent).not.toContain('Marked sheet');
+    // The sheet marked just now is there as a result, with its score.
+    expect(top.querySelector(`[data-sheet-result="${done.id}"]`)?.textContent).toContain('Marked: 4 of 4');
+    expect(top.querySelectorAll('[data-sheet-progress]')).toHaveLength(0);
+    expect(top.textContent).toContain('ready for photos');
     // The others are under Earlier sheets, closed until asked for.
     expect(document.querySelector(`[data-printed-sheet="${older.id}"]`)).toBeNull();
     await user.click(button);

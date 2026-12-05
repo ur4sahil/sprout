@@ -11,6 +11,7 @@ import type { SheetItem, SheetRequest } from '../../src/app/worksheet';
 import { LETTERS, buildSheet } from '../../src/app/worksheet';
 import { describeVisual } from '../../src/engine/describe';
 import { recentErrors } from '../../src/lib/errorLog';
+import { readingOf } from '../../src/app/sheetReading';
 import { openRepo } from '../../src/storage/index';
 import { OfflineError, ServerError } from '../../src/storage/online';
 import type { Child, PageLayout, PhotoPage, PrintedSheet } from '../../src/storage/schema';
@@ -509,5 +510,146 @@ describe('the marking page: photos page by page', () => {
     await waitFor(() => expect(tile(1).getAttribute('data-photo-state')).toBe('problem'));
     expect((await saved(kid))?.photoPages[0]?.failed).toBe(true);
     expect(within(marking).getByRole('button', { name: /Save marks/ })).toBeTruthy();
+  });
+});
+
+// ---- The worksheets page shows the photos being read and the marks (the owner's ask of Dec 4, 2026) ----
+
+describe('the Mark a finished sheet card: photos being read and marking results', () => {
+  const all = (): Record<string, string> => Object.fromEntries(COUNTED.map((item) => [String(item.number), keyReading(item)]));
+  const loose = (slot: number, change: Partial<PhotoPage> = {}): PhotoPage => entry(slot, { page: null, ...change });
+  const top = async (): Promise<HTMLElement> => screen.findByRole('region', { name: 'Mark a sheet' });
+  const row = (kind: 'progress' | 'result', id: string): HTMLElement | null => document.querySelector<HTMLElement>(`[data-sheet-${kind}="${id}"]`);
+  const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+  it('a sheet with photos sent shows how many are read, with a bar, and says when one could not be read; Open goes to its page', async () => {
+    const kid = await setUp('1');
+    const record = await printed(kid, { pageLayout: LAYOUT, photoPages: [entry(1, { readings: { [String(COUNTED[0]?.number)]: '1' } }), entry(3, { job: 'job-failed', failed: true })] });
+    setMarkPhotoApiForTests(fakeApi(), 10);
+    const user = openApp(`/parent/worksheets/${kid.id}`);
+    const card = await top();
+    const line = await waitFor(() => {
+      const found = row('progress', record.id);
+      if (!found) throw new Error('no progress row');
+      return found;
+    });
+    expect(line.textContent).toContain(`Worksheet · sheet ${record.request.seed} — 1 of 2 photos read · 1 could not be read`);
+    const bar = line.querySelector('progress') as HTMLProgressElement;
+    expect([bar.value, bar.max]).toEqual([1, 2]);
+    // The "ready for photos" note gives way to the progress.
+    expect(card.textContent).not.toContain('ready for photos');
+    await user.click(within(line).getByRole('button', { name: 'Open' }));
+    expect((await screen.findByRole('region', { name: 'Marking' })).getAttribute('data-marking')).toBe(record.id);
+  });
+
+  it('readings arrive while the worksheets page is open: the count goes up, and when the sheet marks itself the row turns into its result', async () => {
+    const kid = await setUp('1');
+    const record = await printed(kid, { pageLayout: LAYOUT, photoPages: [entry(1, { job: 'job-a' }), entry(3, { job: 'job-b' })] });
+    const api = fakeApi();
+    setMarkPhotoApiForTests(api, 10);
+    openApp(`/parent/worksheets/${kid.id}`);
+    await top();
+    await waitFor(() => expect(row('progress', record.id)?.textContent).toContain('0 of 2 photos read'));
+    api.answers.set('job-a', done({ [String(COUNTED[0]?.number)]: keyReading(COUNTED[0] as SheetItem), [String(COUNTED[1]?.number)]: keyReading(COUNTED[1] as SheetItem) }));
+    await waitFor(() => expect(row('progress', record.id)?.textContent).toContain('1 of 2 photos read'));
+    expect((await saved(kid))?.photoPages.find((each) => each.job === 'job-a')?.readings).not.toBeNull();
+    expect(row('result', record.id)).toBeNull();
+    api.answers.set('job-b', done({ [String(COUNTED[2]?.number)]: keyReading(COUNTED[2] as SheetItem), [String(COUNTED[3]?.number)]: '0' }));
+    await waitFor(() => expect(row('result', record.id)?.textContent).toContain(`Worksheet · sheet ${record.request.seed} — Marked: 3 of 4 from photos`));
+    expect(row('progress', record.id)).toBeNull();
+    expect(await saved(kid)).toMatchObject({ right: 3, counted: 4 });
+    expect(await (await repo()).listAttempts(kid.id, {})).toHaveLength(4);
+    expect(recentErrors()).toEqual([]);
+  });
+
+  it('a sheet with no page layout counts down and marks itself here too', async () => {
+    const kid = await setUp('1');
+    const record = await printed(kid, { photoPages: [loose(1, { job: 'job-a' })] });
+    const api = fakeApi();
+    setMarkPhotoApiForTests(api, 10, 1200);
+    openApp(`/parent/worksheets/${kid.id}`);
+    await top();
+    api.answers.set('job-a', done({ [String(COUNTED[0]?.number)]: keyReading(COUNTED[0] as SheetItem) }));
+    await waitFor(() => expect(row('progress', record.id)?.textContent).toMatch(/1 of 1 photo read · marking in \d+ s/));
+    await waitFor(() => expect(row('result', record.id)?.textContent).toContain('Marked: 1 of 4 from photos'), { timeout: 8000 });
+  }, 15_000);
+
+  it('with the worksheets page and the marking page both open, the sheet is marked once', async () => {
+    const kid = await setUp('1');
+    const record = await printed(kid, { photoPages: [loose(1, { job: 'job-a' })] });
+    const api = fakeApi();
+    setMarkPhotoApiForTests(api, 10);
+    openApp(`/parent/worksheets/${kid.id}`);
+    await top();
+    openApp(`/parent/worksheets/${kid.id}/mark/${record.id}`);
+    const marking = await screen.findByRole('region', { name: 'Marking' });
+    await waitFor(() => expect(row('progress', record.id)).not.toBeNull());
+    const store = await repo();
+    let markings = 0;
+    const real = store.saveMarking.bind(store);
+    store.saveMarking = async (parts) => {
+      markings += 1;
+      await real(parts);
+    };
+    try {
+      api.answers.set('job-a', done(all()));
+      // Both pages show it: the marking page its score, the worksheets page the result row.
+      expect(await within(marking).findByText(/Marked from the photos: 4 of 4 right/)).toBeTruthy();
+      await waitFor(() => expect(row('result', record.id)?.textContent).toContain('Marked: 4 of 4 from photos'));
+      await pause(200);
+      expect(markings).toBe(1);
+      expect(await store.listAttempts(kid.id, {})).toHaveLength(4);
+      expect(readingOf(record.id)?.record.markedAt).not.toBeNull();
+      expect(recentErrors()).toEqual([]);
+    } finally {
+      store.saveMarking = real;
+    }
+  });
+
+  it('Undo on a result row asks, then takes the marks away; the sheet is not marked again from the old readings', async () => {
+    const kid = await setUp('1');
+    const record = await printed(kid, { photoPages: [loose(1, { job: 'job-a' })] });
+    const api = fakeApi();
+    api.answers.set('job-a', done(all()));
+    setMarkPhotoApiForTests(api, 10, 50);
+    const user = openApp(`/parent/worksheets/${kid.id}`);
+    await top();
+    const result = await waitFor(() => {
+      const found = row('result', record.id);
+      if (!found) throw new Error('not marked yet');
+      return found;
+    });
+    await user.click(within(result).getByRole('button', { name: `Undo marking of sheet ${record.request.seed}` }));
+    expect(within(result).getByRole('group', { name: 'Undo marking' }).textContent).toContain(`from ${kid.name}’s record?`);
+    await user.click(within(result).getByRole('button', { name: /Yes, undo marking/ }));
+    await waitFor(() => expect(row('result', record.id)).toBeNull());
+    await pause(300);
+    expect(await saved(kid)).toMatchObject({ markedAt: null, round: 1, photoPages: [] });
+    expect(await (await repo()).listAttempts(kid.id, {})).toEqual([]);
+    expect(row('progress', record.id)).toBeNull();
+    expect((await top()).textContent).toContain('ready for photos');
+  });
+
+  it('only the three sheets marked last, within a day, are shown as results', async () => {
+    const kid = await setUp('1');
+    const store = await repo();
+    const at = (hoursAgo: number): string => new Date(NOW.getTime() - hoursAgo * 3_600_000).toISOString();
+    const base = await printed(kid);
+    await store.savePrintedSheet({ ...base, markedAt: at(1), right: 4, counted: 4 });
+    for (const [id, hours] of [['two', 2], ['three', 3], ['four', 4], ['old', 30]] as const) await store.savePrintedSheet({ ...base, id, markedAt: at(hours), right: 2, counted: 4 });
+    openApp(`/parent/worksheets/${kid.id}`);
+    const card = await top();
+    await waitFor(() => expect(card.querySelectorAll('[data-sheet-result]')).toHaveLength(3));
+    expect([...card.querySelectorAll('[data-sheet-result]')].map((each) => each.getAttribute('data-sheet-result'))).toEqual([base.id, 'two', 'three']);
+    // Marked by tapping: it does not say "from photos".
+    expect(row('result', base.id)?.textContent).toMatch(/Marked: 4 of 4$|Marked: 4 of 4Open/);
+  });
+
+  it("the grown-ups' Home says the photos are being read, in place of \"to mark\"", async () => {
+    const kid = await setUp('1');
+    await printed(kid, { pageLayout: LAYOUT, photoPages: [entry(1, { job: 'job-a' }), entry(3, { readings: {} })] });
+    setMarkPhotoApiForTests(fakeApi(), 10);
+    openApp('/parent/home');
+    expect(await screen.findByText('Reading 1 of 2…')).toBeTruthy();
   });
 });

@@ -5,6 +5,7 @@ import { countedItems, markSheet } from '../../app/paperMarking';
 import { keyAnswer, readingIsRight } from '../../app/photoMarking';
 import { mergedReadings } from '../../app/photoPages';
 import { requestSkills } from '../../app/planSheet';
+import { adopt } from '../../app/sheetReading';
 import type { Sheet } from '../../app/worksheet';
 import { buildSheet } from '../../app/worksheet';
 import BigButton from '../../components/BigButton';
@@ -111,6 +112,8 @@ export default function MarkSheet() {
       const { repo } = await openRepo();
       const marking = markSheet({ child: found.child, printed: found.record, built: found.sheet, states: await repo.getSkillStates(found.child.id), wrong, at: now() });
       await repo.saveMarking(marking);
+      // The reader of the sheet's photos stops: it is marked.
+      adopt(marking.sheet);
       setFound({ ...found, record: marking.sheet });
     } catch (error) {
       logError(error);
