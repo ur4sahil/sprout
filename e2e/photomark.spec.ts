@@ -87,14 +87,16 @@ async function printedSheetToMark(page: Page): Promise<{ sheetId: string; answer
 }
 
 test.describe('marking a sheet from a photo', () => {
-  test('photos go up one by one as they are taken, the page waits for the marking computer, and its reading marks the sheet by itself with unread answers left not marked, to be marked later by hand', async ({ page, request }) => {
+  test('photos go up one by one as they are taken, the page waits for the marking computer, and its reading sets the switches for the grown-up to check and save, with unread answers left not marked and marked later by hand', async ({ page, request }) => {
     test.setTimeout(300_000);
     // The page's clock can be moved on, to pass the minute after which the computer is taken to be asleep.
     await page.clock.install();
     const { sheetId, answers } = await printedSheetToMark(page);
     const marking = page.getByRole('region', { name: 'Marking' });
     const area = page.locator('[data-photo-marking]');
-    // Printed from the device: no page numbers on record, so each photo is read for every question.
+    // Printed from the device: no page numbers on record, so each photo is read for every question, and the page
+    // says at the start that the sheet is not marked by itself.
+    await expect(area).toContainText('this sheet is not marked by itself');
     await expect(area).toContainText('This sheet has no page numbers on record');
 
     // One photo with the camera, then a second page from the library: each goes up as soon as it is ready.
@@ -163,28 +165,29 @@ test.describe('marking a sheet from a photo', () => {
     // The second photo showed none of them.
     expect((await marker(request, `/api/marker/result/${second.id}`, { readings: Object.fromEntries(numbers.map((number) => [String(number), 'unclear'])) })).status()).toBe(200);
 
-    // Both read, and two questions have no clear reading: there may be another page to photograph, so the page says
-    // it will mark in 30 seconds, and marks nothing before then. No button to press.
-    const countdown = area.locator('[data-photo-countdown]');
-    await expect(countdown).toBeVisible({ timeout: 30_000 });
-    await expect(countdown).toHaveText(/^Marking in \d+ s… add another photo to wait$/);
-    expect(Number(await countdown.getAttribute('data-photo-countdown'))).toBeGreaterThan(15);
+    // Both read. A sheet printed without page marks is never marked by its photos: the page says to check and save,
+    // with no countdown and no button of its own.
+    const check = area.locator('[data-photo-check]');
+    await expect(check.getByRole('status')).toHaveText('The photos are read. Check the marks below, then tap Save marks.', { timeout: 30_000 });
+    await expect(area.locator('[data-photo-countdown]')).toHaveCount(0);
     await expect(area.getByRole('button', { name: /Mark from these photos/ })).toHaveCount(0);
-    await expect(page.locator('[data-photo-marked]')).toHaveCount(0);
-    await expect(marking.getByRole('button', { name: /Save marks/ })).toBeEnabled();
-    // The switches follow the readings while it waits: the misread one is wrong, the one not made out is not marked.
+    // The switches follow the readings: the misread one is wrong, and the two no photo read are not marked.
     const state = (number: number) => marking.locator(`[data-mark-question="${number}"] [data-mark-state]`);
     await expect(state(misread)).toHaveAttribute('data-mark-state', 'wrong');
     await expect(state(unclear)).toHaveAttribute('data-mark-state', 'none');
-    // The wait over, the sheet marks itself. A question that was not read is left not marked, never wrong: 7 of the
-    // 8 that were read are right, and 2 are not marked.
-    await page.clock.fastForward('00:31');
-    const done = page.locator('[data-photo-marked]');
-    await expect(done.getByRole('status')).toHaveText(/^Marked from the photos: 7 of 8 right · 2 not marked\. These answers count for \d{4}-\d{2}-\d{2}\.$/, { timeout: 30_000 });
-    const wrong = done.getByRole('list', { name: 'Wrong on the photos' }).locator('li');
-    await expect(wrong).toHaveCount(1);
-    await expect(wrong).toHaveAttribute('data-photo-wrong', String(misread));
-    await expect(wrong).toContainText(`The answer is ${answers.get(misread)}`);
+    await expect(state(missing)).toHaveAttribute('data-mark-state', 'none');
+    await expect(marking.locator('[data-mark-state="right"]')).toHaveCount(7);
+    // However long it is left, nothing marks it.
+    await page.clock.fastForward('02:00');
+    await expect(page.locator('[data-photo-marked], [data-sheet-marked]')).toHaveCount(0);
+    await expect(check).toBeVisible();
+    await expect(marking.getByRole('button', { name: /Save marks/ })).toBeEnabled();
+    await checkScreen(page, 'photos read: check and save', 44);
+    // The grown-up's Save marks keeps what was read. A question that was not read is left not marked, never wrong:
+    // 7 of the 8 that were read are right, and 2 are not marked.
+    await marking.getByRole('button', { name: /Save marks/ }).click();
+    const done = page.locator('[data-sheet-marked]');
+    await expect(done.getByRole('status')).toHaveText(/^Marked: 7 of 8 right · 2 not marked\. These answers count for \d{4}-\d{2}-\d{2}\.$/, { timeout: 30_000 });
     await expect(marking.getByRole('switch', { name: `${misread} was wrong`, exact: true })).toBeChecked();
     await expect(marking.getByRole('switch', { name: `${misread} was wrong`, exact: true })).toBeDisabled();
     // The two not marked say so, and only they can still be changed.
