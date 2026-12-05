@@ -3,11 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom';
 import type { Marking } from '../../app/paperMarking';
 import { countedItems, markSheet } from '../../app/paperMarking';
 import { isRead, keyAnswer, readingIsRight } from '../../app/photoMarking';
-import { mergedReadings } from '../../app/photoPages';
+import { isPending, isPhoto, mergedReadings } from '../../app/photoPages';
 import { requestSkills } from '../../app/planSheet';
 import { markedNumbers, notMarkedCount, sheetAnswers } from '../../app/sheetMarks';
 import { adopt } from '../../app/sheetReading';
-import type { Sheet } from '../../app/worksheet';
+import type { Sheet, SheetItem } from '../../app/worksheet';
 import { buildSheet } from '../../app/worksheet';
 import BigButton from '../../components/BigButton';
 import Icon from '../../components/Icon';
@@ -50,6 +50,9 @@ export default function MarkSheet() {
   const [fromPhoto, setFromPhoto] = useState<number[] | null>(null); // the questions the photos showed wrong
   // The questions whose switch has been set from a reading, or by the grown-up: a later reading leaves them alone.
   const settled = useRef<Set<number>>(new Set());
+  // What the photos last said of each question, so a switch follows a reading that changes (a second photo makes an
+  // unclear one clear) but never one the grown-up set by hand.
+  const applied = useRef<Map<number, string>>(new Map());
 
   useEffect(() => {
     let alive = true;
@@ -72,6 +75,8 @@ export default function MarkSheet() {
       setSkipped(new Set(record.markedAt === null ? [] : countedItems(sheet).flatMap((item) => (have.has(item.number) ? [] : [item.number]))));
       setWrong(new Set(record.wrong));
       settled.current = new Set();
+    applied.current = new Map();
+      applied.current = new Map();
     })().catch((error: unknown) => {
       logError(error);
       if (alive) setFound('missing');
@@ -87,9 +92,16 @@ export default function MarkSheet() {
   useEffect(() => {
     if (photoPages === null || found === null || found === 'missing') return;
     const readings = mergedReadings(photoPages);
-    const fresh = countedItems(found.sheet).filter((item) => !settled.current.has(item.number) && readings[String(item.number)] !== undefined);
+    // Once the photos are all read, a question none of them read is left not marked too: Save marks then keeps only
+    // what was read or set by hand (a sheet printed without page marks is never marked by its photos alone).
+    const photos = photoPages.filter(isPhoto);
+    const allRead = photos.some((photo) => photo.readings !== null) && !photos.some(isPending);
+    const NONE = '(none)';
+    // A reading taken back (its photo was given up as not believable) leaves its question not marked as well.
+    const said = (item: SheetItem): string | undefined => readings[String(item.number)] ?? (allRead || applied.current.has(item.number) ? NONE : undefined);
+    const fresh = countedItems(found.sheet).filter((item) => !settled.current.has(item.number) && said(item) !== undefined && applied.current.get(item.number) !== said(item));
     if (fresh.length === 0) return;
-    for (const item of fresh) settled.current.add(item.number);
+    for (const item of fresh) applied.current.set(item.number, said(item) ?? NONE);
     // A question the photos could not make out is left not marked, never wrong.
     const read = fresh.filter((item) => isRead(readings[String(item.number)]));
     setWrong((was) => {
@@ -133,6 +145,7 @@ export default function MarkSheet() {
     setAnswers([]);
     setFromPhoto(null);
     settled.current = new Set();
+    applied.current = new Map();
   };
 
   const back = (): void => {

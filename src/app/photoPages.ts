@@ -141,3 +141,49 @@ export function legacyEntry(record: PrintedSheet): PhotoPage | null {
 export function unmarkedSheets(sheets: readonly PrintedSheet[]): PrintedSheet[] {
   return sheets.filter((sheet) => sheet.markedAt === null).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
 }
+
+// Readings that cannot be believed (the owner's choice of Dec 5, 2026, after the marking computer returned answers
+// for all 68 questions of a sheet on every photo). A photo sent without its page known lists every counted question
+// of the sheet, and one page holds only some of them. So such a photo is not believed when it gives a clear answer
+// for most of a long sheet (over INVENTED_SHARE of a sheet of more than LONG_SHEET questions), or when it and another
+// photo of the sheet both answer many of the same questions and differ on many of them (a question is on one page).
+// Gives the slots of the photos not to believe; the reader then shows each as "Could not read".
+export const LONG_SHEET = 12;
+export const INVENTED_SHARE = 0.6;
+export const CLASHES = 4;
+
+export function implausible(entries: readonly PhotoPage[], sheet: Sheet): Set<number> {
+  const counted = countedItems(sheet).length;
+  const clear = (value: string | undefined): value is string => value !== undefined && value.trim() !== '' && value.trim().toLowerCase() !== UNCLEAR;
+  const open = entries.filter((entry) => isPhoto(entry) && entry.page === null && !entry.whole && entry.readings !== null);
+  const out = new Set<number>();
+  for (const entry of open) {
+    const answered = Object.values(entry.readings ?? {}).filter(clear).length;
+    if (counted > LONG_SHEET && answered > counted * INVENTED_SHARE) out.add(entry.slot);
+  }
+  for (const [n, one] of open.entries()) {
+    for (const two of open.slice(n + 1)) {
+      let shared = 0;
+      let differ = 0;
+      for (const [number, value] of Object.entries(one.readings ?? {})) {
+        const other = two.readings?.[number];
+        if (!clear(value) || !clear(other)) continue;
+        shared += 1;
+        if (value.trim().toLowerCase() !== other.trim().toLowerCase()) differ += 1;
+      }
+      if (differ >= CLASHES && differ * 2.5 >= shared) {
+        out.add(one.slot);
+        out.add(two.slot);
+      }
+    }
+  }
+  return out;
+}
+
+// A sheet printed without page marks (an old print, or one printed from the device) is never marked by its photos
+// (the owner's choice of Dec 5, 2026): what the marking computer read only sets the switches on the marking page,
+// for the grown-up to check and save. True when such a sheet has photos, all of them read or given up on.
+export function checkAndSave(sheet: PrintedSheet): boolean {
+  const photos = sheet.photoPages.filter(isPhoto);
+  return sheet.markedAt === null && sheet.paperLayout === null && photos.some((photo) => photo.readings !== null) && !photos.some(isPending);
+}

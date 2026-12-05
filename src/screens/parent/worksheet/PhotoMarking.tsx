@@ -5,7 +5,7 @@ import { paperPhotoApi } from '../../../app/paperPhoto';
 import type { CardTap, CheckCard, PhotoPlan } from '../../../app/paperSession';
 import { base64Of, cardsFromReadings, entriesForPage, knownSheets, planPhoto, tapped, withCropJob, withTap } from '../../../app/paperSession';
 import { countedItems } from '../../../app/paperMarking';
-import { CROP_SLOT, MAX_SHEET_PHOTOS, PHONE_JOB, TAPS_SLOT, isPending, isPhoto, itemsOnPage, jobForSlot, nextSlot, pageCount, pendingEntries, withEntry } from '../../../app/photoPages';
+import { CROP_SLOT, MAX_SHEET_PHOTOS, checkAndSave, PHONE_JOB, TAPS_SLOT, isPending, isPhoto, itemsOnPage, jobForSlot, nextSlot, pageCount, pendingEntries, withEntry } from '../../../app/photoPages';
 import { requestSkills } from '../../../app/planSheet';
 import { changeEntries, follow, readingOf, setHold, useSheetReading } from '../../../app/sheetReading';
 import type { Sheet } from '../../../app/worksheet';
@@ -369,8 +369,8 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
         {onPhone
           ? 'Take a photo of each page, in any order: each page says which it is. Circled answers are read here at once; written answers take a minute or two. Keep the whole page in the photo, corners and all.'
           : total !== null
-          ? `Take a photo of each page in order, page 1 to ${total}. Each one is sent as soon as it is ready, and the marks are saved when every page has been read.`
-          : 'This sheet has no page numbers on record, so take one photo of each page in order. Each one is sent as soon as it is ready and read for every question, and the sheet is marked by itself when they are all read.'}
+          ? `Take a photo of each page in order, page 1 to ${total}. Each one is sent as soon as it is ready. When they are read, check the marks below and tap Save marks: this sheet is not marked by itself.`
+          : 'This sheet has no page numbers on record, so take one photo of each page in order. Each one is sent as soon as it is ready and read for every question. When they are read, check the marks below and tap Save marks: this sheet is not marked by itself.'}
         {layout !== null && layout.sheetPages > MAX_SHEET_PHOTOS ? ` Only the first ${MAX_SHEET_PHOTOS} pages can be photographed: mark the rest by tapping.` : ''}
       </p>
       <p className={styles.prompt} data-photo-progress="">
@@ -441,6 +441,11 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
         <p className={styles.soft} role="status" data-photo-countdown={countdown}>
           Marking in {countdown} s… add another photo to wait
         </p>
+      )}
+      {checkAndSave(current) && (
+        <div data-photo-check="">
+          <Notice role="status">The photos are read. Check the marks below, then tap Save marks.</Notice>
+        </div>
       )}
       {(error ?? reading?.error) && <Notice role="alert">{error ?? reading?.error}</Notice>}
       {note && <Notice role="status">{note}</Notice>}

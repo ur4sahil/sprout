@@ -7,7 +7,7 @@ import type { Child, PhotoPage, PrintedSheet } from '../storage/schema';
 import { markPhotoApi, photoTiming } from './markPhotoApi';
 import type { Marking } from './paperMarking';
 import { markFromPhoto, photoResultSchema } from './photoMarking';
-import { autoMark, isPhoto, legacyEntry, mergedReadings, pendingEntries, readEnough } from './photoPages';
+import { autoMark, implausible, isPhoto, legacyEntry, mergedReadings, pendingEntries, readEnough } from './photoPages';
 import { requestSkills } from './planSheet';
 import type { Sheet } from './worksheet';
 import { buildSheet } from './worksheet';
@@ -232,7 +232,13 @@ async function look(entry: Followed, waited: number): Promise<void> {
       }
       if (readings !== null || failed) {
         const found = { ...photo, readings, failed };
-        await changeEntriesNow(entry, (all) => all.map((each) => (each.job === photo.job ? found : each)));
+        // Readings that cannot be believed (answers for nearly every question of a long sheet on one photo, or two
+        // photos at odds) are never kept: each such photo shows as could not be read.
+        await changeEntriesNow(entry, (all) => {
+          const next = all.map((each) => (each.job === photo.job ? found : each));
+          const doubted = implausible(next, entry.sheet);
+          return doubted.size === 0 ? next : next.map((each) => (doubted.has(each.slot) ? { ...each, readings: null, failed: true } : each));
+        });
         if (!mine()) return;
       }
     }
@@ -240,6 +246,13 @@ async function look(entry: Followed, waited: number): Promise<void> {
     const record = entry.state.record;
     if (record.markedAt !== null) return;
     const pending = pendingEntries(record.photoPages).length > 0;
+    // A sheet printed without page marks is never marked from its photos: its readings set the switches on the
+    // marking page, and the grown-up checks them and saves.
+    if (record.paperLayout === null) {
+      if (entry.state.countdown !== null) set(entry, { countdown: null });
+      if (pending) wait = photoTiming().pollMs;
+      return;
+    }
     // Never while the marking page holds: a photo is on its way, or a grown-up is settling a "Check these" card.
     if (!entry.hold && readEnough(record.photoPages, entry.sheet, record.pageLayout)) {
       if (!(await markNow(entry))) wait = photoTiming().pollMs;

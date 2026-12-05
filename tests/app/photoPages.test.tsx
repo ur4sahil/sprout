@@ -4,8 +4,8 @@ import type { JobState, MarkPhotoApi } from '../../src/app/markPhotoApi';
 import { setMarkPhotoApiForTests } from '../../src/app/markPhotoApi';
 import { countedItems } from '../../src/app/paperMarking';
 import type { PhotoJob } from '../../src/app/photoMarking';
-import { UNCLEAR } from '../../src/app/photoMarking';
-import { MAX_SHEET_PHOTOS, autoMark, jobForSlot, mergedReadings, nextSlot, pageLayoutFor, pagesToRead, readEnough, unmarkedSheets } from '../../src/app/photoPages';
+import { UNCLEAR, markFromPhoto } from '../../src/app/photoMarking';
+import { MAX_SHEET_PHOTOS, autoMark, checkAndSave, implausible, jobForSlot, mergedReadings, nextSlot, pageLayoutFor, pagesToRead, readEnough, unmarkedSheets } from '../../src/app/photoPages';
 import { printedSheetFor, requestSkills } from '../../src/app/planSheet';
 import type { SheetItem, SheetRequest } from '../../src/app/worksheet';
 import { LETTERS, buildSheet } from '../../src/app/worksheet';
@@ -218,8 +218,20 @@ async function openMarking(kid: Child, record: PrintedSheet) {
 
 const saved = async (kid: Child): Promise<PrintedSheet | undefined> => (await (await repo()).listPrintedSheets(kid.id))[0];
 
+// A sheet printed without page marks is never marked by its photos (the owner's choice of Dec 5, 2026): the page says
+// the photos are read, nothing is marked meanwhile, and the grown-up's Save marks keeps what the switches show.
+async function checkThenSave(kid: Child, marking: HTMLElement): Promise<PrintedSheet> {
+  await waitFor(() => expect(marking.querySelector('[data-photo-check]')?.textContent).toBe('The photos are read. Check the marks below, then tap Save marks.'));
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  expect((await saved(kid))?.markedAt).toBeNull();
+  expect(marking.querySelector('[data-photo-countdown]')).toBeNull();
+  fireEvent.click(within(marking).getByRole('button', { name: /Save marks/ }));
+  await waitFor(async () => expect((await saved(kid))?.markedAt).not.toBeNull());
+  return (await saved(kid)) as PrintedSheet;
+}
+
 describe('the marking page: photos page by page', () => {
-  it('camera one at a time or the library several at once; each page is sent at once with only its questions, marks saved once all are read', async () => {
+  it('camera one at a time or the library several at once; each page is sent at once with only its questions, the grown-up saves the marks once all are read', async () => {
     const kid = await setUp('1');
     const record = await printed(kid, { pageLayout: LAYOUT });
     const api = fakeApi();
@@ -264,8 +276,7 @@ describe('the marking page: photos page by page', () => {
     expect(tile(3).getAttribute('data-photo-state')).toBe('done');
 
     api.answers.set('job-0000000000000001', done(readingsOf(one?.job)));
-    expect(await within(marking).findByText(/Marked from the photos: 3 of 3 right · 1 not marked\./)).toBeTruthy();
-    const marked = await saved(kid);
+    const marked = await checkThenSave(kid, marking);
     expect(marked).toMatchObject({ right: 3, counted: 3, wrong: [] });
     const attempts = (await (await repo()).listAttempts(kid.id, {})).filter((attempt) => attempt.source === 'paper');
     expect(attempts.map((attempt) => attempt.day)).toEqual(Array(3).fill(record.day));
@@ -320,7 +331,7 @@ describe('the marking page: photos page by page', () => {
     await waitFor(() => expect(api.sent).toHaveLength(3));
     expect(api.sent[2]?.job.sheetPage).toBe(1);
     api.answers.set('job-0000000000000003', done(readingsOf(api.sent[2]?.job)));
-    expect(await within(marking).findByText(/Marked from the photos: 4 of 4 right/)).toBeTruthy();
+    expect(await checkThenSave(kid, marking)).toMatchObject({ right: 4, counted: 4, wrong: [] });
   });
 
   it('a photo taken as the wrong page is moved to its page and sent again as that page', async () => {
@@ -367,7 +378,7 @@ describe('the marking page: photos page by page', () => {
   const SECOND_HALF = (): Record<string, string> => ({ [String(COUNTED[2]?.number)]: keyReading(COUNTED[2] as SheetItem), [String(COUNTED[3]?.number)]: keyReading(COUNTED[3] as SheetItem), [String(COUNTED[0]?.number)]: UNCLEAR });
   const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-  it('without page numbers there is no button: the sheet marks itself at once when the photos read answer every question', async () => {
+  it('without page numbers: the photos read set the switches, nothing marks by itself, and Save marks keeps them', async () => {
     const kid = await setUp('1');
     const record = await printed(kid);
     const api = fakeApi();
@@ -381,10 +392,9 @@ describe('the marking page: photos page by page', () => {
     expect(marking.querySelector('[data-photo-countdown]')).toBeNull();
     expect((await saved(kid))?.markedAt).toBeNull();
     api.answers.set('job-0000000000000001', done(ALL()));
-    expect(await within(marking).findByText(/Marked from the photos: 4 of 4 right/)).toBeTruthy();
-    expect((await saved(kid))?.markedAt).not.toBeNull();
+    expect(await checkThenSave(kid, marking)).toMatchObject({ right: 4, counted: 4, wrong: [] });
     // A reading can be wrong: Undo marking is right beside the score, and takes the photos' readings with it.
-    const result = marking.querySelector<HTMLElement>('[data-photo-marked]') as HTMLElement;
+    const result = marking.querySelector<HTMLElement>('[data-sheet-marked]') as HTMLElement;
     await user.click(within(result).getByRole('button', { name: 'Undo marking' }));
     await user.click(within(result).getByRole('button', { name: /Yes, undo marking/ }));
     expect(await within(marking).findByRole('button', { name: /Mark from a photo/ })).toBeTruthy();
@@ -395,7 +405,7 @@ describe('the marking page: photos page by page', () => {
     expect((await saved(kid))?.markedAt).toBeNull();
   });
 
-  it('some questions still unread: a quiet countdown, then the sheet marks itself and the unread ones are left not marked', async () => {
+  it('some questions still unread: no countdown and nothing marks; Save marks keeps the ones read and leaves the rest not marked', async () => {
     const kid = await setUp('1');
     const record = await printed(kid);
     const api = fakeApi();
@@ -404,14 +414,15 @@ describe('the marking page: photos page by page', () => {
     await user.upload(input('camera'), photoFile('page one'));
     await waitFor(() => expect(api.sent).toHaveLength(1));
     api.answers.set('job-0000000000000001', done(FIRST_HALF()));
-    expect(await within(marking).findByText(/^Marking in \d+ s… add another photo to wait$/)).toBeTruthy();
-    expect((await saved(kid))?.markedAt).toBeNull();
-    expect(within(marking).queryByRole('button', { name: /Mark from these photos/ })).toBeNull();
-    expect(await within(marking).findByText(/Marked from the photos: 2 of 2 right · 2 not marked\./, undefined, { timeout: 8000 })).toBeTruthy();
+    // Well past the old wait: still not marked.
+    await pause(1500);
+    expect(within(marking).queryByText(/Marking in/)).toBeNull();
+    expect(await checkThenSave(kid, marking)).toMatchObject({ right: 2, counted: 2, wrong: [] });
+    expect(await within(marking).findByText(/Marked: 2 of 2 right · 2 not marked\./)).toBeTruthy();
     expect(await (await repo()).listAttempts(kid.id, {})).toHaveLength(2);
   }, 15_000);
 
-  it('a photo added during the countdown cancels it: nothing marks while it is read, then both photos mark the sheet', async () => {
+  it('a photo added after the first is read: the page stops saying "read" while it is being read, then both photos set the switches', async () => {
     const kid = await setUp('1');
     const record = await printed(kid);
     const api = fakeApi();
@@ -420,9 +431,9 @@ describe('the marking page: photos page by page', () => {
     await user.upload(input('camera'), photoFile('page one'));
     await waitFor(() => expect(api.sent).toHaveLength(1));
     api.answers.set('job-0000000000000001', done(FIRST_HALF()));
-    await waitFor(() => expect(marking.querySelector('[data-photo-countdown]')).not.toBeNull());
+    await waitFor(() => expect(marking.querySelector('[data-photo-check]')).not.toBeNull());
     await user.upload(input('camera'), photoFile('page two'));
-    await waitFor(() => expect(marking.querySelector('[data-photo-countdown]')).toBeNull());
+    await waitFor(() => expect(marking.querySelector('[data-photo-check]')).toBeNull());
     await waitFor(() => expect(api.sent).toHaveLength(2));
     // Well past the wait, with the second photo still being read: not marked, and tapping and Save still work.
     await pause(3600);
@@ -430,10 +441,10 @@ describe('the marking page: photos page by page', () => {
     expect(marking.querySelector('[data-photo-countdown]')).toBeNull();
     expect(within(marking).getByRole('button', { name: /Save marks/ }).hasAttribute('disabled')).toBe(false);
     api.answers.set('job-0000000000000002', done(SECOND_HALF()));
-    expect(await within(marking).findByText(/Marked from the photos: 4 of 4 right/)).toBeTruthy();
+    expect(await checkThenSave(kid, marking)).toMatchObject({ right: 4, counted: 4, wrong: [] });
   }, 20_000);
 
-  it('nothing marks while a photo could not be read, even with every question read on another; removing it lets the sheet mark', async () => {
+  it('a photo that could not be read shows on its tile; removed, the other photo’s readings are saved by the grown-up', async () => {
     const kid = await setUp('1');
     const record = await printed(kid);
     const api = fakeApi();
@@ -449,10 +460,10 @@ describe('the marking page: photos page by page', () => {
     expect(marking.querySelector('[data-photo-countdown]')).toBeNull();
     await user.click(tile(2));
     await user.click(within(marking).getByRole('button', { name: /Remove/ }));
-    expect(await within(marking).findByText(/Marked from the photos: 4 of 4 right/)).toBeTruthy();
+    expect(await checkThenSave(kid, marking)).toMatchObject({ right: 4, counted: 4, wrong: [] });
   });
 
-  it('nothing marks while a photo could not be sent or is still going up; sent again and read, the sheet marks', async () => {
+  it('nothing marks while a photo could not be sent or is still going up; sent again and read, the grown-up saves', async () => {
     const kid = await setUp('1');
     const record = await printed(kid);
     const api = fakeApi();
@@ -474,7 +485,7 @@ describe('the marking page: photos page by page', () => {
     await pause(400);
     expect((await saved(kid))?.markedAt).toBeNull();
     api.answers.set('job-0000000000000002', done(FIRST_HALF()));
-    expect(await within(marking).findByText(/Marked from the photos: 4 of 4 right/)).toBeTruthy();
+    expect(await checkThenSave(kid, marking)).toMatchObject({ right: 4, counted: 4, wrong: [] });
   });
 
   it('readings that arrive while the page is closed are picked up when it opens again; it says when the computer is asleep', async () => {
@@ -490,10 +501,10 @@ describe('the marking page: photos page by page', () => {
     expect(tile(1).getAttribute('data-photo-state')).toBe('busy');
     api.answers.set('job-a', done({ [String(COUNTED[0]?.number)]: keyReading(COUNTED[0] as SheetItem), [String(COUNTED[1]?.number)]: keyReading(COUNTED[1] as SheetItem) }));
     api.answers.set('job-b', done({ [String(COUNTED[2]?.number)]: keyReading(COUNTED[2] as SheetItem), [String(COUNTED[3]?.number)]: keyReading(COUNTED[3] as SheetItem) }));
-    expect(await within(marking).findByText(/Marked from the photos: 4 of 4 right/)).toBeTruthy();
+    expect(await checkThenSave(kid, marking)).toMatchObject({ right: 4, counted: 4, wrong: [] });
   });
 
-  it('a whole-sheet job sent before page by page is still followed, and marks the sheet when read', async () => {
+  it('a whole-sheet job sent before page by page is still followed, and sets the switches when read', async () => {
     const kid = await setUp('1');
     const record = await printed(kid, { photoJob: 'job-from-before-0123' });
     const api = fakeApi();
@@ -503,8 +514,7 @@ describe('the marking page: photos page by page', () => {
     await waitFor(async () => expect((await saved(kid))?.photoPages).toMatchObject([{ job: 'job-from-before-0123', whole: true }]));
     expect((await saved(kid))?.photoJob).toBeNull();
     api.answers.set('job-from-before-0123', done(Object.fromEntries(COUNTED.map((item) => [String(item.number), keyReading(item)]))));
-    expect(await within(marking).findByText(/Marked from the photos: 4 of 4 right/)).toBeTruthy();
-    expect(within(marking).queryByRole('list', { name: 'Wrong on the photos' })).toBeNull();
+    expect(await checkThenSave(kid, marking)).toMatchObject({ right: 4, counted: 4, wrong: [] });
   });
 
   it('a job gone from the server shows on its tile; offline only says so and keeps asking', async () => {
@@ -549,7 +559,7 @@ describe('the Mark a finished sheet card: photos being read and marking results'
     expect((await screen.findByRole('region', { name: 'Marking' })).getAttribute('data-marking')).toBe(record.id);
   });
 
-  it('readings arrive while the worksheets page is open: the count goes up, and when the sheet marks itself the row turns into its result', async () => {
+  it('readings arrive while the worksheets page is open: the count goes up, and when all are read the row says to check and save', async () => {
     const kid = await setUp('1');
     const record = await printed(kid, { pageLayout: LAYOUT, photoPages: [entry(1, { job: 'job-a' }), entry(3, { job: 'job-b' })] });
     const api = fakeApi();
@@ -562,14 +572,16 @@ describe('the Mark a finished sheet card: photos being read and marking results'
     expect((await saved(kid))?.photoPages.find((each) => each.job === 'job-a')?.readings).not.toBeNull();
     expect(row('result', record.id)).toBeNull();
     api.answers.set('job-b', done({ [String(COUNTED[2]?.number)]: keyReading(COUNTED[2] as SheetItem), [String(COUNTED[3]?.number)]: '0' }));
-    await waitFor(() => expect(row('result', record.id)?.textContent).toContain(`Worksheet · sheet ${record.request.seed} — Marked: 3 of 4 from photos`));
-    expect(row('progress', record.id)).toBeNull();
-    expect(await saved(kid)).toMatchObject({ right: 3, counted: 4 });
-    expect(await (await repo()).listAttempts(kid.id, {})).toHaveLength(4);
+    await waitFor(() => expect(row('progress', record.id)?.textContent).toContain(`Worksheet · sheet ${record.request.seed} — 2 of 2 photos read · Read: check and save`));
+    // Nothing is marked by the photos of a sheet printed without page marks.
+    await pause(200);
+    expect(row('result', record.id)).toBeNull();
+    expect(await saved(kid)).toMatchObject({ markedAt: null });
+    expect(await (await repo()).listAttempts(kid.id, {})).toHaveLength(0);
     expect(recentErrors()).toEqual([]);
   });
 
-  it('a sheet with no page layout counts down and marks itself here too', async () => {
+  it('a sheet with no page layout says to check and save too, with no countdown', async () => {
     const kid = await setUp('1');
     const record = await printed(kid, { photoPages: [loose(1, { job: 'job-a' })] });
     const api = fakeApi();
@@ -577,8 +589,11 @@ describe('the Mark a finished sheet card: photos being read and marking results'
     openApp(`/parent/worksheets/${kid.id}`);
     await top();
     api.answers.set('job-a', done({ [String(COUNTED[0]?.number)]: keyReading(COUNTED[0] as SheetItem) }));
-    await waitFor(() => expect(row('progress', record.id)?.textContent).toMatch(/1 of 1 photo read · marking in \d+ s/));
-    await waitFor(() => expect(row('result', record.id)?.textContent).toContain('Marked: 1 of 1 from photos · 3 not marked'), { timeout: 8000 });
+    await waitFor(() => expect(row('progress', record.id)?.textContent).toMatch(/1 of 1 photo read · Read: check and save$|1 of 1 photo read · Read: check and saveOpen/));
+    await pause(1500);
+    expect(row('progress', record.id)?.textContent).not.toContain('marking in');
+    expect(row('result', record.id)).toBeNull();
+    expect((await saved(kid))?.markedAt).toBeNull();
   }, 15_000);
 
   it('with the worksheets page and the marking page both open, the sheet is marked once', async () => {
@@ -600,8 +615,8 @@ describe('the Mark a finished sheet card: photos being read and marking results'
     };
     try {
       api.answers.set('job-a', done(all()));
-      // Both pages show it: the marking page its score, the worksheets page the result row.
-      expect(await within(marking).findByText(/Marked from the photos: 4 of 4 right/)).toBeTruthy();
+      // The grown-up saves on the marking page; the worksheets page shows the result row.
+      expect(await checkThenSave(kid, marking)).toMatchObject({ right: 4, counted: 4, wrong: [] });
       await waitFor(() => expect(row('result', record.id)?.textContent).toContain('Marked: 4 of 4 from photos'));
       await pause(200);
       expect(markings).toBe(1);
@@ -615,9 +630,12 @@ describe('the Mark a finished sheet card: photos being read and marking results'
 
   it('Undo on a result row asks, then takes the marks away; the sheet is not marked again from the old readings', async () => {
     const kid = await setUp('1');
-    const record = await printed(kid, { photoPages: [loose(1, { job: 'job-a' })] });
+    const unmarked = await printed(kid, { photoPages: [loose(1, { job: 'job-a', readings: all() })] });
+    // Marked from what the photo read (as the grown-up's Save marks does).
+    const store = await repo();
+    await store.saveMarking(markFromPhoto({ child: kid, printed: unmarked, built: SHEET, states: [], readings: all(), at: NOW }));
+    const record = unmarked;
     const api = fakeApi();
-    api.answers.set('job-a', done(all()));
     setMarkPhotoApiForTests(api, 10, 50);
     const user = openApp(`/parent/worksheets/${kid.id}`);
     await top();
@@ -658,5 +676,61 @@ describe('the Mark a finished sheet card: photos being read and marking results'
     setMarkPhotoApiForTests(fakeApi(), 10);
     openApp('/parent/home');
     expect(await screen.findByText('Reading 1 of 2…')).toBeTruthy();
+  });
+});
+
+// Readings that cannot be believed (the owner's choice of Dec 5, 2026, after the marking computer answered all 68
+// questions of a sheet on every photo), and nothing auto-marking a sheet printed without page marks.
+describe('photos of a sheet printed without page marks', () => {
+  const LONG: SheetRequest = { skillIds: ['M-1-B1', 'M-2-B1'], count: 16, shift: 0, seed: 31, grade: '2' };
+  const LONG_SHEET = built(LONG);
+  const ITEMS = countedItems(LONG_SHEET);
+  const answers = (from: number, to: number, value = (n: number): string => String(n)): Record<string, string> => Object.fromEntries(ITEMS.slice(from, to).map((item) => [String(item.number), value(item.number)]));
+  const loose = (slot: number, readings: Record<string, string> | null): PhotoPage => entry(slot, { page: null, readings });
+
+  it('a photo with clear answers for most of a long sheet is not believed; a page’s worth is', () => {
+    expect(ITEMS.length).toBeGreaterThan(12);
+    expect([...implausible([loose(1, answers(0, ITEMS.length))], LONG_SHEET)]).toEqual([1]);
+    expect([...implausible([loose(1, answers(0, 5)), loose(2, answers(5, 10))], LONG_SHEET)]).toEqual([]);
+    // "unclear" for the questions not on the photo is what an honest reading looks like.
+    expect([...implausible([loose(1, { ...answers(0, ITEMS.length, () => UNCLEAR), ...answers(0, 6) })], LONG_SHEET)]).toEqual([]);
+    // A short sheet may well be all on one photo.
+    expect([...implausible([loose(1, Object.fromEntries(COUNTED.map((item) => [String(item.number), '3'])))], SHEET)]).toEqual([]);
+  });
+
+  it('two photos that answer the same questions differently are both not believed', () => {
+    const one = loose(1, answers(0, 7));
+    const two = loose(2, answers(0, 7, (n) => String(n + 1)));
+    expect([...implausible([one, two], LONG_SHEET)].sort()).toEqual([1, 2]);
+    // The same answers twice (the same page photographed twice) are fine, and so is one slip.
+    expect([...implausible([one, loose(2, answers(0, 7))], LONG_SHEET)]).toEqual([]);
+    expect([...implausible([one, loose(2, { ...answers(0, 7), [String(ITEMS[0]?.number)]: '99' })], LONG_SHEET)]).toEqual([]);
+    // A page known by its number lists only its own questions: it is not judged this way.
+    expect([...implausible([entry(1, { readings: answers(0, ITEMS.length) })], LONG_SHEET)]).toEqual([]);
+  });
+
+  it('an unbelievable photo shows as could not be read, and sets no switch', async () => {
+    const kid = await setUp('2');
+    const record = { ...printedSheetFor(kid, LONG, [], 'Worksheet') };
+    await (await repo()).savePrintedSheet(record);
+    const api = fakeApi();
+    setMarkPhotoApiForTests(api, 10);
+    api.answers.set('job-0000000000000001', done(answers(0, ITEMS.length)));
+    const { user, marking, input, tile } = await openMarking(kid, record);
+    await user.upload(input('camera'), photoFile('page one'));
+    await waitFor(() => expect(tile(1).textContent).toContain('Could not read: tap to try again'));
+    expect((await saved(kid))?.photoPages[0]).toMatchObject({ readings: null, failed: true });
+    expect(marking.querySelector('[data-photo-check]')).toBeNull();
+    expect((await saved(kid))?.markedAt).toBeNull();
+    expect(within(marking).queryAllByRole('switch', { name: /was wrong/ }).filter((each) => each.matches(':checked'))).toEqual([]);
+  });
+
+  it('"check and save" is said once every photo is read, never for a sheet with page marks or one already marked', () => {
+    const base = printedSheetFor({ id: 'kid-1' } as Child, REQUEST, [], 'Worksheet');
+    expect(checkAndSave({ ...base, photoPages: [loose(1, { '1': '2' })] })).toBe(true);
+    expect(checkAndSave({ ...base, photoPages: [loose(1, { '1': '2' }), loose(2, null)] })).toBe(false);
+    expect(checkAndSave({ ...base, photoPages: [] })).toBe(false);
+    expect(checkAndSave({ ...base, photoPages: [loose(1, { '1': '2' })], markedAt: NOW.toISOString() })).toBe(false);
+    expect(checkAndSave({ ...base, photoPages: [loose(1, { '1': '2' })], paperLayout: { tag: 1, pages: [] } })).toBe(false);
   });
 });
