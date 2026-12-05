@@ -30,6 +30,12 @@ export async function printTodaysPlan(child: Child): Promise<PrintedSheet | null
   return record;
 }
 
+// The child's own Print button on home: the worksheet page makes today's plan sheet once the PIN is passed, starts
+// its PDF and goes back to the child's home (`back=home`).
+export function planPrintPath(childId: string): string {
+  return `/parent/worksheet?child=${encodeURIComponent(childId)}&plan=today&back=home`;
+}
+
 export function sheetPath(sheet: Pick<PrintedSheet, 'id' | 'childId'>): string {
   return `/parent/worksheet?child=${encodeURIComponent(sheet.childId)}&sheet=${encodeURIComponent(sheet.id)}`;
 }

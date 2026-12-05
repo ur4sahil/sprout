@@ -9,6 +9,7 @@ import { stickerFor, syncAwards } from '../../app/awardsRun';
 import { useChildDay } from '../../app/childDay';
 import { popSkills } from '../../app/games';
 import { setThroughHub } from '../../app/parentVisit';
+import { planPrintPath } from '../../app/printPlan';
 import { useAppStore } from '../../app/store';
 import { speak } from '../../audio/speech';
 import { gardenMood } from '../../audio/music';
@@ -19,6 +20,7 @@ import { hindiLevelOf } from '../../app/hindiSpeaking';
 import FullScreenCard from '../../components/FullScreenCard';
 import GoalRing from '../../components/GoalRing';
 import Icon, { type IconName } from '../../components/Icon';
+import IconButton from '../../components/IconButton';
 import KidMenu from '../../components/KidMenu';
 import KidScreen from '../../components/KidScreen';
 import { openSets } from '../../engine/facts';
@@ -116,6 +118,13 @@ export default function Home() {
     go(`/parent/worksheets/${encodeURIComponent(childId)}`);
   };
   const say = (text: Say): void => void speak(text, child.settings.speechRate);
+  // Print today's plan (the owner's choice, Dec 5, 2026): a grown-up's job, so it goes through the grown-ups' PIN
+  // (skipped while a pass from this visit lasts), then straight to the PDF of what is left of today's plan
+  // (`printTodaysPlan`: one plan sheet a day), and back to this child's home after.
+  const printPlan = (childId: string): void => {
+    setThroughHub(false);
+    go(planPrintPath(childId));
+  };
   if (day?.limitReached) return <DailyLimit child={child} onDone={() => go('/')} />;
   // A child who has never opened the check-in starts with it.
   if (day?.firstVisit) return <Navigate to="/diagnostic?subject=math" replace />;
@@ -131,6 +140,8 @@ export default function Home() {
   // What Sprout says over the cards: the next part, or that the plan is done.
   const sproutSay: Say = next ? [...LINES.nextUp, ...partSay(next)] : LINES.planDone;
   const sproutWords = next ? `Next up: ${partTitle(next)}` : day && day.plan.length > 0 ? 'Plan done! Great work.' : null;
+  // Beside Start, while something is left to do today.
+  const printButton = <IconButton icon="printer" label="Print today's plan" data-print-plan="" onClick={() => printPlan(child.id)} />;
 
   return (
     <KidScreen
@@ -183,10 +194,13 @@ export default function Home() {
           )}
           {/* One big button that starts the next part of the plan (the owner's choice, Nov 19, 2026). */}
           {next && (
-            <BigButton size="kid" className={styles.playButton} data-start-plan="" onClick={() => go('/play?go=1')}>
-              <Icon name="play" />
-              {day.plan.some((part) => part.done || part.answered > 0) ? 'Continue' : "Start today's plan"}
-            </BigButton>
+            <div className={styles.startRow}>
+              <BigButton size="kid" className={styles.playButton} data-start-plan="" onClick={() => go('/play?go=1')}>
+                <Icon name="play" />
+                {day.plan.some((part) => part.done || part.answered > 0) ? 'Continue' : "Start today's plan"}
+              </BigButton>
+              {printButton}
+            </div>
           )}
           {storyWaits && (
             <BigButton size="kid" className={styles.playButton} onClick={() => go('/story')}>
@@ -214,10 +228,13 @@ export default function Home() {
               </span>
             </div>
             {next ? (
-              <BigButton size="kid" className={styles.playButton} onClick={() => go('/play?go=1')}>
-                <Icon name="play" />
-                {day.plan.some((part) => part.done || part.answered > 0) ? 'Continue' : "Start today's plan"}
-              </BigButton>
+              <div className={styles.startRow}>
+                <BigButton size="kid" className={styles.playButton} onClick={() => go('/play?go=1')}>
+                  <Icon name="play" />
+                  {day.plan.some((part) => part.done || part.answered > 0) ? 'Continue' : "Start today's plan"}
+                </BigButton>
+                {printButton}
+              </div>
             ) : day.plan.length > 0 ? (
               <span className={styles.todayLine} data-plan-done="">
                 <Icon name="check" />

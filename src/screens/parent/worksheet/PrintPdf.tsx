@@ -36,6 +36,8 @@ interface Props {
   // May answer the printed sheet's own number: the PDF's pages then carry the page marks and that number.
   onPrint?: () => { sheet: number } | void;
   onMade?: (layout: SheetLayout | null) => void;
+  // Make the PDF as soon as the page is shown, as if Print were tapped (the child's own Print button on home).
+  autoStart?: boolean;
 }
 
 function canShareFile(file: File): boolean {
@@ -47,7 +49,7 @@ function canShareFile(file: File): boolean {
   }
 }
 
-export default function PrintPdf({ main, title, onPrint, onMade }: Props) {
+export default function PrintPdf({ main, title, onPrint, onMade, autoStart = false }: Props) {
   const [stage, setStage] = useState<Stage>({ at: 'idle' });
   const alive = useRef(true);
   useEffect(() => {
@@ -89,6 +91,16 @@ export default function PrintPdf({ main, title, onPrint, onMade }: Props) {
       }
     })();
   };
+
+  // Started once, however often the effect runs.
+  const started = useRef(false);
+  const makeNow = useRef(make);
+  makeNow.current = make;
+  useEffect(() => {
+    if (!autoStart || started.current) return;
+    started.current = true;
+    makeNow.current();
+  }, [autoStart]);
 
   const share = (file: File): void => {
     // Called in the tap itself. A grown-up who closes the share sheet is not an error.

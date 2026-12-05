@@ -135,6 +135,19 @@
   flex: 1 1 auto;
 }
 
+/* Start (or Continue) and the square Print beside it, one row on every screen: Start keeps the width. */
+.startRow {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.startRow > .playButton {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 /* Everywhere but an iPad the head of the menu is the bar across the top of home, with the Menu button at its end. */
 .who {
   order: -1;
@@ -146,6 +159,10 @@
 
 @container kid (min-width: 48em) {
   .playButton {
+    flex: none;
+  }
+
+  .startRow {
     flex: none;
   }
 }

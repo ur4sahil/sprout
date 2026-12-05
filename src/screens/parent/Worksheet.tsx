@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { hasPass } from '../../app/pin';
 import { paperCodeOf, paperLayoutFor } from '../../app/paperLayout';
 import { pageLayoutFor } from '../../app/photoPages';
+import { printTodaysPlan } from '../../app/printPlan';
 import { printedSheetFor, requestSkills } from '../../app/planSheet';
 import { sameSheet } from '../../app/sheetLists';
 import type { SheetLayout } from '../../app/sheetPdf';
@@ -64,6 +65,13 @@ export default function Worksheet() {
   const count = Math.min(Math.max(Number(params.get('n') ?? '10') || 10, 1), 40);
   const shift = (Number(params.get('shift') ?? '0') || 0) as Shift;
   const sheetId = params.get('sheet');
+  // From the child's own Print button on home (`planPrintPath`): today's plan sheet is made once the PIN is passed,
+  // its PDF starts by itself (`auto`), and Back goes to the child's home.
+  const planToday = params.get('plan') === 'today' && sheetId === null;
+  const fromHome = params.get('back') === 'home';
+  const auto = params.get('auto') === '1';
+  const autoUsed = useRef(false);
+  const [nothingFor, setNothingFor] = useState<string | null>(null);
   const key = `${childId}|${skillIds.join(',')}|${count}|${shift}|${params.get('seed') ?? ''}|${sheetId ?? ''}`;
 
   useEffect(() => {
@@ -72,6 +80,14 @@ export default function Worksheet() {
     void (async () => {
       const { repo } = await openRepo();
       const child = (await repo.listChildren()).find((each) => each.id === childId);
+      if (planToday && child) {
+        // One plan sheet a day: the one kept today when the plan is the same (printTodaysPlan).
+        const plan = await printTodaysPlan(child);
+        if (!alive) return;
+        if (!plan) setNothingFor(child.name);
+        else void navigate(`/parent/worksheet?child=${encodeURIComponent(child.id)}&sheet=${encodeURIComponent(plan.id)}&back=home&auto=1`, { replace: true });
+        return;
+      }
       const kept = child && sheetId !== null ? ((await repo.listPrintedSheets(child.id)).find((each) => each.id === sheetId) ?? null) : null;
       // A printed sheet is built from its own record, with the levels kept in it; a new one from the address.
       const made: SheetRequest | null = kept ? kept.request : child && sheetId === null ? { skillIds, count, shift, seed: Number(params.get('seed') ?? '1') || 1, grade: child.grade, distinct: true, apart: true } : null;
@@ -102,10 +118,10 @@ export default function Worksheet() {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the address decides the sheet
-  }, [passed, key]);
+  }, [passed, key, planToday]);
 
   const back = (): void => {
-    void navigate(`/parent/worksheets/${encodeURIComponent(childId)}`, { replace: true });
+    void navigate(fromHome ? '/home' : `/parent/worksheets/${encodeURIComponent(childId)}`, { replace: true });
   };
   // A print choice applies at once and is remembered on this device for the next sheet.
   const choose = async (next: PrintChoice): Promise<void> => {
@@ -124,6 +140,7 @@ export default function Worksheet() {
   // which the PDF's pages then carry in their page code (answers read on the phone, Dec 4, 2026).
   const keep = (): { sheet: number } | void => {
     if (found === null || found === 'missing') return;
+    autoUsed.current = true;
     setSaveError(false);
     if (record) return { sheet: paperCodeOf(record.id) };
     const made = printedSheetFor(found.child, found.request, found.states, 'Worksheet');
@@ -162,7 +179,20 @@ export default function Worksheet() {
       }
     })();
   };
-  if (!passed) return <Gate onPass={() => setPassed((n) => n + 1)} onCancel={() => void navigate('/', { replace: true })} />;
+  if (!passed) return <Gate onPass={() => setPassed((n) => n + 1)} onCancel={() => void navigate(fromHome ? '/home' : '/', { replace: true })} />;
+  if (nothingFor !== null) {
+    return (
+      <main className={styles.page} data-parent-page="worksheet">
+        <Notice role="status">Nothing is left in {nothingFor}'s plan for today.</Notice>
+        <CenterRow>
+          <BigButton tone="quiet" onClick={back}>
+            <Icon name="back" />
+            Back
+          </BigButton>
+        </CenterRow>
+      </main>
+    );
+  }
   if (found === null) return null;
   const day = now().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const seed = found === 'missing' ? 0 : found.request.seed;
@@ -171,7 +201,7 @@ export default function Worksheet() {
       {/* The buttons and the print choices come first, above the sheet, and never print (the owner's choice, Dec 1, 2026). */}
       <div className={`${styles.screenOnly} ${styles.controls}`} data-print-controls="">
         {/* A new PDF when a print choice changes: the one made before has the old choice. */}
-        {found !== 'missing' && <PrintPdf key={`${choice.answerKey}|${choice.workedExamples}`} main={() => mainBox.current} title={`Sprout worksheet, sheet ${seed}`} onPrint={keep} onMade={pdfMade} />}
+        {found !== 'missing' && <PrintPdf key={`${choice.answerKey}|${choice.workedExamples}`} main={() => mainBox.current} title={`Sprout worksheet, sheet ${seed}`} onPrint={keep} onMade={pdfMade} autoStart={auto && !autoUsed.current} />}
         <CenterRow>
           <BigButton tone="quiet" onClick={back}>
             <Icon name="back" />
