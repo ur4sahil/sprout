@@ -15,18 +15,20 @@
   min-width: 0;
 }
 
-/* On a profile card narrower than seven suns, the suns get smaller together and stay in one row. */
+/* On a profile card narrower than seven suns, the suns get smaller together and stay in one row. Seven columns,
+   each a sun wide at the most: the row is as wide as seven suns when there is room, and gives way evenly when
+   there is not. (A drawing with no width of its own must be given one: left to "auto" in a flexible row, every
+   sun came out with no width at all and the seven lay on top of one another.) */
 .small .suns {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, var(--sun-size)));
   flex: 0 1 auto;
   min-width: 0;
   max-width: 100%;
 }
 
 .small .sun {
-  flex: 0 1 var(--sun-size);
-  min-width: 0;
-  width: auto;
+  width: 100%;
   height: auto;
   aspect-ratio: 1;
 }

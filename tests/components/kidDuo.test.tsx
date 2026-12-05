@@ -59,6 +59,26 @@ describe('the profile page, a match question and the full-screen cards on a narr
     expect(card).toContain('max-width: 100%');
   });
 
+  it('the seven suns on a profile card each keep a width: a row of seven columns a sun wide at the most', () => {
+    // The fault (found in the browser on Dec 5, 2026, on every device): each sun was a flexible item with
+    // "width: auto", and a drawing has no width of its own, so all seven had no width and lay on top of one another.
+    const week = css('src/components/SunnyWeek.module.css');
+    const suns = rule(week, '.small .suns');
+    expect(suns).toContain('display: grid');
+    expect(suns).toContain('grid-template-columns: repeat(7, minmax(0, var(--sun-size)))');
+    expect(suns).toContain('max-width: 100%');
+    const sun = rule(week, '.small .sun');
+    expect(sun).toContain('width: 100%');
+    expect(sun).toContain('aspect-ratio: 1');
+    expect(sun).not.toContain('width: auto');
+    expect(sun).not.toMatch(/flex:/);
+    // Everywhere else a sun has its own fixed size.
+    expect(rule(week, '.sun')).toContain('width: var(--sun-size)');
+    // The card draws seven of them.
+    render(<ProfileCard name="Robin" avatar="🐢" grade="Pre-K" done={0} goal={10} sunny={{ week: [true, false, false, false, false, false, false], today: 0, thisWeek: 1, total: 1 }} onClick={() => undefined} />);
+    expect(document.querySelectorAll('[data-sunny-week] [data-sun-day]')).toHaveLength(7);
+  });
+
   it('the two columns of a match question can give way, so a wide group stays inside the card', () => {
     const items = css('src/items/items.module.css');
     expect(rule(items, '.pairs')).toContain('grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)');
