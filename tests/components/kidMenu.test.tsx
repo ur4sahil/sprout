@@ -48,7 +48,7 @@ describe('the band rule', () => {
   it('the styles agree: the menu column and its head only from 48em wide and 45em tall', () => {
     const strip = (path: string): string => readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const kid = strip('src/components/KidScreen.module.css');
-    expect(kid).toMatch(/@container kid \(min-width: 48em\) and \(min-height: 45em\) \{\s*\.nav \{\s*order: -1;\s*display: flex;/);
+    expect(kid).toMatch(/@container kid \(min-width: 48em\) and \(min-height: 45em\) \{\s*\.body\[data-menu\] \{\s*flex-direction: row;\s*\}\s*\.nav \{\s*order: -1;\s*display: flex;/);
     expect(kid).toMatch(/^\.nav \{\s*display: contents;/m);
     const homeCss = strip('src/screens/kid/Home.module.css');
     expect(homeCss).toMatch(/@container kid \(min-width: 48em\) and \(min-height: 45em\) \{\s*\.switch\.switch \{\s*width: 100%;/);

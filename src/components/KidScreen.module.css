@@ -143,16 +143,13 @@
   }
 }
 
-/* The Duo open on its side (wide and short) keeps the bar and the Menu button: a column there was too short for
-   every place. */
-@container kid (min-width: 48em) and (max-height: 44.99em) {
-  .body[data-menu] {
-    flex-direction: column;
-  }
-}
-
-/* An iPad: the menu is a column before the main area. */
+/* An iPad: the menu is a column before the main area. (The Duo open on its side, wide and short, keeps the bar and
+   the Menu button: a column there was too short for every place.) */
 @container kid (min-width: 48em) and (min-height: 45em) {
+  .body[data-menu] {
+    flex-direction: row;
+  }
+
   .nav {
     order: -1;
     display: flex;
