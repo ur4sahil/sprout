@@ -71,7 +71,8 @@ async function printedSheetToMark(page: Page): Promise<{ sheetId: string; answer
   await page.getByRole('button', { name: /Back/ }).click();
   await (await earlierSheets(page)).getByRole('button', { name: 'Mark', exact: true }).click();
   const marking = page.getByRole('region', { name: 'Marking' });
-  await expect(marking.getByRole('switch')).toHaveCount(10);
+  await expect(marking.getByRole('switch', { name: /was wrong$/ })).toHaveCount(10);
+  await expect(marking.getByRole('switch', { name: /not marked$/ })).toHaveCount(10);
   const sheetId = (await marking.getAttribute('data-marking')) ?? '';
   // The key's answer to each counted question, as the marking page prints it: a sum to 10, so a number.
   const answers = new Map<number, string>();
@@ -86,7 +87,7 @@ async function printedSheetToMark(page: Page): Promise<{ sheetId: string; answer
 }
 
 test.describe('marking a sheet from a photo', () => {
-  test('photos go up one by one as they are taken, the page waits for the marking computer, and its reading marks the sheet with unclear answers counted wrong', async ({ page, request }) => {
+  test('photos go up one by one as they are taken, the page waits for the marking computer, and its reading marks the sheet by itself with unread answers left not marked, to be marked later by hand', async ({ page, request }) => {
     test.setTimeout(300_000);
     // The page's clock can be moved on, to pass the minute after which the computer is taken to be asleep.
     await page.clock.install();
@@ -122,6 +123,8 @@ test.describe('marking a sheet from a photo', () => {
     await page.getByRole('button', { name: 'Done' }).click();
     const newest = page.getByRole('region', { name: 'Mark a sheet' }).getByRole('button', { name: /Mark a finished sheet/ });
     await expect(newest).toHaveAttribute('data-mark-newest', sheetId);
+    // The worksheets page says how far the reading is: it goes on while the marking page is closed.
+    await expect(page.locator(`[data-sheet-progress="${sheetId}"]`)).toContainText('0 of 2 photos read');
     await newest.click();
     await expect(area.getByRole('status')).toHaveText(/Reading the photos…|Waiting for the marking computer/);
 
@@ -142,13 +145,15 @@ test.describe('marking a sheet from a photo', () => {
     expect(job.description.questions.map((each) => each.number)).toEqual(numbers);
     expect(JSON.stringify(job.description)).not.toMatch(/answer/i);
 
-    // What it "read": every answer as the key has it, but one it could not make out and one it did not report.
+    // What it "read": every answer as the key has it, but one it could not make out, one it did not report, and one
+    // it read as a number that is not the answer.
     const unclear = numbers[2] as number;
     const missing = numbers[7] as number;
+    const misread = numbers[4] as number;
     const readings: Record<string, string> = {};
     for (const number of numbers) {
       if (number === missing) continue;
-      readings[String(number)] = number === unclear ? 'unclear' : (answers.get(number) ?? '');
+      readings[String(number)] = number === unclear ? 'unclear' : number === misread ? '99' : (answers.get(number) ?? '');
     }
     expect((await marker(request, `/api/marker/result/${job.id}`, { readings }, null)).status()).toBe(401);
     const saved = await marker(request, `/api/marker/result/${job.id}`, { readings });
@@ -167,31 +172,67 @@ test.describe('marking a sheet from a photo', () => {
     await expect(area.getByRole('button', { name: /Mark from these photos/ })).toHaveCount(0);
     await expect(page.locator('[data-photo-marked]')).toHaveCount(0);
     await expect(marking.getByRole('button', { name: /Save marks/ })).toBeEnabled();
-    // The wait over, the sheet marks itself: 8 of 10, the two it could not read counted wrong.
+    // The switches follow the readings while it waits: the misread one is wrong, the one not made out is not marked.
+    const state = (number: number) => marking.locator(`[data-mark-question="${number}"] [data-mark-state]`);
+    await expect(state(misread)).toHaveAttribute('data-mark-state', 'wrong');
+    await expect(state(unclear)).toHaveAttribute('data-mark-state', 'none');
+    // The wait over, the sheet marks itself. A question that was not read is left not marked, never wrong: 7 of the
+    // 8 that were read are right, and 2 are not marked.
     await page.clock.fastForward('00:31');
     const done = page.locator('[data-photo-marked]');
-    await expect(done.getByRole('status')).toHaveText(/^Marked from the photos: 8 of 10 right\. These answers count for \d{4}-\d{2}-\d{2}\.$/, { timeout: 30_000 });
+    await expect(done.getByRole('status')).toHaveText(/^Marked from the photos: 7 of 8 right · 2 not marked\. These answers count for \d{4}-\d{2}-\d{2}\.$/, { timeout: 30_000 });
     const wrong = done.getByRole('list', { name: 'Wrong on the photos' }).locator('li');
-    await expect(wrong).toHaveCount(2);
-    expect(await wrong.evaluateAll((all) => all.map((each) => Number(each.getAttribute('data-photo-wrong'))))).toEqual([unclear, missing].sort((a, b) => a - b));
+    await expect(wrong).toHaveCount(1);
+    await expect(wrong).toHaveAttribute('data-photo-wrong', String(misread));
+    await expect(wrong).toContainText(`The answer is ${answers.get(misread)}`);
+    await expect(marking.getByRole('switch', { name: `${misread} was wrong`, exact: true })).toBeChecked();
+    await expect(marking.getByRole('switch', { name: `${misread} was wrong`, exact: true })).toBeDisabled();
+    // The two not marked say so, and only they can still be changed.
+    await expect(marking.locator('[data-not-marked-note]')).toContainText('2 questions are not marked');
+    await expect(marking.locator('[data-mark-state="none"]')).toHaveCount(2);
     for (const number of [unclear, missing]) {
-      await expect(done.locator(`[data-photo-wrong="${number}"]`)).toContainText(`The answer is ${answers.get(number)}`);
-      await expect(marking.getByRole('switch', { name: `${number} was wrong`, exact: true })).toBeChecked();
+      await expect(state(number)).toHaveAttribute('data-mark-state', 'none');
+      await expect(state(number)).toContainText('Not marked: no answer is counted for it.');
+      await expect(marking.getByRole('switch', { name: `${number} not marked`, exact: true })).toBeChecked();
+      await expect(marking.getByRole('switch', { name: `${number} not marked`, exact: true })).toBeEnabled();
     }
+    await expect(marking.getByRole('switch', { name: /not marked$/ })).toHaveCount(2);
     // A photo reading can be wrong, so Undo marking is right beside the score.
     await expect(done.getByRole('button', { name: /Undo marking/ })).toBeVisible();
-    // Marked: nothing more to send or save.
+    // Marked: nothing more to send, and nothing to save until a question not marked is switched back in.
     await expect(page.locator('[data-photo-marking]')).toHaveCount(0);
-    await expect(marking.getByRole('button', { name: /Save marks/ })).toHaveCount(0);
-    for (const toggle of await marking.getByRole('switch').all()) await expect(toggle).toBeDisabled();
+    await expect(marking.getByRole('button', { name: /Save/ })).toHaveCount(0);
     await checkScreen(page, 'marked from a photo', 44);
 
-    // It is saved: the list of printed sheets says so, and the answers are in the log as paper answers.
+    // Saved so far: the earlier sheets say 7 of 8 with 2 not marked, and only 8 answers are in the child's record.
     await page.getByRole('button', { name: 'Done' }).click();
-    // Nothing waits to be marked any more, and the sheet is among the earlier ones with its score.
     await expect(page.locator('[data-nothing-to-mark]')).toBeVisible();
+    await expect(page.locator(`[data-sheet-result="${sheetId}"]`)).toContainText('Marked: 7 of 8 from photos · 2 not marked');
     const row = await earlierSheets(page);
-    await expect(row.locator('[data-sheet-score]')).toContainText('Marked: 8 of 10');
+    await expect(row.locator('[data-sheet-score]')).toContainText('Marked: 7 of 8 · 2 not marked');
+
+    // The two not marked are marked later, by hand, without undoing the sheet: one was wrong, one right.
+    await row.getByRole('button', { name: 'Marked', exact: true }).click();
+    await expect(marking.locator('[data-not-marked-note]')).toBeVisible();
+    await marking.getByRole('switch', { name: `${unclear} not marked`, exact: true }).click();
+    await expect(state(unclear)).toHaveAttribute('data-mark-state', 'right');
+    await marking.getByRole('switch', { name: `${unclear} was wrong`, exact: true }).click();
+    await expect(state(unclear)).toHaveAttribute('data-mark-state', 'wrong');
+    await expect(marking.getByRole('button', { name: 'Save these marks (1)' })).toBeVisible();
+    await marking.getByRole('switch', { name: `${missing} not marked`, exact: true }).click();
+    await marking.getByRole('button', { name: 'Save these marks (2)' }).click();
+    await expect(marking.getByRole('status')).toHaveText(/^Marked: 8 of 10 right\. These answers count for \d{4}-\d{2}-\d{2}\.$/);
+    await expect(marking.locator('[data-not-marked-note]')).toHaveCount(0);
+    await expect(marking.getByRole('button', { name: /Save/ })).toHaveCount(0);
+    await expect(marking.getByRole('switch', { name: /not marked$/ })).toHaveCount(0);
+    await expect(marking.getByRole('switch', { name: /was wrong$/ })).toHaveCount(10);
+    for (const toggle of await marking.getByRole('switch').all()) await expect(toggle).toBeDisabled();
+    await expect(marking.getByRole('switch', { name: `${unclear} was wrong`, exact: true })).toBeChecked();
+    await expect(marking.getByRole('switch', { name: `${missing} was wrong`, exact: true })).not.toBeChecked();
+
+    // All ten are in the log as paper answers now, and the list says 8 of 10.
+    await page.getByRole('button', { name: 'Done' }).click();
+    await expect((await earlierSheets(page)).locator('[data-sheet-score]')).toHaveText(/Marked: 8 of 10\s*$/);
     await page.getByRole('button', { name: 'Done' }).click();
     await page.getByRole('button', { name: /Switch child/ }).click();
     await page.getByRole('button', { name: 'Grown-ups' }).click();

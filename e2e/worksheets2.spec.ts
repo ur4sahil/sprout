@@ -122,7 +122,9 @@ test.describe('worksheets, overhauled', () => {
     expect(together).toBe(sections);
     expect(counted).toBeGreaterThanOrEqual(20);
     await expect(marking.locator('[data-mark-question][data-together]').first()).toContainText('Done together: not counted.');
-    await expect(marking.getByRole('switch')).toHaveCount(counted);
+    // Each counted question has two switches: it was wrong, and it is not marked (left out, to mark later).
+    await expect(marking.getByRole('switch', { name: /was wrong$/ })).toHaveCount(counted);
+    await expect(marking.getByRole('switch', { name: /not marked$/ })).toHaveCount(counted);
     const numbers = await marking.locator('[data-mark-question]:not([data-together])').evaluateAll((rows) => rows.map((each) => Number(each.getAttribute('data-mark-question'))));
     const wrong = [numbers[1] as number, numbers[numbers.length - 1] as number];
     for (const n of wrong) await marking.getByRole('switch', { name: `${n} was wrong`, exact: true }).click();
@@ -213,7 +215,7 @@ test.describe('worksheets, overhauled', () => {
     // A sheet never repeats a question, so a skill with few different questions prints fewer than its part asks
     // for: this plan is 10 + 10 + 10 + 5 and the bag, and the sheet holds fewer.
     expect(counted).toBeLessThan(35 + size);
-    await marking.getByRole('switch').nth(1).click();
+    await marking.getByRole('switch', { name: /was wrong$/ }).nth(1).click();
     await page.getByRole('button', { name: /Save marks/ }).click();
     await expect(marking.getByRole('status')).toContainText(`Marked: ${counted - 1} of ${counted} right.`);
     await page.getByRole('button', { name: 'Done' }).click();
@@ -316,7 +318,7 @@ test.describe('worksheets, overhauled', () => {
     // Its marking page fits, with a switch for each counted question.
     await row.getByRole('button', { name: 'Mark', exact: true }).click();
     const marking = page.getByRole('region', { name: 'Marking' });
-    await expect(marking.getByRole('switch')).toHaveCount(10);
+    await expect(marking.getByRole('switch', { name: /was wrong$/ })).toHaveCount(10);
     await expect(marking.getByRole('button', { name: /Mark from a photo/ })).toBeVisible();
     await checkScreen(page, 'marking a sheet', 44);
   });
@@ -406,7 +408,7 @@ test.describe('worksheets, overhauled', () => {
     await earlierSheets(page);
     // Marking is the same: a switch for each counted question.
     await row.getByRole('button', { name: 'Mark', exact: true }).click();
-    await expect(page.getByRole('region', { name: 'Marking' }).getByRole('switch')).toHaveCount(10);
+    await expect(page.getByRole('region', { name: 'Marking' }).getByRole('switch', { name: /was wrong$/ })).toHaveCount(10);
     await page.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(form).toBeVisible();
 
@@ -496,7 +498,7 @@ test.describe('worksheets, overhauled', () => {
     await expect(row.getByRole('button', { name: 'Undo marking' })).toHaveCount(0);
     await row.getByRole('button', { name: 'Mark', exact: true }).click();
     const marking = page.getByRole('region', { name: 'Marking' });
-    await expect(marking.getByRole('switch')).toHaveCount(10);
+    await expect(marking.getByRole('switch', { name: /was wrong$/ })).toHaveCount(10);
     await expect(page.getByRole('button', { name: /Undo marking/ })).toHaveCount(0);
 
     // Marked by tapping, two wrong: 8 of 10.
@@ -520,7 +522,7 @@ test.describe('worksheets, overhauled', () => {
       // Back to the sheet's marking page.
       await openPlace(page, 'Worksheets');
       await (await earlierSheets(page)).getByRole('button', { name: answers === 0 ? 'Mark' : 'Marked', exact: true }).click();
-      await expect(marking.getByRole('switch')).toHaveCount(10);
+      await expect(marking.getByRole('switch', { name: /was wrong$/ })).toHaveCount(10);
       return score.trim();
     };
     const scoreMarked = await seeRecord(10);
@@ -543,6 +545,7 @@ test.describe('worksheets, overhauled', () => {
     await expect(page.getByRole('button', { name: /Undo marking/ })).toHaveCount(0);
     await expect(marking.getByRole('button', { name: /Save marks/ })).toBeEnabled();
     await expect(page.locator('[data-photo-marking]')).toBeVisible();
+    await expect(marking.getByRole('switch', { name: /not marked$/ })).toHaveCount(10);
     for (const toggle of await marking.getByRole('switch').all()) {
       await expect(toggle).toBeEnabled();
       await expect(toggle).not.toBeChecked();
@@ -557,7 +560,7 @@ test.describe('worksheets, overhauled', () => {
 
     // Marked again, all right this time: 10 of 10, and only the new answers are in the record.
     await row.getByRole('button', { name: 'Mark', exact: true }).click();
-    await expect(marking.getByRole('switch')).toHaveCount(10);
+    await expect(marking.getByRole('switch', { name: /was wrong$/ })).toHaveCount(10);
     await page.getByRole('button', { name: /Save marks/ }).click();
     await expect(marked.getByRole('status')).toContainText('Marked: 10 of 10 right.');
     const scoreAgain = await seeRecord(10);
