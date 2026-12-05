@@ -254,10 +254,9 @@ export default function HindiRecorder() {
 
   return (
     <>
-      <section className={parent.panel} aria-label="Hindi recordings">
-        <p className={styles.progress} data-recorded={done} data-recording-total={RECORDING_LIST.length}>
-          {done} of {RECORDING_LIST.length} recorded
-        </p>
+      {/* No "N of 455 recorded" line (the owner's choice, Dec 5, 2026): the computer voices already say every line
+          well, so recording is optional, not a list to finish. The count stays on the section for the tests. */}
+      <section className={parent.panel} aria-label="Hindi recordings" data-recorded={done} data-recording-total={RECORDING_LIST.length}>
         <p className={parent.soft}>
           Record each letter and word in your own voice: the app then says it your way, not the computer's. Sentences stay with the computer voice. Either parent can record, on any device signed in to your family. About 20 at a sitting.
         </p>

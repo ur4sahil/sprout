@@ -78,7 +78,8 @@ const item = (): HTMLElement => screen.getByRole('region', { name: 'Record this 
 const key = (): string | null => item().getAttribute('data-recording-key');
 const step = (): string | null => item().getAttribute('data-recording-step');
 const button = (name: string | RegExp): HTMLButtonElement => screen.getByRole('button', { name }) as HTMLButtonElement;
-const progress = (): string => document.querySelector('[data-recorded]')?.textContent ?? '';
+// The count is no longer shown (Dec 5, 2026); it is kept on the section as data-recorded.
+const progress = (): string => `${document.querySelector('[data-recorded]')?.getAttribute('data-recorded') ?? ''} of ${document.querySelector('[data-recorded]')?.getAttribute('data-recording-total') ?? ''} recorded`;
 
 async function open(): Promise<ReturnType<typeof openApp>> {
   await setUp('K', withHindi(defaultSettings('K'), true));

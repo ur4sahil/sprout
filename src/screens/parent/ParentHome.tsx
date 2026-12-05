@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { placePath, placesFor, worksheetsPath } from '../../app/parentPlaces';
@@ -10,8 +10,6 @@ import { markPath, printTodaysPlan, sheetPath } from '../../app/printPlan';
 import { needsLine } from '../../app/sheetNeeds';
 import { liveSheet, readingLine, useSheetReading } from '../../app/sheetReading';
 import { changeText, levelText } from '../../app/topicLevels';
-import { knownRecordings, onRecordingsChange, recordingsLoaded } from '../../audio/recordings';
-import { RECORDING_LIST, recordedCount } from '../../audio/recordingList';
 import Notice from '../../components/Notice';
 import ActionButton from '../../components/parent/ActionButton';
 import ChildSwitch from '../../components/parent/ChildSwitch';
@@ -36,8 +34,6 @@ const UNITS: { id: Unit; label: string }[] = [
 // Home shows the topics a child has started, at most this many. The Dashboard has them all.
 const TOPICS_SHOWN = 4;
 
-// How many of the Hindi list the family has recorded, once this device knows. Null until then.
-const recordedNow = (): number | null => (recordingsLoaded() ? recordedCount(knownRecordings()) : null);
 
 // /parent/home: where Grown-ups opens (the redesign of Dec 4, 2026). What is waiting for a grown-up first (sheets
 // to mark, today's plan to print, trouble spots: only what is real, and no card when there is nothing), then the
@@ -52,7 +48,6 @@ export default function ParentHome() {
   const [unit, setUnit] = useState<Unit>('questions');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ alert: boolean; text: string } | null>(null);
-  const recorded = useSyncExternalStore(onRecordingsChange, recordedNow);
 
   useEffect(() => {
     if (!child) return;
@@ -108,7 +103,6 @@ export default function ParentHome() {
   const kids = (children ?? []).map((each) => ({ id: each.id, name: each.name, avatar: each.avatar, detail: GRADE_NAME[each.grade] ?? each.grade }));
   const jobs = placesFor(children ?? []).filter((place) => place.id !== 'home');
   const says = (place: Place): string => {
-    if (place.id === 'hindi' && recorded !== null) return `${recorded} of ${RECORDING_LIST.length} recorded`;
     if (place.id === 'settings' && child) return `${child.name}, family, this device, data`;
     return place.says;
   };
