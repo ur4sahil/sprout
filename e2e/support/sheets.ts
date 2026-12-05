@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, typePin } from './fixtures';
+import { openMenu } from './menu';
 
 // Shared by the worksheet specs (plan section 21).
 
@@ -58,7 +59,7 @@ export async function pastStickers(page: Page): Promise<void> {
 // From the child's home: the Worksheets item in the menu, through the PIN when it is asked for.
 // Gives true when the PIN was asked for.
 export async function openWorksheets(page: Page, name: string): Promise<boolean> {
-  await page.getByRole('group', { name: 'Places to go' }).getByRole('button', { name: 'Worksheets' }).click();
+  await (await openMenu(page)).getByRole('button', { name: 'Worksheets' }).click();
   const title = page.getByRole('heading', { name: `Worksheets for ${name}` });
   const gate = page.getByRole('heading', { name: 'Grown-ups only' });
   await expect(title.or(gate)).toBeVisible();

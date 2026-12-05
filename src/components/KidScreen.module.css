@@ -114,50 +114,22 @@
   background: var(--color-surface);
 }
 
-/* The menu. From tablet width up it is a column before the main area. On a phone it is not a box at all:
-   its parts are laid out with the page, which scrolls as one, so a screen can put who is playing at the
-   top and the places to go after the main area. */
+/* The menu (home's). On an iPad (the frame wide and tall) it is a column before the main area. Everywhere else
+   it is not a box at all: its head (who is playing, Switch child, the Menu button) is the bar across the top, and
+   the places to go are behind the Menu button, in a panel of their own (KidMenu). The main area scrolls under the
+   bar, so the Menu button is always in reach. */
 .nav {
   display: contents;
 }
 
 .body[data-menu] {
   flex-direction: column;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-.body[data-menu] > .main {
-  flex: none;
-  overflow-y: visible;
 }
 
 /* From tablet width up: the question on the left, the status panel on the right. */
 @container kid (min-width: 48em) {
-  .body,
-  .body[data-menu] {
+  .body {
     flex-direction: row;
-    overflow-y: visible;
-  }
-
-  .body[data-menu] > .main {
-    flex: 1;
-    overflow-y: auto;
-  }
-
-  .nav {
-    order: -1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    background: var(--color-surface);
-    flex: none;
-    width: var(--width-panel);
-    overflow-y: auto;
-    padding: var(--space-5) var(--space-3);
-    border-top: 0;
-    border-right: var(--border-thin) solid var(--color-line);
   }
 
   .side {
@@ -171,8 +143,34 @@
   }
 }
 
+/* The Duo open on its side (wide and short) keeps the bar and the Menu button: a column there was too short for
+   every place. */
+@container kid (min-width: 48em) and (max-height: 44.99em) {
+  .body[data-menu] {
+    flex-direction: column;
+  }
+}
+
+/* An iPad: the menu is a column before the main area. */
+@container kid (min-width: 48em) and (min-height: 45em) {
+  .nav {
+    order: -1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    background: var(--color-surface);
+    flex: none;
+    width: var(--width-panel);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: var(--space-5) var(--space-3);
+    border-top: 0;
+    border-right: var(--border-thin) solid var(--color-line);
+  }
+}
+
 /* A tablet held upright (an iPad's 810 to 834 wide): a narrower menu leaves the main area room for its cards. */
-@container kid (min-width: 48em) and (max-width: 63.99em) {
+@container kid (min-width: 48em) and (max-width: 63.99em) and (min-height: 45em) {
   .nav {
     width: var(--width-nav-narrow);
   }

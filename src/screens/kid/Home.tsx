@@ -19,6 +19,7 @@ import { hindiLevelOf } from '../../app/hindiSpeaking';
 import FullScreenCard from '../../components/FullScreenCard';
 import GoalRing from '../../components/GoalRing';
 import Icon, { type IconName } from '../../components/Icon';
+import KidMenu from '../../components/KidMenu';
 import KidScreen from '../../components/KidScreen';
 import { openSets } from '../../engine/facts';
 import NavButton from '../../components/NavButton';
@@ -58,7 +59,7 @@ export function subjectsFor(child: Pick<Child, 'grade' | 'settings'>, ready: rea
 
 export const GRADE_NAME: Record<string, string> = { PK: 'Pre-K', K: 'Kindergarten', '1': 'Grade 1', '2': 'Grade 2', '3': 'Grade 3', all: 'All' };
 
-// The child's home: the menu of places to go, and today's plan (plan section 18) with the daily goal. By default
+// The child's home: the menu of places to go (a column on an iPad, behind the Menu button everywhere else: KidMenu), and today's plan (plan section 18) with the daily goal. By default
 // (the owner's choice A, Nov 18, 2026) the plan is big picture cards, the next one ringed, with Sprout saying what
 // is next and a strip of the garden on top that opens the whole garden (/garden). When a grown-up chose "A list"
 // in Settings: the goal card and the plain list.
@@ -134,40 +135,43 @@ export default function Home() {
   return (
     <KidScreen
       nav={
-        <>
-          <div className={styles.who}>
-            <span className={styles.avatar} aria-hidden="true">
-              <Art emoji={child.avatar} />
-            </span>
-            <div className={styles.names}>
-              <h1 className={styles.name} data-fit={nameFit(child.name)}>
-                {child.name}
-              </h1>
-              <span className={styles.grade}>{GRADE_NAME[child.grade] ?? child.grade}</span>
-            </div>
-            {/* Back to the profile page, where another child can be picked. At the top, where it is easy to find. */}
-            {/* On a narrow screen only the picture shows, so the button is named for a screen reader as well. */}
-            <BigButton size="kid" tone="quiet" className={styles.switch} aria-label="Switch child" data-switch-child="" onClick={() => go('/')}>
-              <Icon name="person" />
-              <span className={styles.switchWords}>Switch child</span>
-            </BigButton>
-          </div>
-          <div className={styles.places} role="group" aria-label="Places to go">
-            {day?.checkIn && <NavButton icon="compass" label="Check-in" data-check-in={day.checkIn} onClick={() => go(`/diagnostic?subject=${day.checkIn}`)} />}
-            {day && day.reviewsDue.length > 0 && <NavButton icon="repeat" label={`Review (${day.reviewsDue.length})`} onClick={() => go('/review')} />}
-            {subjects.map((subject) => (
-              <NavButton key={subject.id} icon={subject.icon} label={subject.label} marker={subject.id} onClick={() => go(`/subject/${subject.id}`)} />
-            ))}
-            {asGarden && <NavButton icon="sprout" label="Garden" onClick={() => go('/garden')} />}
-            {factsOpen && <NavButton icon="bolt" label="Fast facts" onClick={() => go('/facts')} />}
-            <NavButton icon="star" label="Stickers" onClick={() => go('/awards')} />
-            {child.storiesRead.length > 0 && <NavButton icon="book" label="Stories" onClick={() => go('/stories')} />}
-            {popOffered && <NavButton icon="balloon" label="Pop" onClick={() => go('/games/pop')} />}
-            <NavButton icon="cards" label="Pairs" onClick={() => go('/games/pairs')} />
-            {/* Worksheets for this child, behind the PIN (plan section 21, W2). */}
-            <NavButton icon="printer" label="Worksheets" data-worksheets="" onClick={() => openWorksheets(child.id)} />
-          </div>
-        </>
+        <KidMenu
+          headClassName={styles.who}
+          placesClassName={styles.places}
+          head={
+            <>
+              <span className={styles.avatar} aria-hidden="true">
+                <Art emoji={child.avatar} />
+              </span>
+              <div className={styles.names}>
+                <h1 className={styles.name} data-fit={nameFit(child.name)}>
+                  {child.name}
+                </h1>
+                <span className={styles.grade}>{GRADE_NAME[child.grade] ?? child.grade}</span>
+              </div>
+              {/* Back to the profile page, where another child can be picked. At the top, where it is easy to find. */}
+              {/* On a narrow screen only the picture shows, so the button is named for a screen reader as well. */}
+              <BigButton size="kid" tone="quiet" className={styles.switch} aria-label="Switch child" data-switch-child="" onClick={() => go('/')}>
+                <Icon name="person" />
+                <span className={styles.switchWords}>Switch child</span>
+              </BigButton>
+            </>
+          }
+        >
+          {day?.checkIn && <NavButton icon="compass" label="Check-in" data-check-in={day.checkIn} onClick={() => go(`/diagnostic?subject=${day.checkIn}`)} />}
+          {day && day.reviewsDue.length > 0 && <NavButton icon="repeat" label={`Review (${day.reviewsDue.length})`} onClick={() => go('/review')} />}
+          {subjects.map((subject) => (
+            <NavButton key={subject.id} icon={subject.icon} label={subject.label} marker={subject.id} onClick={() => go(`/subject/${subject.id}`)} />
+          ))}
+          {asGarden && <NavButton icon="sprout" label="Garden" onClick={() => go('/garden')} />}
+          {factsOpen && <NavButton icon="bolt" label="Fast facts" onClick={() => go('/facts')} />}
+          <NavButton icon="star" label="Stickers" onClick={() => go('/awards')} />
+          {child.storiesRead.length > 0 && <NavButton icon="book" label="Stories" onClick={() => go('/stories')} />}
+          {popOffered && <NavButton icon="balloon" label="Pop" onClick={() => go('/games/pop')} />}
+          <NavButton icon="cards" label="Pairs" onClick={() => go('/games/pairs')} />
+          {/* Worksheets for this child, behind the PIN (plan section 21, W2). */}
+          <NavButton icon="printer" label="Worksheets" data-worksheets="" onClick={() => openWorksheets(child.id)} />
+        </KidMenu>
       }
     >
       {failed && <Notice role="alert">Your scores could not be read. Close the app and open it again.</Notice>}

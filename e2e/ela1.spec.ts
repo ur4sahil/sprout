@@ -4,6 +4,7 @@ import { expect, signUp, test } from './support/fixtures';
 import { addChild, answer, holdHome } from './support/kid';
 import { openFromSubject, submit, sweepHardestLevels } from './support/sweep';
 import { groupNames, skillCount } from './support/catalogue';
+import { goPlace } from './support/menu';
 
 // Language Arts grade 1, added in Phase 11f.
 const SKILLS: [string, string][] = [
@@ -52,7 +53,7 @@ test.describe('Language Arts grade 1', () => {
 
   test('the Language Arts page opens on Grade 1, with its four groups', async ({ page }) => {
     await start(page);
-    await page.getByRole('button', { name: /^Language Arts$/ }).click();
+    await goPlace(page, 'Language Arts');
     await expect(page.getByRole('tab', { name: 'Grade 1' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText(groupNames('ela', '1'));
     await expect(page.locator('[data-skill]')).toHaveCount(skillCount('ela', '1'));

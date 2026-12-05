@@ -169,6 +169,8 @@ const DRAWINGS = {
   ),
   // A triangle with a mark in it: something needs a grown-up.
   warn: <path d="M12 4l9 16H3zM12 10v4M12 17h.01" />,
+  // Three lines: the menu of places to go on a phone.
+  menu: <path d="M4 6h16M4 12h16M4 18h16" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof DRAWINGS;

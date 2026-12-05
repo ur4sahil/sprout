@@ -3,6 +3,7 @@ import { expect, signUp, test } from './support/fixtures';
 import { addChild, answerAnything, holdHome } from './support/kid';
 import { checkScreen } from './support/layout';
 import { openFromMath } from './support/sweep';
+import { goPlace, place } from './support/menu';
 
 // The scratchpad and the two games (step 22).
 test.describe('the scratchpad', () => {
@@ -60,8 +61,8 @@ test.describe('the games', () => {
   test('Pop is offered on home once a skill is in progress, and asks balloon questions that stay in place', async ({ page }) => {
     test.setTimeout(180_000);
     await toHome(page);
-    await expect(page.getByRole('button', { name: 'Pairs', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Pop', exact: true }).click();
+    await expect(await place(page, 'Pairs')).toBeVisible();
+    await goPlace(page, 'Pop');
     const balloons = page.locator('[data-balloon]');
     await expect(balloons.first()).toBeVisible();
     await expect(page.locator('[data-pop-count="0"]')).toBeVisible();
@@ -91,7 +92,7 @@ test.describe('the games', () => {
   test('Pairs is offered too: twelve face-down cards that fit the screen and turn when tapped', async ({ page }) => {
     test.setTimeout(180_000);
     await toHome(page);
-    await page.getByRole('button', { name: 'Pairs', exact: true }).click();
+    await goPlace(page, 'Pairs');
     await expect(page.locator('[data-card]')).toHaveCount(12);
     await checkScreen(page, 'Pairs', 64);
     await page.locator('[data-card="0"]').click();

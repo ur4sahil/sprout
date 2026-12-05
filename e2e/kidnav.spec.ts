@@ -4,6 +4,7 @@ import { addChild, answerAnything, answerRight, holdHome, openSkill, shoot, sum 
 import { checkScreen } from './support/layout';
 import { pickHelp } from './support/lesson';
 import { groupNames, skillCount } from './support/catalogue';
+import { expectNoPlace, goPlace } from './support/menu';
 
 // Every control a child who cannot read meets must carry a picture, not only words.
 async function expectNoTextOnlyControls(page: import('@playwright/test').Page, where: string): Promise<void> {
@@ -108,7 +109,7 @@ test.describe('kid navigation', () => {
     await signUp(page);
     await addChild(page, 'Robin', 'Kindergarten');
     await page.getByRole('button', { name: 'Robin', exact: true }).click();
-    await page.getByRole('button', { name: /^Math$/ }).click();
+    await goPlace(page, 'Math');
     await expect(page.getByRole('tab', { name: 'Kindergarten' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('[data-skill]')).toHaveCount(skillCount('math', 'K'));
     await checkScreen(page, 'subject page', 64);
@@ -188,13 +189,13 @@ test.describe('kid navigation', () => {
     }
     await page.getByRole('button', { name: /All done/ }).click();
     await expect(page.getByRole('list', { name: "Today's plan" })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Review/ })).toHaveCount(0);
+    await expectNoPlace(page, /Review/);
 
     // Two days on, the app is opened again.
     await page.clock.fastForward('49:00:00');
     await page.reload();
     await page.getByRole('button', { name: 'Robin', exact: true }).click();
-    await page.getByRole('button', { name: /Review \(1\)/ }).click();
+    await goPlace(page, /Review \(1\)/);
     await expect(page.getByRole('heading', { name: /Review: Add to 10/ })).toBeVisible();
     await checkScreen(page, 'review', 64);
     await shoot(page, 'review');
@@ -217,6 +218,6 @@ test.describe('kid navigation', () => {
     await expect(card).toContainText('1 of 1 medal kept');
     await checkScreen(page, 'review done', 64);
     await page.getByRole('button', { name: /All done/ }).click();
-    await expect(page.getByRole('button', { name: /Review/ })).toHaveCount(0);
+    await expectNoPlace(page, /Review/);
   });
 });

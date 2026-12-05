@@ -6,6 +6,7 @@ import { addChild, answer, holdHome, shoot } from './support/kid';
 import { checkScreen } from './support/layout';
 import { openFromSubject, sweepHardestLevels } from './support/sweep';
 import { skillCount } from './support/catalogue';
+import { goPlace } from './support/menu';
 
 // The 14 Reasoning skills, added in Phase 6e. They belong to every grade.
 const SKILLS: [string, string][] = [
@@ -55,7 +56,7 @@ test.describe('Reasoning', () => {
 
   test('Reasoning is one page for every grade, with no grade tabs', async ({ page }) => {
     await start(page, 'Pre-K');
-    await page.getByRole('button', { name: /^Reasoning$/ }).click();
+    await goPlace(page, 'Reasoning');
     await expect(page.getByRole('heading', { name: /Reasoning/ })).toBeVisible();
     await expect(page.getByRole('tab')).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 2 })).toHaveText(['A. Thinking puzzles']);

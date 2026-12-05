@@ -2,6 +2,7 @@ import { expect, signUp, test, typePin } from './support/fixtures';
 import { addChild } from './support/kid';
 import { checkScreen } from './support/layout';
 import { openParentPage } from './support/parent';
+import { openMenu } from './support/menu';
 
 // The grown-ups pages added by plan section 15: levels by topic, fast facts and worksheets.
 test.describe('grown-ups: levels, fast facts and worksheets', () => {
@@ -25,7 +26,7 @@ test.describe('grown-ups: levels, fast facts and worksheets', () => {
     await addChild(page, 'Robin', 'Grade 1');
     // Worksheets live in each child's own home menu, behind the PIN (plan section 21, W2).
     await page.getByRole('button', { name: 'Robin', exact: true }).click();
-    await page.getByRole('group', { name: 'Places to go' }).getByRole('button', { name: 'Worksheets' }).click();
+    await (await openMenu(page)).getByRole('button', { name: 'Worksheets' }).click();
     const form = page.getByRole('region', { name: 'Make a worksheet' });
     const pad = page.getByRole('button', { name: '1', exact: true });
     await expect(form.or(pad).first()).toBeVisible();

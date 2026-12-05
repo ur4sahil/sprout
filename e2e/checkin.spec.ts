@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, signUp, test } from './support/fixtures';
 import { addChild, holdHome, shoot } from './support/kid';
 import { checkScreen } from './support/layout';
+import { expectNoPlace, goPlace, place } from './support/menu';
 
 // The placement check-in and the sticker boards, added in Phase 7.
 
@@ -64,10 +65,10 @@ test.describe('check-in and stickers', () => {
     // A child can leave. Home opens, with the check-in offered again and today's picks already there.
     await holdHome(page);
     await expect(page.getByRole('list', { name: "Today's plan" })).toBeVisible();
-    const offer = page.getByRole('button', { name: /Check-in/ });
-    await expect(offer).toHaveAttribute('data-check-in', 'math');
     await checkScreen(page, 'home with a check-in', 64);
     await shoot(page, 'checkin-home');
+    const offer = await place(page, /Check-in/);
+    await expect(offer).toHaveAttribute('data-check-in', 'math');
     await offer.click();
 
     // A kindergarten sitting is 16 questions. Nothing says right or wrong on the way.
@@ -84,14 +85,14 @@ test.describe('check-in and stickers', () => {
 
     // One sitting a day: home no longer offers it, and a Skill Score was never moved.
     await expect(page.getByRole('list', { name: "Today's plan" })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Check-in/ })).toHaveCount(0);
+    await expectNoPlace(page, /Check-in/);
     await expect(page.locator('[data-plan-part]').first()).toBeVisible();
 
     // It is still not offered after the app is closed and opened again the same day.
     await page.reload();
     await page.getByRole('button', { name: 'Robin', exact: true }).click();
     await expect(page.getByRole('list', { name: "Today's plan" })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Check-in/ })).toHaveCount(0);
+    await expectNoPlace(page, /Check-in/);
   });
 
   test('a mastered skill brings a new sticker on home, and the boards show it uncovered', async ({ page }) => {
@@ -109,7 +110,7 @@ test.describe('check-in and stickers', () => {
     await page.getByRole('button', { name: /Yay/ }).click();
     await expect(card).toHaveCount(0);
 
-    await page.getByRole('button', { name: /Stickers/ }).click();
+    await goPlace(page, 'Stickers');
     await expect(page.getByRole('heading', { name: /Stickers/ })).toBeVisible();
     // A page for each subject and grade with skills, one for Reasoning and one for Milestones. The book shows one page
     // at a time: every page is in the book, and turning through them shows each in turn.
@@ -160,7 +161,7 @@ test.describe('a short check-in', () => {
     const sticker = page.locator('[data-card="new-stickers"]');
     await expect(sticker.locator('[data-new-award="diagnostic:math"]')).toBeVisible();
     await page.getByRole('button', { name: /Yay/ }).click();
-    await expect(page.getByRole('button', { name: /Check-in/ })).toHaveCount(0);
+    await expectNoPlace(page, /Check-in/);
     await expect(page.getByRole('list', { name: "Today's plan" })).toBeVisible();
   });
 });

@@ -9,6 +9,7 @@ import { openParentPage } from './support/parent';
 import { DEVANAGARI, expectHindiFits, expectShapedHindi, hearHindi, spell, traceLetter } from './support/hindi';
 import { openHome, openWorksheets } from './support/sheets';
 import { openFromSubject, saveScores, submit, sweepHardestLevels } from './support/sweep';
+import { closeMenu, openMenu } from './support/menu';
 
 // Hindi, the fourth subject (plan section 22): on for a new child (the owner's choice, Nov 30, 2026), gone without a
 // trace when a grown-up turns it off, its page with both tracks, the check-in, speaking, the three answer types of
@@ -20,7 +21,8 @@ const LETTERS: [string, string][] = HINDI.filter((skill) => skill.hindi?.track =
 const CATEGORIES = [...new Set(HINDI.map((skill) => skill.category))];
 const FOOD = HINDI.find((skill) => skill.id === 'H-1E5') ?? (HINDI[0] as (typeof HINDI)[number]);
 
-const places = (page: Page) => page.getByRole('group', { name: 'Places to go' });
+// The places to go, in view (behind the Menu button everywhere but an iPad).
+const places = (page: Page) => openMenu(page);
 const plan = (page: Page) => page.getByRole('list', { name: "Today's plan" });
 const hindiSwitch = (page: Page) => page.getByRole('switch', { name: /^Hindi(?! practice)/ });
 
@@ -34,8 +36,9 @@ async function openSettings(page: Page): Promise<void> {
 // No trace of Hindi for this child: home, its menu, today's plan, the Hindi page's own address.
 async function expectNoHindi(page: Page): Promise<void> {
   await expect(plan(page)).toBeVisible();
-  await expect(places(page).getByRole('button', { name: 'Math', exact: true })).toBeVisible();
-  await expect(places(page).getByRole('button', { name: 'Hindi', exact: true })).toHaveCount(0);
+  await expect((await places(page)).getByRole('button', { name: 'Math', exact: true })).toBeVisible();
+  await expect((await places(page)).getByRole('button', { name: 'Hindi', exact: true })).toHaveCount(0);
+  await closeMenu(page);
   await expect(plan(page).locator('[data-plan-part]').first()).toBeVisible();
   await expect(plan(page).locator('[data-subject="hindi"]')).toHaveCount(0);
   await expect(plan(page).locator('[data-skill^="H-"]')).toHaveCount(0);
@@ -46,7 +49,8 @@ async function expectNoHindi(page: Page): Promise<void> {
 }
 
 async function expectHindiOnHome(page: Page): Promise<void> {
-  await expect(places(page).getByRole('button', { name: 'Hindi', exact: true })).toBeVisible();
+  await expect((await places(page)).getByRole('button', { name: 'Hindi', exact: true })).toBeVisible();
+  await closeMenu(page);
   await expect(plan(page).locator('[data-plan-part="keepGoing"][data-subject="hindi"]')).toHaveCount(1);
   await expect(plan(page).locator('[data-subject="hindi"]').getByRole('button', { name: /^Hindi practice\. / })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Say this to someone today' })).toBeVisible();
@@ -68,7 +72,7 @@ test.describe('Hindi', () => {
     await checkScreen(page, 'home with Hindi', 64);
 
     // The Hindi page: one page, no grade tabs, a group for each level and track.
-    await places(page).getByRole('button', { name: 'Hindi', exact: true }).click();
+    await (await places(page)).getByRole('button', { name: 'Hindi', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: /Hindi/ })).toBeVisible();
     await expect(page.getByRole('tab')).toHaveCount(0);
     expect(CATEGORIES.some((name) => /Ear and talk/.test(name)) && CATEGORIES.some((name) => /Letters$/.test(name))).toBe(true);
@@ -142,7 +146,7 @@ test.describe('Hindi', () => {
     await page.getByRole('button', { name: 'Done' }).click();
     await openHome(page, 'Robin');
     await expectHindiOnHome(page);
-    await places(page).getByRole('button', { name: 'Hindi', exact: true }).click();
+    await (await places(page)).getByRole('button', { name: 'Hindi', exact: true }).click();
     await expect(page.locator('[data-skill^="H-"]')).toHaveCount(HINDI.length);
     await expect(page.getByRole('region', { name: 'Say it with Mithu' })).toBeVisible();
     await page.getByRole('button', { name: 'Back to home' }).click();
@@ -170,14 +174,14 @@ test.describe('Hindi', () => {
 
     // Robin starts from the beginning: no walk, and the offer does not come back.
     await openHome(page, 'Robin');
-    await places(page).getByRole('button', { name: 'Hindi', exact: true }).click();
+    await (await places(page)).getByRole('button', { name: 'Hindi', exact: true }).click();
     const offer = page.getByRole('region', { name: 'Hindi check-in' });
     await expect(offer).toHaveAttribute('data-hindi-check-in', 'new');
     await offer.getByRole('button', { name: /Start from the beginning/ }).click();
     await expect(offer).toHaveCount(0);
     await expect(page.locator('[data-skill^="H-"]')).toHaveCount(HINDI.length);
     await page.getByRole('button', { name: 'Back to home' }).click();
-    await places(page).getByRole('button', { name: 'Hindi', exact: true }).click();
+    await (await places(page)).getByRole('button', { name: 'Hindi', exact: true }).click();
     await expect(page.locator('[data-skill^="H-"]').first()).toBeVisible();
     await expect(offer).toHaveCount(0);
     // The first skill opens at its first level, nothing placed past.
@@ -187,7 +191,7 @@ test.describe('Hindi', () => {
 
     // Asha takes the check-in: questions said in Hindi, answered by a picture, never marked right or wrong.
     await openHome(page, 'Asha');
-    await places(page).getByRole('button', { name: 'Hindi', exact: true }).click();
+    await (await places(page)).getByRole('button', { name: 'Hindi', exact: true }).click();
     await expect(offer).toHaveAttribute('data-hindi-check-in', 'new');
     await offer.getByRole('button', { name: /Start the check-in/ }).click();
     await expect(page.getByRole('heading', { name: /Check-in: Hindi/ })).toBeVisible();
@@ -205,7 +209,7 @@ test.describe('Hindi', () => {
     await expect(page.locator('[data-phase="correct"], [data-explanation]')).toHaveCount(0);
     await holdHome(page);
     // Begun today: it is not offered as new again.
-    await places(page).getByRole('button', { name: 'Hindi', exact: true }).click();
+    await (await places(page)).getByRole('button', { name: 'Hindi', exact: true }).click();
     await expect(page.locator('[data-skill^="H-"]').first()).toBeVisible();
     await expect(page.locator('[data-hindi-check-in="new"]')).toHaveCount(0);
   });

@@ -1,0 +1,138 @@
+/* The Menu button in the bar: a square as big as a child's finger, the three lines over the word. */
+.menuButton {
+  flex: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-thin) solid var(--color-line);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-l);
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.menuButton:active {
+  background: var(--color-brand-soft);
+  border-color: var(--color-brand);
+  color: var(--color-brand-deep);
+}
+
+.menuWord {
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+/* Over the whole glass (the panel is put at the end of the page, outside the app's padded frame): it keeps clear
+   of the safe areas itself, the closed Duo's strip on the right among them. */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  background: color-mix(in srgb, var(--color-ink) 35%, transparent);
+  overscroll-behavior: contain;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  animation: fade-in 0.2s ease-out;
+}
+
+/* The panel leaves a finger's width of the page showing, to tap to close. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: var(--width-kid-menu);
+  max-width: calc(100% - var(--tap-min));
+  height: 100%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lift);
+  font-size: var(--text-m);
+  animation: slide-in 0.22s var(--ease-settle);
+}
+
+.top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-bottom: var(--border-thin) solid var(--color-line);
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-l);
+  font-weight: var(--weight-display);
+}
+
+.close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: var(--border-thin) solid var(--color-line);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-l);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* The places, one under another; a long list scrolls in here and never moves the page. */
+.places {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+/* Calm mode and Reduce Motion: the panel fades in where it stands. A slow device: it is simply there. */
+:global(:root[data-calm]) .panel {
+  animation-name: fade-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation-name: fade-in;
+  }
+}
+
+:global(:root[data-lowfx]) .layer,
+:global(:root[data-lowfx]) .panel {
+  animation: none;
+}

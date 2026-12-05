@@ -1,6 +1,7 @@
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { endVisit } from '../src/app/parentVisit';
+import { setKidBandForTests } from '../src/components/kidBand';
 import { useAppStore } from '../src/app/store';
 import { setMarkPhotoApiForTests } from '../src/app/markPhotoApi';
 import { resetPaperSession } from '../src/app/paperSession';
@@ -43,6 +44,8 @@ afterEach(() => {
   // No visit to the grown-ups area is under way.
   endVisit();
   vi.unstubAllGlobals();
+  // A child screen's band is read from its style again (none in unit tests: the menu is a column).
+  setKidBandForTests(undefined);
   useAppStore.getState().setAccount({ status: 'checking' });
   useAppStore.getState().setStorageSaved(true);
   useAppStore.getState().setChild(null);

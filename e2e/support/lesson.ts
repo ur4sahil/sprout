@@ -3,6 +3,7 @@ import { expect } from '@playwright/test';
 import { CATALOGUE, SUBJECT_NAMES } from '../../src/content/catalogue';
 import { signUp } from './fixtures';
 import { addChild } from './kid';
+import { goPlace } from './menu';
 
 const GRADE_NAME: Record<string, string> = { PK: 'Pre-K', K: 'Kindergarten', '1': 'Grade 1', '2': 'Grade 2', '3': 'Grade 3' };
 
@@ -13,7 +14,7 @@ export async function openLesson(page: Page, skillId: string): Promise<void> {
   await signUp(page);
   await addChild(page, 'Robin', GRADE_NAME[skill.grade] ?? 'Kindergarten');
   await page.getByRole('button', { name: 'Robin', exact: true }).click();
-  await page.getByRole('button', { name: SUBJECT_NAMES[skill.subject], exact: true }).click();
+  await goPlace(page, SUBJECT_NAMES[skill.subject]);
   const tile = page.getByRole('button', { name: new RegExp(`^${skill.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.`) });
   const tabs = page.getByRole('tab');
   for (let i = 0; i < (await tabs.count()) && !(await tile.isVisible()); i += 1) await tabs.nth(i).click();

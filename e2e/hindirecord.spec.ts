@@ -6,6 +6,7 @@ import { checkScreen } from './support/layout';
 import { fakeMic, refuseMic } from './support/mic';
 import { openParentPage } from './support/parent';
 import { openHome } from './support/sheets';
+import { openMenu } from './support/menu';
 
 // Recording and speaking (plan section 22): the grown-ups' page where a parent records the Hindi letters and words
 // in their own voice, and the child's "Say it with Mithu".
@@ -212,7 +213,7 @@ test.describe('Say it with Mithu', () => {
     await signUp(page);
     await addChild(page, 'Robin', 'Kindergarten', 'done', true);
     await openHome(page, 'Robin');
-    await page.getByRole('group', { name: 'Places to go' }).getByRole('button', { name: 'Hindi', exact: true }).click();
+    await (await openMenu(page)).getByRole('button', { name: 'Hindi', exact: true }).click();
     const card = page.getByRole('region', { name: 'Say it with Mithu' });
     await expect(card).toHaveAttribute('data-say-it-card', 'closed');
     await card.getByRole('button', { name: /Say it/ }).click();

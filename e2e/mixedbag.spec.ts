@@ -2,6 +2,7 @@ import { expect, signUp, test } from './support/fixtures';
 import { addChild, answerAnything } from './support/kid';
 import { checkScreen } from './support/layout';
 import { saveScores } from './support/sweep';
+import { expectNoPlace } from './support/menu';
 
 // The Mixed bag (plan section 17): questions from topics in progress, mixed so the topic changes every time.
 test('the Mixed bag switches topic with every question, by touch, and fits the screen', async ({ page }) => {
@@ -17,7 +18,7 @@ test('the Mixed bag switches topic with every question, by touch, and fits the s
   if (await stickers.isVisible()) await page.getByRole('button', { name: /Yay/ }).click();
   await expect(page.locator('[data-plan-part="mixed"]')).toBeVisible();
   // It is opened from today's plan only: there is no Mixed bag button in the menu.
-  await expect(page.getByRole('group', { name: 'Places to go' }).getByRole('button', { name: /Mixed bag/ })).toHaveCount(0);
+  await expectNoPlace(page, /Mixed bag/);
   await page.locator('[data-plan-part="mixed"]').getByRole('button', { name: /^Mixed bag\./ }).click();
   const titles: string[] = [];
   for (let i = 0; i < 4; i += 1) {

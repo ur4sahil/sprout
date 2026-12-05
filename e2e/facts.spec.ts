@@ -1,6 +1,7 @@
 import { expect, signUp, test } from './support/fixtures';
 import { addChild } from './support/kid';
 import { checkScreen } from './support/layout';
+import { goPlace } from './support/menu';
 
 // Fast facts (plan section 15.5): the set list and a race, at every screen size, with big enough keys.
 test.describe('fast facts', () => {
@@ -10,7 +11,7 @@ test.describe('fast facts', () => {
     await signUp(page);
     await addChild(page, 'Robin', 'Grade 1');
     await page.getByRole('button', { name: 'Robin', exact: true }).click();
-    await page.getByRole('button', { name: 'Fast facts', exact: true }).click();
+    await goPlace(page, 'Fast facts');
     await expect(page.getByRole('region', { name: 'Adding within 10' })).toBeVisible();
     await expect(page.locator('[data-fact-set="add10"] [data-fact]')).toHaveCount(66);
     await checkScreen(page, 'Fast facts', 64);

@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useScreenArrival } from '../app/screenChange';
 import { watchFrames } from '../lib/frameWatch';
+import { KidBandContext, readKidBand, type KidBand } from './kidBand';
 import styles from './KidScreen.module.css';
 import './screenChange.css';
 
@@ -11,7 +12,9 @@ interface Props {
   // under the title, so the bar never runs off the side however many there are.
   tools?: ReactNode;
   side?: ReactNode; // a panel beside the main area, or a strip above it on a phone
-  nav?: ReactNode; // a menu: a column before the main area, or a block above it on a phone
+  // A menu: a column before the main area on an iPad; elsewhere its head is the bar across the top and its
+  // places are behind the Menu button (KidMenu reads the band from here).
+  nav?: ReactNode;
   children: ReactNode;
 }
 
@@ -28,7 +31,21 @@ export default function KidScreen({ bar, tools, side, nav, children }: Props) {
   useEffect(() => {
     if (import.meta.env.MODE !== 'test') watchFrames();
   }, []);
+  // The band the frame is in, read from its own style each time its size changes (a phone turned, the Duo opened).
+  const body = useRef<HTMLDivElement>(null);
+  const [band, setBand] = useState<KidBand | null>(null);
+  useLayoutEffect(() => {
+    const element = body.current;
+    if (!element) return;
+    const read = (): void => setBand(readKidBand(element));
+    read();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(read);
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, []);
   return (
+    <KidBandContext.Provider value={band}>
     <div className={styles.screen} data-screen-in={arrival !== 'none' ? arrival : undefined}>
       {bar && (
         <header className={styles.bar} data-tools={tools ? '' : undefined}>
@@ -36,11 +53,12 @@ export default function KidScreen({ bar, tools, side, nav, children }: Props) {
           {tools && <div className={styles.tools}>{tools}</div>}
         </header>
       )}
-      <div className={styles.body} data-menu={nav ? '' : undefined}>
+      <div ref={body} className={styles.body} data-menu={nav ? '' : undefined}>
         <main className={styles.main}>{children}</main>
         {nav && <nav className={styles.nav}>{nav}</nav>}
         {side && <aside className={styles.side}>{side}</aside>}
       </div>
     </div>
+    </KidBandContext.Provider>
   );
 }

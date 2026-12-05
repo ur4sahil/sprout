@@ -3,6 +3,7 @@ import { addChild } from './support/kid';
 import { checkScreen } from './support/layout';
 import { hasSidebar, openParentPage, openPlace, sidebar } from './support/parent';
 import { countPrints, earlierSheets, giveHistory, openHome, openWorksheets, pastStickers, printClipping, printOnDevice, printsSoFar } from './support/sheets';
+import { openMenu } from './support/menu';
 
 // Worksheets as overhauled in plan section 21: W2 (they live in each child's own menu, Print today's plan, printed
 // sheets), W1 and W4 (what a sheet holds, read-aloud scripts), W3 (marking) and W5 (paper practice).
@@ -16,7 +17,7 @@ test.describe('worksheets, overhauled', () => {
     await page.reload();
     await openHome(page, 'Robin');
     await expect(page.locator('[data-home-view="cards"]')).toBeVisible();
-    const item = page.getByRole('group', { name: 'Places to go' }).getByRole('button', { name: 'Worksheets' });
+    const item = (await openMenu(page)).getByRole('button', { name: 'Worksheets' });
     await expect(item).toBeVisible();
     await item.click();
     // The PIN first. A wrong one opens nothing, and Cancel goes back to this child's home.

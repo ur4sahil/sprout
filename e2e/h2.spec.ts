@@ -1,6 +1,7 @@
 import { expect, signUp, test } from './support/fixtures';
 import { addChild } from './support/kid';
 import { sweepHardestLevels } from './support/sweep';
+import { goPlace } from './support/menu';
 
 // Plan section 15 wave H2: 16 more Math pre-K skills and 19 more Math grade 2 skills.
 const PREK: [string, string][] = [
@@ -59,7 +60,7 @@ test.describe('Math wave H2', () => {
     await signUp(page);
     await addChild(page, 'Robin', 'Pre-K');
     await page.getByRole('button', { name: 'Robin', exact: true }).click();
-    await page.getByRole('button', { name: /^Math$/ }).click();
+    await goPlace(page, 'Math');
     await expect(page.getByRole('tab', { name: 'Pre-K' })).toHaveAttribute('aria-selected', 'true');
     for (const [id] of PREK) await expect(page.locator(`[data-skill="${id}"]`)).toHaveCount(1);
   });

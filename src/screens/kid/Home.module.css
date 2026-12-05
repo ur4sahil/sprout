@@ -75,13 +75,10 @@
   }
 }
 
-/* On a phone the places sit side by side and wrap. In the column they are a list. */
+/* The places as the column on an iPad (KidMenu); elsewhere they are in the Menu button's panel. */
 .places {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(var(--size-button-min-width), 1fr)
-  );
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
 }
 
@@ -138,21 +135,23 @@
   flex: 1 1 auto;
 }
 
-/* On a phone the menu's parts are laid out with the page: who is playing at the very top,
-   then today's card and picks, then the places to go. */
+/* Everywhere but an iPad the head of the menu is the bar across the top of home, with the Menu button at its end. */
 .who {
   order: -1;
+  flex: none;
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
   border-bottom: var(--border-thin) solid var(--color-line);
 }
 
-.places,
-.places {
-  border-top: var(--border-thin) solid var(--color-line);
+@container kid (min-width: 48em) {
+  .playButton {
+    flex: none;
+  }
 }
 
-@container kid (min-width: 48em) {
+/* An iPad: the head is the top of the menu column. */
+@container kid (min-width: 48em) and (min-height: 45em) {
   /* In the menu column the button goes under the name, the full width of the column. */
   .switch.switch {
     width: 100%;
@@ -171,25 +170,11 @@
     flex: 1 1 auto;
     max-width: 100%;
   }
-
-  .places {
-    padding: 0;
-    background: none;
-    border-top: 0;
-  }
-
-  .places {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .playButton {
-    flex: none;
-  }
 }
 
 /* A tablet held upright has the narrow menu column: the head and its button use all of it, so "Switch child"
    stays on one line inside the column. */
-@container kid (min-width: 48em) and (max-width: 63.99em) {
+@container kid (min-width: 48em) and (max-width: 63.99em) and (min-height: 45em) {
   .who {
     padding: 0 0 var(--space-3);
   }

@@ -5,6 +5,7 @@ import { openParentPage } from './support/parent';
 import { checkScreen } from './support/layout';
 import { giveHistory, openHome } from './support/sheets';
 import { saveScores, screenSettled } from './support/sweep';
+import { openMenu } from './support/menu';
 
 // Voice speed (Nov 30, 2026): five steps in Grown-ups → Settings, and the child's own turtle and rabbit button on
 // practice, review and the Mixed bag. The bar that holds it fits every width: two rows on a phone, one from 30em.
@@ -213,7 +214,7 @@ test.describe('voice speed', () => {
     await addChild(page, 'Robin', 'Kindergarten');
     await giveHistory(page, ['M-K-C4'], 100, 'masteredAndDue');
     await openHome(page, 'Robin');
-    await page.getByRole('group', { name: 'Places to go' }).getByRole('button', { name: /Review \(1\)/ }).click();
+    await (await openMenu(page)).getByRole('button', { name: /Review \(1\)/ }).click();
     await expect(page.getByRole('heading', { name: /Review: Add to 10/ })).toBeVisible();
     await turtleAndBack(page, 'review', 0.85, 0.6);
     expect(await savedRate(page)).toEqual([0.85]);
