@@ -38,8 +38,10 @@ export default defineConfig<StripOptions>({
     // the Home Screen app loses a strip down the right side to the island and the clock: the app is told of it as a
     // safe area, which `strip` stands in for, so only 382 of the 466 are free. Open, the inner screen is 669 x 951;
     // e2e/kidDuo.spec.ts also turns it on its side (951 x 669).
-    { name: 'duo-closed', testIgnore: /(api|offline)\.spec\.ts/, use: { ...touch, deviceScaleFactor: 3, viewport: { width: 466, height: 678 }, strip: DUO_STRIP } },
-    { name: 'duo-open', testIgnore: /(api|offline)\.spec\.ts/, use: { ...touch, deviceScaleFactor: 3, viewport: { width: 669, height: 951 } } },
+    // Both draw three pixels to a point, which the two-processor test box does slowly: a test that takes 45 seconds at
+    // phone size ran out of its minute here (checkin, practice; Dec 5, 2026). So a test here has two minutes.
+    { name: 'duo-closed', timeout: 120_000, testIgnore: /(api|offline)\.spec\.ts/, use: { ...touch, deviceScaleFactor: 3, viewport: { width: 466, height: 678 }, strip: DUO_STRIP } },
+    { name: 'duo-open', timeout: 120_000, testIgnore: /(api|offline)\.spec\.ts/, use: { ...touch, deviceScaleFactor: 3, viewport: { width: 669, height: 951 } } },
     { name: 'narrow-360', testIgnore: /(api|offline)\.spec\.ts/, use: { ...touch, viewport: { width: 360, height: 640 } } },
     {
       name: 'laptop-chromium',
