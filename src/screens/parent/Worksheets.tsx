@@ -20,6 +20,7 @@ import { openRepo } from '../../storage/index';
 import type { Child, PrintedSheet } from '../../storage/schema';
 import ParentArea from './ParentArea';
 import PaperPracticeChooser from './worksheet/PaperPracticeChooser';
+import UndoMarking from './worksheet/UndoMarking';
 import styles from './Parent.module.css';
 
 type Source = 'pack' | 'picks' | 'trouble' | 'choose';
@@ -240,6 +241,12 @@ export default function Worksheets() {
                 <span>
                   <LinkButton onClick={() => void navigate(`/parent/worksheets/${encodeURIComponent(child.id)}/mark/${encodeURIComponent(sheet.id)}`, { replace: true })}>{sheet.markedAt ? 'Marked' : 'Mark'}</LinkButton>{' '}
                   <LinkButton onClick={() => open(sheet.id)}>Print again</LinkButton>
+                  {sheet.markedAt !== null && (
+                    <>
+                      {' '}
+                      <UndoMarking child={child} sheet={sheet} look="link" onUndone={(kept) => setPrinted((all) => (all ? all.map((each) => (each.id === kept.id ? kept : each)) : all))} />
+                    </>
+                  )}
                 </span>
               </div>
             ))

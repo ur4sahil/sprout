@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { canonicalJson } from '../engine/canonical';
 import { isDead, laterWins, mergeChild, mergeDayPlan, mergePrintedSheet, mergeSkillState, recount } from '../engine/merge';
+import { attemptUndone, awardUndone, restoredState, sessionUndone } from '../engine/undo';
 import { nowIso } from '../lib/clock';
 import { logError } from '../lib/errorLog';
 import type { Backend, StoreName } from './backend';
@@ -236,6 +237,19 @@ export function makeRepo(backend: Backend): Repo {
       puts.push({ store: 'printedSheets', key: sheet.id, value: printedSheetSchema.parse(sheet) });
       await save(puts);
     },
+    async undoMarking({ sheet, states, attemptIds, sessionIds, awardIds }) {
+      const raw = await backend.get('printedSheets', sheet.id);
+      const saved = raw === undefined ? null : printedSheetSchema.safeParse(raw);
+      if (!saved?.success || saved.data.markedAt === null || saved.data.round !== sheet.round - 1 || sheet.markedAt !== null) throw new Error('This sheet has no marking to undo');
+      const puts: Put[] = states.map((state) => ({ store: 'skillStates' as const, key: keys.skillState(state), value: skillStateSchema.parse(state) }));
+      puts.push({ store: 'printedSheets', key: sheet.id, value: printedSheetSchema.parse(sheet) });
+      const removes: Remove[] = [
+        ...attemptIds.map((key) => ({ store: 'attempts' as const, key })),
+        ...sessionIds.map((key) => ({ store: 'sessions' as const, key })),
+        ...awardIds.map((awardId) => ({ store: 'awards' as const, key: keys.award({ childId: sheet.childId, awardId }) })),
+      ];
+      await save(puts, removes);
+    },
     async getDayPlan(childId) {
       return (await alive('dayPlans', dayPlanSchema, childId))[0] ?? null;
     },
@@ -322,6 +336,7 @@ export function makeRepo(backend: Backend): Repo {
       // Children first: their reset times decide which other rows are dead.
       const localChildren = new Map((await allChildren()).map((child) => [child.id, child]));
       const resets = new Map<string, string | null>([...localChildren].map(([id, child]) => [id, child.resetAt]));
+      const gentle = new Map<string, boolean>([...localChildren].map(([id, child]) => [id, child.settings.gentleScoring]));
       for (const incoming of file.children) {
         const local = localChildren.get(incoming.id);
         const merged = local ? mergeChild(local, incoming) : incoming;
@@ -330,6 +345,7 @@ export function makeRepo(backend: Backend): Repo {
         else report.updated += 1;
         if (!local || !same(local, merged)) puts.push({ store: 'children', key: merged.id, value: merged });
         resets.set(merged.id, merged.resetAt);
+        gentle.set(merged.id, merged.settings.gentleScoring);
       }
       const dead = (store: StoreName, row: { childId: string }): boolean => isDead(timeOf(store, row), resets.get(row.childId) ?? null);
 
@@ -348,6 +364,44 @@ export function makeRepo(backend: Backend): Repo {
         }
       }
 
+      // Printed sheets whose marking was undone (engine/undo.ts), as they will be once merged: what an undo took away
+      // is removed from this device and never taken in again.
+      const sheetsAfter = new Map((await readAll('printedSheets', printedSheetSchema)).filter((p) => !dead('printedSheets', p)).map((p) => [p.id, p]));
+      for (const incoming of file.printedSheets) {
+        if (dead('printedSheets', incoming)) continue;
+        const local = sheetsAfter.get(incoming.id);
+        sheetsAfter.set(incoming.id, local ? mergePrintedSheet(local, incoming) : incoming);
+      }
+      const undoneSheets = [...sheetsAfter.values()].filter((sheet) => sheet.round > 0);
+      const undone = (store: StoreName, row: unknown): boolean => {
+        if (undoneSheets.length === 0) return false;
+        if (store === 'attempts') return undoneSheets.some((sheet) => attemptUndone(sheet, (row as Attempt).id));
+        if (store === 'sessions') return undoneSheets.some((sheet) => sessionUndone(sheet, (row as Session).id));
+        if (store === 'awards') return undoneSheets.some((sheet) => awardUndone(sheet, row as AwardEarned));
+        return false;
+      };
+      const touched = new Set<string>(); // child|skill pairs whose attempts changed
+      const schemas = { attempts: attemptSchema, sessions: sessionSchema, awards: awardEarnedSchema } as const;
+      for (const childId of new Set(undoneSheets.map((sheet) => sheet.childId))) {
+        for (const store of ['attempts', 'sessions', 'awards'] as const) {
+          for (const row of await backend.byChild(store, childId)) {
+            const parsed = schemas[store].safeParse(row.value);
+            if (!parsed.success || removed.has(`${store}|${row.key}`) || !undone(store, parsed.data)) continue;
+            removes.push({ store, key: row.key });
+            removed.add(`${store}|${row.key}`);
+            if (store === 'attempts') touched.add(keys.skillState(parsed.data as Attempt));
+          }
+        }
+      }
+      // Each skill an undo put back: the state from before the marking, and when the undo was.
+      const putBack = new Map<string, { at: string; markedAt: string; before: SkillState }>();
+      for (const sheet of undoneSheets) {
+        for (const before of sheet.undo?.states ?? []) {
+          const known = putBack.get(keys.skillState(before));
+          if (sheet.undo && (!known || sheet.undo.at > known.at)) putBack.set(keys.skillState(before), { at: sheet.undo.at, markedAt: sheet.undo.markedAt, before });
+        }
+      }
+
       // Plans: the later copy wins.
       const localPlans = new Map((await readAll('plans', planSchema)).map((plan) => [plan.id, plan]));
       for (const incoming of file.plans) {
@@ -362,13 +416,12 @@ export function makeRepo(backend: Backend): Repo {
       }
 
       // Rows that are only ever added.
-      const touched = new Set<string>(); // child|skill pairs that gained attempts
       const addOnly = async <T extends { childId: string }>(store: StoreName, rows: T[], keyOf: (row: T) => string, onAdd?: (row: T) => void): Promise<void> => {
         const have = new Set(await backend.keys(store));
         for (const row of rows) {
           const key = keyOf(row);
           const present = have.has(key) && !removed.has(`${store}|${key}`);
-          if (dead(store, row) || present) {
+          if (dead(store, row) || present || undone(store, row)) {
             report.skipped += 1;
             continue;
           }
@@ -389,15 +442,25 @@ export function makeRepo(backend: Backend): Repo {
       const incomingStates = new Map(file.skillStates.filter((s) => !dead('skillStates', s)).map((s) => [keys.skillState(s), s]));
       report.skipped += file.skillStates.length - incomingStates.size;
       const joinedLog = async (): Promise<Attempt[]> => {
-        const localLog = (await readAll('attempts', attemptSchema)).filter((a) => !dead('attempts', a));
+        const localLog = (await readAll('attempts', attemptSchema)).filter((a) => !dead('attempts', a) && !removed.has(`attempts|${a.id}`));
         const added = puts.filter((put) => put.store === 'attempts').map((put) => put.value as Attempt);
         return [...localLog, ...added];
       };
-      const log = touched.size > 0 ? await joinedLog() : [];
-      for (const key of new Set([...incomingStates.keys(), ...touched])) {
+      const log = touched.size > 0 || putBack.size > 0 ? await joinedLog() : [];
+      for (const key of new Set([...incomingStates.keys(), ...touched, ...putBack.keys()])) {
         const local = localStates.get(key);
         const incoming = incomingStates.get(key);
         let merged = local && incoming ? mergeSkillState(local, incoming) : (incoming ?? local);
+        // A marking of this skill was undone: a copy last changed before the undo still holds the marking, and gives
+        // way to one changed since. With none changed since, the state is built again here from the one kept on the
+        // sheet and the answers that stand.
+        const back = putBack.get(key);
+        if (back && !dead('skillStates', back.before)) {
+          const since = [local, incoming].filter((state): state is SkillState => state !== undefined && state.updatedAt >= back.at);
+          if (since.length === 2) merged = mergeSkillState(since[0] as SkillState, since[1] as SkillState);
+          else if (since.length === 1) merged = since[0];
+          else merged = restoredState(back.before, back.markedAt, back.at, log, gentle.get(back.before.childId) ?? false, merged);
+        }
         if (!merged) continue;
         if (touched.has(key)) merged = recount(merged, log);
         if (!local) report.added += 1;

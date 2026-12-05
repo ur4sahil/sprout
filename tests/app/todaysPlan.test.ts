@@ -165,6 +165,9 @@ const sheet = (id: string, sections: NonNullable<PrintedSheet['request']['sectio
   photoPages: [],
   pageLayout: null,
   mixedSize: null,
+  round: 0,
+  before: null,
+  undo: null,
   ...change,
 });
 const onPaper = (sheetId: string, skillId: string, count: number, from = 1, sessionId = 'paper'): Attempt[] =>

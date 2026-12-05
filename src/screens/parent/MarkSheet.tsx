@@ -18,6 +18,7 @@ import type { Child, PrintedSheet } from '../../storage/schema';
 import ParentArea from './ParentArea';
 import styles from './Parent.module.css';
 import PhotoMarking from './worksheet/PhotoMarking';
+import UndoMarking from './worksheet/UndoMarking';
 
 type Found = { child: Child; record: PrintedSheet; sheet: Sheet };
 
@@ -27,7 +28,9 @@ type Found = { child: Child; record: PrintedSheet; sheet: Sheet };
 // Or (W6) "Mark from a photo" (`PhotoMarking`): one photo a page, each sent on its own as soon as it is taken, goes to
 // the marking computer at home, which reads what the child wrote; the page compares it with the key and saves the
 // marks once every page is read. Tap-to-mark stays throughout, and its switches follow each page's reading as it
-// arrives (a question the grown-up has switched already is left as it is).
+// arrives (a question the grown-up has switched already is left as it is). A marked sheet has "Undo marking"
+// (`UndoMarking`), right beside the score when photos marked it, because a photo reading can be wrong: the sheet goes
+// back to not marked and can be marked again by tapping or from new photos.
 export default function MarkSheet() {
   const navigate = useNavigate();
   const { childId = '', sheetId = '' } = useParams();
@@ -89,6 +92,13 @@ export default function MarkSheet() {
     setFromPhoto(marking.sheet.wrong);
   };
 
+  const unmarked = (record: PrintedSheet): void => {
+    setFound((was) => (was === null || was === 'missing' ? was : { ...was, record }));
+    setWrong(new Set());
+    setFromPhoto(null);
+    settled.current = new Set();
+  };
+
   const back = (): void => {
     void navigate(`/parent/worksheets/${encodeURIComponent(childId)}`, { replace: true });
   };
@@ -123,6 +133,7 @@ export default function MarkSheet() {
               <Notice role="status">
                 Marked from the photos: {found.record.right} of {found.record.counted} right. These answers count for {found.record.day}.
               </Notice>
+              <UndoMarking child={found.child} sheet={found.record} onUndone={unmarked} />
               {fromPhoto.length > 0 && (
                 <ul className={styles.soft} aria-label="Wrong on the photos">
                   {found.sheet.items
@@ -137,9 +148,12 @@ export default function MarkSheet() {
             </div>
           )}
           {marked && fromPhoto === null && (
-            <Notice role="status">
-              Marked: {found.record.right} of {found.record.counted} right. These answers count for {found.record.day}.
-            </Notice>
+            <div data-sheet-marked="">
+              <Notice role="status">
+                Marked: {found.record.right} of {found.record.counted} right. These answers count for {found.record.day}.
+              </Notice>
+              <UndoMarking child={found.child} sheet={found.record} onUndone={unmarked} />
+            </div>
           )}
           {!marked && <PhotoMarking key={found.record.id} child={found.child} record={found.record} sheet={found.sheet} onRecord={(record) => setFound((was) => (was === null || was === 'missing' ? was : { ...was, record }))} onMarked={photoMarked} />}
           {!marked && <p className={styles.soft}>Or tap each question that was wrong, then Save. Questions done together are not counted.</p>}

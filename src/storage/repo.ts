@@ -86,6 +86,10 @@ export interface Repo {
   // A printed sheet marked by a grown-up: every answer it turns into, the skill states and sessions they change, and the
   // sheet itself with its marks, saved together in one step. Refuses a sheet that is already marked.
   saveMarking(parts: { sheet: PrintedSheet; attempts: Attempt[]; states: SkillState[]; sessions: Session[] }): Promise<void>;
+  // A marking undone (engine/undo.ts): the sheet as it is now (not marked, its round one higher), the skill states
+  // without the marking, and the marking's answers, sessions and stickers removed, all in one step. Refuses unless the
+  // kept sheet is marked and one round behind.
+  undoMarking(parts: { sheet: PrintedSheet; states: SkillState[]; attemptIds: string[]; sessionIds: string[]; awardIds: string[] }): Promise<void>;
   // The plan a child's day was given when it was first made (plan section 18), or null when none is kept.
   getDayPlan(childId: string): Promise<DayPlan | null>;
   // Joins the plan with the copy already kept (mergeDayPlan), so a choice that arrived from another device in the

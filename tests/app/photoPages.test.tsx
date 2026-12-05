@@ -376,6 +376,16 @@ describe('the marking page: photos page by page', () => {
     api.answers.set('job-0000000000000001', done(ALL()));
     expect(await within(marking).findByText(/Marked from the photos: 4 of 4 right/)).toBeTruthy();
     expect((await saved(kid))?.markedAt).not.toBeNull();
+    // A reading can be wrong: Undo marking is right beside the score, and takes the photos' readings with it.
+    const result = marking.querySelector<HTMLElement>('[data-photo-marked]') as HTMLElement;
+    await user.click(within(result).getByRole('button', { name: 'Undo marking' }));
+    await user.click(within(result).getByRole('button', { name: /Yes, undo marking/ }));
+    expect(await within(marking).findByRole('button', { name: /Mark from a photo/ })).toBeTruthy();
+    expect(await saved(kid)).toMatchObject({ markedAt: null, round: 1, photoPages: [] });
+    expect(await (await repo()).listAttempts(kid.id, {})).toEqual([]);
+    // Nothing marks it again by itself.
+    await pause(200);
+    expect((await saved(kid))?.markedAt).toBeNull();
   });
 
   it('some questions still unread: a quiet countdown, then the sheet marks itself and the unread ones count as wrong', async () => {

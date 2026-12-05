@@ -216,6 +216,18 @@ export const photoPageSchema = z.object({
 });
 export type PhotoPage = z.infer<typeof photoPageSchema>;
 
+// What undoing a sheet's marking took away (engine/undo.ts), kept on the sheet so every device can do the same: when,
+// when the marking undone was made, each changed skill's state as it was before that marking, and the sessions and
+// stickers that went with it (the sessions of every undo of this sheet; the answers are told by their ids).
+export const sheetUndoSchema = z.object({
+  at: iso,
+  markedAt: iso,
+  states: z.array(skillStateSchema),
+  sessions: z.array(z.string().min(1)),
+  awards: z.array(z.string().min(1)).default([]),
+});
+export type SheetUndo = z.infer<typeof sheetUndoSchema>;
+
 export const printedSheetSchema = z.object({
   id: z.string().min(1),
   childId: z.string().min(1),
@@ -236,6 +248,12 @@ export const printedSheetSchema = z.object({
   // Today's plan on paper: the size the day's Mixed bag is held at once this sheet is printed (the bag answers already
   // given that day, and the bag questions on this sheet). Null on any other sheet, and on a plan sheet with no bag.
   mixedSize: z.number().int().min(1).nullable().default(null),
+  // Undo marking (Dec 4, 2026). `round`: how many times this sheet's marking has been undone; a copy with a higher
+  // round wins a merge, and a paper answer of an earlier round is gone everywhere. `before`: while marked, each skill
+  // state the marking changed as it was just before (null on a sheet marked before this was kept). `undo`: the last undo.
+  round: z.number().int().min(0).default(0),
+  before: z.array(skillStateSchema).nullable().default(null),
+  undo: sheetUndoSchema.nullable().default(null),
 });
 export type PrintedSheet = z.infer<typeof printedSheetSchema>;
 

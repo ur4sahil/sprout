@@ -2,6 +2,7 @@ import type { Skill } from '../content/catalogue';
 import { describeAnswer, describePrompt } from '../engine/describe';
 import { applyReview, reviewRight } from '../engine/review';
 import { applyPractice } from '../engine/skillscore';
+import { paperAttemptId } from '../engine/undo';
 import { newId } from '../lib/ids';
 import type { Attempt, Child, PrintedSheet, Session, SkillState } from '../storage/schema';
 import { newSkillState } from '../storage/schema';
@@ -27,7 +28,9 @@ export function countedItems(sheet: Sheet): SheetItem[] {
 }
 
 export function markSheet(input: { child: Child; printed: PrintedSheet; built: Sheet; states: readonly SkillState[]; wrong: ReadonlySet<number>; at: Date }): Marking {
-  const { child, printed, built, wrong, at } = input;
+  const { child, printed, built, wrong } = input;
+  // A sheet marked again after an undo is marked after that undo, whatever this device's clock says.
+  const at = printed.undo !== null && input.at.toISOString() <= printed.undo.at ? new Date(Date.parse(printed.undo.at) + 1) : input.at;
   const atIso = at.toISOString();
   // Each answer a millisecond after the last, so the log keeps the sheet's order.
   let tick = 0;
@@ -49,7 +52,7 @@ export function markSheet(input: { child: Child; printed: PrintedSheet; built: S
     const session = sessions.get(sessionKey) as Session;
     sessions.set(sessionKey, { ...session, questions: session.questions + 1, correct: session.correct + (correct ? 1 : 0) });
     return {
-      id: `paper-${printed.id}-${item.number}`,
+      id: paperAttemptId(printed.id, item.number, printed.round),
       childId: child.id,
       skillId: skill.id,
       sessionId: session.id,
@@ -110,6 +113,9 @@ export function markSheet(input: { child: Child; printed: PrintedSheet; built: S
     }
   }
   const numbers = new Set(countedItems(built).map((item) => item.number));
-  const sheet: PrintedSheet = { ...printed, markedAt: atIso, updatedAt: atIso, wrong: [...wrong].filter((n) => numbers.has(n)).sort((a, b) => a - b), right, counted };
+  // Each changed skill as it was before this marking, kept so the marking can be undone exactly.
+  const was = new Map(input.states.map((state) => [state.skillId, state]));
+  const before = [...changed].map((id) => was.get(id) ?? newSkillState(child.id, id, atIso));
+  const sheet: PrintedSheet = { ...printed, before, markedAt: atIso, updatedAt: atIso, wrong: [...wrong].filter((n) => numbers.has(n)).sort((a, b) => a - b), right, counted };
   return { sheet, attempts, states: [...changed].map((id) => current.get(id) as SkillState), sessions: [...sessions.values()] };
 }

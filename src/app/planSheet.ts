@@ -88,6 +88,9 @@ export function printedSheetFor(child: Child, request: SheetRequest, states: rea
     photoPages: [],
     pageLayout: null,
     mixedSize: null,
+    round: 0,
+    before: null,
+    undo: null,
   };
 }
 

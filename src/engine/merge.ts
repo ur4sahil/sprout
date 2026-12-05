@@ -14,9 +14,11 @@ export function laterWins<T extends { updatedAt: string }>(local: T, incoming: T
   return incoming.updatedAt > local.updatedAt ? incoming : local;
 }
 
-// A printed worksheet: a marked copy beats an unmarked one (a sheet is marked once, and its answers are saved with
-// the mark); otherwise the later copy wins.
+// A printed worksheet: the copy whose marking has been undone more times wins (an undo beats the marked copy it
+// undid, and a marking made after an undo beats that undo: engine/undo.ts). Between copies of the same round a marked
+// copy beats an unmarked one (its answers are saved with the mark); otherwise the later copy wins.
 export function mergePrintedSheet(local: PrintedSheet, incoming: PrintedSheet): PrintedSheet {
+  if (local.round !== incoming.round) return incoming.round > local.round ? incoming : local;
   const localMarked = local.markedAt !== null;
   const incomingMarked = incoming.markedAt !== null;
   if (localMarked !== incomingMarked) return incomingMarked ? incoming : local;
