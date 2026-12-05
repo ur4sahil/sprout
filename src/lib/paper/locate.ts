@@ -3,7 +3,7 @@ import { apply, homography } from './geometry';
 import type { Gray } from './image';
 import { sample } from './image';
 import type { PageCode } from './pageCode';
-import { CODE, CODE_AT, CODE_MODULES, MARKS, MARK_SIZE, copySureness, decodeBits, markCentre, moduleCentre } from './pageCode';
+import { CODE, CODE_AT, CODE_MODULES, MARKS, MARK_SIZE, copySureness, decodeMended, markCentre, moduleCentre } from './pageCode';
 import type { SeenMark } from './scan';
 
 // Which page a photo shows and how it lies: from the marks seen, find the four that are the page's corners, which
@@ -46,21 +46,24 @@ const SLIDES: Point[] = [[0, 0]];
 for (const far of [1.5, 3]) for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]] as const) SLIDES.push([x * far, y * far]);
 
 // Reads the page code under one fit: each copy alone, then the two together (a square covered in one copy is read
-// from the other).
+// from the other). Where the code is looked for a little to one side of where the fit puts it (a curled page), it
+// may be mended by one square only: every extra place looked at is another chance for print to pass the check.
+// A code that passes by chance all the same names a sheet nobody printed, and the caller says so.
 export function readCode(gray: Gray, flat: Homography, thorough: boolean): PageCode | null {
   const slides = thorough ? SLIDES : SLIDES.slice(0, 1);
   const best: (number[] | null)[] = [null, null];
   for (let copy = 0; copy < CODE_AT.length; copy += 1) {
     for (const [dx, dy] of slides) {
+      const slid = dx !== 0 || dy !== 0;
       const sure = copySureness(copyDark(gray, flat, copy, dx, dy), copy);
       if (!sure) continue;
-      const code = decodeBits(sure);
-      if (code) return code;
-      if (dx === 0 && dy === 0) best[copy] = sure;
+      const found = decodeMended(sure);
+      if (found && (!slid || found.mended <= 1)) return found.code;
+      if (!slid) best[copy] = sure;
     }
   }
   const [one, two] = best;
-  if (one && two) return decodeBits(one.map((value, index) => value + (two[index] ?? 0)));
+  if (one && two) return decodeMended(one.map((value, index) => value + (two[index] ?? 0)))?.code ?? null;
   return null;
 }
 
@@ -86,17 +89,46 @@ const area = (points: readonly Point[]): number => {
   return total / 2;
 };
 
+// How large a mark should be in the photo at a place on the page, under a fit.
+function markSizeAt(flat: Homography, at: Point): number {
+  const [u0, v0] = apply(flat, at[0] - MARK_SIZE / 2, at[1]);
+  const [u1, v1] = apply(flat, at[0] + MARK_SIZE / 2, at[1]);
+  const [u2, v2] = apply(flat, at[0], at[1] - MARK_SIZE / 2);
+  const [u3, v3] = apply(flat, at[0], at[1] + MARK_SIZE / 2);
+  return Math.sqrt(Math.hypot(u1 - u0, v1 - v0) * Math.hypot(u3 - u2, v3 - v2));
+}
+
 // Four marks seen in the photo, walked clockwise, could be any four of the page's six, starting anywhere. Each
-// guess gives a fit, and the page code is read under it: the first guess whose code passes its check is the page.
-// Then every other mark seen is given its place.
+// guess gives a fit; a fit under which the marks would not be the size they are seen at is dropped at once (a grid
+// of printed squares looks like marks, but not like marks 570 points apart), and under the rest the page code is
+// read: the first guess whose code is borne out is the page. Then every other mark seen is given its place.
+// Things that look like marks come in sizes: the page's own are all about one size, so each run of like-sized ones
+// is tried by itself, the largest run of six or fewer first.
 export function locate(gray: Gray, seen: readonly SeenMark[]): Located | NotLocated {
   if (seen.length === 0) return 'noMarks';
   if (seen.length < 4) return 'fewMarks';
-  // Marks of one page are all about one size: leave out anything far from the usual, then keep a dozen.
-  const sizes = seen.map((mark) => mark.size).sort((a, b) => a - b);
+  const bySize = [...seen].sort((a, b) => a.size - b.size);
+  const runs: SeenMark[][] = [];
+  for (const mark of bySize) {
+    // A run goes on while each is no more than a quarter larger than the one before: seen from an angle the far
+    // marks are smaller than the near ones, by steps.
+    const run = runs[runs.length - 1];
+    const last = run?.[run.length - 1];
+    if (run && last && mark.size <= last.size * 1.25) run.push(mark);
+    else runs.push([mark]);
+  }
+  const worth = runs.filter((run) => run.length >= 4).sort((a, b) => Math.abs(a.length - 6) - Math.abs(b.length - 6));
+  if (worth.length === 0) return 'fewMarks';
+  for (const run of worth) {
+    const found = locateAmong(gray, run.slice(0, 12));
+    if (found) return found;
+  }
+  return 'noCode';
+}
+
+function locateAmong(gray: Gray, marks: readonly SeenMark[]): Located | null {
+  const sizes = marks.map((mark) => mark.size).sort((a, b) => a - b);
   const usual = sizes[Math.floor(sizes.length / 2)] ?? 1;
-  const marks = seen.filter((mark) => mark.size > usual * 0.5 && mark.size < usual * 2).slice(0, 12);
-  if (marks.length < 4) return 'fewMarks';
   // Each four, taken clockwise round their middle (the photo's y runs down, so a rising angle is clockwise), the
   // widest first: the page's corners span the most.
   const fours = foursOf(marks.length)
@@ -114,15 +146,23 @@ export function locate(gray: Gray, seen: readonly SeenMark[]): Located | NotLoca
         for (let turn = 0; turn < 4; turn += 1) {
           const from: Point[] = [];
           const to: Point[] = [];
+          const seenSizes: number[] = [];
           for (let index = 0; index < 4; index += 1) {
             const mark = round[(index + turn) % 4];
             const role = ROLES[CLOCKWISE[roles[index] ?? 0] ?? 0];
             if (!mark || !role) continue;
             from.push(role);
             to.push([mark.x, mark.y]);
+            seenSizes.push(mark.size);
           }
           const guess = from.length === 4 ? homography(from, to) : null;
           if (!guess) continue;
+          const fits = from.every((role, index) => {
+            const size = markSizeAt(guess, role);
+            const seenSize = seenSizes[index] ?? 0;
+            return Number.isFinite(size) && seenSize > size * 0.6 && seenSize < size * 1.6;
+          });
+          if (!fits) continue;
           const code = readCode(gray, guess, thorough);
           if (!code) continue;
           // Every mark the photo shows, at its place on the page.
@@ -145,5 +185,5 @@ export function locate(gray: Gray, seen: readonly SeenMark[]): Located | NotLoca
       }
     }
   }
-  return 'noCode';
+  return null;
 }

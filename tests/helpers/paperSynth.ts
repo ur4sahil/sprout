@@ -364,3 +364,42 @@ export function photograph(page: Drawn, shot: Shot = {}): Gray {
   }
   return { width, height, data };
 }
+
+// ---- Dotted letters to trace ----
+
+// The path of a made-up dotted letter in a box: an upright with a foot (L), a ring (O) or a zigzag (N).
+export function letterPath(box: Box, shape: 'L' | 'O' | 'N'): Point[] {
+  const x0 = box[0] + 4;
+  const x1 = box[0] + box[2] - 4;
+  const y0 = box[1] + 5;
+  const y1 = box[1] + box[3] - 5;
+  if (shape === 'L') return [[x0, y0], [x0, y1], [x1, y1]];
+  if (shape === 'N') return [[x0, y1], [x0, y0], [x1, y1], [x1, y0]];
+  const points: Point[] = [];
+  for (let n = 0; n <= 24; n += 1) points.push([(x0 + x1) / 2 + (Math.cos((n / 24) * Math.PI * 2) * (x1 - x0)) / 2, (y0 + y1) / 2 + (Math.sin((n / 24) * Math.PI * 2) * (y1 - y0)) / 2]);
+  return points;
+}
+
+// The path printed as dots, as a sheet prints a letter to trace: a soft grey dot of one point every three points.
+export function drawDotted(page: Drawn, path: readonly Point[]): void {
+  let carried = 0;
+  for (let n = 0; n + 1 < path.length; n += 1) {
+    const [ax, ay] = path[n] ?? [0, 0];
+    const [bx, by] = path[n + 1] ?? [0, 0];
+    const long = Math.hypot(bx - ax, by - ay);
+    for (let at = carried; at <= long; at += 3) fillDisc(page, ax + ((bx - ax) * at) / long, ay + ((by - ay) * at) / long, 0.55, 0.4);
+    carried = (carried + Math.ceil((long - carried) / 3) * 3 - long + 3) % 3;
+  }
+}
+
+// A child's tracing of a path: the same line, a little off it.
+export function drawTracing(page: Drawn, h: Hand, path: readonly Point[]): void {
+  const points: Point[] = [];
+  for (let n = 0; n + 1 < path.length; n += 1) {
+    const [ax, ay] = path[n] ?? [0, 0];
+    const [bx, by] = path[n + 1] ?? [0, 0];
+    const steps = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 3));
+    for (let s = 0; s <= steps; s += 1) points.push([ax + ((bx - ax) * s) / steps + wobble(h, 0.5), ay + ((by - ay) * s) / steps + wobble(h, 0.5)]);
+  }
+  drawLine(page, h, points);
+}

@@ -12,6 +12,7 @@ import { MARKS, markCentre } from './pageCode';
 import type { Patch } from './patch';
 import { cutPatch } from './patch';
 import { findPencil } from './pencil';
+import { readTracedPick } from './traces';
 import type { Scan } from './scan';
 import { findBlobNear, findMarks, scan } from './scan';
 
@@ -114,20 +115,22 @@ export interface QuestionReading {
 
 // The part of the page a question's answer is in.
 export function answerArea(question: PaperQuestion): Box {
-  if ((question.kind === 'pickOne' || question.kind === 'pickMany') && question.choices.length > 0) return choiceArea(question.choices);
+  if ((question.kind === 'pickOne' || question.kind === 'pickMany' || question.kind === 'tracePick') && question.choices.length > 0) return choiceArea(question.choices);
   return grown(question.box, 4);
 }
 
 export function readQuestion(gray: Gray, map: PageMap, page: PaperPage, question: PaperQuestion, pinned: boolean): QuestionReading & { patch: Patch | null } {
   const area = answerArea(question);
   const base = { number: question.number, picked: [], crossed: [], area };
-  if (question.kind === 'written' || question.kind === 'tracePick' || question.kind === 'traced') return { ...base, status: 'written', why: 'written by hand', patch: null };
+  if (question.kind === 'written' || question.kind === 'traced') return { ...base, status: 'written', why: 'written by hand', patch: null };
   if (question.choices.length === 0) return { ...base, status: 'unclear', why: 'no choices in the layout', patch: null };
   const patch = cutPatch(gray, map, area);
   if (!pinned) return { ...base, status: 'unclear', why: 'the question was not found on the photo', patch };
   const printed = printedOn(page).filter((box) => touches(box, area));
   const pencil = findPencil(patch, printed, question.choices.map((choice) => choice.box));
-  const detail = readChoices(patch, pencil, question.choices, question.kind === 'pickMany');
+  // A dotted choice is traced; a child who circles one instead is read by the circle.
+  const traced = question.kind === 'tracePick' ? readTracedPick(patch, question.choices) : null;
+  const detail = traced && traced.status !== 'blank' ? traced : readChoices(patch, pencil, question.choices, question.kind === 'pickMany');
   return { ...base, status: detail.status, picked: detail.picked, crossed: detail.crossed, why: detail.why, detail, patch };
 }
 

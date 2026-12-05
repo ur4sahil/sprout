@@ -102,6 +102,11 @@ const DOUBTED = 6;
 // zero the surer. When the check does not pass as read, the least sure bits are turned over, one and then two at a
 // time, until it does (this mends a square or two lost to glare, a crease or a pencil mark). Null when nothing passes.
 export function decodeBits(sure: readonly number[]): PageCode | null {
+  return decodeMended(sure)?.code ?? null;
+}
+
+// The same, saying how many squares had to be turned over (0 when the code read as it stood).
+export function decodeMended(sure: readonly number[]): { code: PageCode; mended: number } | null {
   if (sure.length !== 64) return null;
   const hard: number[] = sure.map((value) => (value > 0 ? 1 : 0));
   const toBytes = (bits: readonly number[]): number[] => {
@@ -112,7 +117,7 @@ export function decodeBits(sure: readonly number[]): PageCode | null {
     return bytes;
   };
   const straight = bytesToCode(toBytes(hard));
-  if (straight) return straight;
+  if (straight) return { code: straight, mended: 0 };
   const doubt = sure
     .map((value, index) => ({ index, sure: Math.abs(value) }))
     .sort((a, b) => a.sure - b.sure)
@@ -125,12 +130,12 @@ export function decodeBits(sure: readonly number[]): PageCode | null {
   };
   for (const one of doubt) {
     const found = flipped([one]);
-    if (found) return found;
+    if (found) return { code: found, mended: 1 };
   }
   for (let a = 0; a < doubt.length; a += 1) {
     for (let b = a + 1; b < doubt.length; b += 1) {
       const found = flipped([doubt[a] ?? 0, doubt[b] ?? 0]);
-      if (found) return found;
+      if (found) return { code: found, mended: 2 };
     }
   }
   return null;
