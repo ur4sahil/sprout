@@ -59,6 +59,13 @@ export function retakeWords(read: Exclude<PhotoRead, { kind: 'page' }>): string 
   }
 }
 
+// The same in a word or two, for a line that lists what needs doing ("1 photo to retake: blurred").
+export function retakeReason(read: Exclude<PhotoRead, { kind: 'page' }>): string {
+  if (read.kind === 'unknown') return 'not one of this child’s sheets';
+  if (read.kind === 'older') return 'an earlier print';
+  return { noMarks: 'the corner marks not seen', fewMarks: 'a corner missing', corner: 'a corner missing', noCode: 'the page code not read', blurred: 'blurred', small: 'too small' }[read.why];
+}
+
 // How large a photo is read at: its long side at most this. A Letter page then has about 3 pixels to a point,
 // plenty for a pencil line, and the reading stays near a second on a phone.
 export const READ_LONG_SIDE = 2400;

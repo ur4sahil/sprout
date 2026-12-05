@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { markPhotoApi } from '../../../app/markPhotoApi';
 import type { Marking } from '../../../app/paperMarking';
 import { paperPhotoApi } from '../../../app/paperPhoto';
-import type { CardTap, CheckCard, PhotoPlan } from '../../../app/paperSession';
-import { base64Of, cardsFromReadings, entriesForPage, knownSheets, planPhoto, tapped, withCropJob, withTap } from '../../../app/paperSession';
+import type { CardTap, PhotoPlan } from '../../../app/paperSession';
+import { base64Of, cardsFor, entriesForPage, forgetCards, keepForCards, knownSheets, planPhoto, withCropJob, withTap } from '../../../app/paperSession';
+import { noteReadWell, noteRefused, refusedFor } from '../../../app/sheetNeeds';
 import { countedItems } from '../../../app/paperMarking';
 import { CROP_SLOT, MAX_SHEET_PHOTOS, checkAndSave, PHONE_JOB, TAPS_SLOT, isPending, isPhoto, itemsOnPage, jobForSlot, nextSlot, pageCount, pendingEntries, withEntry } from '../../../app/photoPages';
 import { requestSkills } from '../../../app/planSheet';
@@ -75,9 +76,7 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
   const [last, setLast] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(0); // photos being got ready, not on a tile yet
-  const [cards, setCards] = useState<CheckCard[]>([]);
   const [note, setNote] = useState<string | null>(null);
-  const cuts = useRef(new Map<number, Blob>()); // each question's cut-out, by its number
   // The printed sheet as the shared reader keeps it (app/sheetReading.ts): its photos' jobs and readings, and the
   // marking. `latest()` is the newest copy, for work that runs after a wait.
   useSheetReading();
@@ -105,10 +104,20 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
   // The page above follows the sheet as kept, and is told when the photos have marked it.
   const marked = reading?.marked ?? null;
   useEffect(() => {
+    if (marked) forgetCards(record.id);
     if (marked) onMarked(marked);
     else if (current !== record) onRecord(current);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the kept sheet
   }, [current, marked]);
+
+  // Opened from a line that says what needs fixing (`?fix=`): straight to the cards, or to the photos.
+  const box = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !new URLSearchParams(window.location.search).has('fix')) return;
+    const target = box.current?.querySelector('[data-check-cards]') ?? box.current;
+    if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'start' });
+  }, []);
+  const again = refusedFor(record.id);
 
   const layout = current.pageLayout;
   const total = pageCount(layout);
@@ -233,8 +242,10 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
     if (!alive.current) return;
     if (plan.kind === 'refused') {
       setError(plan.words);
+      noteRefused(record.id, plan.reason);
       return;
     }
+    keepForCards(plan);
     const mine = plan.sheetId === record.id;
     const other = others.get(plan.sheetId)?.printed;
     if (!mine && other) {
@@ -256,13 +267,7 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
       nextId.current += 1;
       setShots((all) => [...all.filter((shot) => shot.slot !== page), { id, slot: page, image, stage: 'sent', problem: null }]);
       setLast(page);
-      for (const each of plan.jobs) each.job.questions.forEach((question, n) => {
-        const cut = each.cuts[n];
-        if (cut) cuts.current.set(question.number, cut);
-      });
-      const fresh = new Set(plan.cards.map((card) => card.number));
-      const here = new Set(itemsOnPage(sheet, layout ?? { sheetPages: page, questionPage: {} }, page).map((item) => item.number));
-      setCards((all) => [...all.filter((card) => !fresh.has(card.number) && !here.has(card.number)), ...plan.cards].sort((a, b) => a.number - b.number));
+      noteReadWell(record.id);
     }
     const sentAt = now().toISOString();
     const readings = plan.readings;
@@ -276,30 +281,24 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
         if (!(problem instanceof OfflineError) && !(problem instanceof ServerError && problem.status === 429)) logError(problem);
         if (!alive.current) return;
         setError(problem instanceof OfflineError ? 'No internet, so the written answers on this page were not sent to be read. Check them below, or take the page again later.' : 'The written answers on this page could not be sent to be read. Check them below, or take the page again later.');
-        if (mine) {
-          const numbers = new Set(each.job.questions.map((question) => question.number));
-          const unsent = cardsFromReadings(countedItems(sheet).filter((item) => numbers.has(item.number)), Object.fromEntries([...numbers].map((number) => [String(number), 'unclear'])), Object.fromEntries([...cuts.current].map(([number, cut]) => [String(number), cut])));
-          setCards((all) => [...all.filter((card) => !numbers.has(card.number)), ...unsent].sort((a, b) => a.number - b.number));
-        }
       }
     }
   }
 
-  // Handwriting the marking computer called unclear is a card too. Worked out from the readings as they stand, in
-  // the same draw that shows them, so nothing can mark between a reading arriving and its card showing.
-  const settled = tapped(current.photoPages);
+  // The "Check these" cards: every answer on the pages read here that is not read, settled by a tap or still out
+  // with the marking computer. Worked out from the sheet's record in the same draw that shows a reading, so nothing
+  // can mark between a reading arriving and its card showing, and the cards are back when the page opens again.
   const cropEntries = current.photoPages.filter((entry) => entry.slot >= CROP_SLOT && entry.slot < TAPS_SLOT);
-  const fromModel = cardsFromReadings(countedItems(sheet), Object.assign({}, ...cropEntries.map((entry) => entry.readings ?? {})) as Record<string, string>, Object.fromEntries([...cuts.current].map(([number, cut]) => [String(number), cut])));
+  const due = cardsFor(current, countedItems(sheet));
   const shownCards = useMemo(
-    () => [...cards.filter((card) => !fromModel.some((each) => each.number === card.number)), ...fromModel].filter((card) => !settled.has(card.number)).sort((x, y) => x.number - y.number),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the cards change with these
-    [cards, fromModel.map((card) => card.number).join(','), [...settled].join(',')],
+    () => due,
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the cards change when their numbers do
+    [due.map((card) => card.number).join(',')],
   );
   const cropsOut = cropEntries.some(isPending);
 
   // One tap settles a card: the grown-up's verdict is kept among the readings.
   function settle(number: number, tap: CardTap): void {
-    setCards((all) => all.filter((card) => card.number !== number));
     void keepEntries((all) => withTap(all, number, tap, now().toISOString()));
   }
 
@@ -307,10 +306,6 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
     for (const shot of shots) if (shot.slot === slot) sending.current.delete(shot.id);
     setShots((all) => all.filter((shot) => shot.slot !== slot));
     if (latest().photoPages.some((entry) => entry.slot === slot)) void keepEntries((all) => withEntry(all, slot, null).filter((entry) => !(entry.slot >= CROP_SLOT && entry.slot < TAPS_SLOT && entry.page === slot)));
-    if (onPhone && layout) {
-      const here = new Set(itemsOnPage(sheet, layout, slot).map((item) => item.number));
-      setCards((all) => all.filter((card) => !here.has(card.number)));
-    }
     setSelected(null);
   }
 
@@ -364,7 +359,7 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
   useEffect(() => () => setHold(record.id, false), [record.id]);
 
   return (
-    <div className={styles.panel} data-photo-marking="" data-photo-pages={total ?? 'unknown'}>
+    <div ref={box} className={styles.panel} data-photo-marking="" data-photo-pages={total ?? 'unknown'}>
       <p className={styles.soft}>
         {onPhone
           ? 'Take a photo of each page, in any order: each page says which it is. Circled answers are read here at once; written answers take a minute or two. Keep the whole page in the photo, corners and all.'
@@ -449,6 +444,11 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
       )}
       {(error ?? reading?.error) && <Notice role="alert">{error ?? reading?.error}</Notice>}
       {note && <Notice role="status">{note}</Notice>}
+      {again.length > 0 && !error && (
+        <p className={styles.soft} data-photo-retake={again.length}>
+          {again.length === 1 ? 'A photo was not read' : `${again.length} photos were not read`} ({[...new Set(again)].join(', ')}). Take {again.length === 1 ? 'it' : 'them'} again.
+        </p>
+      )}
       <CheckCards cards={shownCards} onTap={settle} />
     </div>
   );

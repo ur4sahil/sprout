@@ -3,6 +3,8 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import { endVisit } from '../src/app/parentVisit';
 import { useAppStore } from '../src/app/store';
 import { setMarkPhotoApiForTests } from '../src/app/markPhotoApi';
+import { resetPaperSession } from '../src/app/paperSession';
+import { resetSheetNeeds } from '../src/app/sheetNeeds';
 import { resetSheetReading } from '../src/app/sheetReading';
 import { setSheetPdfApiForTests } from '../src/app/sheetPdf';
 import { resetVoiceEngine } from '../src/audio/engine';
@@ -30,6 +32,8 @@ afterEach(() => {
   resetVoiceEngine();
   setMarkPhotoApiForTests(null);
   resetSheetReading();
+  resetPaperSession();
+  resetSheetNeeds();
   setSheetPdfApiForTests(null);
   // No family recordings, no stand-in server for them and no stand-in microphone.
   resetRecordings();

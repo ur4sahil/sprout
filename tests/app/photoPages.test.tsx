@@ -539,7 +539,7 @@ describe('the Mark a finished sheet card: photos being read and marking results'
   const row = (kind: 'progress' | 'result', id: string): HTMLElement | null => document.querySelector<HTMLElement>(`[data-sheet-${kind}="${id}"]`);
   const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-  it('a sheet with photos sent shows how many are read, with a bar, and says when one could not be read; Open goes to its page', async () => {
+  it('a sheet with photos sent shows how many are read, with a bar, and says when one could not be read; Fix goes to its page', async () => {
     const kid = await setUp('1');
     const record = await printed(kid, { pageLayout: LAYOUT, photoPages: [entry(1, { readings: { [String(COUNTED[0]?.number)]: '1' } }), entry(3, { job: 'job-failed', failed: true })] });
     setMarkPhotoApiForTests(fakeApi(), 10);
@@ -555,7 +555,7 @@ describe('the Mark a finished sheet card: photos being read and marking results'
     expect([bar.value, bar.max]).toEqual([1, 2]);
     // The "ready for photos" note gives way to the progress.
     expect(card.textContent).not.toContain('ready for photos');
-    await user.click(within(line).getByRole('button', { name: 'Open' }));
+    await user.click(within(line).getByRole('button', { name: 'Fix' }));
     expect((await screen.findByRole('region', { name: 'Marking' })).getAttribute('data-marking')).toBe(record.id);
   });
 
@@ -589,7 +589,7 @@ describe('the Mark a finished sheet card: photos being read and marking results'
     openApp(`/parent/worksheets/${kid.id}`);
     await top();
     api.answers.set('job-a', done({ [String(COUNTED[0]?.number)]: keyReading(COUNTED[0] as SheetItem) }));
-    await waitFor(() => expect(row('progress', record.id)?.textContent).toMatch(/1 of 1 photo read · Read: check and save$|1 of 1 photo read · Read: check and saveOpen/));
+    await waitFor(() => expect(row('progress', record.id)?.textContent).toContain('1 of 1 photo read · Read: check and save'));
     await pause(1500);
     expect(row('progress', record.id)?.textContent).not.toContain('marking in');
     expect(row('result', record.id)).toBeNull();

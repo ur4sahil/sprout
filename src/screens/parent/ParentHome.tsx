@@ -7,7 +7,8 @@ import { GRADE_NAME } from '../../app/parentData';
 import type { Summary } from '../../app/parentSummary';
 import { countOf, dayWords, homeTodo, summarise } from '../../app/parentSummary';
 import { markPath, printTodaysPlan, sheetPath } from '../../app/printPlan';
-import { readingLine, useSheetReading } from '../../app/sheetReading';
+import { needsLine } from '../../app/sheetNeeds';
+import { liveSheet, readingLine, useSheetReading } from '../../app/sheetReading';
 import { changeText, levelText } from '../../app/topicLevels';
 import { knownRecordings, onRecordingsChange, recordingsLoaded } from '../../audio/recordings';
 import { RECORDING_LIST, recordedCount } from '../../audio/recordingList';
@@ -132,7 +133,7 @@ export default function ParentHome() {
                 name="mark"
                 icon="pencil"
                 iconTone="warn"
-                title={readingLine(todo.toMark) ?? `${countOf(todo.toMark.length, 'sheet')} to mark`}
+                title={needsLine(todo.toMark.map(liveSheet)) ?? readingLine(todo.toMark) ?? `${countOf(todo.toMark.length, 'sheet')} to mark`}
                 detail={[...new Set(todo.toMark.map((sheet) => sheet.title))].join(' · ')}
                 end={
                   <ActionButton tone="main" size="small" data-todo-mark={todo.toMark.length} onClick={() => go(todo.toMark.length === 1 && todo.toMark[0] ? markPath(todo.toMark[0]) : worksheetsPath(child.id))}>

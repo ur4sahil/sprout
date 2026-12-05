@@ -358,7 +358,10 @@ export async function makeSheetPdf(deps: SheetPdfDeps, request: Request): Promis
         pdf = stamped.buffer.slice(stamped.byteOffset, stamped.byteOffset + stamped.byteLength) as ArrayBuffer;
         layout = { ...layout, boxes, mark: { sheet: mark.sheet, tag } };
         // For the logs: how many boxes came back, how many pages were marked, and what the page codes say.
-        marked = `${Object.keys(boxes).length} boxes, marks on ${Math.min(layout.sheetPages, MAX_CODE_PAGE)} pages, sheet ${mark.sheet} tag ${tag}`;
+        // By kind too, so a print whose questions came back but whose choices did not shows at a glance.
+        const names = Object.keys(boxes);
+        const count = (kind: RegExp): number => names.filter((name) => kind.test(name)).length;
+        marked = `${names.length} boxes (${count(/^q\d+$/)} questions, ${count(/^q\d+b$/)} badges, ${count(/^q\d+o\d+$/)} choices, ${count(/^q\d+w\d+$/)} answer boxes, ${count(/^q\d+t\d+$/)} letters to trace), ${Object.keys(read).length - names.length} on key pages left out, marks on ${Math.min(layout.sheetPages, MAX_CODE_PAGE)} of ${layout.pages} pages, sheet ${mark.sheet} tag ${tag}, ${pdf.byteLength} bytes`;
       } else marked = `not marked: ${Object.keys(read).length} boxes read, the pages could not be drawn on`;
     }
   }

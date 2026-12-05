@@ -8,6 +8,8 @@ import type { PhotoResult } from '../../src/app/paperPhoto';
 import { setPaperPhotoApiForTests } from '../../src/app/paperPhoto';
 import type { PhotoJob } from '../../src/app/photoMarking';
 import { keyAnswer } from '../../src/app/photoMarking';
+import { needsLine, noteRefused, pagesMissing, sheetNeeds, toCheck } from '../../src/app/sheetNeeds';
+import { entriesForPage, withCropJob, withTap } from '../../src/app/paperSession';
 import { printedSheetFor, requestSkills } from '../../src/app/planSheet';
 import { sheetAnswers } from '../../src/app/sheetMarks';
 import type { SheetRequest } from '../../src/app/worksheet';
@@ -29,7 +31,7 @@ const WRITTEN = COUNTED.filter((item) => item.form === 'write');
 // Page 1 holds the circled questions, page 2 the written ones.
 const pageOf = (number: number): number => (CIRCLED.some((item) => item.number === number) ? 1 : 2);
 const PAGE_LAYOUT = { sheetPages: 2, questionPage: Object.fromEntries(COUNTED.map((item) => [String(item.number), pageOf(item.number)])) };
-const PAPER_LAYOUT = { tag: 7, pages: [1, 2].map((page) => ({ page, other: [], questions: [] })) };
+const PAPER_LAYOUT = { tag: 7, pages: [1, 2].map((page) => ({ page, other: [], questions: COUNTED.filter((item) => pageOf(item.number) === page).map((item) => ({ number: item.number, kind: item.form === 'circle' ? ('pickOne' as const) : ('written' as const), box: [0, 0, 1, 1] as [number, number, number, number], badge: null, choices: [], writes: [], ink: [] })) })) };
 const rightLetter = (n: number): string => {
   const question = CIRCLED[n]?.question;
   return LETTERS[question?.type === 'choice' ? question.answerIndex : 0] ?? 'A';
@@ -181,5 +183,77 @@ describe('marking a sheet printed with page marks', () => {
     expect((await within(marking).findByRole('alert')).textContent).toBe('The photo is blurred. Hold still and take it again.');
     expect(api.sent).toEqual([]);
     expect((await saved(kid))?.photoPages).toEqual([]);
+  });
+});
+
+// What a sheet still needs from a grown-up (the owner's ask of Dec 5, 2026: the progress row "should show the errors
+// to be fixed as well"), and the cards being there again after the page was left.
+describe('what a sheet with photos still needs', () => {
+  const layoutWith = (kid: Child): PrintedSheet => ({ ...printedSheetFor(kid, REQUEST, [], 'Worksheet'), pageLayout: PAGE_LAYOUT, paperLayout: PAPER_LAYOUT });
+  const at = NOW.toISOString();
+
+  it('answers to check, pages not photographed, photos to retake and photos not read, each with its count', async () => {
+    const kid = await setUp('2');
+    const base = layoutWith(kid);
+    expect(sheetNeeds(base)).toEqual([]);
+    // Page 1 read on the phone: two circles read, the rest not.
+    const some = Object.fromEntries(CIRCLED.slice(0, 2).map((item, n) => [String(item.number), rightLetter(n)]));
+    let sheet: PrintedSheet = { ...base, photoPages: entriesForPage([], 1, some, at) };
+    expect(toCheck(sheet)).toEqual(CIRCLED.slice(2).map((item) => item.number));
+    expect(pagesMissing(sheet)).toEqual([2]);
+    expect(sheetNeeds(sheet).map((need) => need.words)).toEqual([`${CIRCLED.length - 2} ${CIRCLED.length - 2 === 1 ? 'answer' : 'answers'} to check`, '1 page not photographed yet']);
+    // A tap settles one; page 2 read with its handwriting out: nothing of it to check yet.
+    const first = CIRCLED[2];
+    if (!first) throw new Error('no question');
+    sheet = { ...sheet, photoPages: withCropJob(entriesForPage(withTap(sheet.photoPages, first.number, 'right', at), 2, {}, at), 2, 0, 'job-x', at) };
+    expect(toCheck(sheet)).toEqual(CIRCLED.slice(3).map((item) => item.number));
+    expect(pagesMissing(sheet)).toEqual([]);
+    // The handwriting comes back unread: those are answers to check too.
+    sheet = { ...sheet, photoPages: sheet.photoPages.map((entry) => (entry.job === 'job-x' ? { ...entry, readings: {} } : entry)) };
+    expect(toCheck(sheet)).toEqual([...CIRCLED.slice(3), ...WRITTEN].map((item) => item.number).sort((a, b) => a - b));
+    // A photo refused on this device, and one the marking computer could not read.
+    noteRefused(sheet.id, 'blurred');
+    sheet = { ...sheet, photoPages: [...sheet.photoPages, { slot: 3, page: 3, job: 'job-y', sentAt: at, readings: null, failed: true, whole: false }] };
+    const words = sheetNeeds(sheet).map((need) => need.words);
+    expect(words).toContain('1 photo to retake: blurred');
+    expect(words).toContain('1 could not be read');
+    expect(needsLine([sheet, sheet])).toMatch(/answers to check · 2 photos to retake · 2 photos could not be read/);
+    expect(sheetNeeds({ ...sheet, markedAt: at })).toEqual([]);
+    expect(needsLine([{ ...base, id: 'another-sheet' }])).toBeNull();
+  });
+
+  it('the worksheets row lists them and its button goes straight to the cards, which are there again', async () => {
+    const kid = await setUp('2');
+    const api = fakeApi();
+    setMarkPhotoApiForTests(api, 10);
+    const { camera } = await open(kid);
+    const record = (await saved(kid)) as PrintedSheet;
+    standInReader(record, []);
+    fireEvent.change(camera, { target: { files: [photo('page1')] } });
+    await screen.findByRole('region', { name: 'Check these' });
+    fireEvent.change(camera, { target: { files: [photo('blurred')] } });
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Marking' }).textContent).toContain('The photo is blurred'));
+
+    // On the worksheets page: what needs fixing, with counts, and one button.
+    openApp(`/parent/worksheets/${kid.id}`);
+    const row = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>(`[data-sheet-progress="${record.id}"]`);
+      if (!found) throw new Error('no row');
+      return found;
+    });
+    expect(row.textContent).toContain('1 of 1 photo read · 1 answer to check · 1 photo to retake: blurred · 1 page not photographed yet');
+    expect(row.getAttribute('data-sheet-needs')).toBe('check:1 retake:1 missing:1');
+    // Nothing was marked by leaving: a page is still to be photographed.
+    expect((await saved(kid))?.markedAt).toBeNull();
+    fireEvent.click(within(row).getByRole('button', { name: 'Fix' }));
+    // The card is there again, with its cut-out, and one tap settles it.
+    const cards = await screen.findByRole('region', { name: 'Check these' });
+    const unclear = CIRCLED[2];
+    if (!unclear) throw new Error('no question');
+    const card = cards.querySelector(`[data-check-card="${unclear.number}"]`) as HTMLElement;
+    expect(card.textContent).toContain(`Right answer: ${keyAnswer(unclear)}`);
+    fireEvent.click(within(card).getByRole('button', { name: `Question ${unclear.number}: wrong` }));
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Check these' })).toBeNull());
+    await waitFor(async () => expect(sheetNeeds((await saved(kid)) as PrintedSheet).map((need) => need.kind)).toEqual(['retake', 'missing']));
   });
 });

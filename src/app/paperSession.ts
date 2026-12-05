@@ -2,12 +2,13 @@ import type { PhotoPage, PrintedSheet } from '../storage/schema';
 import { paperCodeOf } from './paperLayout';
 import { countedItems } from './paperMarking';
 import type { KnownSheet, PhotoResult } from './paperPhoto';
-import { retakeWords } from './paperPhoto';
+import { retakeReason, retakeWords } from './paperPhoto';
 import type { AskWhy } from './paperReading';
 import { pageAnswers } from './paperReading';
 import type { PhotoJob } from './photoMarking';
 import { SAID_RIGHT, SAID_WRONG, cropJobs, keyAnswer } from './photoMarking';
 import { CROP_SLOT, PHONE_JOB, TAPS_JOB, TAPS_SLOT, cropSlot } from './photoPages';
+import { toCheck } from './sheetNeeds';
 import type { Sheet, SheetItem } from './worksheet';
 
 // One photo of a worksheet page, from what the phone read to what the marking page does with it (the owner's design
@@ -34,7 +35,7 @@ export interface CheckCard {
 }
 
 export type PhotoPlan =
-  | { kind: 'refused'; words: string } // nothing was read: say why, and offer to take it again
+  | { kind: 'refused'; words: string; reason: string } // nothing was read: say why (and in a word or two), and offer to take it again
   | {
       kind: 'page';
       sheetId: string;
@@ -50,9 +51,9 @@ export type PhotoPlan =
 // `built(sheetId)`: the sheet built again from its printed record, and the record itself.
 export function planPhoto(result: PhotoResult, built: (sheetId: string) => { printed: PrintedSheet; sheet: Sheet } | null): PhotoPlan {
   const { read, cuts } = result;
-  if (read.kind !== 'page') return { kind: 'refused', words: retakeWords(read) };
+  if (read.kind !== 'page') return { kind: 'refused', words: retakeWords(read), reason: retakeReason(read) };
   const found = built(read.sheetId);
-  if (!found) return { kind: 'refused', words: retakeWords({ kind: 'unknown' }) };
+  if (!found) return { kind: 'refused', words: retakeWords({ kind: 'unknown' }), reason: retakeReason({ kind: 'unknown' }) };
   const onPage = new Set(read.reading.questions.map((question) => question.number));
   const items = countedItems(found.sheet).filter((item) => onPage.has(item.number));
   const answers = pageAnswers(items, read.reading);
@@ -127,4 +128,42 @@ export async function base64Of(blob: Blob): Promise<string> {
   let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(binary);
+}
+
+// ---- The cards, after the page is left ----
+// Which questions need a card is worked out from the printed sheet's record (`toCheck`), so the cards are there
+// again whenever the marking page opens. The cut-outs themselves are too large for the record: they are kept here,
+// in this device's memory, until the sheet is marked or the app closes (KEPT_CUTS a sheet at the most). A card whose
+// cut-out is gone still shows the question, the right answer and its two buttons.
+export const KEPT_CUTS = 80;
+const kept = new Map<string, Map<number, { cut: Blob | null; why: AskWhy }>>();
+
+export function keepForCards(plan: Extract<PhotoPlan, { kind: 'page' }>): void {
+  const mine = kept.get(plan.sheetId) ?? new Map<number, { cut: Blob | null; why: AskWhy }>();
+  kept.set(plan.sheetId, mine);
+  for (const card of plan.cards) mine.set(card.number, { cut: card.cut, why: card.why });
+  for (const each of plan.jobs) {
+    each.job.questions.forEach((question, n) => {
+      mine.set(question.number, { cut: each.cuts[n] ?? null, why: 'unclear' });
+    });
+  }
+  // The oldest go first when there are too many.
+  for (const number of [...mine.keys()].slice(0, Math.max(0, mine.size - KEPT_CUTS))) mine.delete(number);
+}
+
+export function cardsFor(sheet: PrintedSheet, items: readonly SheetItem[]): CheckCard[] {
+  const mine = kept.get(sheet.id);
+  return toCheck(sheet).flatMap((number) => {
+    const item = items.find((each) => each.number === number);
+    const had = mine?.get(number);
+    return item ? [{ number, why: had?.why ?? 'unclear', words: item.prompt, answer: keyAnswer(item), cut: had?.cut ?? null }] : [];
+  });
+}
+
+export function forgetCards(sheetId: string): void {
+  kept.delete(sheetId);
+}
+
+export function resetPaperSession(): void {
+  kept.clear();
 }

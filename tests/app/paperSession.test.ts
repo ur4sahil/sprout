@@ -63,7 +63,7 @@ describe('what one photo leads to', () => {
   });
 
   it('a photo that was not read, or names a sheet that is gone, is refused in words', () => {
-    expect(planPhoto({ read: { kind: 'retake', why: 'blurred' }, cuts: {} }, built)).toEqual({ kind: 'refused', words: 'The photo is blurred. Hold still and take it again.' });
+    expect(planPhoto({ read: { kind: 'retake', why: 'blurred' }, cuts: {} }, built)).toEqual({ kind: 'refused', words: 'The photo is blurred. Hold still and take it again.', reason: 'blurred' });
     expect(planPhoto({ read: { kind: 'older', sheetId: 'sheet-a' }, cuts: {} }, built)).toMatchObject({ kind: 'refused' });
     const gone = result([reading(a.number, { picked: [0] })], {});
     expect(planPhoto(gone, () => null)).toMatchObject({ kind: 'refused' });
