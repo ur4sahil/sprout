@@ -354,6 +354,7 @@ describe('undo marking on the screens', () => {
     await print(store, kid);
     await mark(store, kid, 'all', 0);
     const user = openApp(`/parent/worksheets/${kid.id}`);
+    await user.click(await screen.findByRole('button', { name: /Earlier sheets/ }));
     const row = await waitFor(() => {
       const found = document.querySelector<HTMLElement>('[data-printed-sheet="sheet-1"]');
       if (!found) throw new Error('no row yet');

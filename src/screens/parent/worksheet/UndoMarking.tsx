@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { undoSheetMarking } from '../../../app/undoMarking';
 import BigButton from '../../../components/BigButton';
+import ActionButton from '../../../components/parent/ActionButton';
 import CenterRow from '../../../components/CenterRow';
 import Icon from '../../../components/Icon';
-import LinkButton from '../../../components/LinkButton';
 import Notice from '../../../components/Notice';
 import { now } from '../../../lib/clock';
 import { logError } from '../../../lib/errorLog';
@@ -14,7 +14,7 @@ import styles from '../Parent.module.css';
 interface Props {
   child: Child;
   sheet: PrintedSheet; // a marked sheet
-  look?: 'button' | 'link'; // a link in a list's row, a button on the marking page
+  look?: 'button' | 'row'; // a small button in a list's row, a big one on the marking page
   onUndone: (sheet: PrintedSheet) => void; // the sheet as kept, not marked any more
 }
 
@@ -41,8 +41,10 @@ export default function UndoMarking({ child, sheet, look = 'button', onUndone }:
   }
 
   if (!asking) {
-    return look === 'link' ? (
-      <LinkButton onClick={() => setAsking(true)}>Undo marking</LinkButton>
+    return look === 'row' ? (
+      <ActionButton size="small" onClick={() => setAsking(true)}>
+        Undo marking
+      </ActionButton>
     ) : (
       <BigButton tone="quiet" onClick={() => setAsking(true)}>
         <Icon name="repeat" />

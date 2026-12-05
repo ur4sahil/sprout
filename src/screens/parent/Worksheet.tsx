@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { hasPass } from '../../app/pin';
 import { pageLayoutFor } from '../../app/photoPages';
 import { printedSheetFor, requestSkills } from '../../app/planSheet';
+import { sameSheet } from '../../app/sheetLists';
 import type { SheetLayout } from '../../app/sheetPdf';
 import type { Sheet, SheetRequest, Shift } from '../../app/worksheet';
 import { buildSheet } from '../../app/worksheet';
@@ -86,7 +87,11 @@ export default function Worksheet() {
       const device = await repo.getDeviceState();
       if (!alive) return;
       setChoice({ answerKey: device.printAnswerKey, workedExamples: device.printWorkedExamples });
-      setRecord(kept);
+      // A made sheet printed already today, the very same one and not marked yet: Print keeps to its record rather
+      // than keeping a second (the owner's choice, Dec 4, 2026).
+      const again = kept ? null : sameSheet(await repo.listPrintedSheets(child.id), printedSheetFor(child, request, states, 'Worksheet'));
+      if (!alive) return;
+      setRecord(kept ?? again);
       setFound({ child, sheet, request, states });
     })().catch((error: unknown) => {
       logError(error);

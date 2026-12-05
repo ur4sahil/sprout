@@ -1,4 +1,3 @@
-import { heardFor } from '../../app/hindiGate';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { listSkills } from '../../app/awardsRun';
@@ -6,11 +5,13 @@ import { SUBJECT_NAMES } from '../../content/catalogue';
 import { loadChildDay } from '../../app/childDay';
 import { GRADE_NAME, troubleSpots } from '../../app/parentData';
 import { unmarkedSheets } from '../../app/photoPages';
-import { newSheetSeed, planSheetRequest, printedPlanFor, requestSkills } from '../../app/planSheet';
+import { newSheetSeed } from '../../app/planSheet';
+import { printTodaysPlan } from '../../app/printPlan';
+import { shownSheets } from '../../app/sheetLists';
 import { useAppStore } from '../../app/store';
 import BigButton from '../../components/BigButton';
+import ActionButton from '../../components/parent/ActionButton';
 import Icon from '../../components/Icon';
-import LinkButton from '../../components/LinkButton';
 import Notice from '../../components/Notice';
 import SelectField from '../../components/SelectField';
 import ToggleField from '../../components/ToggleField';
@@ -49,6 +50,7 @@ export default function Worksheets() {
   const [chosen, setChosen] = useState<string[]>([]);
   const [group, setGroup] = useState('');
   const [busy, setBusy] = useState(false);
+  const [earlier, setEarlier] = useState(false); // the Earlier sheets list is open
   const [message, setMessage] = useState<{ alert: boolean; text: string } | null>(null);
   const skills = listSkills(loaded === 'missing' ? null : loaded);
   const groups = [...new Set(skills.map((skill) => `${skill.subject}|${skill.grade}`))];
@@ -94,19 +96,13 @@ export default function Worksheets() {
     setBusy(true);
     setMessage(null);
     try {
-      const { repo } = await openRepo();
-      const [day, states] = await Promise.all([loadChildDay(me), repo.getSkillStates(me.id)]);
-      const planned = planSheetRequest(me, day.plan, states, newSheetSeed());
-      // Hindi letters skills keep the words the child has heard by ear (the listening gate).
-      const heard = await heardFor(repo, me.id, requestSkills(planned));
-      const request = heard ? { ...planned, heard: [...heard].sort() } : planned;
-      if ((request.sections ?? []).length === 0) {
+      // The sheet already kept for today when the plan is the same, a new one when it has changed (`printTodaysPlan`).
+      const record = await printTodaysPlan(me);
+      if (!record) {
         setMessage({ alert: false, text: `Nothing is left in ${me.name}'s plan for today.` });
         setBusy(false);
         return;
       }
-      const record = printedPlanFor(me, day.plan, request, states);
-      await repo.savePrintedSheet(record);
       open(record.id);
     } catch (error) {
       logError(error);
@@ -114,6 +110,11 @@ export default function Worksheets() {
       setBusy(false);
     }
   }
+
+  // The sheets a grown-up is shown: one plan sheet a day, and nothing unmarked from over a week ago.
+  const shown = printed ? shownSheets(printed, now().toISOString()) : [];
+  const newest = unmarkedSheets(shown)[0];
+  const markPage = (sheet: PrintedSheet): void => void navigate(`/parent/worksheets/${encodeURIComponent(childId)}/mark/${encodeURIComponent(sheet.id)}`, { replace: true });
 
   const picked = !found ? [] : source === 'pack' ? [...new Set([...found.picks, ...found.trouble])] : source === 'picks' ? found.picks : source === 'trouble' ? found.trouble : chosen;
   const make = (): void => {
@@ -131,36 +132,24 @@ export default function Worksheets() {
       {loaded === 'missing' && <Notice role="alert">This child could not be found.</Notice>}
       {message && <Notice role={message.alert ? 'alert' : 'status'}>{message.text}</Notice>}
       {child && printed && (
-        // Marking first (the owner's choice of Dec 4, 2026): the newest sheet not marked yet opens straight on its
-        // photos; the others not marked are listed under it.
+        // Marking first (the owner's choice of Dec 4, 2026): one button, for the newest sheet not marked yet, which
+        // opens straight on its photos. Every other sheet is under "Earlier sheets" at the bottom.
         <section className={styles.panel} aria-label="Mark a sheet" data-mark-finished="">
-          {(() => {
-            const [newest, ...others] = unmarkedSheets(printed);
-            const markPage = (sheet: PrintedSheet): void => void navigate(`/parent/worksheets/${encodeURIComponent(child.id)}/mark/${encodeURIComponent(sheet.id)}`, { replace: true });
-            if (!newest) return <p className={styles.soft} data-nothing-to-mark="">Every printed sheet is marked. Print one below; when it is done, mark it here from photos.</p>;
-            return (
-              <>
-                <BigButton onClick={() => markPage(newest)} data-mark-newest={newest.id}>
-                  <Icon name="camera" />
-                  Mark a finished sheet
-                </BigButton>
-                <p className={styles.soft}>
-                  Opens {newest.title} · {newest.day} · sheet {newest.request.seed}, ready for photos.
-                </p>
-                {others.length > 0 && (
-                  <ul className={styles.soft} aria-label="Other sheets to mark">
-                    {others.map((sheet) => (
-                      <li key={sheet.id} data-mark-other={sheet.id}>
-                        <LinkButton onClick={() => markPage(sheet)}>
-                          {sheet.title} · {sheet.day}
-                        </LinkButton>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </>
-            );
-          })()}
+          {newest ? (
+            <>
+              <BigButton onClick={() => markPage(newest)} data-mark-newest={newest.id}>
+                <Icon name="camera" />
+                Mark a finished sheet
+              </BigButton>
+              <p className={styles.soft}>
+                Opens {newest.title} · {newest.day} · sheet {newest.request.seed}, ready for photos.
+              </p>
+            </>
+          ) : (
+            <p className={styles.soft} data-nothing-to-mark="">
+              Every printed sheet is marked. Print one below; when it is done, mark it here from photos.
+            </p>
+          )}
         </section>
       )}
       {child && found && (
@@ -224,12 +213,17 @@ export default function Worksheets() {
       )}
       {child && <PaperPracticeChooser key={child.id} child={child} />}
       {child && printed && (
-        <section className={styles.panel} aria-label="Printed sheets">
-          <h2 className={styles.heading}>Printed sheets</h2>
-          {printed.length === 0 ? (
+        // Every sheet shown (`shownSheets`), newest first, closed until asked for (the owner's choice, Dec 4, 2026).
+        <section className={styles.panel} aria-label="Printed sheets" data-earlier-sheets={earlier ? 'open' : 'closed'}>
+          {shown.length === 0 ? (
             <Notice role="status">No sheets printed yet. A sheet is kept here when it is printed, so it can be marked.</Notice>
           ) : (
-            printed.map((sheet) => (
+            <ActionButton icon={earlier ? 'close' : 'next'} aria-expanded={earlier} onClick={() => setEarlier(!earlier)}>
+              Earlier sheets ({shown.length})
+            </ActionButton>
+          )}
+          {earlier &&
+            shown.map((sheet) => (
               <div key={sheet.id} className={styles.line} data-printed-sheet={sheet.id} data-marked={sheet.markedAt ? '' : undefined}>
                 <span>
                   {sheet.title} · {sheet.day} · sheet {sheet.request.seed}
@@ -239,18 +233,21 @@ export default function Worksheets() {
                   </span>
                 </span>
                 <span>
-                  <LinkButton onClick={() => void navigate(`/parent/worksheets/${encodeURIComponent(child.id)}/mark/${encodeURIComponent(sheet.id)}`, { replace: true })}>{sheet.markedAt ? 'Marked' : 'Mark'}</LinkButton>{' '}
-                  <LinkButton onClick={() => open(sheet.id)}>Print again</LinkButton>
+                  <ActionButton size="small" onClick={() => markPage(sheet)}>
+                    {sheet.markedAt ? 'Marked' : 'Mark'}
+                  </ActionButton>{' '}
+                  <ActionButton size="small" onClick={() => open(sheet.id)}>
+                    Print again
+                  </ActionButton>
                   {sheet.markedAt !== null && (
                     <>
                       {' '}
-                      <UndoMarking child={child} sheet={sheet} look="link" onUndone={(kept) => setPrinted((all) => (all ? all.map((each) => (each.id === kept.id ? kept : each)) : all))} />
+                      <UndoMarking child={child} sheet={sheet} look="row" onUndone={(kept) => setPrinted((all) => (all ? all.map((each) => (each.id === kept.id ? kept : each)) : all))} />
                     </>
                   )}
                 </span>
               </div>
-            ))
-          )}
+            ))}
         </section>
       )}
     </ParentArea>

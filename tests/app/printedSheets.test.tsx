@@ -1,9 +1,11 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { loadChildDay } from '../../src/app/childDay';
 import { mixedBagOrder } from '../../src/app/mixedBag';
 import { countedItems, markSheet } from '../../src/app/paperMarking';
 import { PLAN_SHEET_TITLE, planSheetRequest, planSheetSections, printedSheetFor, requestSkills } from '../../src/app/planSheet';
+import { printTodaysPlan } from '../../src/app/printPlan';
+import { UNMARKED_SHOWN_DAYS, hasBeenUsed, shownSheets } from '../../src/app/sheetLists';
 import type { PlanPart } from '../../src/app/todaysPlan';
 import { buildSheet } from '../../src/app/worksheet';
 import { LADDERS } from '../../src/content/ladders';
@@ -43,6 +45,12 @@ async function printed(child: Child, request: Parameters<typeof printedSheetFor>
   const record = printedSheetFor(child, request, await store.getSkillStates(child.id), title);
   await store.savePrintedSheet(record);
   return record;
+}
+// The sheets list at the bottom of the worksheets page, opened ("Earlier sheets" is closed until asked for).
+async function earlierSheets(user: User): Promise<HTMLElement> {
+  const list = await screen.findByRole('region', { name: 'Printed sheets' });
+  if (list.getAttribute('data-earlier-sheets') === 'closed') await user.click(await within(list).findByRole('button', { name: /Earlier sheets/ }));
+  return list;
 }
 const rebuilt = (record: PrintedSheet) => buildSheet(requestSkills(record.request), [], record.request);
 async function mark(child: Child, record: PrintedSheet, wrong: number[] = [], when = new Date()) {
@@ -178,7 +186,7 @@ describe('a printed sheet', () => {
     expect(sheets).toHaveLength(1); // two taps on one page, kept once
     expect(sheets[0]?.request).toMatchObject({ skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 4040, grade: '1' });
     await user.click(screen.getByRole('button', { name: /Back/ }));
-    const list = await screen.findByRole('region', { name: 'Printed sheets' });
+    const list = await earlierSheets(user);
     expect(within(list).getByRole('button', { name: 'Mark' })).toBeTruthy();
     expect(within(list).getByRole('button', { name: 'Print again' })).toBeTruthy();
     expect(list.textContent).toContain('Not marked yet');
@@ -326,7 +334,7 @@ describe('a printed sheet', () => {
 });
 
 describe('Mark a finished sheet, at the top of the worksheets page', () => {
-  it('opens the newest sheet not marked yet, straight on its photos, and lists the other unmarked ones under it', async () => {
+  it('is one button for the newest sheet not marked yet, straight on its photos, with no list of the others under it', async () => {
     const child = await setUp('1');
     const older = await printed(child, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 501, grade: '1' }, 'Older sheet');
     freezeClock(new Date(NOW.getTime() + 60_000));
@@ -343,9 +351,12 @@ describe('Mark a finished sheet, at the top of the worksheets page', () => {
     const button = within(top).getByRole('button', { name: /Mark a finished sheet/ });
     expect(button.getAttribute('data-mark-newest')).toBe(newest.id);
     expect(top.textContent).toContain('Newest sheet');
-    const others = within(top).getByRole('list', { name: 'Other sheets to mark' });
-    expect([...others.querySelectorAll('[data-mark-other]')].map((li) => li.getAttribute('data-mark-other'))).toEqual([older.id]);
-    expect(others.textContent).not.toContain('Marked sheet');
+    expect(within(top).queryByRole('list')).toBeNull();
+    expect(within(top).getAllByRole('button')).toHaveLength(1);
+    expect(top.textContent).not.toContain('Older sheet');
+    expect(top.textContent).not.toContain('Marked sheet');
+    // The others are under Earlier sheets, closed until asked for.
+    expect(document.querySelector(`[data-printed-sheet="${older.id}"]`)).toBeNull();
     await user.click(button);
     const marking = await screen.findByRole('region', { name: 'Marking' });
     expect(marking.getAttribute('data-marking')).toBe(newest.id);
@@ -353,14 +364,22 @@ describe('Mark a finished sheet, at the top of the worksheets page', () => {
     expect(within(marking).getByRole('button', { name: /Add photos/ })).toBeTruthy();
   });
 
-  it('another unmarked sheet opens from the list under the button', async () => {
+  it('Earlier sheets is closed at first; opened, it lists every sheet newest first, and another unmarked sheet opens from it', async () => {
     const child = await setUp('1');
     const older = await printed(child, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 511, grade: '1' }, 'Older sheet');
     freezeClock(new Date(NOW.getTime() + 60_000));
-    await printed(child, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 512, grade: '1' }, 'Newest sheet');
+    const newest = await printed(child, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 512, grade: '1' }, 'Newest sheet');
     const user = openApp('/parent/worksheets/kid-1');
-    const others = await screen.findByRole('list', { name: 'Other sheets to mark' });
-    await user.click(within(others).getByRole('button', { name: /Older sheet/ }));
+    const list = await screen.findByRole('region', { name: 'Printed sheets' });
+    const toggle = await within(list).findByRole('button', { name: 'Earlier sheets (2)' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(list.querySelectorAll('[data-printed-sheet]')).toHaveLength(0);
+    await user.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect([...list.querySelectorAll('[data-printed-sheet]')].map((row) => row.getAttribute('data-printed-sheet'))).toEqual([newest.id, older.id]);
+    const row = list.querySelector<HTMLElement>(`[data-printed-sheet="${older.id}"]`) as HTMLElement;
+    expect(row.querySelector('[data-sheet-score]')?.textContent).toContain('Not marked yet');
+    await user.click(within(row).getByRole('button', { name: 'Mark' }));
     expect((await screen.findByRole('region', { name: 'Marking' })).getAttribute('data-marking')).toBe(older.id);
   });
 
@@ -487,7 +506,7 @@ describe('marking a printed sheet', () => {
     const kid = await setUp('1');
     const record = await printed(kid, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 31, grade: '1' });
     const user = openApp('/parent/worksheets/kid-1');
-    const list = await screen.findByRole('region', { name: 'Printed sheets' });
+    const list = await earlierSheets(user);
     await user.click(within(list).getByRole('button', { name: 'Mark' }));
     const marking = await screen.findByRole('region', { name: 'Marking' });
     const sheet = rebuilt(record);
@@ -501,7 +520,7 @@ describe('marking a printed sheet', () => {
     expect((await within(marking).findByRole('status')).textContent).toMatch(/Marked: 3 of 4 right/);
     expect(within(marking).queryByRole('button', { name: /Save marks/ })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Done' }));
-    const again = await screen.findByRole('region', { name: 'Printed sheets' });
+    const again = await earlierSheets(user);
     expect(again.textContent).toContain('Marked: 3 of 4');
     expect(within(again).getByRole('button', { name: 'Marked' })).toBeTruthy();
     expect(recentErrors()).toEqual([]);
@@ -513,5 +532,122 @@ describe('marking a printed sheet', () => {
     openApp('/parent/log');
     await waitFor(() => expect(document.querySelectorAll('[data-paper]').length).toBe(4));
     expect(document.querySelector('[data-paper]')?.textContent).toContain('on paper');
+  });
+});
+
+describe('one plan sheet a day, old ones hidden (the owner\'s choice, Dec 4, 2026)', () => {
+  const kidOf = { id: 'kid-1', grade: '1' } as Child;
+  const sheetAt = (id: string, day: string, minute: number, change: Partial<PrintedSheet> = {}): PrintedSheet => ({ ...printedSheetFor(kidOf, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 1, grade: '1' }, [], PLAN_SHEET_TITLE), id, day, createdAt: `${day}T10:${String(minute).padStart(2, '0')}:00.000Z`, updatedAt: `${day}T10:${String(minute).padStart(2, '0')}:00.000Z`, ...change });
+  const ids = (sheets: PrintedSheet[]): string[] => sheets.map((sheet) => sheet.id);
+  const daysAgo = (n: number): string => localDay(new Date(NOW.getTime() - n * 86_400_000));
+
+  it('of several plan sheets of one day that were never used, only the newest is shown', () => {
+    // The owner's page: ten "Today's plan" sheets of one day, every press of the button a new one.
+    const ten = Array.from({ length: 10 }, (_, i) => sheetAt(`plan-${i}`, TODAY, i));
+    expect(ids(shownSheets(ten, at))).toEqual(['plan-9']);
+    // Another child's sheets, another day's, and a made worksheet are not its copies.
+    const other = sheetAt('other-child', TODAY, 20, { childId: 'kid-2' });
+    const yesterday = sheetAt('yesterday', daysAgo(1), 5);
+    const made = sheetAt('made', TODAY, 1, { title: 'Worksheet' });
+    const twin = sheetAt('made-twin', TODAY, 2, { title: 'Worksheet' });
+    expect(ids(shownSheets([...ten, other, yesterday, made, twin], at)).sort()).toEqual(['made', 'made-twin', 'other-child', 'plan-9', 'yesterday']);
+  });
+
+  it('a sheet that was used is never hidden for a newer one: marked, marked and undone, photographed, or made into a PDF', () => {
+    const layout = { sheetPages: 1, questionPage: {} };
+    const photo = { slot: 1, page: null, job: 'job-1', sentAt: at, readings: null, failed: false, whole: false };
+    const used = [
+      sheetAt('marked', TODAY, 1, { markedAt: at, right: 3, counted: 4 }),
+      sheetAt('undone', TODAY, 2, { round: 1 }),
+      sheetAt('photographed', TODAY, 3, { photoPages: [photo] }),
+      sheetAt('old-photo-job', TODAY, 4, { photoJob: 'job-from-before-0123' }),
+      sheetAt('pdf-made', TODAY, 5, { pageLayout: layout }),
+    ];
+    expect(used.every(hasBeenUsed)).toBe(true);
+    const untouched = sheetAt('untouched', TODAY, 6);
+    const newest = sheetAt('newest', TODAY, 7);
+    expect(hasBeenUsed(untouched)).toBe(false);
+    expect(ids(shownSheets([...used, untouched, newest], at))).toEqual(['newest', 'pdf-made', 'old-photo-job', 'photographed', 'undone', 'marked']);
+  });
+
+  it('a sheet not marked drops off a week after its day; a marked one stays', () => {
+    expect(UNMARKED_SHOWN_DAYS).toBe(7);
+    const sheets = [sheetAt('week-old', daysAgo(7), 1, { title: 'Worksheet' }), sheetAt('eight-days', daysAgo(8), 1, { title: 'Worksheet' }), sheetAt('old-marked', daysAgo(40), 1, { title: 'Worksheet', markedAt: at, right: 4, counted: 4 }), sheetAt('old-undone', daysAgo(9), 1, { round: 1 })];
+    expect(ids(shownSheets(sheets, at))).toEqual(['week-old', 'old-marked']);
+  });
+
+  it('nothing is removed: a hidden sheet is still kept, and its marking page still opens', async () => {
+    const kid = await setUp('1');
+    const hidden = await printed(kid, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 601, grade: '1' }, PLAN_SHEET_TITLE);
+    freezeClock(new Date(NOW.getTime() + 60_000));
+    const shown = await printed(kid, { skillIds: ['M-1-B1'], count: 4, shift: 0, seed: 602, grade: '1' }, PLAN_SHEET_TITLE);
+    const user = openApp('/parent/worksheets/kid-1');
+    const list = await earlierSheets(user);
+    expect([...list.querySelectorAll('[data-printed-sheet]')].map((row) => row.getAttribute('data-printed-sheet'))).toEqual([shown.id]);
+    expect(within(list).getByRole('button', { name: 'Earlier sheets (1)' })).toBeTruthy();
+    expect((await (await repo()).listPrintedSheets('kid-1')).map((sheet) => sheet.id).sort()).toEqual([hidden.id, shown.id].sort());
+  });
+
+  it('Print today\'s plan pressed again with the same plan gives the sheet already kept, number and all', async () => {
+    const kid = await setUp('1', { planPractice: ['math'], planNew: true, planMixed: false });
+    const store = await repo();
+    await store.saveSkillState(going('M-1-B1'));
+    await store.saveSkillState(masteredDue('M-1-A1'));
+    const first = await printTodaysPlan(kid);
+    freezeClock(new Date(NOW.getTime() + 5 * 60_000));
+    const second = await printTodaysPlan(kid);
+    expect(second).toEqual(first);
+    expect(await store.listPrintedSheets('kid-1')).toHaveLength(1);
+    // From the page too: the button opens that sheet, with its number.
+    const user = openApp('/parent/worksheets/kid-1');
+    await user.click(await screen.findByRole('button', { name: /Print today's plan/ }));
+    await screen.findByRole('article', { name: 'Worksheet' });
+    expect(document.body.textContent).toContain(String(first?.request.seed));
+    expect((await store.listPrintedSheets('kid-1')).map((sheet) => sheet.id)).toEqual([first?.id]);
+  });
+
+  it('when the plan has changed a new sheet is kept: the earlier one is hidden if never used, and shown beside it if it was', async () => {
+    const kid = await setUp('1', { planPractice: ['math'], planNew: true, planMixed: false });
+    const store = await repo();
+    await store.saveSkillState(going('M-1-B1'));
+    await store.saveSkillState(masteredDue('M-1-A1'));
+    const first = (await printTodaysPlan(kid)) as PrintedSheet;
+    // The practice skill's score moves to another level: the sheet printed now would not be the same.
+    freezeClock(new Date(NOW.getTime() + 5 * 60_000));
+    await store.saveSkillState(going('M-1-B1', 75));
+    const second = (await printTodaysPlan(kid)) as PrintedSheet;
+    expect(second.id).not.toBe(first.id);
+    expect(second.request.levels).not.toEqual(first.request.levels);
+    const all = await store.listPrintedSheets('kid-1');
+    expect(all).toHaveLength(2);
+    expect(ids(shownSheets(all, new Date(NOW.getTime() + 6 * 60_000).toISOString()))).toEqual([second.id]);
+    // Had photos of the first been sent, it is paper in someone's hand: both are shown.
+    await store.savePrintedSheet({ ...first, photoPages: [{ slot: 1, page: null, job: 'job-1', sentAt: at, readings: null, failed: false, whole: false }] });
+    expect(ids(shownSheets(await store.listPrintedSheets('kid-1'), new Date(NOW.getTime() + 6 * 60_000).toISOString()))).toEqual([second.id, first.id]);
+    // A marked plan sheet is never given again: the next press keeps a new one.
+    await mark(kid, second, [], new Date(NOW.getTime() + 7 * 60_000));
+    freezeClock(new Date(NOW.getTime() + 8 * 60_000));
+    const third = await printTodaysPlan(kid);
+    expect(third === null || (third.id !== second.id && third.markedAt === null)).toBe(true);
+  });
+
+  it('the same made worksheet printed twice in a day is kept once', async () => {
+    await setUp('1');
+    const address = '/parent/worksheet?child=kid-1&skills=M-1-B1&n=4&shift=0&seed=4141';
+    for (const round of [1, 2]) {
+      const user = openApp(address);
+      await screen.findByRole('article', { name: 'Worksheet' });
+      standInPdf(`/api/sheet-pdf/${String(round).repeat(32)}`);
+      await user.click(screen.getByRole('button', { name: /^Print$/ }));
+      expect(await screen.findByRole('link', { name: /Open PDF/ })).toBeTruthy();
+      await waitFor(async () => expect(await (await repo()).listPrintedSheets('kid-1')).toHaveLength(1));
+      cleanup();
+    }
+    // Another seed is another sheet.
+    const user = openApp('/parent/worksheet?child=kid-1&skills=M-1-B1&n=4&shift=0&seed=4242');
+    await screen.findByRole('article', { name: 'Worksheet' });
+    standInPdf(`/api/sheet-pdf/${'c'.repeat(32)}`);
+    await user.click(screen.getByRole('button', { name: /^Print$/ }));
+    await waitFor(async () => expect(await (await repo()).listPrintedSheets('kid-1')).toHaveLength(2));
   });
 });
