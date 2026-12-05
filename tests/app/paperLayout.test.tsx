@@ -9,7 +9,7 @@ import { boxHref, sheetForPdf } from '../../src/app/sheetPdf';
 import { buildSheet } from '../../src/app/worksheet';
 import { skillById } from '../../src/content/catalogue';
 import type { PrintedSheet } from '../../src/storage/schema';
-import { paperLayoutSchema } from '../../src/storage/schema';
+import { paperLayoutSchema, printedSheetSchema } from '../../src/storage/schema';
 import { openApp, setUp } from './practiceHelpers';
 
 // What the app sends and keeps so a photo of a printed page can be read on the phone (the owner's design of Dec 4,
@@ -153,7 +153,7 @@ describe('the layout kept with a printed sheet', () => {
 
   it('a photo’s code finds its sheet and page, and knows an older print', () => {
     const layout = paperLayoutFor(sheet, answered());
-    const printed = (id: string, paperLayout: PrintedSheet['paperLayout']): PrintedSheet => ({ id, childId: 'kid-1', day: '2026-12-04', title: 'Worksheet', request, createdAt: '2026-12-04T10:00:00.000Z', updatedAt: '2026-12-04T10:00:00.000Z', markedAt: null, wrong: [], right: 0, counted: 0, photoJob: null, photoPages: [], pageLayout: null, paperLayout, mixedSize: null });
+    const printed = (id: string, paperLayout: PrintedSheet['paperLayout']): PrintedSheet => printedSheetSchema.parse({ id, childId: 'kid-1', day: '2026-12-04', request, createdAt: '2026-12-04T10:00:00.000Z', updatedAt: '2026-12-04T10:00:00.000Z', paperLayout });
     const sheets = [printed('sheet-a', null), printed('sheet-b', layout)];
     expect(paperCodeOf('sheet-a')).not.toBe(paperCodeOf('sheet-b'));
     expect(paperCodeOf('sheet-b')).toBe(paperCodeOf('sheet-b'));
@@ -169,7 +169,7 @@ describe('the layout kept with a printed sheet', () => {
 describe('handwriting sent as small jobs', () => {
   const request = { skillIds: ['M-2-B1'], count: 14, shift: 0 as const, seed: 7, grade: '2' as const };
   const sheet = buildSheet(skills('M-2-B1'), [], request);
-  const printed: PrintedSheet = { id: 'sheet-c', childId: 'kid-1', day: '2026-12-04', title: 'Worksheet', request, createdAt: '2026-12-04T10:00:00.000Z', updatedAt: '2026-12-04T10:00:00.000Z', markedAt: null, wrong: [], right: 0, counted: 0, photoJob: null, photoPages: [], pageLayout: null, paperLayout: null, mixedSize: null };
+  const printed: PrintedSheet = printedSheetSchema.parse({ id: 'sheet-c', childId: 'kid-1', day: '2026-12-04', request, createdAt: '2026-12-04T10:00:00.000Z', updatedAt: '2026-12-04T10:00:00.000Z' });
 
   it('six pictures a job at the most, each question naming its picture, and never an answer', () => {
     const written = countedItems(sheet);
