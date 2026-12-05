@@ -16,6 +16,8 @@ export interface Place {
   pages: { id: string; label: string }[]; // the pages inside it, by their data-parent-page name
 }
 
+export const HINDI_RECORD_PATH = '/parent/hindi-record';
+
 export const PLACES: readonly Place[] = [
   { id: 'home', label: 'Home', icon: 'home', says: '', path: '/parent/home', pages: [{ id: 'home', label: 'Home' }] },
   { id: 'worksheets', label: 'Worksheets', icon: 'printer', says: 'Print and mark', path: null, pages: [{ id: 'worksheets', label: 'Worksheets' }] },
@@ -34,7 +36,7 @@ export const PLACES: readonly Place[] = [
     ],
   },
   { id: 'plans', label: 'Plans', icon: 'list', says: 'Choose what comes next', path: '/parent/plans', pages: [{ id: 'plans', label: 'Plans' }] },
-  { id: 'hindi', label: 'Hindi voice', icon: 'mic', says: 'Letters and words in your voice', path: '/parent/hindi-record', pages: [{ id: 'hindi', label: 'Hindi voice' }] },
+  { id: 'hindi', label: 'Hindi voice', icon: 'mic', says: 'Words to record', path: HINDI_RECORD_PATH, pages: [{ id: 'hindi', label: 'Hindi voice' }] },
   {
     id: 'settings',
     label: 'Settings',
@@ -56,9 +58,20 @@ export function placeOf(page: string): Place {
 }
 
 // The places this family is offered: Worksheets needs a child to print for, and Hindi voice shows only while
-// Hindi is on for some child (while it is off for all, nothing about Hindi shows: plan section 22).
-export function placesFor(children: readonly Child[]): Place[] {
-  return PLACES.filter((place) => (place.id === 'worksheets' ? children.length > 0 : place.id === 'hindi' ? children.some((child) => child.settings.hindi) : true));
+// Hindi is on for some child (while it is off for all, nothing about Hindi shows: plan section 22) and some word
+// no computer voice says well is still to record (`voiceLeft`, the owner's decision, Dec 5, 2026). Its page
+// keeps its address either way.
+export function placesFor(children: readonly Child[], voiceLeft: number): Place[] {
+  return PLACES.filter((place) => (place.id === 'worksheets' ? children.length > 0 : place.id === 'hindi' ? hindiOn(children) && voiceLeft > 0 : true));
+}
+
+export function hindiOn(children: readonly Child[]): boolean {
+  return children.some((child) => child.settings.hindi);
+}
+
+// "2 words to record", for the Hindi voice job.
+export function voiceLeftWords(left: number): string {
+  return `${left} ${left === 1 ? 'word' : 'words'} to record`;
 }
 
 export function worksheetsPath(childId: string): string {

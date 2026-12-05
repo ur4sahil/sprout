@@ -1,20 +1,20 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { RECORDING_LIST, RECORDING_SESSIONS } from '../../src/audio/recordingList';
+import { VOICE_NEEDED, recordingItem } from '../../src/audio/recordingList';
 import { knownRecordings } from '../../src/audio/recordings';
 import type { RecordingRow, RecordingsApi } from '../../src/audio/recordingsApi';
 import { setRecordingsApiForTests } from '../../src/audio/recordingsApi';
 import type { Mic, MicProblem } from '../../src/audio/recordingsMic';
 import { MicError, setMicForTests } from '../../src/audio/recordingsMic';
-import { hi } from '../../src/engine/lang';
 import { RECORD_MAX_MS } from '../../src/screens/parent/HindiRecorder';
 import { OfflineError, ServerError } from '../../src/storage/online';
 import { defaultSettings, withHindi } from '../../src/storage/schema';
 import { PIN, openApp, setUp } from './practiceHelpers';
 
-// The grown-ups' recording page (plan section 22): progress, one thing at a time with its Hindi, how it is said
-// and what it means, Record, the take played back, Keep or Again, Skip, the computer voice to compare, and clear
-// words when the microphone is refused or there is no internet. Driven here with a stand-in microphone.
+// The grown-ups' recording page (plan section 22; the owner's decision, Dec 5, 2026): only the words no computer
+// voice says well (VOICE_NEEDED) that are not recorded yet, each with its Hindi, how it is said and what it means,
+// Record, the take played back, Keep or Again; "Nothing to record" when none is left, each recorded one playable and
+// re-recordable; clear words when the microphone is refused or there is no internet. A stand-in microphone.
 
 const heard = vi.hoisted(() => ({ said: [] as { say: unknown; who: unknown }[], played: [] as ArrayBuffer[], speaks: true }));
 vi.mock('../../src/audio/speech', async (original) => ({
@@ -72,28 +72,37 @@ const microphone = (): Mic => ({
   },
 });
 
-const FIRST = RECORDING_LIST[0];
-const SECOND = RECORDING_LIST[1];
-const item = (): HTMLElement => screen.getByRole('region', { name: 'Record this one' });
-const key = (): string | null => item().getAttribute('data-recording-key');
-const step = (): string | null => item().getAttribute('data-recording-step');
-const button = (name: string | RegExp): HTMLButtonElement => screen.getByRole('button', { name }) as HTMLButtonElement;
-// The count is no longer shown (Dec 5, 2026); it is kept on the section as data-recorded.
-const progress = (): string => `${document.querySelector('[data-recorded]')?.getAttribute('data-recorded') ?? ''} of ${document.querySelector('[data-recorded]')?.getAttribute('data-recording-total') ?? ''} recorded`;
+const [MOUTH, CAMEL] = VOICE_NEEDED.map((key) => {
+  const item = recordingItem(key);
+  if (!item) throw new Error(`not on the list: ${key}`);
+  return item;
+}) as [NonNullable<ReturnType<typeof recordingItem>>, NonNullable<ReturnType<typeof recordingItem>>];
+const card = (item: { key: string }): HTMLElement => {
+  const found = document.querySelector<HTMLElement>(`[data-recording-key="${item.key}"]`);
+  if (!found) throw new Error(`no card for ${item.key}`);
+  return found;
+};
+const shownKeys = (): string[] => [...document.querySelectorAll('[data-recording-key]')].map((each) => each.getAttribute('data-recording-key') ?? '');
+const step = (item = MOUTH): string | null => card(item).getAttribute('data-recording-step');
+const button = (name: string | RegExp, item = MOUTH): HTMLButtonElement => within(card(item)).getByRole('button', { name }) as HTMLButtonElement;
+const left = (): string | null => document.querySelector('[data-voice-left]')?.getAttribute('data-voice-left') ?? null;
+const recordedElsewhere = (item: { key: string }, wav: ArrayBuffer = new ArrayBuffer(8)): void => {
+  server.set(item.key, { etag: 'v0', wav, seconds: 1 });
+};
 
 async function open(): Promise<ReturnType<typeof openApp>> {
   await setUp('K', withHindi(defaultSettings('K'), true));
   const user = openApp('/parent/hindi-record');
-  await screen.findByRole('region', { name: 'Record this one' });
+  await waitFor(() => expect(left()).not.toBeNull());
   await waitFor(() => expect(screen.queryByText(/Checking what has been recorded/)).toBeNull());
   return user;
 }
 
-async function recordOne(user: ReturnType<typeof openApp>): Promise<void> {
-  await user.click(button(/^Record( again)?$/));
-  await waitFor(() => expect(step()).toBe('recording'));
-  await user.click(button('Stop'));
-  await waitFor(() => expect(step()).toBe('review'));
+async function recordOne(user: ReturnType<typeof openApp>, item = MOUTH): Promise<void> {
+  await user.click(button(/^Record( again)?$/, item));
+  await waitFor(() => expect(step(item)).toBe('recording'));
+  await user.click(button('Stop', item));
+  await waitFor(() => expect(step(item)).toBe('review'));
 }
 
 beforeEach(() => {
@@ -115,10 +124,10 @@ describe('where the page is', () => {
     await setUp('K', withHindi(defaultSettings('K'), true), { gate: 'closed' });
     const user = openApp('/parent/hindi-record');
     await screen.findByText('Type the family PIN.');
-    expect(screen.queryByRole('region', { name: 'Record this one' })).toBeNull();
+    expect(document.querySelector('[data-recording-key]')).toBeNull();
     for (const digit of PIN) await user.click(screen.getByRole('button', { name: digit }));
     expect(await screen.findByRole('heading', { name: 'Hindi recordings' })).toBeTruthy();
-    await screen.findByRole('region', { name: 'Record this one' });
+    await waitFor(() => expect(shownKeys()).toEqual([...VOICE_NEEDED]));
   });
 
   it('is linked from Settings beside the Hindi switch, only once a child has Hindi on', async () => {
@@ -137,43 +146,71 @@ describe('where the page is', () => {
     await setUp('K');
     openApp('/parent/hindi-record');
     expect((await screen.findByText(/Hindi is not turned on for any child/)).getAttribute('role')).toBe('status');
-    expect(screen.queryByRole('region', { name: 'Record this one' })).toBeNull();
+    expect(document.querySelector('[data-recording-key]')).toBeNull();
     expect(micStarts).toBe(0);
   });
 });
 
 describe('what it shows', () => {
-  it('progress, and the first thing to record with its Hindi, how it is said and what it means', async () => {
+  it('only the two words no computer voice says well, each with its Hindi, how it is said and what it means', async () => {
     await open();
-    expect(progress()).toBe(`0 of ${RECORDING_LIST.length} recorded`);
-    expect(key()).toBe(FIRST?.key);
-    expect(item().querySelector('[data-hindi]')?.textContent).toBe(FIRST?.hi);
-    expect(item().querySelector('[data-hindi]')?.getAttribute('lang')).toBe('hi');
-    expect(item().querySelector('[data-recording-say]')?.textContent).toBe(FIRST?.say);
-    expect(item().querySelector('[data-recording-means]')?.textContent).toBe(FIRST?.en);
-    expect(item().querySelector('[data-recording-place]')?.textContent).toMatch(/^1 of 20 in this sitting \(0 recorded\)/);
-    expect(button('Record')).toBeTruthy();
-    // Every sitting can be chosen.
-    expect(within(screen.getByRole('combobox', { name: 'Sitting' })).getAllByRole('option')).toHaveLength(RECORDING_SESSIONS.length);
+    expect(screen.getByRole('heading', { name: 'Words to record (2)' })).toBeTruthy();
+    expect(screen.getByText('No computer voice says these well. Record each once; Sprout then uses your voice.')).toBeTruthy();
+    expect(shownKeys()).toEqual(['hi:word:मुँह', 'hi:word:ऊँट']);
+    for (const item of [MOUTH, CAMEL]) {
+      expect(card(item).querySelector('[data-hindi]')?.textContent).toBe(item.hi);
+      expect(card(item).querySelector('[data-hindi]')?.getAttribute('lang')).toBe('hi');
+      expect(card(item).querySelector('[data-recording-say]')?.textContent).toBe(item.say);
+      expect(card(item).querySelector('[data-recording-means]')?.textContent).toBe(item.en);
+      expect(button('Record', item)).toBeTruthy();
+    }
+    // Nothing else: no sitting, no counts, no browsing, no computer voice to compare.
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByText(/sitting/i)).toBeNull();
+    expect(screen.queryByText(/of \d+/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Skip|Next|Back$|computer voice/ })).toBeNull();
   });
 
-  it("carries on where the family left off: what the other parent recorded on another device counts", async () => {
-    const firstSitting = RECORDING_SESSIONS[0]?.items ?? [];
-    for (const each of firstSitting) server.set(each.key, { etag: 'v0', wav: new ArrayBuffer(8), seconds: 1 });
-    server.set(RECORDING_SESSIONS[1]?.items[0]?.key ?? '', { etag: 'v0', wav: new ArrayBuffer(8), seconds: 1 });
+  it('what the other parent recorded on another device counts: only the word left is asked for', async () => {
+    recordedElsewhere(MOUTH);
+    // A recording of a word that was never asked for is kept, and changes nothing here.
+    server.set('hi:letter:क', { etag: 'v0', wav: new ArrayBuffer(8), seconds: 1 });
     await open();
-    await waitFor(() => expect(progress()).toBe(`${firstSitting.length + 1} of ${RECORDING_LIST.length} recorded`));
-    expect((screen.getByRole('combobox', { name: 'Sitting' }) as HTMLSelectElement).value).toBe('2');
-    expect(key()).toBe(RECORDING_SESSIONS[1]?.items[1]?.key);
+    expect(screen.getByRole('heading', { name: 'Words to record (1)' })).toBeTruthy();
+    expect(shownKeys()).toEqual([CAMEL.key]);
+  });
+
+  it('with both recorded: nothing to record, each one playable and re-recordable', async () => {
+    recordedElsewhere(MOUTH, new TextEncoder().encode('ours').buffer as ArrayBuffer);
+    recordedElsewhere(CAMEL);
+    const user = await open();
+    expect(left()).toBe('0');
+    expect(screen.getByText('Nothing to record. Sprout uses your recordings for these words.')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /Words to record/ })).toBeNull();
+    expect(shownKeys()).toEqual([...VOICE_NEEDED]);
+    for (const item of [MOUTH, CAMEL]) {
+      expect(card(item).hasAttribute('data-recorded-here')).toBe(true);
+      expect(card(item).textContent).toMatch(/Recorded\. The app says this word in your voice\./);
+      expect(button('Record again', item)).toBeTruthy();
+      expect(button('Play our recording', item)).toBeTruthy();
+    }
+    await user.click(button('Play our recording'));
+    await waitFor(() => expect(heard.played).toHaveLength(1));
+    expect(new TextDecoder().decode(heard.played[0])).toBe('ours');
+
+    await recordOne(user);
+    await user.click(button('Keep'));
+    await waitFor(() => expect(server.get(MOUTH.key)?.etag).toBe('v1'));
+    expect(screen.getByText('Nothing to record. Sprout uses your recordings for these words.')).toBeTruthy();
+    expect(shownKeys()).toEqual([...VOICE_NEEDED]);
   });
 });
 
 describe('recording one', () => {
-  it('Record, Stop, the take played back, Keep: it is saved as a small WAV and the page moves on', async () => {
+  it('Record, Stop, the take played back, Keep: it is saved as a small WAV and the word leaves the list', async () => {
     const user = await open();
     await recordOne(user);
     expect(micStarts).toBe(1);
-    // The take is played back at once, trimmed and tidied.
     expect(heard.played).toHaveLength(1);
     expect(new TextDecoder().decode((heard.played[0] ?? new ArrayBuffer(0)).slice(0, 4))).toBe('RIFF');
     expect(server.size).toBe(0);
@@ -181,16 +218,37 @@ describe('recording one', () => {
     expect(heard.played).toHaveLength(2);
 
     await user.click(button('Keep'));
-    await waitFor(() => expect(key()).toBe(SECOND?.key));
-    const saved = server.get(FIRST?.key ?? '');
+    await waitFor(() => expect(shownKeys()).toEqual([CAMEL.key]));
+    const saved = server.get(MOUTH.key);
     expect(saved?.wav).toBe(heard.played[0]);
     expect(saved?.seconds).toBeGreaterThan(0.5);
     expect(saved?.seconds).toBeLessThan(0.9);
     expect(saved?.wav.byteLength).toBeLessThan(300 * 1024);
-    expect(progress()).toBe(`1 of ${RECORDING_LIST.length} recorded`);
-    expect(knownRecordings().has(FIRST?.key ?? '')).toBe(true);
-    expect(screen.getByRole('status').textContent).toBe(`Kept: ${FIRST?.say}.`);
+    expect(knownRecordings().has(MOUTH.key)).toBe(true);
+    expect(screen.getByRole('heading', { name: 'Words to record (1)' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe(`Kept: ${MOUTH.say}.`);
+    expect(step(CAMEL)).toBe('idle');
+
+    // The last one: nothing is left to record.
+    await recordOne(user, CAMEL);
+    await user.click(button('Keep', CAMEL));
+    await waitFor(() => expect(screen.getByText('Nothing to record. Sprout uses your recordings for these words.')).toBeTruthy());
+    expect(server.has(CAMEL.key)).toBe(true);
+    expect(shownKeys()).toEqual([...VOICE_NEEDED]);
+  });
+
+  it('one word at a time has the microphone: the other waits while a take is being made', async () => {
+    const user = await open();
+    await user.click(button('Record'));
+    await waitFor(() => expect(step()).toBe('recording'));
+    expect(button('Record', CAMEL).disabled).toBe(true);
+    await user.click(button('Stop'));
+    await waitFor(() => expect(step()).toBe('review'));
+    // A take waiting for Keep does not hold the microphone: the other word can start, and this take is dropped.
+    await user.click(button('Record', CAMEL));
+    await waitFor(() => expect(step(CAMEL)).toBe('recording'));
     expect(step()).toBe('idle');
+    expect(server.size).toBe(0);
   });
 
   it('Again throws the take away and records a new one; nothing is saved until Keep', async () => {
@@ -202,23 +260,7 @@ describe('recording one', () => {
     await user.click(button('Stop'));
     await waitFor(() => expect(step()).toBe('review'));
     expect(server.size).toBe(0);
-    expect(key()).toBe(FIRST?.key);
-  });
-
-  it('Skip moves on without recording, and Back comes back', async () => {
-    const user = await open();
-    await user.click(button('Skip'));
-    expect(key()).toBe(SECOND?.key);
-    expect(server.size).toBe(0);
-    await user.click(button('Back'));
-    expect(key()).toBe(FIRST?.key);
-    expect(button('Back').disabled).toBe(true);
-    // A take in hand is dropped by Skip.
-    await recordOne(user);
-    await user.click(button('Skip'));
-    expect(key()).toBe(SECOND?.key);
-    expect(step()).toBe('idle');
-    expect(server.size).toBe(0);
+    expect(shownKeys()).toEqual([...VOICE_NEEDED]);
   });
 
   it('stops by itself at the limit', async () => {
@@ -235,39 +277,6 @@ describe('recording one', () => {
       vi.useRealTimers();
     }
   });
-
-  it('one already recorded can be heard, recorded again or removed', async () => {
-    server.set(FIRST?.key ?? '', { etag: 'v0', wav: new TextEncoder().encode('ours').buffer as ArrayBuffer, seconds: 1 });
-    const user = await open();
-    // The page opens on the first thing not yet recorded; Back shows the recorded one.
-    expect(key()).toBe(SECOND?.key);
-    await user.click(button('Back'));
-    expect(item().hasAttribute('data-recorded-here')).toBe(true);
-    expect(item().textContent).toMatch(/Recorded\. The app says this one in your voice\./);
-    await user.click(button('Play our recording'));
-    await waitFor(() => expect(heard.played).toHaveLength(1));
-    expect(new TextDecoder().decode(heard.played[0])).toBe('ours');
-
-    await recordOne(user);
-    await user.click(button('Keep'));
-    await waitFor(() => expect(server.get(FIRST?.key ?? '')?.etag).toBe('v1'));
-
-    await user.click(button('Back'));
-    await user.click(button('Remove our recording'));
-    await waitFor(() => expect(server.has(FIRST?.key ?? '')).toBe(false));
-    expect(progress()).toBe(`0 of ${RECORDING_LIST.length} recorded`);
-    expect(button('Record')).toBeTruthy();
-  });
-
-  it('"Hear the computer voice" says it with the recordings set aside, even once it is recorded', async () => {
-    const user = await open();
-    await user.click(button('Hear the computer voice'));
-    expect(heard.said).toEqual([{ say: [hi(FIRST?.hi ?? '')], who: 'mithu' }]);
-    // A device with no Hindi voice at all says so, in a note, not an error.
-    heard.speaks = false;
-    await user.click(button('Hear the computer voice'));
-    expect((await screen.findByRole('status')).textContent).toMatch(/no Hindi voice on this device/);
-  });
 });
 
 describe('when something is in the way', () => {
@@ -275,7 +284,7 @@ describe('when something is in the way', () => {
     problem = 'refused';
     const user = await open();
     await user.click(button('Record'));
-    const alert = await screen.findByRole('alert');
+    const alert = await within(card(MOUTH)).findByRole('alert');
     expect(alert.textContent).toMatch(/not allowed to use the microphone/);
     expect(alert.textContent).toMatch(/Settings app.*Apps.*Safari.*Microphone.*Allow/);
     expect(step()).toBe('idle');
@@ -317,14 +326,13 @@ describe('when something is in the way', () => {
     expect(alert.textContent).toMatch(/no internet/i);
     expect(alert.textContent).toMatch(/take is still here/);
     expect(step()).toBe('review');
-    expect(key()).toBe(FIRST?.key);
-    expect(progress()).toBe(`0 of ${RECORDING_LIST.length} recorded`);
+    expect(shownKeys()).toEqual([...VOICE_NEEDED]);
     expect(knownRecordings().size).toBe(0);
     expect(micStarts).toBe(1);
 
     trouble = {};
     await user.click(button('Keep'));
-    await waitFor(() => expect(server.has(FIRST?.key ?? '')).toBe(true));
+    await waitFor(() => expect(server.has(MOUTH.key)).toBe(true));
     expect(micStarts).toBe(1);
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -352,21 +360,11 @@ describe('when something is in the way', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toMatch(/no internet/i);
     expect(alert.textContent).toMatch(/cannot tell what is already recorded/);
-    server.set(FIRST?.key ?? '', { etag: 'v0', wav: new ArrayBuffer(8), seconds: 1 });
+    expect(shownKeys()).toEqual([...VOICE_NEEDED]);
+    recordedElsewhere(MOUTH);
     trouble = {};
-    await user.click(button('Try again'));
-    await waitFor(() => expect(progress()).toBe(`1 of ${RECORDING_LIST.length} recorded`));
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(shownKeys()).toEqual([CAMEL.key]));
     expect(screen.queryByRole('alert')).toBeNull();
-  });
-
-  it('a recording that cannot be removed says so and stays', async () => {
-    server.set(FIRST?.key ?? '', { etag: 'v0', wav: new ArrayBuffer(8), seconds: 1 });
-    const user = await open();
-    await user.click(button('Back'));
-    trouble.remove = new OfflineError();
-    await user.click(button('Remove our recording'));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/no internet/i);
-    expect(server.has(FIRST?.key ?? '')).toBe(true);
-    expect(item().hasAttribute('data-recorded-here')).toBe(true);
   });
 });

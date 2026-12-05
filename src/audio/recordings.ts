@@ -80,6 +80,16 @@ export function refreshRecordings(): Promise<boolean> {
   return loading;
 }
 
+// On a device that has not heard the list yet (signed in after launch, or launched offline), asks for it in the
+// background, at most once every ASK_AGAIN_MS. Nothing in tests unless they turn recordings on.
+export function askIfUnknown(): void {
+  if (!on || loaded) return;
+  const at = now().getTime();
+  if (askedAt !== null && at - askedAt < ASK_AGAIN_MS) return;
+  askedAt = at;
+  void refreshRecordings();
+}
+
 // As refreshRecordings, but throws what went wrong (offline, signed out), for a page that shows it.
 export async function loadRecordings(): Promise<void> {
   const rows = await recordingsApi().list();
@@ -139,13 +149,7 @@ export async function familyRecording(piece: Say): Promise<ArrayBuffer | null> {
   if (skipping > 0) return null;
   // A device that has not heard the list yet (signed in after launch, or launched offline) asks now, in the
   // background: this word is said by the computer voice, later ones by the family.
-  if (on && !loaded && only(piece)) {
-    const at = now().getTime();
-    if (askedAt === null || at - askedAt >= ASK_AGAIN_MS) {
-      askedAt = at;
-      void refreshRecordings();
-    }
-  }
+  if (only(piece)) askIfUnknown();
   const key = recordingKeyFor(piece);
   if (key === null) return null;
   let timer: ReturnType<typeof setTimeout> | undefined;

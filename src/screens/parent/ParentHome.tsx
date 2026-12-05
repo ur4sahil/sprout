@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { placePath, placesFor, worksheetsPath } from '../../app/parentPlaces';
+import { HINDI_RECORD_PATH, hindiOn, placePath, placesFor, voiceLeftWords, worksheetsPath } from '../../app/parentPlaces';
 import type { Place } from '../../app/parentPlaces';
 import { GRADE_NAME } from '../../app/parentData';
 import type { Summary } from '../../app/parentSummary';
@@ -10,6 +10,7 @@ import { markPath, printTodaysPlan, sheetPath } from '../../app/printPlan';
 import { needsLine } from '../../app/sheetNeeds';
 import { liveSheet, readingLine, useSheetReading } from '../../app/sheetReading';
 import { changeText, levelText } from '../../app/topicLevels';
+import { useVoiceNeeded } from '../../app/useVoiceNeeded';
 import Notice from '../../components/Notice';
 import ActionButton from '../../components/parent/ActionButton';
 import ChildSwitch from '../../components/parent/ChildSwitch';
@@ -48,6 +49,7 @@ export default function ParentHome() {
   const [unit, setUnit] = useState<Unit>('questions');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ alert: boolean; text: string } | null>(null);
+  const voiceLeft = useVoiceNeeded();
 
   useEffect(() => {
     if (!child) return;
@@ -95,15 +97,19 @@ export default function ParentHome() {
   // Re-drawn as photos of a sheet are read (app/sheetReading.ts), for the To do row.
   useSheetReading();
   const todo = summary ? homeTodo(summary) : null;
+  // The Hindi words no computer voice says well, while any is unrecorded and Hindi is on (Dec 5, 2026).
+  const hindiLeft = hindiOn(children ?? []) ? voiceLeft : 0;
+  const todoRows = (todo?.rows ?? 0) + (hindiLeft > 0 ? 1 : 0);
   const today = summary?.bars.at(-1);
   const started = summary ? summary.topics.filter((row) => row.level.kind !== 'notTried') : [];
   const value = (bar: { questions: number; minutes: number }): number => (unit === 'questions' ? bar.questions : bar.minutes);
   const most = Math.max(1, ...(summary?.bars ?? []).map(value));
   const total = (summary?.bars ?? []).reduce((sum, bar) => sum + value(bar), 0);
   const kids = (children ?? []).map((each) => ({ id: each.id, name: each.name, avatar: each.avatar, detail: GRADE_NAME[each.grade] ?? each.grade }));
-  const jobs = placesFor(children ?? []).filter((place) => place.id !== 'home');
+  const jobs = placesFor(children ?? [], voiceLeft).filter((place) => place.id !== 'home');
   const says = (place: Place): string => {
     if (place.id === 'settings' && child) return `${child.name}, family, this device, data`;
+    if (place.id === 'hindi') return voiceLeftWords(voiceLeft);
     return place.says;
   };
 
@@ -120,8 +126,8 @@ export default function ParentHome() {
             {kids}
           </ChildSwitch>
         )}
-        {child && todo && todo.rows > 0 && (
-          <SectionCard title={`To do for ${child.name}`} label="To do" tone="todo" kind="rows" aside={<Chip tone="count">{todo.rows}</Chip>} data-todo={todo.rows}>
+        {child && todo && todoRows > 0 && (
+          <SectionCard title={`To do for ${child.name}`} label="To do" tone="todo" kind="rows" aside={<Chip tone="count">{todoRows}</Chip>} data-todo={todoRows}>
             {todo.toMark.length > 0 && (
               <ListRow
                 name="mark"
@@ -148,6 +154,9 @@ export default function ParentHome() {
                   </ActionButton>
                 }
               />
+            )}
+            {hindiLeft > 0 && (
+              <ListRow name="hindi-voice" icon="mic" title={`${hindiLeft} Hindi ${hindiLeft === 1 ? 'word' : 'words'} to record`} detail="No computer voice says them well" onOpen={() => go(HINDI_RECORD_PATH)} />
             )}
             {todo.trouble.length > 0 && (
               <ListRow

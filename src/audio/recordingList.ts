@@ -20,7 +20,10 @@ import { ANUSVARA, CONSONANTS, FIRST_SET, MATRAS, NUKTA, SPECIAL_CONJUNCTS, VISA
 //                         cannot say cleanly is recorded by a parent; a recording is played in its place)
 //
 // The order is the order of use: the first letters, the level 1 words theme by theme, the hard pairs, then the
-// level 2 words and the rest of the letters, then Mithu's lines. It is cut into short sittings of about 20.
+// level 2 words and the rest of the letters, then Mithu's lines.
+//
+// Every one of them now has a computer clip, so a parent is asked to record only VOICE_NEEDED (below); a recording
+// of anything else on the list is still played in place of the computer voice.
 
 export type RecordingKind = 'letter' | 'akshara' | 'word' | 'line';
 
@@ -32,14 +35,6 @@ export interface RecordingItem {
   en: string; // what it is or means: for the grown-up only
   group: string; // the heading it belongs under
 }
-
-export interface RecordingSession {
-  id: number; // 1, 2, 3...
-  title: string;
-  items: RecordingItem[];
-}
-
-export const SESSION_SIZE = 20;
 
 export const letterKey = (letter: string): string => `hi:letter:${canonical(letter)}`;
 export const aksharaKey = (akshara: string): string => `hi:akshara:${canonical(akshara)}`;
@@ -164,23 +159,29 @@ export function recordingItem(key: string): RecordingItem | undefined {
   return BY_KEY.get(key);
 }
 
-function titleOf(items: readonly RecordingItem[]): string {
-  const groups = [...new Set(items.map((item) => item.group))];
-  return groups.length <= 2 ? groups.join(', ') : `${groups[0] ?? ''} to ${groups[groups.length - 1] ?? ''}`;
-}
-
-// The list in short sittings of about 20, in order.
-export const RECORDING_SESSIONS: readonly RecordingSession[] = Array.from({ length: Math.ceil(RECORDING_LIST.length / SESSION_SIZE) }, (_, i) => {
-  const items = RECORDING_LIST.slice(i * SESSION_SIZE, (i + 1) * SESSION_SIZE);
-  return { id: i + 1, title: titleOf(items), items };
-});
-
 // How many of the list a family has recorded.
 export function recordedCount(recorded: ReadonlySet<string> | ReadonlyMap<string, unknown>): number {
   return RECORDING_LIST.filter((item) => recorded.has(item.key)).length;
 }
 
-// The first sitting with something still to record, or the first of all when everything is done.
-export function nextSession(recorded: ReadonlySet<string> | ReadonlyMap<string, unknown>): RecordingSession | undefined {
-  return RECORDING_SESSIONS.find((session) => session.items.some((item) => !recorded.has(item.key))) ?? RECORDING_SESSIONS[0];
+// The words no computer voice says acceptably, so a parent is asked to record them (the owner's decision, Dec 5,
+// 2026: "just ask me for the 2 left and remove the rest"). Every other line has a computer clip (Chatterbox, Kokoro
+// or Piper, or the device voice the owner approved). Add a key here when another one turns out badly; each must be
+// a key of RECORDING_LIST (tested). A recording covers the word with or without a closing stop.
+export const VOICE_NEEDED: readonly string[] = [
+  wordKey('मुँह'), // mouth
+  wordKey('ऊँट'), // camel
+];
+
+// The VOICE_NEEDED things, in that order.
+export function voiceNeededItems(): RecordingItem[] {
+  return VOICE_NEEDED.flatMap((key) => {
+    const item = BY_KEY.get(key);
+    return item ? [item] : [];
+  });
+}
+
+// The VOICE_NEEDED things the family has not recorded yet.
+export function voiceNeededLeft(recorded: ReadonlySet<string> | ReadonlyMap<string, unknown>): RecordingItem[] {
+  return voiceNeededItems().filter((item) => !recorded.has(item.key));
 }

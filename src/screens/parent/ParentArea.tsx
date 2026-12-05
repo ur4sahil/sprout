@@ -9,6 +9,7 @@ import { sheetsToMark } from '../../app/parentSummary';
 import { endVisit, setThroughHub, throughHub } from '../../app/parentVisit';
 import { hasPass } from '../../app/pin';
 import { useAppStore } from '../../app/store';
+import { useVoiceNeeded } from '../../app/useVoiceNeeded';
 import Tabs from '../../components/Tabs';
 import ActionButton from '../../components/parent/ActionButton';
 import Chip from '../../components/parent/Chip';
@@ -80,6 +81,7 @@ export default function ParentArea({ page, title, children, done, columns = 'one
   const child = family.children?.find((each) => each.id === inAddress) ?? family.child;
   const place = placeOf(page);
   const waiting = useWaiting(withSide ? child : null, pathname);
+  const voiceLeft = useVoiceNeeded();
   const { pick } = family;
 
   // A page of the grown-ups' own is inside the hub, however it was reached.
@@ -132,8 +134,8 @@ export default function ParentArea({ page, title, children, done, columns = 'one
                 </ChildSwitch>
               </div>
             )}
-            {placesFor(family.children ?? []).map((each) => (
-              <SideItem key={each.id} icon={each.icon} label={each.label} current={each.id === place.id} end={each.id === 'worksheets' && waiting > 0 ? <Chip tone="count" data-waiting={waiting}>{waiting}</Chip> : undefined} onClick={() => open(each)} />
+            {placesFor(family.children ?? [], voiceLeft).map((each) => (
+              <SideItem key={each.id} icon={each.icon} label={each.label} current={each.id === place.id} end={each.id === 'worksheets' && waiting > 0 ? <Chip tone="count" data-waiting={waiting}>{waiting}</Chip> : each.id === 'hindi' ? <Chip tone="count" data-voice-count={voiceLeft}>{voiceLeft}</Chip> : undefined} onClick={() => open(each)} />
             ))}
             <div className={styles.spacer} />
             <ActionButton wide onClick={leave}>

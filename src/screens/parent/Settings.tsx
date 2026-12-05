@@ -158,10 +158,11 @@ export default function Settings() {
             checked={child.settings.hindi}
             onChange={(on) => void save({ ...child, settings: withHindi(child.settings, on), hindiDefaulted: true })}
           />
-          {/* The family's own voice for Hindi letters and words (plan section 22): listed once a child has Hindi on. */}
+          {/* The family's own voice for the Hindi words no computer voice says well (plan section 22, Dec 5, 2026):
+              listed once a child has Hindi on, and kept here after they are recorded, to hear or record again. */}
           {(children ?? []).some((each) => each.settings.hindi) && (
             <>
-              <p className={styles.soft}>Record the Hindi letters and words in your own voice, and the app says them your way. Until then the computer voice says them.</p>
+              <p className={styles.soft}>A few Hindi words no computer voice says well. Record them once and the app says them in your voice.</p>
               <CenterRow>
                 <BigButton tone="quiet" data-hindi-record="" onClick={() => void navigate('/parent/hindi-record', { replace: true })}>
                   Record Hindi in your voice

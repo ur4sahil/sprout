@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HINDI_HINT_EXAMPLE, HINDI_HINT_NUDGE, HINDI_NOT_QUITE, HINDI_PRAISE, MITHU_CHEERS } from '../../src/audio/hindiLines';
-import { RECORDING_LIST, RECORDING_SESSIONS, SESSION_SIZE, aksharaKey, letterKey, lineKey, nextSession, recordedCount, recordingItem, wordKey } from '../../src/audio/recordingList';
+import { RECORDING_LIST, VOICE_NEEDED, aksharaKey, letterKey, lineKey, recordedCount, recordingItem, voiceNeededItems, voiceNeededLeft, wordKey } from '../../src/audio/recordingList';
 import { hindiWords } from '../../src/engine/lang';
 import { CONTRASTS } from '../../src/content/data/hindi/contrasts';
 import { saySounds } from '../../src/content/data/hindi/say';
@@ -8,7 +8,7 @@ import { HINDI_WORDS } from '../../src/content/data/hindi/words';
 import { CONSONANTS, FIRST_SET, NUKTA, SPECIAL_CONJUNCTS, aksharas, canonical, withMatra } from '../../src/hindi/text';
 
 // What a parent records (plan section 22): the letter sounds, the first-set aksharas, the hard pairs and the
-// level 1 and 2 words, each under a key that never changes, most useful first, in sittings of about 20.
+// level 1 and 2 words, each under a key that never changes, most useful first; only VOICE_NEEDED is asked for.
 
 const keys = RECORDING_LIST.map((item) => item.key);
 const of = (kind: string) => RECORDING_LIST.filter((item) => item.kind === kind);
@@ -108,24 +108,21 @@ describe('the recording list', () => {
     expect(Math.min(...otherLetters.map((item) => at(item.key)))).toBeGreaterThan(Math.max(...level2.map((word) => at(wordKey(word.hi)))));
   });
 
-  it('is cut into sittings of about 20, in order, nothing left out', () => {
-    expect(RECORDING_SESSIONS.flatMap((session) => session.items)).toEqual([...RECORDING_LIST]);
-    expect(RECORDING_SESSIONS.map((session) => session.id)).toEqual(RECORDING_SESSIONS.map((_, i) => i + 1));
-    for (const session of RECORDING_SESSIONS.slice(0, -1)) expect(session.items).toHaveLength(SESSION_SIZE);
-    for (const session of RECORDING_SESSIONS) {
-      expect(session.items.length).toBeGreaterThan(0);
-      expect(session.title).not.toBe('');
-    }
-    expect(RECORDING_SESSIONS[0]?.title).toContain('First letters');
+  it('counts what is recorded, leaving out keys not on the list', () => {
+    expect(recordedCount(new Set())).toBe(0);
+    const firstTwenty = new Set(RECORDING_LIST.slice(0, 20).map((item) => item.key));
+    // A key that is not on the list (an old one) is not counted.
+    expect(recordedCount(new Set([...firstTwenty, 'hi:word:कुछ'.concat('नहीं')]))).toBe(20);
+    expect(recordedCount(new Map(keys.map((key) => [key, 'v1'])))).toBe(RECORDING_LIST.length);
   });
 
-  it('counts what is recorded and finds the sitting to carry on with', () => {
-    expect(recordedCount(new Set())).toBe(0);
-    expect(nextSession(new Set())?.id).toBe(1);
-    const firstSitting = new Set(RECORDING_SESSIONS[0]?.items.map((item) => item.key));
-    // A key that is not on the list (an old one) is not counted.
-    expect(recordedCount(new Set([...firstSitting, 'hi:word:कुछ'.concat('नहीं')]))).toBe(SESSION_SIZE);
-    expect(nextSession(firstSitting)?.id).toBe(2);
-    expect(nextSession(new Map(keys.map((key) => [key, 'v1'])))?.id).toBe(1);
+  it('asks a parent only for the words no computer voice says well: मुँह and ऊँट (Dec 5, 2026)', () => {
+    expect(VOICE_NEEDED).toEqual(['hi:word:मुँह', 'hi:word:ऊँट']);
+    // Each is on the list, so its recording is found and played like any other.
+    for (const key of VOICE_NEEDED) expect(keys, key).toContain(key);
+    expect(voiceNeededItems().map((item) => item.hi)).toEqual(['मुँह', 'ऊँट']);
+    expect(voiceNeededLeft(new Set()).map((item) => item.key)).toEqual([...VOICE_NEEDED]);
+    expect(voiceNeededLeft(new Map([['hi:word:मुँह', 'v1'], ['hi:letter:क', 'v1']])).map((item) => item.key)).toEqual(['hi:word:ऊँट']);
+    expect(voiceNeededLeft(new Set(VOICE_NEEDED))).toEqual([]);
   });
 });

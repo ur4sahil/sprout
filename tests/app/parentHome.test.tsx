@@ -1,6 +1,9 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { loadChildDay } from '../../src/app/childDay';
+import { VOICE_NEEDED } from '../../src/audio/recordingList';
+import { refreshRecordings, setRecordingsOn } from '../../src/audio/recordings';
+import { setRecordingsApiForTests } from '../../src/audio/recordingsApi';
 import { PLACES, placeOf, placesFor } from '../../src/app/parentPlaces';
 import { dayWords, homeTodo, sheetsToMark } from '../../src/app/parentSummary';
 import { throughHub, visitChild } from '../../src/app/parentVisit';
@@ -13,7 +16,7 @@ import { recentErrors } from '../../src/lib/errorLog';
 import { TABLET_UP } from '../../src/lib/useMediaQuery';
 import { openRepo } from '../../src/storage/index';
 import type { Attempt, Child, PrintedSheet } from '../../src/storage/schema';
-import { newSkillState, withHindi } from '../../src/storage/schema';
+import { defaultSettings, newSkillState, withHindi } from '../../src/storage/schema';
 import { NOW, finishCheckIn, openApp, setUp } from './practiceHelpers';
 
 vi.mock('../../src/audio/speech', async (original) => ({ ...(await original<typeof import('../../src/audio/speech')>()), speak: async () => true, stop: () => undefined, isSpeechAvailable: () => true }));
@@ -134,11 +137,16 @@ describe('the places (pure)', () => {
     expect(placeOf('nothing-known').id).toBe('home');
   });
 
-  it('Hindi voice is offered only while Hindi is on for some child, and Worksheets only with a child to print for', async () => {
+  it('Hindi voice is offered only while Hindi is on for some child and a word is left to record, and Worksheets only with a child to print for', async () => {
     const child = await setUp('K');
-    expect(placesFor([child]).map((place) => place.id)).toEqual(['home', 'worksheets', 'progress', 'plans', 'settings']);
-    expect(placesFor([child, { ...child, id: 'kid-2', settings: withHindi(child.settings, true) }]).map((place) => place.id)).toContain('hindi');
-    expect(placesFor([]).map((place) => place.id)).toEqual(['home', 'progress', 'plans', 'settings']);
+    const both = [child, { ...child, id: 'kid-2', settings: withHindi(child.settings, true) }];
+    expect(placesFor([child], 2).map((place) => place.id)).toEqual(['home', 'worksheets', 'progress', 'plans', 'settings']);
+    expect(placesFor(both, 2).map((place) => place.id)).toContain('hindi');
+    expect(placesFor(both, 1).map((place) => place.id)).toContain('hindi');
+    // Every word recorded: the job is gone (Dec 5, 2026); its page keeps its address.
+    expect(placesFor(both, 0).map((place) => place.id)).toEqual(['home', 'worksheets', 'progress', 'plans', 'settings']);
+    expect(PLACES.find((place) => place.id === 'hindi')?.path).toBe('/parent/hindi-record');
+    expect(placesFor([], 2).map((place) => place.id)).toEqual(['home', 'progress', 'plans', 'settings']);
   });
 });
 
@@ -315,19 +323,55 @@ describe('Home on a phone', () => {
     expect(recentErrors()).toEqual([]);
   });
 
-  it('Hindi voice is a job only while Hindi is on for a child', async () => {
+  it('Hindi voice is a job only while Hindi is on for a child, saying the words left to record, with a To do row', async () => {
     const child = await setUp('K');
     const first = openApp('/parent/home');
     await screen.findByRole('group', { name: 'Jobs' });
     expect(within(jobs()).queryByRole('button', { name: /Hindi/ })).toBeNull();
+    expect(row('hindi-voice')).toBeNull();
     await first.click(screen.getByRole('button', { name: 'Done' }));
     await (await repo()).saveChild({ ...child, settings: withHindi(child.settings, true) });
     useAppStore.getState().bumpData();
     await first.click(await screen.findByRole('button', { name: 'Grown-ups' }));
-    await first.click(await waitFor(() => job(/^Hindi voice/)));
+    const tile = await waitFor(() => job(/^Hindi voice/));
+    expect(tile.textContent).toContain('2 words to record');
+    await waitFor(() => expect(row('hindi-voice')?.textContent).toContain('2 Hindi words to record'));
+    await first.click(within(row('hindi-voice') as HTMLElement).getByRole('button'));
     expect(await screen.findByRole('heading', { level: 1, name: 'Hindi recordings' })).toBeTruthy();
     expect(document.querySelector('[data-parent-page]')?.getAttribute('data-parent-page')).toBe('hindi');
     expect(screen.getByRole('button', { name: 'Back to Home' })).toBeTruthy();
+  });
+
+  it('once every word is recorded, Hindi voice leaves Home, its To do row and the sidebar; its page still opens', async () => {
+    await setUp('K', withHindi(defaultSettings('K'), true));
+    const kept = new Map(VOICE_NEEDED.slice(0, 1).map((key) => [key, 'v1']));
+    setRecordingsApiForTests({
+      list: async () => [...kept].map(([key, etag]) => ({ key, etag })),
+      fetch: async () => new ArrayBuffer(8),
+      save: async (key) => {
+        kept.set(key, 'v2');
+        return 'v2';
+      },
+      remove: async () => undefined,
+    });
+    setRecordingsOn(true);
+    openApp('/parent/home');
+    // One of the two recorded on another device: one left.
+    await waitFor(() => expect(job(/^Hindi voice/).textContent).toContain('1 word to record'));
+    await waitFor(() => expect(row('hindi-voice')?.textContent).toContain('1 Hindi word to record'));
+    // The other recorded too: the list is heard again and the job goes.
+    for (const key of VOICE_NEEDED) kept.set(key, 'v1');
+    await refreshRecordings();
+    await waitFor(() => expect(within(jobs()).queryByRole('button', { name: /Hindi/ })).toBeNull());
+    expect(row('hindi-voice')).toBeNull();
+    cleanup();
+    tabletWide();
+    openApp('/parent/home');
+    const side = await screen.findByRole('navigation', { name: 'Grown-ups' });
+    expect(within(side).queryByRole('button', { name: /Hindi/ })).toBeNull();
+    cleanup();
+    openApp('/parent/hindi-record');
+    expect(await screen.findByText('Nothing to record. Sprout uses your recordings for these words.')).toBeTruthy();
   });
 
   it('the child picked on Home is the child on the next page, until Done', async () => {

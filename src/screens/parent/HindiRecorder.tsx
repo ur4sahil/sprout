@@ -1,22 +1,20 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { playBytes } from '../../audio/clips';
-import { RECORDING_LIST, RECORDING_SESSIONS, nextSession, recordedCount } from '../../audio/recordingList';
+import { voiceNeededItems, voiceNeededLeft } from '../../audio/recordingList';
 import type { RecordingItem } from '../../audio/recordingList';
-import { knownRecordings, loadRecordings, onRecordingsChange, recordingBytes, removeRecording, saveRecording, withoutRecordings } from '../../audio/recordings';
+import { knownRecordings, loadRecordings, onRecordingsChange, recordingBytes, recordingsLoaded, saveRecording } from '../../audio/recordings';
 import type { CleanTake } from '../../audio/recordingsClean';
 import { cleanTake } from '../../audio/recordingsClean';
 import type { LiveTake } from '../../audio/recordingsMic';
 import { MicError, mic } from '../../audio/recordingsMic';
 import { unlockAudio } from '../../audio/sfx';
-import { DEFAULT_RATE, speak, stop } from '../../audio/speech';
+import { stop } from '../../audio/speech';
 import BigButton from '../../components/BigButton';
 import CenterRow from '../../components/CenterRow';
 import HindiText from '../../components/HindiText';
 import Icon from '../../components/Icon';
 import Notice from '../../components/Notice';
-import SelectField from '../../components/SelectField';
-import { hi } from '../../engine/lang';
 import { logError } from '../../lib/errorLog';
 import { OfflineError, ServerError } from '../../storage/online';
 import styles from './HindiRecord.module.css';
@@ -41,21 +39,22 @@ const OFFLINE = 'There is no internet, so this cannot reach the server. Your tak
 function serverTrouble(error: unknown, doing: string): string {
   if (error instanceof OfflineError) return doing === 'save' ? OFFLINE : 'There is no internet. Try again when you are back online.';
   if (error instanceof ServerError && error.status === 401) return 'This device is signed out. Sign in again, then come back.';
-  if (error instanceof ServerError && error.status === 413) return 'That take is too long to keep. Record just the one letter or word.';
+  if (error instanceof ServerError && error.status === 413) return 'That take is too long to keep. Record just the one word.';
   return doing === 'save' ? 'That could not be saved. Your take is still here: tap Keep to try again.' : 'That did not work. Try again.';
 }
 
-// The recording page itself: what is left to record, one thing at a time, with Record, the take played back,
-// Keep or Again, Skip, and the computer voice to compare. Every recording is the family's own: any parent, on any
-// device signed in to the family, adds to the same set.
+// The recording page itself (the owner's decision, Dec 5, 2026: "just ask me for the 2 left and remove the rest"):
+// only the words no computer voice says well (VOICE_NEEDED) that are not recorded yet, each with Record, the take
+// played back, then Keep or Again. When none is left it says so, and each recorded one can be heard or recorded
+// again. Every recording is the family's own: any parent, on any device signed in to the family, adds to the same set.
 export default function HindiRecorder() {
   const navigate = useNavigate();
   const { children } = useChildren();
   const recorded = useSyncExternalStore(onRecordingsChange, knownRecordings);
   const [list, setList] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [listError, setListError] = useState<string | null>(null);
-  const [sessionId, setSessionId] = useState<number | null>(null);
-  const [place, setPlace] = useState<number | null>(null);
+  // The word the step, the take and the error belong to: one word at a time has the microphone.
+  const [active, setActive] = useState<string | null>(null);
   const [step, setStep] = useState<Step>('idle');
   const [take, setTake] = useState<CleanTake | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -103,47 +102,11 @@ export default function HindiRecorder() {
     );
   }
 
-  const session = RECORDING_SESSIONS.find((each) => each.id === sessionId) ?? nextSession(recorded);
-  if (!session) return null;
-  // Where the page stands in the sitting: where the parent last went, or the first thing not yet recorded.
-  const firstOpen = session.items.findIndex((each) => !recorded.has(each.key));
-  const index = Math.min(session.items.length - 1, place ?? (firstOpen === -1 ? 0 : firstOpen));
-  const item: RecordingItem | undefined = session.items[index];
-  const done = recordedCount(recorded);
-  const inSession = session.items.filter((each) => recorded.has(each.key)).length;
-  const has = item ? recorded.has(item.key) : false;
+  const left = voiceNeededLeft(recorded);
+  // While the list is first being read nothing is shown as left or done.
+  const known = list !== 'loading' || recordingsLoaded();
+  const shown: RecordingItem[] = !known ? [] : left.length > 0 ? left : voiceNeededItems();
   const busy = step !== 'idle' && step !== 'review';
-
-  function clearTake(): void {
-    if (limit.current !== null) clearTimeout(limit.current);
-    limit.current = null;
-    live.current?.cancel();
-    live.current = null;
-    setTake(null);
-    setStep('idle');
-  }
-
-  function go(to: number | null, sitting: number = session?.id ?? 1): void {
-    clearTake();
-    stop();
-    setError(null);
-    setNote(null);
-    setSessionId(sitting);
-    setPlace(to);
-  }
-
-  // On to the next thing in the sitting that has no recording yet; at the end, the sitting is done.
-  function onward(): void {
-    if (!session) return;
-    const later = session.items.findIndex((each, i) => i > index && !recorded.has(each.key));
-    if (later !== -1) go(later);
-    else if (index + 1 < session.items.length) go(index + 1);
-    else {
-      const following = RECORDING_SESSIONS.find((each) => each.id === session.id + 1);
-      if (following) go(0, following.id);
-      else go(index);
-    }
-  }
 
   async function finish(): Promise<void> {
     if (limit.current !== null) clearTimeout(limit.current);
@@ -172,8 +135,13 @@ export default function HindiRecorder() {
     }
   }
 
-  async function record(): Promise<void> {
+  async function record(item: RecordingItem): Promise<void> {
     stop();
+    if (limit.current !== null) clearTimeout(limit.current);
+    limit.current = null;
+    live.current?.cancel();
+    live.current = null;
+    setActive(item.key);
     setError(null);
     setNote(null);
     setTake(null);
@@ -195,8 +163,8 @@ export default function HindiRecorder() {
     }
   }
 
-  async function keep(): Promise<void> {
-    if (!item || !take) return;
+  async function keep(item: RecordingItem): Promise<void> {
+    if (!take) return;
     setError(null);
     setStep('saving');
     try {
@@ -204,11 +172,8 @@ export default function HindiRecorder() {
       if (!alive.current) return;
       setNote(`Kept: ${item.say}.`);
       setTake(null);
+      setActive(null);
       setStep('idle');
-      const later = session?.items.findIndex((each, i) => i > index && !recorded.has(each.key)) ?? -1;
-      if (later !== -1) setPlace(later);
-      else setPlace(index);
-      setSessionId(session?.id ?? null);
     } catch (failure) {
       logError(failure);
       if (!alive.current) return;
@@ -218,48 +183,27 @@ export default function HindiRecorder() {
     }
   }
 
-  async function remove(): Promise<void> {
-    if (!item) return;
-    setError(null);
-    setNote(null);
-    setStep('saving');
-    try {
-      await removeRecording(item.key);
-      if (alive.current) setNote('Removed. The computer voice says this one again.');
-    } catch (failure) {
-      logError(failure);
-      if (alive.current) setError(serverTrouble(failure, 'remove'));
-    } finally {
-      if (alive.current) setStep('idle');
-    }
-  }
-
-  async function playOurs(): Promise<void> {
-    if (!item) return;
+  async function playOurs(item: RecordingItem): Promise<void> {
     stop();
     await unlockAudio();
     const bytes = await recordingBytes(item.key);
     if (!alive.current) return;
-    if (!bytes) setError('Your recording could not be fetched just now. Check the internet and try again.');
-    else void playBytes(bytes);
-  }
-
-  async function computerVoice(): Promise<void> {
-    if (!item) return;
-    setNote(null);
-    await unlockAudio();
-    const said = await withoutRecordings(() => speak([hi(item.hi)], DEFAULT_RATE, 'normal', 'mithu'));
-    if (alive.current && !said) setNote('The computer has no Hindi voice on this device right now, so there is nothing to compare with.');
+    if (!bytes) {
+      setActive(item.key);
+      setError('Your recording could not be fetched just now. Check the internet and try again.');
+    } else void playBytes(bytes);
   }
 
   return (
     <>
-      {/* No "N of 455 recorded" line (the owner's choice, Dec 5, 2026): the computer voices already say every line
-          well, so recording is optional, not a list to finish. The count stays on the section for the tests. */}
-      <section className={parent.panel} aria-label="Hindi recordings" data-recorded={done} data-recording-total={RECORDING_LIST.length}>
-        <p className={parent.soft}>
-          Record each letter and word in your own voice: the app then says it your way, not the computer's. Sentences stay with the computer voice. Either parent can record, on any device signed in to your family. About 20 at a sitting.
-        </p>
+      <section className={parent.panel} aria-label="Hindi recordings" data-voice-left={known ? left.length : undefined}>
+        {known && left.length > 0 && (
+          <>
+            <h2>Words to record ({left.length})</h2>
+            <p className={parent.soft}>No computer voice says these well. Record each once; Sprout then uses your voice.</p>
+          </>
+        )}
+        {known && left.length === 0 && <p data-voice-done="">Nothing to record. Sprout uses your recordings for these words.</p>}
         {list === 'loading' && <Notice role="status">Checking what has been recorded…</Notice>}
         {list === 'failed' && (
           <>
@@ -271,90 +215,65 @@ export default function HindiRecorder() {
             </CenterRow>
           </>
         )}
-        <SelectField
-          label="Sitting"
-          value={String(session.id)}
-          disabled={busy}
-          options={RECORDING_SESSIONS.map((each) => ({ value: String(each.id), label: `${each.id}. ${(each.items[0]?.group ?? each.title).split(':')[0]} (${each.items.filter((one) => recorded.has(one.key)).length} of ${each.items.length})`, hint: each.title }))}
-          onValue={(value) => go(null, Number(value))}
-        />
+        {note && <Notice role="status">{note}</Notice>}
       </section>
-      {item && (
-        <section className={`${parent.panel} ${styles.item}`} aria-label="Record this one" data-recording-key={item.key} data-recording-step={step} data-recorded-here={has ? '' : undefined}>
-          <p className={parent.soft} data-recording-place="">
-            {index + 1} of {session.items.length} in this sitting ({inSession} recorded) · {item.group}
-          </p>
-          <HindiText text={item.hi} size="xxl" block />
-          <p className={styles.say} data-recording-say="">
-            {item.say}
-          </p>
-          <p className={styles.means} data-recording-means="">
-            {item.en}
-          </p>
-          {has && step === 'idle' && <p className={styles.kept}>Recorded. The app says this one in your voice.</p>}
-          {error && <Notice role="alert">{error}</Notice>}
-          {note && <Notice role="status">{note}</Notice>}
-          {step === 'recording' && <Notice role="status">Recording… say it once, clearly, then tap Stop.</Notice>}
-          {step === 'working' && <Notice role="status">Tidying the take…</Notice>}
-          {step === 'saving' && <Notice role="status">Saving…</Notice>}
-          <CenterRow>
-            {step === 'recording' ? (
-              <BigButton data-record-stop="" onClick={() => void finish()}>
-                <Icon name="stop" />
-                Stop
-              </BigButton>
-            ) : step === 'review' ? (
-              <>
-                <BigButton data-record-keep="" onClick={() => void keep()}>
-                  <Icon name="check" />
-                  Keep
+      {shown.map((item) => {
+        const has = recorded.has(item.key);
+        const mine = active === item.key;
+        const here: Step = mine ? step : 'idle';
+        return (
+          <section key={item.key} className={`${parent.panel} ${styles.item}`} aria-label={`Record ${item.en}`} data-recording-key={item.key} data-recording-step={here} data-recorded-here={has ? '' : undefined}>
+            <HindiText text={item.hi} size="xxl" block />
+            <p className={styles.say} data-recording-say="">
+              {item.say}
+            </p>
+            <p className={styles.means} data-recording-means="">
+              {item.en}
+            </p>
+            {has && here === 'idle' && <p className={styles.kept}>Recorded. The app says this word in your voice.</p>}
+            {mine && error && <Notice role="alert">{error}</Notice>}
+            {here === 'recording' && <Notice role="status">Recording… say it once, clearly, then tap Stop.</Notice>}
+            {here === 'working' && <Notice role="status">Tidying the take…</Notice>}
+            {here === 'saving' && <Notice role="status">Saving…</Notice>}
+            <CenterRow>
+              {here === 'recording' ? (
+                <BigButton data-record-stop="" onClick={() => void finish()}>
+                  <Icon name="stop" />
+                  Stop
                 </BigButton>
-                <BigButton tone="quiet" data-record-again="" onClick={() => void record()}>
-                  <Icon name="repeat" />
-                  Again
-                </BigButton>
-                <BigButton tone="quiet" onClick={() => take && void playBytes(take.wav)}>
-                  <Icon name="speaker" />
-                  Play the take
-                </BigButton>
-              </>
-            ) : (
-              <BigButton data-record-start="" disabled={busy} onClick={() => void record()}>
-                <Icon name="mic" />
-                {has ? 'Record again' : 'Record'}
-              </BigButton>
-            )}
-          </CenterRow>
-          <CenterRow>
-            <BigButton tone="quiet" disabled={busy} onClick={() => void computerVoice()}>
-              <Icon name="speaker" />
-              Hear the computer voice
-            </BigButton>
-            {has && step === 'idle' && (
-              <>
-                <BigButton tone="quiet" onClick={() => void playOurs()}>
-                  <Icon name="play" />
-                  Play our recording
-                </BigButton>
-                <BigButton tone="quiet" onClick={() => void remove()}>
-                  <Icon name="close" />
-                  Remove our recording
-                </BigButton>
-              </>
-            )}
-          </CenterRow>
-          <CenterRow>
-            <BigButton tone="quiet" disabled={busy || index === 0} onClick={() => go(index - 1)}>
-              <Icon name="back" />
-              Back
-            </BigButton>
-            <BigButton tone="quiet" disabled={busy} data-record-skip="" onClick={onward}>
-              <Icon name="skip" />
-              {has ? 'Next' : 'Skip'}
-            </BigButton>
-          </CenterRow>
-        </section>
-      )}
+              ) : here === 'review' ? (
+                <>
+                  <BigButton data-record-keep="" onClick={() => void keep(item)}>
+                    <Icon name="check" />
+                    Keep
+                  </BigButton>
+                  <BigButton tone="quiet" data-record-again="" onClick={() => void record(item)}>
+                    <Icon name="repeat" />
+                    Again
+                  </BigButton>
+                  <BigButton tone="quiet" onClick={() => take && void playBytes(take.wav)}>
+                    <Icon name="speaker" />
+                    Play the take
+                  </BigButton>
+                </>
+              ) : (
+                <>
+                  <BigButton tone={has ? 'quiet' : 'main'} data-record-start="" disabled={busy} onClick={() => void record(item)}>
+                    <Icon name="mic" />
+                    {has ? 'Record again' : 'Record'}
+                  </BigButton>
+                  {has && (
+                    <BigButton tone="quiet" disabled={busy} onClick={() => void playOurs(item)}>
+                      <Icon name="play" />
+                      Play our recording
+                    </BigButton>
+                  )}
+                </>
+              )}
+            </CenterRow>
+          </section>
+        );
+      })}
     </>
   );
 }
