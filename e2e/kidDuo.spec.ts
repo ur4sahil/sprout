@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, signUp, test } from './support/fixtures';
 import { addChild, shoot } from './support/kid';
 import { checkScreen } from './support/layout';
-import { openFromMath, saveScores } from './support/sweep';
+import { openFromMath, saveScores, screenSettled } from './support/sweep';
 import { stripOf } from './support/strip';
 
 // The child screens on a narrow screen (the closed iPhone Duo, an iPhone, the narrow menu column of a tablet held
@@ -31,7 +31,7 @@ const lines = (locator: Locator): Promise<number> =>
     return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
   });
 
-// A family with a long name first (it is the child the saved scores go to), then two short ones.
+// A family with a long name first, then two short ones.
 async function family(page: Page): Promise<void> {
   await signUp(page);
   await addChild(page, 'Annapurna', 'Pre-K');
@@ -58,7 +58,31 @@ test.describe('child screens on a narrow screen', () => {
     if (frame.width < 580) expect(first.width + second.width, 'two cards fill the row').toBeGreaterThan(frame.width * 0.9);
     // A long name stays whole on its card.
     expect(await lines(cards.first().getByText('Annapurna', { exact: true })), 'the long name is one line on its card').toBe(1);
-    await checkScreen(page, 'who is learning today', 64);
+    // This week's seven suns stand side by side on every card, each with a width of its own (18 px where there is
+    // room, smaller together on a narrow card), inside the card, with the count clear of them.
+    for (let i = 0; i < 3; i += 1) {
+      const card = cards.nth(i);
+      const week = card.locator('[data-sunny-week]');
+      await expect(week.locator('[data-sun-day]')).toHaveCount(7);
+      const cardBox = await boxOf(card);
+      const suns = await Promise.all(Array.from({ length: 7 }, (_, day) => boxOf(week.locator(`[data-sun-day="${day}"]`))));
+      for (const [day, sun] of suns.entries()) {
+        expect(sun.width, `card ${i + 1}: sun ${day + 1} has a width`).toBeGreaterThanOrEqual(10);
+        expect(sun.width, `card ${i + 1}: sun ${day + 1} is no larger than its size`).toBeLessThanOrEqual(18.5);
+        expect(Math.abs(sun.height - sun.width), `card ${i + 1}: sun ${day + 1} is round`).toBeLessThan(1);
+        expect(inside(sun, cardBox), `card ${i + 1}: sun ${day + 1} is inside the card`).toBe(true);
+        expect(sun.y + sun.height, `card ${i + 1}: sun ${day + 1} is above the card's foot`).toBeLessThanOrEqual(cardBox.y + cardBox.height + 0.5);
+        const next = suns[day + 1];
+        if (next) expect(next.x, `card ${i + 1}: sun ${day + 2} stands after sun ${day + 1}`).toBeGreaterThanOrEqual(sun.x + sun.width - 0.5);
+      }
+      const total = await boxOf(week.locator('[data-sunny-total]'));
+      for (const [day, sun] of suns.entries()) expect(overlap(sun, total), `card ${i + 1}: the count does not lie over sun ${day + 1}`).toBe(false);
+      expect(total.y + total.height, `card ${i + 1}: the count is inside the card`).toBeLessThanOrEqual(cardBox.y + cardBox.height + 0.5);
+    }
+    // The page is the children's, and its foot is the grown-ups' (Grown-ups, Sign out: 56 px, as the grown-ups' own
+    // pages have). Every child's card is a full 64.
+    for (const box of boxes) expect(box.height, 'a card is big enough for a child to tap').toBeGreaterThanOrEqual(64);
+    await checkScreen(page, 'who is learning today', 44);
     await shoot(page, 'kidduo-picker');
   });
 
@@ -97,11 +121,16 @@ test.describe('child screens on a narrow screen', () => {
   });
 
   test('a match question keeps every number and every group inside its card', async ({ page }) => {
-    await family(page);
-    // The hardest level: groups of up to ten, five across.
+    // The hardest level: groups of up to ten, five across. The score is saved while this child is the only one on the
+    // device: saved scores go to the first child the device lists, which is not always the first one added.
+    await signUp(page);
+    await addChild(page, 'Annapurna', 'Pre-K');
     await saveScores(page, ['M-PK-A7'], 85);
+    await addChild(page, 'Robin', 'Kindergarten');
     await page.getByRole('button', { name: 'Annapurna', exact: true }).click();
     await openFromMath(page, 'Match numbers to groups');
+    // It is the hardest level that is on screen: the Skill Score saved for it shows.
+    await expect(page.getByText('85', { exact: true })).toBeVisible();
     const card = await boxOf(page.getByRole('region', { name: 'Question' }));
     const tiles = page.getByRole('group', { name: 'Match the pairs' }).getByRole('button');
     await expect(tiles).toHaveCount(6);
@@ -128,8 +157,11 @@ interface Frame {
   pageScrolls: boolean;
 }
 
-const frameOf = (page: Page): Promise<Frame> =>
-  page.evaluate(() => {
+// Measured once the screen has arrived: a child screen settles in from a little larger or smaller, and measured in
+// the middle of that its box is not yet its own size (669 read as 655 on the open Duo).
+const frameOf = async (page: Page): Promise<Frame> => {
+  await screenSettled(page);
+  return page.evaluate(() => {
     const main = document.querySelector('main');
     const frame = main?.parentElement?.parentElement;
     if (!main || !frame) throw new Error('no child screen');
@@ -141,6 +173,7 @@ const frameOf = (page: Page): Promise<Frame> =>
       pageScrolls: document.documentElement.scrollHeight > window.innerHeight + 1 || document.documentElement.scrollWidth > window.innerWidth,
     };
   });
+};
 
 function bandFor(width: number, height: number): string {
   if (width < 600) return 'narrow';
