@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { shrunkSize } from '../../src/app/markPhotoApi';
 import { countedItems } from '../../src/app/paperMarking';
-import { UNCLEAR, jobQuestion, markFromPhoto, photoJob, readingIsRight, sameValue, wrongFromReadings } from '../../src/app/photoMarking';
+import { UNCLEAR, jobQuestion, markFromPhoto, photoJob, readingIsRight, sameValue, readFromReadings, wrongFromReadings } from '../../src/app/photoMarking';
 import { printedSheetFor, requestSkills } from '../../src/app/planSheet';
 import type { SheetItem, SheetRequest } from '../../src/app/worksheet';
 import { LETTERS, buildSheet, orderRows } from '../../src/app/worksheet';
@@ -165,7 +165,7 @@ describe('comparing a reading with the key', () => {
     expect(readingIsRight(circle, describeVisual(circle.question.options[circle.question.answerIndex] ?? 'blank'))).toBe(true);
   });
 
-  it('wrongFromReadings: every counted question not read right, missing ones included', () => {
+  it('wrongFromReadings: every question read and not read right; unclear and missing ones are not marked, never wrong', () => {
     const sheet = SHEETS[2] ?? built({ skillIds: [], count: 0, shift: 0, seed: 1, grade: '1' });
     const counted = countedItems(sheet);
     const readings = Object.fromEntries(counted.map((item) => [String(item.number), rightReading(item)]));
@@ -174,12 +174,14 @@ describe('comparing a reading with the key', () => {
     if (!first || !second || !third) throw new Error('too few questions');
     readings[String(first.number)] = UNCLEAR;
     delete readings[String(second.number)];
-    expect([...wrongFromReadings(sheet, readings)].sort((a, b) => a - b)).toEqual([first.number, second.number]);
+    readings[String(third.number)] = 'not the answer';
+    expect([...wrongFromReadings(sheet, readings)]).toEqual([third.number]);
+    expect([...readFromReadings(sheet, readings)].sort((a, b) => a - b)).toEqual(counted.map((item) => item.number).filter((n) => n !== first.number && n !== second.number));
   });
 });
 
 describe('marking from the readings', () => {
-  it('saves through the usual marking, for the printed day, with unclear and missing as wrong', async () => {
+  it('saves through the usual marking, for the printed day, with unclear and missing left not marked', async () => {
     const kid = await setUp('1');
     const store = await repo();
     const request: SheetRequest = { skillIds: ['M-1-B1'], count: 5, shift: 0, seed: 12, grade: '1' };
@@ -195,11 +197,11 @@ describe('marking from the readings', () => {
     const marking = markFromPhoto({ child: kid, printed: older, built: sheet, states: [], readings, at: NOW });
     await store.saveMarking(marking);
     const saved = (await store.listPrintedSheets(kid.id))[0];
-    expect(saved).toMatchObject({ right: 3, counted: 5, wrong: [counted[0]?.number, counted[3]?.number].sort((a, b) => (a ?? 0) - (b ?? 0)) });
+    expect(saved).toMatchObject({ right: 3, counted: 3, wrong: [] });
     const attempts = (await store.listAttempts(kid.id, {})).filter((attempt) => attempt.source === 'paper');
-    expect(attempts).toHaveLength(5);
+    expect(attempts).toHaveLength(3);
     expect(attempts.every((attempt) => attempt.day === printedDay)).toBe(true);
-    expect(attempts.filter((attempt) => !attempt.correct)).toHaveLength(2);
+    expect(attempts.every((attempt) => attempt.correct)).toBe(true);
   });
 });
 

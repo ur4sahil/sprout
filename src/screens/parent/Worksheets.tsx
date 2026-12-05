@@ -8,6 +8,7 @@ import { unmarkedSheets } from '../../app/photoPages';
 import { newSheetSeed } from '../../app/planSheet';
 import { printTodaysPlan } from '../../app/printPlan';
 import { shownSheets } from '../../app/sheetLists';
+import { scoreLine } from '../../app/sheetMarks';
 import { adopt, followAll, liveSheet, readingOf, useSheetReading } from '../../app/sheetReading';
 import { useAppStore } from '../../app/store';
 import BigButton from '../../components/BigButton';
@@ -193,8 +194,7 @@ export default function Worksheets() {
           {results.map((sheet) => (
             <div key={sheet.id} className={styles.line} data-sheet-result={sheet.id}>
               <span>
-                {sheet.title} · sheet {sheet.request.seed} — Marked: {sheet.right} of {sheet.counted}
-                {sheet.photoPages.some((photo) => photo.readings !== null) ? ' from photos' : ''}
+                {sheet.title} · sheet {sheet.request.seed} — {scoreLine(sheet, sheet.photoPages.some((photo) => photo.readings !== null) ? 'from photos' : '')}
               </span>
               <span>
                 <ActionButton size="small" onClick={() => markPage(sheet)}>
@@ -283,7 +283,7 @@ export default function Worksheets() {
                   {sheet.title} · {sheet.day} · sheet {sheet.request.seed}
                   <span className={styles.soft} data-sheet-score="">
                     {' '}
-                    · {sheet.markedAt ? `Marked: ${sheet.right} of ${sheet.counted}` : 'Not marked yet'}
+                    · {sheet.markedAt ? scoreLine(sheet) : 'Not marked yet'}
                   </span>
                 </span>
                 <span>

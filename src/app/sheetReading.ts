@@ -165,6 +165,11 @@ async function markNow(entry: Followed): Promise<boolean> {
     }
     const printed = { ...(saved ?? entry.state.record), photoPages: entry.state.record.photoPages, photoJob: null };
     const result = markFromPhoto({ child: entry.child, printed, built: entry.sheet, states: await repo.getSkillStates(entry.child.id), readings: mergedReadings(printed.photoPages), at: now() });
+    if (result.attempts.length === 0) {
+      // Not one answer could be read: the sheet stays not marked, and this does not try again by itself.
+      if (followed.get(id) === entry) set(entry, { marking: false, countdown: null, error: 'No answer could be read from the photos. Take them again, or mark the sheet by tapping.' });
+      return true;
+    }
     await repo.saveMarking(result);
     if (followed.get(id) === entry) set(entry, { ...fresh(result.sheet), marked: result });
     return true;

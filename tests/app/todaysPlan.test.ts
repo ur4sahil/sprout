@@ -167,6 +167,7 @@ const sheet = (id: string, sections: NonNullable<PrintedSheet['request']['sectio
   mixedSize: null,
   round: 0,
   before: null,
+  beforeAt: {},
   undo: null,
   ...change,
 });

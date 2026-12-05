@@ -225,6 +225,8 @@ export const sheetUndoSchema = z.object({
   states: z.array(skillStateSchema),
   sessions: z.array(z.string().min(1)),
   awards: z.array(z.string().min(1)).default([]),
+  // For a skill first marked later than the rest (marks added to a marked sheet): when its state above was taken.
+  since: z.record(z.string(), iso).default({}),
 });
 export type SheetUndo = z.infer<typeof sheetUndoSchema>;
 
@@ -275,11 +277,17 @@ export const printedSheetSchema = z.object({
   // Today's plan on paper: the size the day's Mixed bag is held at once this sheet is printed (the bag answers already
   // given that day, and the bag questions on this sheet). Null on any other sheet, and on a plan sheet with no bag.
   mixedSize: z.number().int().min(1).nullable().default(null),
+  // Marked, with questions left not marked (Dec 5, 2026): `counted` and `right` are of the questions marked so far,
+  // `wrong` the wrong ones among them. A counted question with no paper answer of this round is not marked: nothing
+  // is stored to say so (app/sheetMarks.ts).
   // Undo marking (Dec 4, 2026). `round`: how many times this sheet's marking has been undone; a copy with a higher
   // round wins a merge, and a paper answer of an earlier round is gone everywhere. `before`: while marked, each skill
   // state the marking changed as it was just before (null on a sheet marked before this was kept). `undo`: the last undo.
   round: z.number().int().min(0).default(0),
   before: z.array(skillStateSchema).nullable().default(null),
+  // When a state in `before` was taken, for a skill first marked later than `markedAt` (not-marked questions marked
+  // afterwards, Dec 5, 2026). A skill not named here was taken at `markedAt`.
+  beforeAt: z.record(z.string(), iso).default({}),
   undo: sheetUndoSchema.nullable().default(null),
 });
 export type PrintedSheet = z.infer<typeof printedSheetSchema>;

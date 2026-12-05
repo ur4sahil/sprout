@@ -223,14 +223,18 @@ export function makeRepo(backend: Backend): Repo {
     async savePrintedSheet(sheet) {
       await save([{ store: 'printedSheets', key: sheet.id, value: printedSheetSchema.parse(sheet) }]);
     },
-    async saveMarking({ sheet, attempts, states, sessions }) {
-      // A sheet is marked once: its answers must never be counted twice.
+    async saveMarking({ sheet, attempts, states, sessions, adding = false }) {
+      // A sheet is marked once: its answers must never be counted twice. Marks added to a marked sheet (its questions
+      // left not marked) are for that marking only: the same round, and no question that already has an answer.
       const raw = await backend.get('printedSheets', sheet.id);
       const saved = raw === undefined ? null : printedSheetSchema.safeParse(raw);
-      if (saved?.success && saved.data.markedAt !== null) throw new Error('This sheet is already marked');
+      if (!adding && saved?.success && saved.data.markedAt !== null) throw new Error('This sheet is already marked');
+      if (adding && !(saved?.success && saved.data.markedAt !== null && saved.data.round === sheet.round)) throw new Error('This sheet has no marking to add to');
       const puts: Put[] = [];
       for (const attempt of attempts) {
-        if ((await backend.get('attempts', attempt.id)) === undefined) puts.push({ store: 'attempts', key: attempt.id, value: attemptSchema.parse(attempt) });
+        const there = (await backend.get('attempts', attempt.id)) !== undefined;
+        if (there && adding) throw new Error('This question is already marked');
+        if (!there) puts.push({ store: 'attempts', key: attempt.id, value: attemptSchema.parse(attempt) });
       }
       for (const state of states) puts.push({ store: 'skillStates', key: keys.skillState(state), value: skillStateSchema.parse(state) });
       for (const session of sessions) puts.push({ store: 'sessions', key: session.id, value: sessionSchema.parse(session) });
@@ -398,7 +402,7 @@ export function makeRepo(backend: Backend): Repo {
       for (const sheet of undoneSheets) {
         for (const before of sheet.undo?.states ?? []) {
           const known = putBack.get(keys.skillState(before));
-          if (sheet.undo && (!known || sheet.undo.at > known.at)) putBack.set(keys.skillState(before), { at: sheet.undo.at, markedAt: sheet.undo.markedAt, before });
+          if (sheet.undo && (!known || sheet.undo.at > known.at)) putBack.set(keys.skillState(before), { at: sheet.undo.at, markedAt: sheet.undo.since[before.skillId] ?? sheet.undo.markedAt, before });
         }
       }
 

@@ -256,16 +256,22 @@ describe('the marking page: photos page by page', () => {
     api.answers.set('job-0000000000000002', done(readingsOf(three?.job, { [COUNTED[3]?.number ?? 0]: UNCLEAR })));
     await waitFor(async () => expect((await saved(kid))?.photoPages.find((each) => each.slot === 3)?.readings).not.toBeNull());
     expect((await saved(kid))?.markedAt).toBeNull();
-    await waitFor(() => expect(within(marking).getByRole('switch', { name: `${COUNTED[3]?.number} was wrong` }).matches(':checked')).toBe(true));
+    // The one it could not make out is left not marked, never wrong.
+    await waitFor(() => expect(within(marking).getByRole('switch', { name: `${COUNTED[3]?.number} not marked` }).matches(':checked')).toBe(true));
+    expect(within(marking).getByRole('switch', { name: `${COUNTED[3]?.number} was wrong` }).matches(':checked')).toBe(false);
     expect(within(marking).getByRole('switch', { name: `${COUNTED[2]?.number} was wrong` }).matches(':checked')).toBe(false);
+    expect(within(marking).getByRole('switch', { name: `${COUNTED[2]?.number} not marked` }).matches(':checked')).toBe(false);
     expect(tile(3).getAttribute('data-photo-state')).toBe('done');
 
     api.answers.set('job-0000000000000001', done(readingsOf(one?.job)));
-    expect(await within(marking).findByText(/Marked from the photos: 3 of 4 right/)).toBeTruthy();
+    expect(await within(marking).findByText(/Marked from the photos: 3 of 3 right · 1 not marked\./)).toBeTruthy();
     const marked = await saved(kid);
-    expect(marked).toMatchObject({ right: 3, counted: 4, wrong: [COUNTED[3]?.number] });
+    expect(marked).toMatchObject({ right: 3, counted: 3, wrong: [] });
     const attempts = (await (await repo()).listAttempts(kid.id, {})).filter((attempt) => attempt.source === 'paper');
-    expect(attempts.map((attempt) => attempt.day)).toEqual(Array(4).fill(record.day));
+    expect(attempts.map((attempt) => attempt.day)).toEqual(Array(3).fill(record.day));
+    // On the page it shows as not marked, and can still be marked by tapping.
+    expect(marking.querySelector(`[data-mark-question="${COUNTED[3]?.number}"] [data-mark-state]`)?.getAttribute('data-mark-state')).toBe('none');
+    expect(within(marking).getByRole('switch', { name: `${COUNTED[3]?.number} not marked` }).matches(':checked')).toBe(true);
     // Marked: the page stops asking.
     const checks = api.checks;
     await new Promise((wait) => setTimeout(wait, 50));
@@ -389,7 +395,7 @@ describe('the marking page: photos page by page', () => {
     expect((await saved(kid))?.markedAt).toBeNull();
   });
 
-  it('some questions still unread: a quiet countdown, then the sheet marks itself and the unread ones count as wrong', async () => {
+  it('some questions still unread: a quiet countdown, then the sheet marks itself and the unread ones are left not marked', async () => {
     const kid = await setUp('1');
     const record = await printed(kid);
     const api = fakeApi();
@@ -401,7 +407,8 @@ describe('the marking page: photos page by page', () => {
     expect(await within(marking).findByText(/^Marking in \d+ s… add another photo to wait$/)).toBeTruthy();
     expect((await saved(kid))?.markedAt).toBeNull();
     expect(within(marking).queryByRole('button', { name: /Mark from these photos/ })).toBeNull();
-    expect(await within(marking).findByText(/Marked from the photos: 2 of 4 right/, undefined, { timeout: 8000 })).toBeTruthy();
+    expect(await within(marking).findByText(/Marked from the photos: 2 of 2 right · 2 not marked\./, undefined, { timeout: 8000 })).toBeTruthy();
+    expect(await (await repo()).listAttempts(kid.id, {})).toHaveLength(2);
   }, 15_000);
 
   it('a photo added during the countdown cancels it: nothing marks while it is read, then both photos mark the sheet', async () => {
@@ -571,7 +578,7 @@ describe('the Mark a finished sheet card: photos being read and marking results'
     await top();
     api.answers.set('job-a', done({ [String(COUNTED[0]?.number)]: keyReading(COUNTED[0] as SheetItem) }));
     await waitFor(() => expect(row('progress', record.id)?.textContent).toMatch(/1 of 1 photo read · marking in \d+ s/));
-    await waitFor(() => expect(row('result', record.id)?.textContent).toContain('Marked: 1 of 4 from photos'), { timeout: 8000 });
+    await waitFor(() => expect(row('result', record.id)?.textContent).toContain('Marked: 1 of 1 from photos · 3 not marked'), { timeout: 8000 });
   }, 15_000);
 
   it('with the worksheets page and the marking page both open, the sheet is marked once', async () => {

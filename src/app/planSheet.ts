@@ -91,6 +91,7 @@ export function printedSheetFor(child: Child, request: SheetRequest, states: rea
     mixedSize: null,
     round: 0,
     before: null,
+    beforeAt: {},
     undo: null,
   };
 }

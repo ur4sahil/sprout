@@ -85,7 +85,9 @@ export interface Repo {
   savePrintedSheet(sheet: PrintedSheet): Promise<void>;
   // A printed sheet marked by a grown-up: every answer it turns into, the skill states and sessions they change, and the
   // sheet itself with its marks, saved together in one step. Refuses a sheet that is already marked.
-  saveMarking(parts: { sheet: PrintedSheet; attempts: Attempt[]; states: SkillState[]; sessions: Session[] }): Promise<void>;
+  // `adding`: these are marks for questions a marked sheet had left not marked. Refuses unless the kept sheet is marked,
+  // of the same round, and none of the questions has an answer yet.
+  saveMarking(parts: { sheet: PrintedSheet; attempts: Attempt[]; states: SkillState[]; sessions: Session[]; adding?: boolean }): Promise<void>;
   // A marking undone (engine/undo.ts): the sheet as it is now (not marked, its round one higher), the skill states
   // without the marking, and the marking's answers, sessions and stickers removed, all in one step. Refuses unless the
   // kept sheet is marked and one round behind.

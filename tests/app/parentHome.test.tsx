@@ -74,7 +74,7 @@ const job = (name: RegExp): HTMLElement => within(jobs()).getByRole('button', { 
 const findJob = async (name: RegExp): Promise<HTMLElement> => within(await screen.findByRole('group', { name: 'Jobs' })).getByRole('button', { name });
 
 describe('what waits for a grown-up (pure)', () => {
-  const sheet = (id: string, day: string, change: Partial<PrintedSheet> = {}): PrintedSheet => ({ id, childId: 'kid-1', day, title: 'Worksheet', request: { skillIds: ['M-K-C4'], count: 10, shift: 0, seed: 1, grade: 'K' }, createdAt: `${day}T10:00:00.000Z`, updatedAt: `${day}T10:00:00.000Z`, markedAt: null, wrong: [], right: 0, counted: 0, photoJob: null, mixedSize: null, photoPages: [], pageLayout: null, paperLayout: null, round: 0, before: null, undo: null, ...change });
+  const sheet = (id: string, day: string, change: Partial<PrintedSheet> = {}): PrintedSheet => ({ id, childId: 'kid-1', day, title: 'Worksheet', request: { skillIds: ['M-K-C4'], count: 10, shift: 0, seed: 1, grade: 'K' }, createdAt: `${day}T10:00:00.000Z`, updatedAt: `${day}T10:00:00.000Z`, markedAt: null, wrong: [], right: 0, counted: 0, photoJob: null, mixedSize: null, photoPages: [], pageLayout: null, paperLayout: null, round: 0, before: null, beforeAt: {}, undo: null, ...change });
   const daysAgo = (n: number): string => localDayOf(addDays(at, -n));
 
   it('a sheet waits to be marked for two weeks from its day; a marked one never waits', () => {

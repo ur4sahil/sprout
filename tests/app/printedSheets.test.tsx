@@ -514,7 +514,9 @@ describe('marking a printed sheet', () => {
     const sheet = rebuilt(record);
     expect(marking.querySelectorAll('[data-mark-question]')).toHaveLength(sheet.items.length);
     expect(marking.querySelectorAll('[data-mark-question][data-together]')).toHaveLength(1);
-    expect(within(marking).queryAllByRole('switch')).toHaveLength(4);
+    // Two switches a counted question: was wrong, and not marked.
+    expect(within(marking).queryAllByRole('switch')).toHaveLength(8);
+    expect(within(marking).queryAllByRole('switch', { name: /was wrong$/ })).toHaveLength(4);
     for (const item of sheet.items) expect(marking.querySelector(`[data-mark-question="${item.number}"]`)?.textContent).toContain(item.answer);
     const second = countedItems(sheet)[1]?.number ?? 0;
     await user.click(within(marking).getByRole('switch', { name: `${second} was wrong` }));

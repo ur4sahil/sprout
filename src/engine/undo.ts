@@ -35,6 +35,14 @@ export function paperRound(sheetId: string, attemptId: string): number | null {
   return found[1] === undefined ? 0 : Number(found[1]);
 }
 
+// The question number of a sheet's paper answer, or null when the id is not one of that sheet's.
+export function paperNumber(sheetId: string, attemptId: string): number | null {
+  const prefix = `paper-${sheetId}-`;
+  if (!attemptId.startsWith(prefix)) return null;
+  const found = /^(\d+)(?:-r\d+)?$/.exec(attemptId.slice(prefix.length));
+  return found ? Number(found[1]) : null;
+}
+
 // Rows an undo took away, told from the sheet alone.
 export function attemptUndone(sheet: PrintedSheet, attemptId: string): boolean {
   const round = paperRound(sheet.id, attemptId);
@@ -177,28 +185,34 @@ export function undoSheet(input: { sheet: PrintedSheet; states: readonly SkillSt
   const skillIds = [...new Set([...paper.map((attempt) => attempt.skillId), ...kept.keys()])].sort();
   const before: SkillState[] = [];
   const states: SkillState[] = [];
+  // A skill first marked later than the sheet (marks added afterwards) is put back from when it was first marked.
+  const since: Record<string, string> = {};
   for (const skillId of skillIds) {
     const mine = others.filter((attempt) => attempt.skillId === skillId);
+    const onPaper = paper.filter((attempt) => attempt.skillId === skillId);
+    const first = onPaper.reduce((time, attempt) => (attempt.createdAt < time ? attempt.createdAt : time), onPaper[0]?.createdAt ?? markedAt);
+    const from = kept.has(skillId) ? (sheet.beforeAt[skillId] ?? markedAt) : first;
+    if (from !== markedAt) since[skillId] = from;
     const base =
       kept.get(skillId) ??
       stateBefore({
         current: stateOf.get(skillId),
-        paper: paper.filter((attempt) => attempt.skillId === skillId),
-        prior: mine.filter((attempt) => attempt.createdAt < markedAt),
+        paper: onPaper,
+        prior: mine.filter((attempt) => attempt.createdAt < from),
         childId: sheet.childId,
         skillId,
-        markedAt,
+        markedAt: from,
         gentle,
-        untouchedSince: !mine.some((attempt) => attempt.createdAt >= markedAt),
+        untouchedSince: !mine.some((attempt) => attempt.createdAt >= from),
       });
     before.push(base);
-    states.push(restoredState(base, markedAt, at, others, gentle, stateOf.get(skillId)));
+    states.push(restoredState(base, from, at, others, gentle, stateOf.get(skillId)));
   }
   const sessionIds = [...new Set(paper.map((attempt) => attempt.sessionId))].sort();
-  const undo: SheetUndo = { at, markedAt, states: before, sessions: [...new Set([...(sheet.undo?.sessions ?? []), ...sessionIds])].sort(), awards: sheet.undo?.awards ?? [] };
+  const undo: SheetUndo = { at, markedAt, states: before, sessions: [...new Set([...(sheet.undo?.sessions ?? []), ...sessionIds])].sort(), awards: sheet.undo?.awards ?? [], since };
   return {
     // The photos' readings go too: they are what marked it wrongly, and would mark it the same way again.
-    sheet: { ...sheet, markedAt: null, wrong: [], right: 0, counted: 0, photoJob: null, photoPages: [], before: null, round: sheet.round + 1, undo, updatedAt: at },
+    sheet: { ...sheet, markedAt: null, wrong: [], right: 0, counted: 0, photoJob: null, photoPages: [], before: null, beforeAt: {}, round: sheet.round + 1, undo, updatedAt: at },
     states,
     attemptIds: paper.map((attempt) => attempt.id).sort(),
     sessionIds,

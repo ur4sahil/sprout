@@ -303,7 +303,7 @@ describe('undo marking on other devices', () => {
     const kid = { id: 'kid', grade: '1' } as Child;
     const plain = printedSheetFor(kid, REQUEST, [], 'Worksheet');
     const marked: PrintedSheet = { ...plain, markedAt: at(0).toISOString(), updatedAt: at(0).toISOString(), right: 3, counted: 10 };
-    const undone: PrintedSheet = { ...plain, round: 1, updatedAt: at(5).toISOString(), undo: { at: at(5).toISOString(), markedAt: at(0).toISOString(), states: [], sessions: [], awards: [] } };
+    const undone: PrintedSheet = { ...plain, round: 1, updatedAt: at(5).toISOString(), undo: { at: at(5).toISOString(), markedAt: at(0).toISOString(), states: [], sessions: [], awards: [], since: {} } };
     const again: PrintedSheet = { ...undone, markedAt: at(8).toISOString(), updatedAt: at(8).toISOString(), right: 10, counted: 10 };
     expect(mergePrintedSheet(marked, undone)).toBe(undone);
     expect(mergePrintedSheet(undone, marked)).toBe(undone);

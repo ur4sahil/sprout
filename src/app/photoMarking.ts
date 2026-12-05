@@ -257,9 +257,20 @@ export function readingIsRight(item: SheetItem, reading: string | undefined): bo
   }
 }
 
-// The question numbers marked wrong from the readings: every counted one not read as its right answer.
+// Whether a question was read at all: it has a reading, and the reading is not "unclear".
+export function isRead(reading: string | undefined): reading is string {
+  return reading !== undefined && reading.trim() !== '' && reading.trim().toLowerCase() !== UNCLEAR;
+}
+
+// The questions the readings mark: every counted one that was read. One with no reading, or an unclear one, is left
+// not marked, never marked wrong (the owner's choice, Dec 5, 2026: a page not photographed is not a wrong answer).
+export function readFromReadings(built: Sheet, readings: Readonly<Record<string, string>>): Set<number> {
+  return new Set(countedItems(built).flatMap((item) => (isRead(readings[String(item.number)]) ? [item.number] : [])));
+}
+
+// The question numbers marked wrong from the readings: every one read, and not read as its right answer.
 export function wrongFromReadings(built: Sheet, readings: Readonly<Record<string, string>>): Set<number> {
-  return new Set(countedItems(built).flatMap((item) => (readingIsRight(item, readings[String(item.number)]) ? [] : [item.number])));
+  return new Set(countedItems(built).flatMap((item) => (isRead(readings[String(item.number)]) && !readingIsRight(item, readings[String(item.number)]) ? [item.number] : [])));
 }
 
 // What the marking computer sends back, as the app reads it.
@@ -267,9 +278,10 @@ export const photoResultSchema = z.object({ readings: z.record(z.string(), z.str
 export type PhotoResult = z.infer<typeof photoResultSchema>;
 
 // Marks a sheet from a photo's readings, through the usual marking: answers count for the day it was printed for.
+// A question that was not read is left not marked.
 export function markFromPhoto(input: { child: Child; printed: PrintedSheet; built: Sheet; states: readonly SkillState[]; readings: Readonly<Record<string, string>>; at: Date }): Marking {
   const { readings, ...rest } = input;
-  return markSheet({ ...rest, wrong: wrongFromReadings(input.built, readings) });
+  return markSheet({ ...rest, wrong: wrongFromReadings(input.built, readings), marked: readFromReadings(input.built, readings) });
 }
 
 // The key's answer, for the list of wrong ones shown after marking.

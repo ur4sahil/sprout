@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { Marking } from '../../app/paperMarking';
 import { countedItems, markSheet } from '../../app/paperMarking';
-import { keyAnswer, readingIsRight } from '../../app/photoMarking';
+import { isRead, keyAnswer, readingIsRight } from '../../app/photoMarking';
 import { mergedReadings } from '../../app/photoPages';
 import { requestSkills } from '../../app/planSheet';
+import { markedNumbers, notMarkedCount, sheetAnswers } from '../../app/sheetMarks';
 import { adopt } from '../../app/sheetReading';
 import type { Sheet } from '../../app/worksheet';
 import { buildSheet } from '../../app/worksheet';
@@ -15,7 +16,7 @@ import ToggleField from '../../components/ToggleField';
 import { now } from '../../lib/clock';
 import { logError } from '../../lib/errorLog';
 import { openRepo } from '../../storage/index';
-import type { Child, PrintedSheet } from '../../storage/schema';
+import type { Attempt, Child, PrintedSheet } from '../../storage/schema';
 import ParentArea from './ParentArea';
 import styles from './Parent.module.css';
 import PhotoMarking from './worksheet/PhotoMarking';
@@ -32,11 +33,18 @@ type Found = { child: Child; record: PrintedSheet; sheet: Sheet };
 // arrives (a question the grown-up has switched already is left as it is). A marked sheet has "Undo marking"
 // (`UndoMarking`), right beside the score when photos marked it, because a photo reading can be wrong: the sheet goes
 // back to not marked and can be marked again by tapping or from new photos.
+// Right, wrong or not marked (the owner's choice, Dec 5, 2026): each counted question also has a "not marked" switch.
+// A question left not marked makes no answer and moves no score; on a marked sheet the questions not marked (those
+// with no paper answer of its round, app/sheetMarks.ts) can still be marked: switch "not marked" off on them and
+// "Save these marks" adds just those answers, without undoing the sheet.
 export default function MarkSheet() {
   const navigate = useNavigate();
   const { childId = '', sheetId = '' } = useParams();
   const [found, setFound] = useState<Found | null | 'missing'>(null);
   const [wrong, setWrong] = useState<Set<number>>(new Set());
+  const [skipped, setSkipped] = useState<Set<number>>(new Set()); // the questions left not marked
+  // For a marked sheet: the paper answers its marking has so far. Their questions are settled; the others can be added.
+  const [answers, setAnswers] = useState<Attempt[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [fromPhoto, setFromPhoto] = useState<number[] | null>(null); // the questions the photos showed wrong
@@ -55,7 +63,13 @@ export default function MarkSheet() {
         return;
       }
       // Built from its record, so it is exactly the sheet that was printed.
-      setFound({ child, record, sheet: buildSheet(requestSkills(record.request), [], record.request) });
+      const sheet = buildSheet(requestSkills(record.request), [], record.request);
+      const saved = record.markedAt === null ? [] : sheetAnswers(record, await repo.listAttempts(child.id, {}));
+      if (!alive) return;
+      const have = markedNumbers(record, saved);
+      setFound({ child, record, sheet });
+      setAnswers(saved);
+      setSkipped(new Set(record.markedAt === null ? [] : countedItems(sheet).flatMap((item) => (have.has(item.number) ? [] : [item.number]))));
       setWrong(new Set(record.wrong));
       settled.current = new Set();
     })().catch((error: unknown) => {
@@ -76,10 +90,20 @@ export default function MarkSheet() {
     const fresh = countedItems(found.sheet).filter((item) => !settled.current.has(item.number) && readings[String(item.number)] !== undefined);
     if (fresh.length === 0) return;
     for (const item of fresh) settled.current.add(item.number);
+    // A question the photos could not make out is left not marked, never wrong.
+    const read = fresh.filter((item) => isRead(readings[String(item.number)]));
     setWrong((was) => {
       const next = new Set(was);
-      for (const item of fresh) {
+      for (const item of read) {
         if (readingIsRight(item, readings[String(item.number)])) next.delete(item.number);
+        else next.add(item.number);
+      }
+      return next;
+    });
+    setSkipped((was) => {
+      const next = new Set(was);
+      for (const item of fresh) {
+        if (isRead(readings[String(item.number)])) next.delete(item.number);
         else next.add(item.number);
       }
       return next;
@@ -87,15 +111,26 @@ export default function MarkSheet() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the readings
   }, [photoPages]);
 
+  // The sheet as marked just now: its answers, and the questions it left not marked.
+  const taken = (marking: Marking, sheet: Sheet, before: readonly Attempt[]): void => {
+    const all = [...before, ...marking.attempts];
+    const have = markedNumbers(marking.sheet, all);
+    setAnswers(all);
+    setSkipped(new Set(countedItems(sheet).flatMap((item) => (have.has(item.number) ? [] : [item.number]))));
+    setWrong(new Set(marking.sheet.wrong));
+  };
+
   const photoMarked = (marking: Marking): void => {
     setFound((was) => (was === null || was === 'missing' ? was : { ...was, record: marking.sheet }));
-    setWrong(new Set(marking.sheet.wrong));
+    if (found !== null && found !== 'missing') taken(marking, found.sheet, []);
     setFromPhoto(marking.sheet.wrong);
   };
 
   const unmarked = (record: PrintedSheet): void => {
     setFound((was) => (was === null || was === 'missing' ? was : { ...was, record }));
     setWrong(new Set());
+    setSkipped(new Set());
+    setAnswers([]);
     setFromPhoto(null);
     settled.current = new Set();
   };
@@ -104,17 +139,24 @@ export default function MarkSheet() {
     void navigate(`/parent/worksheets/${encodeURIComponent(childId)}`, { replace: true });
   };
 
+  // Save: on a sheet not marked yet, every question but the ones left not marked; on a marked sheet, just the
+  // questions that were not marked and now are.
   async function save(): Promise<void> {
-    if (found === null || found === 'missing' || found.record.markedAt !== null) return;
+    if (found === null || found === 'missing') return;
+    const adding = found.record.markedAt !== null;
+    const have = markedNumbers(found.record, answers);
+    const chosen = new Set(countedItems(found.sheet).flatMap((item) => (have.has(item.number) || skipped.has(item.number) ? [] : [item.number])));
+    if (chosen.size === 0) return;
     setSaving(true);
     setSaveError(false);
     try {
       const { repo } = await openRepo();
-      const marking = markSheet({ child: found.child, printed: found.record, built: found.sheet, states: await repo.getSkillStates(found.child.id), wrong, at: now() });
+      const marking = markSheet({ child: found.child, printed: found.record, built: found.sheet, states: await repo.getSkillStates(found.child.id), wrong, at: now(), marked: chosen, already: adding ? answers : [] });
       await repo.saveMarking(marking);
       // The reader of the sheet's photos stops: it is marked.
       adopt(marking.sheet);
       setFound({ ...found, record: marking.sheet });
+      taken(marking, found.sheet, adding ? answers : []);
     } catch (error) {
       logError(error);
       setSaveError(true);
@@ -123,6 +165,12 @@ export default function MarkSheet() {
   }
 
   const marked = found !== null && found !== 'missing' && found.record.markedAt !== null;
+  const have = found !== null && found !== 'missing' ? markedNumbers(found.record, answers) : new Set<number>();
+  const left = found !== null && found !== 'missing' ? notMarkedCount(found.record) : 0;
+  // On a marked sheet: the answers on this device are the marking's (they arrive apart from the sheet on a sync).
+  const whole = found !== null && found !== 'missing' && (!marked || answers.length === found.record.counted);
+  const toAdd = found !== null && found !== 'missing' ? countedItems(found.sheet).filter((item) => !have.has(item.number) && !skipped.has(item.number)).length : 0;
+  const leftWords = left > 0 ? ` · ${left} not marked` : '';
   return (
     <ParentArea page="worksheets" title="Mark a sheet" done={back}>
       {found === 'missing' && <Notice role="alert">This sheet could not be found.</Notice>}
@@ -134,7 +182,7 @@ export default function MarkSheet() {
           {marked && fromPhoto !== null && (
             <div data-photo-marked="">
               <Notice role="status">
-                Marked from the photos: {found.record.right} of {found.record.counted} right. These answers count for {found.record.day}.
+                Marked from the photos: {found.record.right} of {found.record.counted} right{leftWords}. These answers count for {found.record.day}.
               </Notice>
               <UndoMarking child={found.child} sheet={found.record} onUndone={unmarked} />
               {fromPhoto.length > 0 && (
@@ -153,13 +201,19 @@ export default function MarkSheet() {
           {marked && fromPhoto === null && (
             <div data-sheet-marked="">
               <Notice role="status">
-                Marked: {found.record.right} of {found.record.counted} right. These answers count for {found.record.day}.
+                Marked: {found.record.right} of {found.record.counted} right{leftWords}. These answers count for {found.record.day}.
               </Notice>
               <UndoMarking child={found.child} sheet={found.record} onUndone={unmarked} />
             </div>
           )}
           {!marked && <PhotoMarking key={found.record.id} child={found.child} record={found.record} sheet={found.sheet} onRecord={(record) => setFound((was) => (was === null || was === 'missing' ? was : { ...was, record }))} onMarked={photoMarked} />}
-          {!marked && <p className={styles.soft}>Or tap each question that was wrong, then Save. Questions done together are not counted.</p>}
+          {!marked && <p className={styles.soft}>Or tap each question that was wrong, then Save. Switch on “not marked” for a question to leave it out: it is not counted right or wrong, and can be marked later. Questions done together are not counted.</p>}
+          {marked && left > 0 && whole && (
+            <p className={styles.soft} data-not-marked-note="">
+              {left} {left === 1 ? 'question is' : 'questions are'} not marked: nothing was counted for {left === 1 ? 'it' : 'them'}. To mark one now, switch off its “not marked”, tap it if it was wrong, then Save these marks.
+            </p>
+          )}
+          {marked && !whole && <Notice role="status">This sheet’s answers are still arriving on this device. Its questions can be marked here once they are all in.</Notice>}
           {found.sheet.items.map((item) => (
             <div key={item.number} className={styles.logged} data-mark-question={item.number} data-together={item.together ? '' : undefined}>
               <p className={styles.prompt}>
@@ -171,28 +225,59 @@ export default function MarkSheet() {
               {item.together ? (
                 <p className={styles.small}>Done together: not counted.</p>
               ) : (
-                <ToggleField
-                  label={`${item.number} was wrong`}
-                  checked={wrong.has(item.number)}
-                  disabled={marked || saving}
-                  onChange={(on) => {
-                    settled.current.add(item.number);
-                    setWrong((now) => {
-                      const next = new Set(now);
-                      if (on) next.add(item.number);
-                      else next.delete(item.number);
-                      return next;
-                    });
-                  }}
-                />
+                (() => {
+                  const settledAlready = marked && (have.has(item.number) || !whole);
+                  const none = !have.has(item.number) && (skipped.has(item.number) || (marked && !whole));
+                  return (
+                    <div data-mark-state={none ? 'none' : wrong.has(item.number) ? 'wrong' : 'right'}>
+                      {none && <p className={styles.small}>Not marked: no answer is counted for it.</p>}
+                      <ToggleField
+                        label={`${item.number} was wrong`}
+                        checked={wrong.has(item.number) && !none}
+                        disabled={settledAlready || saving || none}
+                        onChange={(on) => {
+                          settled.current.add(item.number);
+                          setWrong((now) => {
+                            const next = new Set(now);
+                            if (on) next.add(item.number);
+                            else next.delete(item.number);
+                            return next;
+                          });
+                        }}
+                      />
+                      {!settledAlready && (
+                        <ToggleField
+                          label={`${item.number} not marked`}
+                          checked={none}
+                          disabled={saving}
+                          onChange={(on) => {
+                            settled.current.add(item.number);
+                            setSkipped((now) => {
+                              const next = new Set(now);
+                              if (on) next.add(item.number);
+                              else next.delete(item.number);
+                              return next;
+                            });
+                          }}
+                        />
+                      )}
+                    </div>
+                  );
+                })()
               )}
             </div>
           ))}
           {saveError && <Notice role="alert">The marks could not be saved. Tap Save to try again.</Notice>}
           {!marked && (
-            <BigButton disabled={saving} onClick={() => void save()}>
+            <BigButton disabled={saving || toAdd === 0} onClick={() => void save()}>
               <Icon name="check" />
               Save marks
+            </BigButton>
+          )}
+          {marked && whole && toAdd > 0 && (
+            <BigButton disabled={saving} onClick={() => void save()} data-add-marks={toAdd}>
+              <Icon name="check" />
+              Save these marks ({toAdd})
             </BigButton>
           )}
         </section>
