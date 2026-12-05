@@ -46,7 +46,8 @@ export function planSheetSections(child: Child, plan: readonly PlanPart[], state
       case 'mixed': {
         if (part.locked) break;
         // The bag's own order, as the app deals it, cut to what is left of its size; one section a skill.
-        const order = mixedBagOrder(states, LADDERS, child).slice(0, Math.max(part.size - part.answered, 0));
+        // Its Hindi topic is the plan's (the owner's choice, Dec 5, 2026); a sheet printed before keeps its own sections.
+        const order = mixedBagOrder(states, LADDERS, child, part.hindiSkills ?? []).slice(0, Math.max(part.size - part.answered, 0));
         const counts = new Map<string, number>();
         for (const skillId of order) counts.set(skillId, (counts.get(skillId) ?? 0) + 1);
         for (const [skillId, count] of counts) entries.push({ skillId, count, kind: 'mixed', part: 'Mixed bag' });

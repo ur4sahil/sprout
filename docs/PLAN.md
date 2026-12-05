@@ -2657,6 +2657,7 @@ The owner watched the four-beat lessons with his children and found them unusabl
 - The Mixed bag is a part of today's plan, and opens only from there (owner, Nov 18, 2026: no button in the side menu). It teaches several things at once, not a test: 20 questions, 5 from each of up to 4 topics (ladders), shuffled together, all from skills the child is practising now (started, not mastered). No mastered skills are mixed in.
 - Each answer counts as ordinary practice on its skill: the Skill Score moves as in practice, and a miss shows the "Not quite" walk-through with its steps.
 - No separate report: it feeds the same scores, reviews and dashboard.
+- Hindi is one of its topics (the owner's choice, Dec 5, 2026: "Yes, as one of its topics"), for a child with Hindi on: the Hindi skills of the day's Hindi practice mix (section 22) that are in progress make one topic, which competes with the others like any topic. A Hindi skill never taught (not started) never enters the bag, Hindi never fills in as a topic not yet practised, and its questions keep to the words the child has heard (the listening gate). Pop still holds no Hindi.
 
 ## 18. Today's plan (decided by the owner on Nov 18, 2026)
 
@@ -2768,6 +2769,7 @@ The research behind this section is `~/reports/Hindi teacher app for children.md
   - A child with nothing Hindi in progress has the lesson as the day's Hindi part (no mix that day). With "something new each day" off, there are no Hindi lessons: the next skill goes straight into practice when nothing is in progress, as before.
   - While Hindi practice is in the plan, the plan's other new skill is never Hindi. A child without Hindi, or with Hindi practice off, has the plan exactly as before.
   - On paper the mix is one section for each of its skills under one "Hindi practice" heading, each holding what the run would still ask of it, so marking puts each answer on its own skill. The new Hindi skill is its own section, "New Hindi skill".
+  - The Mixed bag takes Hindi as one topic, from the same skills (section 17).
 - **No approval gate.** Hindi content is built and pushed without waiting for the owner's review. A grown-up flags a wrong item from the question log, as for any question.
 
 ### The ladder

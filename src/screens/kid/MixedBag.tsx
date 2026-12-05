@@ -15,6 +15,8 @@ export default function MixedBag() {
     void navigate('/home', { replace: true });
   };
   if (day.limitReached) return <DailyLimit child={child} onDone={() => void navigate('/', { replace: true })} />;
-  return <MixedBagSession child={child} onDone={goHome} />;
+  // Its Hindi topic is today's plan's (the owner's choice, Dec 5, 2026).
+  const bagHindi = day.plan.flatMap((part) => (part.kind === 'mixed' ? (part.hindiSkills ?? []) : []));
+  return <MixedBagSession child={child} onDone={goHome} bagHindi={bagHindi} />;
 }
 

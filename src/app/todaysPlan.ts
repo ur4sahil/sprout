@@ -30,7 +30,9 @@ export type PlanPart =
   | { kind: 'keepGoing'; subject: Skill['subject']; skillId: string; answered: number; done: boolean; mix?: MixShare[] }
   // `hindi`: today's new Hindi skill, its lesson day (one a day at most; it joins the Hindi mix tomorrow).
   | { kind: 'new'; skillId: string; answered: number; done: boolean; hindi?: boolean }
-  | { kind: 'mixed'; answered: number; size: number; done: boolean; locked: boolean }; // size: the questions this bag asks; locked: nothing to mix yet
+  // size: the questions this bag asks; locked: nothing to mix yet. hindiSkills: the Hindi skills the bag may ask as its
+  // Hindi topic (the day's Hindi mix; the owner's choice, Dec 5, 2026), for the bag's screen and the printed sheet.
+  | { kind: 'mixed'; answered: number; size: number; done: boolean; locked: boolean; hindiSkills?: string[] };
 
 export interface PlanInput {
   child: Child;
@@ -170,16 +172,19 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
 
   // Hindi practice, the mix (the owner's choice, Dec 5, 2026; hindiMix.ts), and today's new Hindi skill.
   let hindiNewId: string | null = null;
+  // A skill first answered today (every answer it has is today's) is new today: it joins the mix tomorrow.
+  const firstToday = (skillId: string): boolean => {
+    const state = stateOf(skillId);
+    const answersToday = todays.filter((attempt) => attempt.skillId === skillId).length;
+    return !!state && state.attempts > 0 && answersToday > 0 && state.attempts <= answersToday;
+  };
+  const newToday = new Set(states.filter((state) => isHindiSkill(state.skillId) && firstToday(state.skillId)).map((state) => state.skillId));
+  // A grown-up's choice comes first: a skill plan's next skill, a trouble spot.
+  const wanted = picks.filter((pick) => (pick.reason === 'plan' || pick.reason === 'troubleSpot') && isHindiSkill(pick.skillId)).map((pick) => pick.skillId);
+  // The Hindi skills the Mixed bag may ask: the day's Hindi mix, or with no Hindi practice in the plan, the same
+  // choice of skills in progress. Only for a child with Hindi on.
+  let bagHindi: string[] = subjectOffered('hindi', child) ? hindiInProgress(states, child, newToday, wanted).slice(0, HINDI_MIX_MOST) : [];
   if (hindiLane) {
-    // A skill first answered today (every answer it has is today's) is new today: it joins the mix tomorrow.
-    const firstToday = (skillId: string): boolean => {
-      const state = stateOf(skillId);
-      const answersToday = todays.filter((attempt) => attempt.skillId === skillId).length;
-      return !!state && state.attempts > 0 && answersToday > 0 && state.attempts <= answersToday;
-    };
-    const newToday = new Set(states.filter((state) => isHindiSkill(state.skillId) && firstToday(state.skillId)).map((state) => state.skillId));
-    // A grown-up's choice comes first: a skill plan's next skill, a trouble spot.
-    const wanted = picks.filter((pick) => (pick.reason === 'plan' || pick.reason === 'troubleSpot') && isHindiSkill(pick.skillId)).map((pick) => pick.skillId);
     const before = hindiInProgress(states, child, newToday, wanted);
     // The new Hindi skill: the kept one all day; else, while the mix has room, a Hindi skill first answered today,
     // else the next one on the Hindi ladders. One a day at most.
@@ -221,6 +226,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
       const done = answered >= HINDI_MIX_QUESTIONS || mix.every(masteredToday) || mix.some((skillId) => markedOnPaper(skillId, 'practice'));
       parts.push({ kind: 'keepGoing', subject: 'hindi', skillId: mix[0] as string, answered, done, mix: share });
     }
+    bagHindi = mix.filter((skillId) => !notYet.has(skillId));
   }
 
   if (fresh) {
@@ -243,10 +249,10 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))[0]?.mixedSize;
     // Otherwise its size is the bag's own length (10, 15 or 20 for 2, 3 or 4 topics), so the card counts what the bag
     // asks. A bag that shrank during the day (its skills mastered) still counts what was answered in it.
-    const bag = Math.min(mixedBagOrder(states, LADDERS, child).length, MIXED_QUESTIONS);
+    const bag = Math.min(mixedBagOrder(states, LADDERS, child, bagHindi).length, MIXED_QUESTIONS);
     const size = frozen ?? Math.max(bag, Math.min(answered, MIXED_QUESTIONS));
     const locked = size === 0;
-    parts.push({ kind: 'mixed', answered, size, done: !locked && answered >= size, locked });
+    parts.push({ kind: 'mixed', answered, size, done: !locked && answered >= size, locked, ...(bagHindi.length > 0 ? { hindiSkills: bagHindi } : {}) });
   }
   return { plan: parts, remember: changed ? { ...remember, updatedAt: [nowIso, remember.updatedAt].sort().at(-1) as string } : null };
 }

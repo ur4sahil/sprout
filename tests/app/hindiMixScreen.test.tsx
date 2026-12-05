@@ -87,6 +87,40 @@ describe('the Hindi practice run', () => {
   });
 });
 
+describe('Hindi in the Mixed bag (Dec 5, 2026)', () => {
+  it('is one of the bag\'s topics, from the day\'s Hindi skills; its answers are the bag\'s, not Hindi practice\'s', async () => {
+    const child = await setUp('K', { ...withHindi(defaultSettings('K'), true), planPractice: ['math', 'hindi'], planMixed: true, homeView: 'list', preReader: false });
+    const store = await repo();
+    for (const skillId of ['M-K-C1', 'H-1E1', 'H-1E2']) await store.saveSkillState({ ...newSkillState(child.id, skillId, YESTERDAY), attempts: 6, correct: 3, score: 30, bestScore: 30, lastPracticedAt: YESTERDAY });
+    useAppStore.getState().setChild(child);
+    const day = await loadChildDay(child);
+    expect(day.plan.find((part) => part.kind === 'mixed')).toMatchObject({ size: 10, hindiSkills: ['H-1E1', 'H-1E2'] });
+    const user = openApp('/mixed');
+    for (let turn = 0; turn < 12; turn += 1) {
+      await screen.findByRole('region', { name: 'Question' });
+      const options = document.querySelectorAll('[data-option]');
+      await user.click(options[0] as Element);
+      advanceClock(1000);
+      await user.click(screen.getByRole('button', { name: /Submit/ }));
+      await waitFor(() => expect(document.querySelector('[data-phase="saving"]')).toBeNull());
+      if (await screen.findByRole('region', { name: 'Explanation' }, { timeout: 300 }).then(() => true, () => false)) await gotIt(user);
+      if (document.querySelector('[data-card="mixed-done"]')) break;
+    }
+    await screen.findByText('Mixed bag done');
+    const attempts = await store.listAttempts(child.id, {});
+    expect(attempts).toHaveLength(10);
+    const hindi = attempts.filter((attempt) => attempt.skillId.startsWith('H-'));
+    expect(hindi).toHaveLength(5);
+    expect(new Set(hindi.map((attempt) => attempt.skillId))).toEqual(new Set(['H-1E1', 'H-1E2']));
+    const ordered = [...attempts].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    for (let i = 1; i < ordered.length; i += 1) expect(ordered[i]?.skillId.startsWith('H-')).not.toBe(ordered[i - 1]?.skillId.startsWith('H-'));
+    // The bag's answers are extra practice: Hindi practice still has its 10 to do.
+    const after = await loadChildDay(child);
+    expect(after.plan.find((part) => part.kind === 'keepGoing' && part.subject === 'hindi')).toMatchObject({ answered: 0, done: false });
+    expect(after.plan.find((part) => part.kind === 'mixed')).toMatchObject({ answered: 10, done: true });
+  }, 120_000);
+});
+
 describe('the mix on paper', () => {
   const rebuilt = (record: PrintedSheet) => buildSheet(requestSkills(record.request), [], record.request);
 

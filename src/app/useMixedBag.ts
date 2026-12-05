@@ -57,8 +57,10 @@ const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(
 // gives (its skills interleaved). Its answers are ordinary practice, not a Mixed bag's (its sessions are not `mixed`), so
 // they count for the plan's Hindi part; it has no skips; and a skill mastered during the run gives its later turns to
 // the run's other skills, so the run still asks what the part needs. Read once, as the run opens.
-export function useMixedBag(child: Child, rate: number = child.settings.speechRate, run: { order: readonly string[] } | null = null): MixedBag {
+// `bagHindi`: the Hindi skills the bag may ask as its Hindi topic (the plan's mixed part, `hindiSkills`).
+export function useMixedBag(child: Child, rate: number = child.settings.speechRate, run: { order: readonly string[] } | null = null, bagHindi: readonly string[] = []): MixedBag {
   const runOrder = useRef(run);
+  const hindiTopic = useRef(bagHindi);
   // Read when a line is said, so a tap on the turtle changes the very next thing spoken.
   const said = useRef(rate);
   useEffect(() => {
@@ -139,7 +141,7 @@ export function useMixedBag(child: Child, rate: number = child.settings.speechRa
       try {
         const { repo } = await openRepo();
         const states = await repo.getSkillStates(child.id);
-        const order = runOrder.current ? [...runOrder.current.order] : mixedBagOrder(states, LADDERS, child);
+        const order = runOrder.current ? [...runOrder.current.order] : mixedBagOrder(states, LADDERS, child, hindiTopic.current);
         if (!self.alive) return;
         if (order.length === 0) {
           setPhase('none');

@@ -26,11 +26,12 @@ import styles from './ReviewSession.module.css';
 // One Mixed bag, from its first question to its last card. With `run`, the same screen runs Hindi practice as a mix
 // (the owner's choice, Dec 5, 2026): its skills' questions in the plan's order, no basket and no skips, and its own
 // end card ("Next one" while today's plan goes on, as a Practice part's medal says).
-export default function MixedBagSession({ child, onDone, run = null }: { child: Child; onDone: () => void; run?: { order: readonly string[]; more: boolean } | null }) {
+// `bagHindi`: the Hindi skills a Mixed bag may ask (today's plan's), its Hindi topic.
+export default function MixedBagSession({ child, onDone, run = null, bagHindi = [] }: { child: Child; onDone: () => void; run?: { order: readonly string[]; more: boolean } | null; bagHindi?: readonly string[] }) {
   // Everything here is said at the child's own speed, or slower while their turtle is on: it lasts for this bag.
   const speed = useVoiceSpeed(child);
   const rate = speed.rate;
-  const bag = useMixedBag(child, rate, run);
+  const bag = useMixedBag(child, rate, run, bagHindi);
   const hindi = run !== null;
   const { phase, question } = bag;
   // Each question, its steps and hints are said by its skill's subject friend once the server speaks with the new

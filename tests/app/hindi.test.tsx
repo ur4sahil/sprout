@@ -4,7 +4,8 @@ import { awardSkills, listSkills } from '../../src/app/awardsRun';
 import { CHECK_IN_SUBJECTS } from '../../src/app/checkIn';
 import { summariseDay } from '../../src/app/childDay';
 import { popSkills, popTurn } from '../../src/app/games';
-import { mixedBagOrder } from '../../src/app/mixedBag';
+import { passesGate } from '../../src/app/hindiGate';
+import { mixedBagOrder, mixedTurn } from '../../src/app/mixedBag';
 import { planSheetSections } from '../../src/app/planSheet';
 import { useAppStore } from '../../src/app/store';
 import { KEEP_GOING_QUESTIONS, planProgress } from '../../src/app/todaysPlan';
@@ -39,8 +40,8 @@ vi.mock('../../src/audio/speech', async (original) => ({
 }));
 
 // Hindi is the fourth subject (plan section 22), on for each child unless a grown-up turns it off (on by default since Nov 30, 2026). With it off a child sees
-// no trace of Hindi, anywhere; with it on Hindi is offered like any subject, except that it is never mixed with the
-// others (the Mixed bag and Pop). Every rule here is checked both ways.
+// no trace of Hindi, anywhere; with it on Hindi is offered like any subject, except that Pop never holds it and the
+// Mixed bag takes it as one topic (Dec 5, 2026). Every rule here is checked both ways.
 
 const HINDI = CATALOGUE.filter((skill) => skill.subject === 'hindi').map((skill) => skill.id);
 const GRADES: Grade[] = ['PK', 'K', '1', '2', '3', '4', '5'];
@@ -255,20 +256,50 @@ describe('with Hindi off a child sees no trace of it; with it on Hindi is offere
   });
 });
 
-describe('Hindi is never mixed with the other subjects', () => {
-  it('is kept out of the Mixed bag, on or off', () => {
-    for (const who of [child(false), child(true), child(true, '3')]) {
-      const bag = mixedBagOrder(STATES, LADDERS, who);
-      expect(bag.length).toBeGreaterThan(0);
-      expect(bag.filter(isHindi)).toEqual([]);
-    }
-    // A child who has practised nothing but Hindi has no bag: Hindi is not counted as a topic to mix.
+describe('Hindi in the Mixed bag and Pop', () => {
+  it('is one topic of the Mixed bag (Dec 5, 2026): the day\'s Hindi skills in progress, only with Hindi on', () => {
+    // The ladders alone never bring Hindi in: Hindi comes only as the topic the plan names.
+    for (const who of [child(false), child(true), child(true, '3')]) expect(mixedBagOrder(STATES, LADDERS, who).filter(isHindi)).toEqual([]);
+    // Hindi on: H-1E2 is in progress and the most recently practised, so its topic comes first, 5 turns of 3 topics.
+    const on = mixedBagOrder(STATES, LADDERS, child(true), ['H-1E2']);
+    expect(on.filter(isHindi)).toEqual(['H-1E2', 'H-1E2', 'H-1E2', 'H-1E2', 'H-1E2']);
+    expect(on).toHaveLength(15);
+    expect(on[0]).toBe('H-1E2');
+    for (let i = 1; i < on.length; i += 1) expect(isHindi(on[i] as string) && isHindi(on[i - 1] as string)).toBe(false);
+    // Hindi off: named or not, no Hindi.
+    expect(mixedBagOrder(STATES, LADDERS, child(false), ['H-1E2']).filter(isHindi)).toEqual([]);
+    // A Hindi skill never started (H-1E3) or mastered (H-1E1) never enters the bag.
+    expect(mixedBagOrder(STATES, LADDERS, child(true), ['H-1E3', 'H-1E1']).filter(isHindi)).toEqual([]);
+    // Hindi counts as a topic: a child who has practised only Hindi has a bag of Hindi and one topic filled in.
     const onlyHindi = STATES.filter((each) => isHindi(each.skillId));
-    expect(mixedBagOrder(onlyHindi, LADDERS.filter((ladder) => ladder.subject === 'hindi'), child(true))).toEqual([]);
-    // The plan's Mixed bag part is the same size whether Hindi is on or off.
-    const size = (who: Child): number => day(who).plan.flatMap((part) => (part.kind === 'mixed' ? [part.size] : []))[0] ?? -1;
-    expect(size(child(true))).toBe(size(child(false)));
-    expect(size(child(true))).toBeGreaterThan(0);
+    const lone = mixedBagOrder(onlyHindi, LADDERS, child(true), ['H-1E2']);
+    expect(lone.filter(isHindi)).toHaveLength(5);
+    expect(lone).toHaveLength(10);
+  });
+
+  it('today\'s plan names the bag\'s Hindi topic, and its size follows; with Hindi off nothing changes', () => {
+    const bagOf = (who: Child) => day(who).plan.find((part) => part.kind === 'mixed');
+    expect(bagOf(child(false))).toMatchObject({ size: 10 });
+    expect(bagOf(child(false))?.kind === 'mixed' && bagOf(child(false))?.hindiSkills).toBeFalsy();
+    expect(bagOf(child(true))).toMatchObject({ size: 15, hindiSkills: ['H-1E2'] });
+    // On paper the bag deals the same topics, Hindi among them.
+    const sections = planSheetSections(child(true), day(child(true)).plan, STATES).filter((entry) => entry.kind === 'mixed');
+    expect(sections.find((entry) => entry.skillId === 'H-1E2')).toMatchObject({ count: 5, part: 'Mixed bag' });
+    expect(planSheetSections(child(false), day(child(false)).plan, STATES).filter((entry) => entry.kind === 'mixed' && isHindi(entry.skillId))).toEqual([]);
+  });
+
+  it('asks a Hindi letters skill in the bag only with words the child has heard (the listening gate)', () => {
+    const skill = skillById('H-2L6');
+    if (!skill) throw new Error('no skill');
+    const heard = new Set<string>();
+    let held = 0;
+    for (let n = 0; n < 40; n += 1) {
+      const turn = state('H-2L6', { attempts: n + 1, score: 55, lastPracticedAt: NOW });
+      expect(passesGate(mixedTurn(child(true), skill, turn, [], heard), heard)).toBe(true);
+      if (!passesGate(mixedTurn(child(true), skill, turn, []), heard)) held += 1;
+    }
+    // Without the gate some of these would name words not yet heard: the gate is doing the work.
+    expect(held).toBeGreaterThan(0);
   });
 
   it('is kept out of Pop, on or off', () => {

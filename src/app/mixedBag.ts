@@ -39,8 +39,8 @@ const withinGrade = (skillId: string, grade: Grade): boolean => {
   return own === 'all' || (GRADE_RANK[own] ?? 99) <= (GRADE_RANK[grade] ?? -1);
 };
 // A skill the child is not offered (offeredToChild: the word puzzles before grade 1, Hindi while it is off) is left
-// out of the bag as if it were not on its ladder: never asked, and never taken as started. So is a subject that is
-// never mixed with the others (keptApart: Hindi, plan section 22), whoever the child is.
+// out of the bag as if it were not on its ladder: never asked, and never taken as started. Hindi's two ladders are not
+// topics of their own (keptApart): Hindi comes in as ONE topic, made of the skills the caller names (below).
 const offeredAt = (skillId: string, who: Offered): boolean => {
   const skill = skillById(skillId);
   return !!skill && offeredToChild(skill, who) && !keptApart(skill);
@@ -51,7 +51,11 @@ const offeredAt = (skillId: string, who: Offered): boolean => {
 // progress; when none is (every one mastered), the topic's next skill up to the child's grade, started or not. When
 // fewer than two topics have anything, topics not yet practised fill in with their first skill in the child's grade,
 // so the bag is open from the start (the owner's choice, Nov 19, 2026). Empty only when nothing at all can be mixed.
-export function mixedBagOrder(states: readonly SkillState[], ladders: readonly Ladder[], who: Offered): string[] {
+// Hindi (the owner's choice, Dec 5, 2026: "Yes, as one of its topics"): `hindi` names the Hindi skills the bag may ask,
+// the ones today's Hindi practice mixes (hindiMix.ts; the plan passes them). Those in progress and offered (Hindi on) make
+// one topic that competes with the others like any topic, by when it was last practised. A Hindi skill never started
+// never enters the bag, so Hindi never fills in as a topic not yet practised, and never brings in its next skill.
+export function mixedBagOrder(states: readonly SkillState[], ladders: readonly Ladder[], who: Offered, hindi: readonly string[] = []): string[] {
   const { grade } = learnerOf(who);
   const stateOf = new Map(states.map((state) => [state.skillId, state]));
   const touched = (skillId: string): boolean => {
@@ -83,6 +87,12 @@ export function mixedBagOrder(states: readonly SkillState[], ladders: readonly L
     const nextUp = ladder.skillIds.slice(after + 1).find((id) => !touched(id) && canAsk(id));
     if (nextUp) topics.push({ ladder: ladder.id, skills: [nextUp], latest });
   }
+  const hindiSkills = [...new Set(hindi)].filter((id) => {
+    const skill = skillById(id);
+    const state = stateOf.get(id);
+    return !!skill && skill.subject === 'hindi' && !!state && inProgress(state) && offeredToChild(skill, who);
+  });
+  if (hindiSkills.length > 0) topics.push({ ladder: 'hindi', skills: hindiSkills, latest: hindiSkills.map(lastPractised).sort().at(-1) ?? '' });
   topics.sort((a, b) => b.latest.localeCompare(a.latest) || a.ladder.localeCompare(b.ladder));
   if (topics.length < 2) topics.push(...untouched.slice(0, 2 - topics.length));
   if (topics.length < 2) return [];
