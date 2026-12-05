@@ -1,4 +1,17 @@
+/* The frame of a child screen is the box its layout asks about. Rules for a child screen are written
+   `@container kid (...)`, never `@media`: a media rule reads the whole glass, which on the closed iPhone Duo is
+   466 wide though only 382 of it is free of the side strip, and a container rule reads this box. The bands:
+
+     narrow          under 37.5em (600)             iPhones, the closed Duo
+     medium          37.5em to 47.99em (600 to 767) the Duo open and upright
+     wide            48em (768) and up              iPad, the Duo open on its side
+     wide and short  wide, and under 45em (720) tall  the Duo open on its side only: an iPad is never this short
+
+   A container rule counts em in the frame's own text size, so the frame is set to the root size (16) and the
+   parts inside it are set back to the app's. The numbers then mean what they mean in a media rule. */
 .screen {
+  container: kid / size;
+  font-size: var(--text-root);
   flex: 1;
   min-height: 0;
   display: flex;
@@ -7,6 +20,11 @@
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.bar,
+.body {
+  font-size: var(--text-m);
 }
 
 .bar {
@@ -29,7 +47,7 @@
 
 /* On a phone the bar is two rows: the way home and the title, then the buttons, so five of them never run off
    the side of the narrowest screen. */
-@media (max-width: 29.99em) {
+@container kid (max-width: 29.99em) {
   .bar[data-tools] {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -44,10 +62,30 @@
 }
 
 .body {
+  /* Which band the frame is in, for a browser test to read. Nothing is styled from it. */
+  --kid-band: narrow;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column-reverse;
+}
+
+@container kid (min-width: 37.5em) {
+  .body {
+    --kid-band: medium;
+  }
+}
+
+@container kid (min-width: 48em) {
+  .body {
+    --kid-band: wide;
+  }
+}
+
+@container kid (min-width: 48em) and (max-height: 44.99em) {
+  .body {
+    --kid-band: wide-short;
+  }
 }
 
 .main {
@@ -96,7 +134,7 @@
 }
 
 /* From tablet width up: the question on the left, the status panel on the right. */
-@media (min-width: 48em) {
+@container kid (min-width: 48em) {
   .body,
   .body[data-menu] {
     flex-direction: row;
@@ -134,8 +172,15 @@
 }
 
 /* A tablet held upright (an iPad's 810 to 834 wide): a narrower menu leaves the main area room for its cards. */
-@media (min-width: 48em) and (max-width: 63.99em) {
+@container kid (min-width: 48em) and (max-width: 63.99em) {
   .nav {
     width: var(--width-nav-narrow);
+  }
+}
+
+/* On paper the frame is as tall as what is in it, so it cannot be a box of a fixed size. */
+@media print {
+  .screen {
+    container-type: normal;
   }
 }

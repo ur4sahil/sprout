@@ -5,7 +5,9 @@
   z-index: 9;
   display: flex;
   justify-content: center;
-  padding: var(--space-4);
+  /* Over the whole glass, outside the app's padded frame: it keeps clear of the safe areas itself. */
+  padding: calc(var(--space-4) + var(--safe-top)) calc(var(--space-4) + var(--safe-right)) calc(var(--space-4) + var(--safe-bottom))
+    calc(var(--space-4) + var(--safe-left));
   overflow-y: auto;
   background: color-mix(in srgb, var(--color-ink) 35%, transparent);
 }

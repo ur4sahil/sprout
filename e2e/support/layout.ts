@@ -1,11 +1,16 @@
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
+import { stripOf } from './strip';
 
 // Checks one screen at the current size: nothing spills sideways, every
 // control is big enough to tap and can be brought on screen.
-export async function checkScreen(page: Page, label: string, minTap = 44): Promise<void> {
+// Beside the iPhone Duo's side strip (a project that sets `strip`, or a width passed here) the screen ends where
+// the strip begins: nothing a child taps or reads may reach into it.
+export async function checkScreen(page: Page, label: string, minTap = 44, strip?: number): Promise<void> {
   const size = page.viewportSize();
   if (!size) throw new Error('no viewport');
+  const beside = strip ?? (await stripOf(page));
+  const edge = size.width - beside;
 
   const widths = await page.evaluate(() => ({
     doc: document.documentElement.scrollWidth,
@@ -28,7 +33,7 @@ export async function checkScreen(page: Page, label: string, minTap = 44): Promi
     if (!box) throw new Error(`${label}: ${name} has no box`);
     expect(box.height, `${label}: ${name} is too short to tap`).toBeGreaterThanOrEqual(minTap);
     expect(box.x, `${label}: ${name} is cut off on the left`).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width, `${label}: ${name} is cut off on the right`).toBeLessThanOrEqual(size.width + 0.5);
+    expect(box.x + box.width, `${label}: ${name} is cut off on the right${beside > 0 ? ' (under the side strip)' : ''}`).toBeLessThanOrEqual(edge + 0.5);
     expect(box.y, `${label}: ${name} cannot be scrolled into view`).toBeGreaterThanOrEqual(-0.5);
     expect(box.y + box.height, `${label}: ${name} cannot be scrolled into view`).toBeLessThanOrEqual(size.height + 0.5);
   }
@@ -40,6 +45,24 @@ export async function checkScreen(page: Page, label: string, minTap = 44): Promi
       .map((el) => el.textContent ?? ''),
   );
   expect(clipped, `${label}: text is cut off`).toEqual([]);
+
+  // Beside the strip, words stop where it begins. What a scrolling box hides is not on the glass and is not counted.
+  if (beside > 0) {
+    const under = await page.evaluate((limit) => {
+      const found: string[] = [];
+      for (const el of document.querySelectorAll('h1, h2, p, label span, button')) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0 || rect.bottom <= 0 || rect.top >= window.innerHeight) continue;
+        let right = rect.right;
+        for (let box = el.parentElement; box; box = box.parentElement) {
+          if (getComputedStyle(box).overflowX !== 'visible') right = Math.min(right, box.getBoundingClientRect().right);
+        }
+        if (right > limit + 0.5) found.push((el.textContent ?? '').trim().slice(0, 40));
+      }
+      return found;
+    }, edge);
+    expect(under, `${label}: words under the side strip`).toEqual([]);
+  }
 
   // Typing on an iPad or iPhone must not zoom the page: inputs need 16px text or more.
   const small = await page.evaluate(() =>

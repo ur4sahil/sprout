@@ -3,6 +3,7 @@ import { expect, signUp, test } from './support/fixtures';
 import { addChild, shoot } from './support/kid';
 import { checkScreen } from './support/layout';
 import { openFromMath, saveScores } from './support/sweep';
+import { stripOf } from './support/strip';
 
 // The child screens on a narrow screen (the closed iPhone Duo, an iPhone, the narrow menu column of a tablet held
 // upright): the faults found in the audit of Dec 4, 2026. Each is measured on the screen itself, at this project's size.
@@ -115,5 +116,91 @@ test.describe('child screens on a narrow screen', () => {
     for (let a = 0; a < boxes.length; a += 1) for (let b = a + 1; b < boxes.length; b += 1) expect(overlap(boxes[a] as Box, boxes[b] as Box), `tiles ${a + 1} and ${b + 1} do not overlap`).toBe(false);
     await checkScreen(page, 'match numbers to groups', 64);
     await shoot(page, 'kidduo-match');
+  });
+});
+
+// The frame of a child screen is the box its layout asks about (KidScreen.module.css): its width is what the side
+// strip leaves, and its band is worked out from that, not from the glass.
+interface Frame {
+  band: string;
+  width: number;
+  height: number;
+  pageScrolls: boolean;
+}
+
+const frameOf = (page: Page): Promise<Frame> =>
+  page.evaluate(() => {
+    const main = document.querySelector('main');
+    const frame = main?.parentElement?.parentElement;
+    if (!main || !frame) throw new Error('no child screen');
+    const rect = frame.getBoundingClientRect();
+    return {
+      band: getComputedStyle(main).getPropertyValue('--kid-band').trim(),
+      width: rect.width,
+      height: rect.height,
+      pageScrolls: document.documentElement.scrollHeight > window.innerHeight + 1 || document.documentElement.scrollWidth > window.innerWidth,
+    };
+  });
+
+function bandFor(width: number, height: number): string {
+  if (width < 600) return 'narrow';
+  if (width < 768) return 'medium';
+  return height < 720 ? 'wide-short' : 'wide';
+}
+
+test.describe("the child screens' frame and the side strip", () => {
+  test('the frame is the glass less the safe areas, its band follows its own size, and the page never scrolls', async ({ page }) => {
+    await signUp(page);
+    await addChild(page, 'Robin', 'Kindergarten');
+    await page.getByRole('button', { name: 'Robin', exact: true }).click();
+    await expect(page.getByRole('list', { name: "Today's plan" })).toBeVisible();
+    const size = page.viewportSize();
+    if (!size) throw new Error('no viewport');
+    const strip = await stripOf(page);
+    const frame = await frameOf(page);
+    expect(Math.round(frame.width), 'the frame stops where the strip begins').toBe(size.width - strip);
+    expect(Math.round(frame.height)).toBe(size.height);
+    expect(frame.band).toBe(bandFor(size.width - strip, size.height));
+    expect(frame.pageScrolls, 'the page itself never scrolls').toBe(false);
+    await checkScreen(page, 'home in its band', 64);
+
+    // Turned on its side, the same screen is in the band of its new size.
+    await page.setViewportSize({ width: size.height, height: size.width });
+    const turned = await frameOf(page);
+    expect(Math.round(turned.width)).toBe(size.height - strip);
+    expect(turned.band).toBe(bandFor(size.height - strip, size.width));
+    expect(turned.pageScrolls, 'the page itself never scrolls, turned').toBe(false);
+    await checkScreen(page, 'home in its band, turned', 64);
+    await shoot(page, 'kidduo-home-turned');
+  });
+
+  test('the Duo is in the bands the plan names: closed narrow, open medium, open on its side wide and short', async ({ page }) => {
+    const project = test.info().project.name;
+    test.skip(!['duo-closed', 'duo-open'].includes(project), 'the two Duo projects');
+    await signUp(page);
+    await addChild(page, 'Robin', 'Kindergarten');
+    await page.getByRole('button', { name: 'Robin', exact: true }).click();
+    await expect(page.getByRole('list', { name: "Today's plan" })).toBeVisible();
+    if (project === 'duo-closed') {
+      // 466 of glass, 84 of strip: 382 to lay out in, though a media rule would still read 466.
+      expect(await stripOf(page)).toBe(84);
+      const frame = await frameOf(page);
+      expect(Math.round(frame.width)).toBe(382);
+      expect(frame.band).toBe('narrow');
+      // With no strip (the phone held so the strip is elsewhere) the same screen uses the whole width.
+      await page.evaluate(() => document.documentElement.style.setProperty('--safe-right', '0px'));
+      expect(Math.round((await frameOf(page)).width)).toBe(466);
+      await checkScreen(page, 'home, closed, no strip', 64, 0);
+      return;
+    }
+    expect((await frameOf(page)).band).toBe('medium');
+    await page.setViewportSize({ width: 951, height: 669 });
+    expect((await frameOf(page)).band).toBe('wide-short');
+    await checkScreen(page, 'home, open on its side', 64);
+    // An iPad is never "short": at its own size the same screen is plain wide.
+    await page.setViewportSize({ width: 1024, height: 768 });
+    expect((await frameOf(page)).band).toBe('wide');
+    await page.setViewportSize({ width: 669, height: 951 });
+    expect((await frameOf(page)).band).toBe('medium');
   });
 });

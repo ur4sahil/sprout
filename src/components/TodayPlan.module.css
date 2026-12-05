@@ -78,7 +78,7 @@
 
 /* Under the garden the plan is a strip. On a phone, where the page scrolls as one, it stays a list. From tablet
    width it is one row that slides sideways inside itself, so the garden above keeps its height. */
-@media (min-width: 48em) {
+@container kid (min-width: 48em) {
   .plan[data-look='strip'] {
     flex: none;
     flex-direction: row;
@@ -178,7 +178,7 @@
 
 /* On a phone the card keeps its words on few lines: a smaller title, the dots on one line, and no play circle
    (the whole card is the button, and the ring shows which is next). */
-@media (max-width: 30em) {
+@container kid (max-width: 30em) {
   .plan[data-look='cards'] .title {
     font-size: var(--text-m);
   }

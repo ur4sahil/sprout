@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import type { BrowserContext, Page } from '@playwright/test';
 import { expect, test as base } from '@playwright/test';
 import { BASE_URL, COUNTER, POOL_SIZE, WORKER_LOG, poolEmail } from './paths';
+import type { StripOptions } from './strip';
+import { standInStrip } from './strip';
 
 export const PASSWORD = 'e2e-password-123';
 export const SAME_MESSAGE = 'That email or password is not right.';
@@ -181,6 +183,8 @@ interface Fixtures {
   // Every test address belongs to the one test family, so they would all share one backup file.
   // By default a test sees a server with no backup, and its uploads go nowhere. The sync tests turn this on.
   realBackup: boolean;
+  // The iPhone Duo's side strip, stood in for by a safe area this wide on the right (see strip.ts). A project sets it.
+  strip: StripOptions['strip'];
 }
 
 async function noBackup(context: BrowserContext): Promise<void> {
@@ -233,8 +237,10 @@ export async function isSilent(page: Page): Promise<boolean> {
 
 export const test = base.extend<Fixtures>({
   realBackup: [false, { option: true }],
-  context: async ({ context, realBackup }, run) => {
+  strip: [0, { option: true }],
+  context: async ({ context, realBackup, strip }, run) => {
     await context.addInitScript(silence);
+    if (strip > 0) await standInStrip(context, strip);
     // A lesson opens on its video (video first). YouTube itself is never loaded in tests: a blank page stands in.
     await context.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>player</title>' }));
     if (!realBackup) await noBackup(context);

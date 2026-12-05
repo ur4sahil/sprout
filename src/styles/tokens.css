@@ -80,6 +80,15 @@
   --text-xxl: 3.5rem;
   --text-chart: 7px; /* inside a chart, which is drawn small and scaled up to the card */
 
+  /* The safe areas of the glass (the island, the home bar, the iPhone Duo's side strip), read in this one place.
+     Everything that keeps clear of them uses these four names, so a browser test can stand in for a device by
+     setting one on the page (test browsers have no safe areas of their own). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --text-root: 1rem; /* the size a child screen's frame counts its widths in (see KidScreen.module.css) */
+
   /* kid tap target */
   --tap-min: 64px;
 

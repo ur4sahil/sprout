@@ -61,7 +61,7 @@
 
 /* On a narrow screen the way to another child is a round picture button, so the name keeps the row. Its words
    stay as the button's name for a screen reader. */
-@media (max-width: 37.49em) {
+@container kid (max-width: 37.49em) {
   .switch.switch {
     width: var(--tap-min);
     height: var(--tap-min);
@@ -152,7 +152,7 @@
   border-top: var(--border-thin) solid var(--color-line);
 }
 
-@media (min-width: 48em) {
+@container kid (min-width: 48em) {
   /* In the menu column the button goes under the name, the full width of the column. */
   .switch.switch {
     width: 100%;
@@ -189,7 +189,7 @@
 
 /* A tablet held upright has the narrow menu column: the head and its button use all of it, so "Switch child"
    stays on one line inside the column. */
-@media (min-width: 48em) and (max-width: 63.99em) {
+@container kid (min-width: 48em) and (max-width: 63.99em) {
   .who {
     padding: 0 0 var(--space-3);
   }

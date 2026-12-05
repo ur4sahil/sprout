@@ -1,11 +1,13 @@
 import { defineConfig } from '@playwright/test';
 import { BASE_URL } from './e2e/support/paths';
+import type { StripOptions } from './e2e/support/strip';
+import { DUO_STRIP } from './e2e/support/strip';
 
 // Browser tests. They run the real Worker locally over HTTPS, with a throwaway
 // database and made-up addresses. Run: npm run e2e
 const touch = { browserName: 'webkit' as const, hasTouch: true, deviceScaleFactor: 2 };
 
-export default defineConfig({
+export default defineConfig<StripOptions>({
   testDir: 'e2e',
   globalSetup: './e2e/support/server.ts',
   // One at a time: every test shares one Worker log, where the sign-in code is printed.
@@ -32,6 +34,12 @@ export default defineConfig({
     // iPhone Duo, the foldable (Sept 2026): 7.6-inch inner screen 1878 x 2670 pixels at 3x, so 626 x 890 open. Closed,
     // its 5.4-inch outer screen is phone sized, which 'phone' and 'narrow-360' already cover.
     { name: 'fold-open', testIgnore: /(api|offline)\.spec\.ts/, use: { ...touch, deviceScaleFactor: 3, viewport: { width: 626, height: 890 } } },
+    // The iPhone Duo as the Xcode simulator measures it (Dec 2026). Closed, its outer screen is 466 x 678 points and
+    // the Home Screen app loses a strip down the right side to the island and the clock: the app is told of it as a
+    // safe area, which `strip` stands in for, so only 382 of the 466 are free. Open, the inner screen is 669 x 951;
+    // e2e/kidDuo.spec.ts also turns it on its side (951 x 669).
+    { name: 'duo-closed', testIgnore: /(api|offline)\.spec\.ts/, use: { ...touch, deviceScaleFactor: 3, viewport: { width: 466, height: 678 }, strip: DUO_STRIP } },
+    { name: 'duo-open', testIgnore: /(api|offline)\.spec\.ts/, use: { ...touch, deviceScaleFactor: 3, viewport: { width: 669, height: 951 } } },
     { name: 'narrow-360', testIgnore: /(api|offline)\.spec\.ts/, use: { ...touch, viewport: { width: 360, height: 640 } } },
     {
       name: 'laptop-chromium',

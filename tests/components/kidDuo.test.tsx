@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { nameFit } from '../../src/components/nameFit';
@@ -69,5 +70,73 @@ describe('the profile page, a match question and the full-screen cards on a narr
     const cover = rule(css('src/components/Celebration.module.css'), '.cover');
     const padding = /padding:([^;]+);/.exec(cover)?.[1] ?? '';
     for (const side of ['top', 'right', 'bottom', 'left']) expect(padding).toMatch(new RegExp(`safe(-area-inset)?-${side}`));
+  });
+});
+
+function files(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? files(path) : [path];
+  });
+}
+
+// The plumbing under the child screens (K1): the safe areas are read in one place, and a child screen's layout
+// asks its own frame how much room there is, not the glass.
+describe('safe areas and the child screens\' frame', () => {
+  const tokens = readFileSync('src/styles/tokens.css', 'utf8');
+  const styleFiles = files('src').filter((path) => path.endsWith('.css'));
+
+  it('the four safe areas are tokens, each read from the system once', () => {
+    for (const side of ['top', 'right', 'bottom', 'left']) expect(tokens).toContain(`--safe-${side}: env(safe-area-inset-${side}, 0px);`);
+  });
+
+  // The grown-ups kit (src/components/parent) still reads the system's own values, which its own test pins; they
+  // are the same numbers on a device. It moves to the tokens with that test.
+  it('no style file of the child area reads a safe area from the system: only tokens.css does', () => {
+    const found = styleFiles.filter((path) => path !== 'src/styles/tokens.css' && !path.startsWith('src/components/parent/') && css(path).includes('env('));
+    expect(found).toEqual([]);
+  });
+
+  it("the app's frame and every layer over the whole glass keep clear of the safe areas", () => {
+    const shell = rule(css('src/app/App.module.css'), '.shell');
+    expect(shell).toContain('padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left)');
+    // Every position: fixed layer that fills the glass is outside that padded frame.
+    for (const path of styleFiles) {
+      const text = css(path);
+      for (const block of text.matchAll(/\{([^{}]*position:\s*fixed[^{}]*inset:\s*0[^{}]*)\}/g)) {
+        const body = block[1] as string;
+        const own = /--safe-(top|right|bottom|left)/.test(body);
+        // The scratchpad's layer is a sheet to draw on with nothing of its own to read; its buttons keep clear instead.
+        const viaTools = path.endsWith('Scratchpad.module.css') && /\.tools \{[^{}]*--safe-top[^{}]*--safe-right/.test(text);
+        expect(own || viaTools, `${path}: a layer over the whole glass ignores the safe areas`).toBe(true);
+      }
+    }
+  });
+
+  it('a child screen is a size container named kid, counting its widths in the root text size', () => {
+    const frame = rule(css('src/components/KidScreen.module.css'), '.screen');
+    expect(frame).toContain('container: kid / size');
+    expect(frame).toContain('font-size: var(--text-root)');
+    expect(tokens).toContain('--text-root: 1rem;');
+  });
+
+  it('the four bands are told apart at 600 and 768 wide and 720 tall', () => {
+    const kid = css('src/components/KidScreen.module.css');
+    expect(kid).toMatch(/--kid-band: narrow;/);
+    expect(kid).toMatch(/@container kid \(min-width: 37\.5em\) \{\s*\.body \{\s*--kid-band: medium;/);
+    expect(kid).toMatch(/@container kid \(min-width: 48em\) \{\s*\.body \{\s*--kid-band: wide;/);
+    expect(kid).toMatch(/@container kid \(min-width: 48em\) and \(max-height: 44\.99em\) \{\s*\.body \{\s*--kid-band: wide-short;/);
+  });
+
+  // A media rule reads the glass: on the closed Duo it would lay a 382 px box out as if it were 466.
+  it("what lives inside a child screen asks the frame, never the glass, for its width", () => {
+    const inside = ['src/components/KidScreen.module.css', 'src/screens/kid/Home.module.css', 'src/components/TodayPlan.module.css', 'src/components/QuestionStage.module.css', 'src/components/PracticeFriend.module.css', 'src/components/StatusPanel.module.css'];
+    for (const path of inside) {
+      const text = css(path);
+      expect(text, path).not.toMatch(/@media[^{]*(min|max)-(width|height)/);
+      expect(text, path).toMatch(/@container kid \(/);
+      // Lengths in a container rule are em: the style test allows no px or rem in a component's style file.
+      for (const query of text.matchAll(/@container kid ([^{]+)\{/g)) expect(query[1], path).toMatch(/^(\((min|max)-(width|height): [\d.]+em\)( and )?)+\s*$/);
+    }
   });
 });
