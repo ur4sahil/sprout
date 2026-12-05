@@ -1,9 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { markPhotoApi } from '../../../app/markPhotoApi';
 import type { Marking } from '../../../app/paperMarking';
-import { MAX_SHEET_PHOTOS, itemsOnPage, jobForSlot, nextSlot, pageCount, pendingEntries, withEntry } from '../../../app/photoPages';
+import { paperPhotoApi } from '../../../app/paperPhoto';
+import type { CardTap, CheckCard, PhotoPlan } from '../../../app/paperSession';
+import { base64Of, cardsFromReadings, entriesForPage, knownSheets, planPhoto, tapped, withCropJob, withTap } from '../../../app/paperSession';
+import { countedItems } from '../../../app/paperMarking';
+import { CROP_SLOT, MAX_SHEET_PHOTOS, PHONE_JOB, TAPS_SLOT, isPending, isPhoto, itemsOnPage, jobForSlot, nextSlot, pageCount, pendingEntries, withEntry } from '../../../app/photoPages';
+import { requestSkills } from '../../../app/planSheet';
 import { changeEntries, follow, readingOf, setHold, useSheetReading } from '../../../app/sheetReading';
 import type { Sheet } from '../../../app/worksheet';
+import { buildSheet } from '../../../app/worksheet';
 import BigButton from '../../../components/BigButton';
 import CenterRow from '../../../components/CenterRow';
 import Icon from '../../../components/Icon';
@@ -13,9 +19,11 @@ import PhotoTile from '../../../components/PhotoTile';
 import SelectField from '../../../components/SelectField';
 import { now } from '../../../lib/clock';
 import { logError } from '../../../lib/errorLog';
+import { openRepo } from '../../../storage/index';
 import { OfflineError, ServerError } from '../../../storage/online';
 import type { Child, PhotoPage, PrintedSheet } from '../../../storage/schema';
 import styles from '../Parent.module.css';
+import CheckCards from './CheckCards';
 
 // Marking a printed sheet from photos, page by page (plan section 21, W6; the owner's choices of Dec 4, 2026). Up to
 // 30 photos, one a page: "Photo of the next page" takes one with the camera, "Add photos" picks several from the photo
@@ -29,6 +37,13 @@ import styles from '../Parent.module.css';
 // again. Nothing marks while a photo is going up, being read or failed. The photos stay in this page's memory only.
 // The reading and the marking themselves are `app/sheetReading.ts`, the one reader every page shares, so they go on
 // when this page is left; this page takes the photos, sends them, and tells the reader of photos not settled yet.
+//
+// A sheet printed with page marks (it has a `paperLayout`; the owner's design of Dec 4, 2026) is read on this device
+// instead: a photo says which page it is by itself, in any order (`paperPhotoApi`, `planPhoto`); circled answers are
+// readings at once; handwriting goes to the marking computer as small cut-outs; and what could not be read is a
+// "Check these" card, settled by one tap, kept among the readings as the grown-up's own verdict. Nothing marks while
+// a card is open on this page; a card left alone leaves its question not marked. A photo of another of the child's
+// sheets is read for that sheet. A photo that cannot be read says why, and nothing of it is sent anywhere.
 
 type Stage = 'waiting' | 'sending' | 'unsent' | 'sent' | 'skip';
 interface Shot {
@@ -60,6 +75,9 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
   const [last, setLast] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(0); // photos being got ready, not on a tile yet
+  const [cards, setCards] = useState<CheckCard[]>([]);
+  const [note, setNote] = useState<string | null>(null);
+  const cuts = useRef(new Map<number, Blob>()); // each question's cut-out, by its number
   // The printed sheet as the shared reader keeps it (app/sheetReading.ts): its photos' jobs and readings, and the
   // marking. `latest()` is the newest copy, for work that runs after a wait.
   useSheetReading();
@@ -94,7 +112,8 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
 
   const layout = current.pageLayout;
   const total = pageCount(layout);
-  const entries = current.photoPages;
+  const entries = current.photoPages.filter(isPhoto);
+  const onPhone = current.paperLayout !== null;
 
   const keepEntries = (change: (entries: PhotoPage[]) => PhotoPage[]): Promise<PrintedSheet | null> => changeEntries(record.id, change);
 
@@ -143,6 +162,7 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
   // New photos: each to the next page without one (or to `target`, taking that page again), made smaller and queued.
   async function addPhotos(files: File[], target: number | null): Promise<void> {
     setError(null);
+    setNote(null);
     // Said at once, not after the next draw: nothing may mark while this photo is on its way.
     setHold(record.id, true);
     setAdding((count) => count + 1);
@@ -157,6 +177,11 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
     const filled = new Set(taken);
     let after = last;
     for (const file of files) {
+      if (onPhone) {
+        await readOnPhone(file);
+        if (!alive.current) return;
+        continue;
+      }
       const slot = target ?? nextSlot(filled, after, total);
       if (slot === null) {
         setError(total === null ? `A sheet takes ${MAX_SHEET_PHOTOS} photos at most.` : 'Every page has a photo. Tap a page to take it again.');
@@ -183,10 +208,109 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
     setLast(after);
   }
 
+  // ---- A sheet with page marks: read here ----
+
+  // One photo: read on this device, and what it leads to carried out. The page it is of is its own.
+  async function readOnPhone(file: File): Promise<void> {
+    let plan: PhotoPlan;
+    const others = new Map<string, { printed: PrintedSheet; sheet: Sheet }>();
+    try {
+      const { repo } = await openRepo();
+      const sheets = (await repo.listPrintedSheets(child.id)).map((each) => (each.id === record.id ? latest() : each));
+      const result = await paperPhotoApi().read(file, knownSheets(sheets));
+      plan = planPhoto(result, (id) => {
+        const printed = sheets.find((each) => each.id === id);
+        if (!printed) return null;
+        const found = id === record.id ? { printed, sheet } : { printed, sheet: buildSheet(requestSkills(printed.request), [], printed.request) };
+        others.set(id, found);
+        return found;
+      });
+    } catch (problem) {
+      logError(problem);
+      if (alive.current) setError('This photo could not be read on this device. Try taking it again.');
+      return;
+    }
+    if (!alive.current) return;
+    if (plan.kind === 'refused') {
+      setError(plan.words);
+      return;
+    }
+    const mine = plan.sheetId === record.id;
+    const other = others.get(plan.sheetId)?.printed;
+    if (!mine && other) {
+      // A page of another of this child's sheets: read for that sheet, which marks itself as its pages come in.
+      follow(child, other);
+      setNote(`That was page ${plan.page} of another sheet (${other.title}, sheet ${other.request.seed}). It has been read for that sheet.`);
+    }
+    const page = plan.page;
+    if (mine) {
+      // The photo on its page's tile, whatever was there before.
+      let image = '';
+      try {
+        image = await markPhotoApi().shrink(file);
+      } catch (problem) {
+        logError(problem);
+      }
+      if (!alive.current) return;
+      const id = nextId.current;
+      nextId.current += 1;
+      setShots((all) => [...all.filter((shot) => shot.slot !== page), { id, slot: page, image, stage: 'sent', problem: null }]);
+      setLast(page);
+      for (const each of plan.jobs) each.job.questions.forEach((question, n) => {
+        const cut = each.cuts[n];
+        if (cut) cuts.current.set(question.number, cut);
+      });
+      const fresh = new Set(plan.cards.map((card) => card.number));
+      const here = new Set(itemsOnPage(sheet, layout ?? { sheetPages: page, questionPage: {} }, page).map((item) => item.number));
+      setCards((all) => [...all.filter((card) => !fresh.has(card.number) && !here.has(card.number)), ...plan.cards].sort((a, b) => a.number - b.number));
+    }
+    const sentAt = now().toISOString();
+    const readings = plan.readings;
+    await changeEntries(plan.sheetId, (all) => entriesForPage(all, page, readings, sentAt));
+    // The handwriting, as small jobs. One that cannot be sent leaves its questions as cards (or not marked).
+    for (const [n, each] of plan.jobs.entries()) {
+      try {
+        const id = await markPhotoApi().send(each.job, await Promise.all(each.cuts.map(base64Of)));
+        await changeEntries(plan.sheetId, (all) => withCropJob(all, page, n, id, now().toISOString()));
+      } catch (problem) {
+        if (!(problem instanceof OfflineError) && !(problem instanceof ServerError && problem.status === 429)) logError(problem);
+        if (!alive.current) return;
+        setError(problem instanceof OfflineError ? 'No internet, so the written answers on this page were not sent to be read. Check them below, or take the page again later.' : 'The written answers on this page could not be sent to be read. Check them below, or take the page again later.');
+        if (mine) {
+          const numbers = new Set(each.job.questions.map((question) => question.number));
+          const unsent = cardsFromReadings(countedItems(sheet).filter((item) => numbers.has(item.number)), Object.fromEntries([...numbers].map((number) => [String(number), 'unclear'])), Object.fromEntries([...cuts.current].map(([number, cut]) => [String(number), cut])));
+          setCards((all) => [...all.filter((card) => !numbers.has(card.number)), ...unsent].sort((a, b) => a.number - b.number));
+        }
+      }
+    }
+  }
+
+  // Handwriting the marking computer called unclear is a card too. Worked out from the readings as they stand, in
+  // the same draw that shows them, so nothing can mark between a reading arriving and its card showing.
+  const settled = tapped(current.photoPages);
+  const cropEntries = current.photoPages.filter((entry) => entry.slot >= CROP_SLOT && entry.slot < TAPS_SLOT);
+  const fromModel = cardsFromReadings(countedItems(sheet), Object.assign({}, ...cropEntries.map((entry) => entry.readings ?? {})) as Record<string, string>, Object.fromEntries([...cuts.current].map(([number, cut]) => [String(number), cut])));
+  const shownCards = useMemo(
+    () => [...cards.filter((card) => !fromModel.some((each) => each.number === card.number)), ...fromModel].filter((card) => !settled.has(card.number)).sort((x, y) => x.number - y.number),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the cards change with these
+    [cards, fromModel.map((card) => card.number).join(','), [...settled].join(',')],
+  );
+  const cropsOut = cropEntries.some(isPending);
+
+  // One tap settles a card: the grown-up's verdict is kept among the readings.
+  function settle(number: number, tap: CardTap): void {
+    setCards((all) => all.filter((card) => card.number !== number));
+    void keepEntries((all) => withTap(all, number, tap, now().toISOString()));
+  }
+
   function remove(slot: number): void {
     for (const shot of shots) if (shot.slot === slot) sending.current.delete(shot.id);
     setShots((all) => all.filter((shot) => shot.slot !== slot));
-    if (latest().photoPages.some((entry) => entry.slot === slot)) void keepEntries((all) => withEntry(all, slot, null));
+    if (latest().photoPages.some((entry) => entry.slot === slot)) void keepEntries((all) => withEntry(all, slot, null).filter((entry) => !(entry.slot >= CROP_SLOT && entry.slot < TAPS_SLOT && entry.page === slot)));
+    if (onPhone && layout) {
+      const here = new Set(itemsOnPage(sheet, layout, slot).map((item) => item.number));
+      setCards((all) => all.filter((card) => !here.has(card.number)));
+    }
     setSelected(null);
   }
 
@@ -221,6 +345,7 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
     if (shot?.stage === 'sending') return { status: 'Sending…', tone: 'busy' };
     if (shot?.stage === 'unsent') return { status: 'Could not send: tap to try again', tone: 'problem' };
     if (shot?.stage === 'skip' || (!shot && !entry && !needsPhoto(slot))) return { status: 'Nothing to mark', tone: 'none' };
+    if (entry?.readings && current.photoPages.some((each) => each.slot >= CROP_SLOT && each.page === slot && isPending(each))) return { status: 'Read · reading the writing…', tone: 'busy' };
     if (entry?.readings) return { status: 'Read', tone: 'done' };
     if (entry?.failed) return { status: 'Could not read: tap to try again', tone: 'problem' };
     if (entry) return { status: 'Reading… (about 2 min)', tone: 'busy' };
@@ -231,7 +356,8 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
 
   // The reader marks a sheet by itself (app/sheetReading.ts), but never while a photo here is being got ready or
   // sent, or could not be sent.
-  const unsettled = adding > 0 || busy || shots.some((shot) => shot.stage === 'unsent');
+  // Nor while a "Check these" card is open here (the grown-up is settling it) or handwriting is still being read.
+  const unsettled = adding > 0 || busy || shots.some((shot) => shot.stage === 'unsent') || shownCards.length > 0 || cropsOut;
   useEffect(() => {
     setHold(record.id, unsettled);
   }, [record.id, unsettled]);
@@ -240,7 +366,9 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
   return (
     <div className={styles.panel} data-photo-marking="" data-photo-pages={total ?? 'unknown'}>
       <p className={styles.soft}>
-        {total !== null
+        {onPhone
+          ? 'Take a photo of each page, in any order: each page says which it is. Circled answers are read here at once; written answers take a minute or two. Keep the whole page in the photo, corners and all.'
+          : total !== null
           ? `Take a photo of each page in order, page 1 to ${total}. Each one is sent as soon as it is ready, and the marks are saved when every page has been read.`
           : 'This sheet has no page numbers on record, so take one photo of each page in order. Each one is sent as soon as it is ready and read for every question, and the sheet is marked by itself when they are all read.'}
         {layout !== null && layout.sheetPages > MAX_SHEET_PHOTOS ? ` Only the first ${MAX_SHEET_PHOTOS} pages can be photographed: mark the rest by tapping.` : ''}
@@ -297,7 +425,7 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
               </BigButton>
             )}
           </CenterRow>
-          {total !== null && chosen.shot && (
+          {total !== null && chosen.shot && !chosen.entry?.job.startsWith(PHONE_JOB) && !onPhone && (
             <SelectField
               label="This photo is page"
               value={String(chosen.slot)}
@@ -315,6 +443,8 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
         </p>
       )}
       {(error ?? reading?.error) && <Notice role="alert">{error ?? reading?.error}</Notice>}
+      {note && <Notice role="status">{note}</Notice>}
+      <CheckCards cards={shownCards} onTap={settle} />
     </div>
   );
 }

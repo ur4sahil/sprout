@@ -7,7 +7,7 @@ import type { Child, PhotoPage, PrintedSheet } from '../storage/schema';
 import { markPhotoApi, photoTiming } from './markPhotoApi';
 import type { Marking } from './paperMarking';
 import { markFromPhoto, photoResultSchema } from './photoMarking';
-import { autoMark, legacyEntry, mergedReadings, pendingEntries, readEnough } from './photoPages';
+import { autoMark, isPhoto, legacyEntry, mergedReadings, pendingEntries, readEnough } from './photoPages';
 import { requestSkills } from './planSheet';
 import type { Sheet } from './worksheet';
 import { buildSheet } from './worksheet';
@@ -240,7 +240,8 @@ async function look(entry: Followed, waited: number): Promise<void> {
     const record = entry.state.record;
     if (record.markedAt !== null) return;
     const pending = pendingEntries(record.photoPages).length > 0;
-    if (readEnough(record.photoPages, entry.sheet, record.pageLayout)) {
+    // Never while the marking page holds: a photo is on its way, or a grown-up is settling a "Check these" card.
+    if (!entry.hold && readEnough(record.photoPages, entry.sheet, record.pageLayout)) {
       if (!(await markNow(entry))) wait = photoTiming().pollMs;
       return;
     }
@@ -289,8 +290,8 @@ export function readingLine(sheets: readonly PrintedSheet[]): string | null {
   for (const each of sheets) {
     const sheet = liveSheet(each);
     if (sheet.markedAt !== null || pendingEntries(sheet.photoPages).length === 0) continue;
-    total += sheet.photoPages.length;
-    read += sheet.photoPages.filter((photo) => photo.readings !== null).length;
+    total += sheet.photoPages.filter(isPhoto).length;
+    read += sheet.photoPages.filter((photo) => isPhoto(photo) && photo.readings !== null).length;
   }
   return total === 0 ? null : `Reading ${read} of ${total}…`;
 }

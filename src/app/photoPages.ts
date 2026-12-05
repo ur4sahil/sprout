@@ -1,7 +1,7 @@
 import type { PageLayout, PhotoPage, PrintedSheet } from '../storage/schema';
 import { countedItems } from './paperMarking';
 import type { PhotoJob } from './photoMarking';
-import { UNCLEAR, pageJob } from './photoMarking';
+import { UNCLEAR, isVerdict, pageJob } from './photoMarking';
 import type { SheetLayout } from './sheetPdf';
 import type { Sheet, SheetItem } from './worksheet';
 
@@ -20,6 +20,18 @@ import type { Sheet, SheetItem } from './worksheet';
 // print, and a wrong page would mark every question on two pages wrong.
 
 export const MAX_SHEET_PHOTOS = 30;
+
+// Answers read on the phone (Dec 5, 2026) are kept among the photos' jobs like any reading, under made-up job names
+// nobody asks the server about (they have their readings from the start): `phone-<page>` for a page the phone read,
+// in that page's slot; the cut-out jobs of its handwriting in slots from CROP_SLOT (real jobs, read by the vision
+// model); and `taps`, in TAPS_SLOT, for what a grown-up settled on the "Check these" cards.
+export const PHONE_JOB = 'phone-';
+export const TAPS_JOB = 'taps';
+export const TAPS_SLOT = 9000;
+export const CROP_SLOT = 1000;
+export const cropSlot = (page: number, n: number): number => CROP_SLOT + page * 10 + n;
+// The photos a grown-up took, as the grid counts them: not the cut-out jobs, nor the taps.
+export const isPhoto = (entry: PhotoPage): boolean => entry.slot < CROP_SLOT;
 
 // The record's layout from what the server read back. Every counted question must be on one of the sheet's pages,
 // or the layout is not used at all.
@@ -73,7 +85,9 @@ export function mergedReadings(entries: readonly PhotoPage[]): Record<string, st
   const out: Record<string, string> = {};
   for (const [number, values] of said) {
     const clear = [...new Set(values.filter((value) => value.trim().toLowerCase() !== UNCLEAR && value.trim() !== ''))];
-    out[number] = clear.length === 1 ? (clear[0] ?? UNCLEAR) : UNCLEAR;
+    // A grown-up's own verdict stands over any reading.
+    const verdict = values.filter(isVerdict).pop();
+    out[number] = verdict ?? (clear.length === 1 ? (clear[0] ?? UNCLEAR) : UNCLEAR);
   }
   return out;
 }
@@ -91,6 +105,8 @@ export const pendingEntries = (entries: readonly PhotoPage[]): PhotoPage[] => en
 export function readEnough(entries: readonly PhotoPage[], sheet: Sheet, layout: PageLayout | null): boolean {
   if (entries.some((entry) => entry.whole && entry.readings !== null)) return true;
   if (!layout) return false;
+  // A page read on the phone may have handwriting out with the vision model: the sheet waits for it.
+  if (entries.some((entry) => entry.job.startsWith(PHONE_JOB)) && entries.some(isPending)) return false;
   const pages = pagesToRead(sheet, layout);
   return pages.length > 0 && pages.every((page) => entries.some((entry) => entry.page === page && entry.readings !== null));
 }

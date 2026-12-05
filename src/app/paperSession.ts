@@ -1,4 +1,4 @@
-import type { PrintedSheet } from '../storage/schema';
+import type { PhotoPage, PrintedSheet } from '../storage/schema';
 import { paperCodeOf } from './paperLayout';
 import { countedItems } from './paperMarking';
 import type { KnownSheet, PhotoResult } from './paperPhoto';
@@ -6,7 +6,8 @@ import { retakeWords } from './paperPhoto';
 import type { AskWhy } from './paperReading';
 import { pageAnswers } from './paperReading';
 import type { PhotoJob } from './photoMarking';
-import { cropJobs, keyAnswer } from './photoMarking';
+import { SAID_RIGHT, SAID_WRONG, cropJobs, keyAnswer } from './photoMarking';
+import { CROP_SLOT, PHONE_JOB, TAPS_JOB, TAPS_SLOT, cropSlot } from './photoPages';
 import type { Sheet, SheetItem } from './worksheet';
 
 // One photo of a worksheet page, from what the phone read to what the marking page does with it (the owner's design
@@ -88,4 +89,42 @@ export function cardsFromReadings(items: readonly SheetItem[], readings: Readonl
     if (reading === undefined || (reading.trim() !== '' && reading.trim().toLowerCase() !== 'unclear')) return [];
     return [{ number: item.number, why: 'unclear' as const, words: item.prompt, answer: keyAnswer(item), cut: cuts[String(item.number)] ?? null }];
   });
+}
+
+// ---- Keeping it on the printed sheet ----
+// What the phone read, the cut-out jobs and the grown-up's taps are kept among the sheet's photo jobs (`photoPages`,
+// see PHONE_JOB in photoPages.ts), so the one shared reader (sheetReading.ts) marks the sheet from them like any
+// readings, they survive the page being left, and they reach the other devices.
+
+// The sheet's photo jobs once a page has been read on the phone: anything kept for that page before (an earlier
+// photo of it, its cut-out jobs) gives way to the new reading.
+export function entriesForPage(all: readonly PhotoPage[], page: number, readings: Readonly<Record<string, string>>, sentAt: string): PhotoPage[] {
+  const others = all.filter((entry) => entry.slot !== page && !(entry.slot >= CROP_SLOT && entry.slot < TAPS_SLOT && entry.page === page));
+  return [...others, { slot: page, page, job: `${PHONE_JOB}${page}`, sentAt, readings: { ...readings }, failed: false, whole: false }].sort((a, b) => a.slot - b.slot);
+}
+
+// A cut-out job that was sent, being read by the vision model.
+export function withCropJob(all: readonly PhotoPage[], page: number, n: number, job: string, sentAt: string): PhotoPage[] {
+  const slot = cropSlot(page, n);
+  return [...all.filter((entry) => entry.slot !== slot), { slot, page, job, sentAt, readings: null, failed: false, whole: false }].sort((a, b) => a.slot - b.slot);
+}
+
+// A grown-up's tap on a card: right or wrong, standing over any reading of that question.
+export function withTap(all: readonly PhotoPage[], number: number, tap: CardTap, sentAt: string): PhotoPage[] {
+  const taps = all.find((entry) => entry.job === TAPS_JOB);
+  const readings = { ...(taps?.readings ?? {}), [String(number)]: tap === 'right' ? SAID_RIGHT : SAID_WRONG };
+  return [...all.filter((entry) => entry.job !== TAPS_JOB), { slot: TAPS_SLOT, page: null, job: TAPS_JOB, sentAt: taps?.sentAt ?? sentAt, readings, failed: false, whole: false }].sort((a, b) => a.slot - b.slot);
+}
+
+// The questions a grown-up has settled by a tap.
+export function tapped(all: readonly PhotoPage[]): Set<number> {
+  return new Set(Object.keys(all.find((entry) => entry.job === TAPS_JOB)?.readings ?? {}).map(Number));
+}
+
+// A picture as the server takes it: base64.
+export async function base64Of(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
 }

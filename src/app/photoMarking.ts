@@ -17,6 +17,11 @@ import { LETTERS, boxRanks, circlesRow, orderRows, ordersNumbers, paperAnswer } 
 export const UNCLEAR = 'unclear';
 // What is reported for a row of dotted letters the child traced over.
 export const TRACED = 'traced';
+// A grown-up's own verdict on a question, kept among the readings (the "Check these" cards, Dec 5, 2026): it says
+// right or wrong outright, whatever the question is, and stands over any reading of that question.
+export const SAID_RIGHT = '=right';
+export const SAID_WRONG = '=wrong';
+export const isVerdict = (reading: string | undefined): boolean => reading === SAID_RIGHT || reading === SAID_WRONG;
 
 // What the marking computer can expect to find for one question.
 // letter: one circled letter (A, B, C...). letters: every circled letter. option: one of the printed options,
@@ -180,6 +185,7 @@ const optionValue = (question: Question & { options: Visual[] }, index: number):
 // Whether what was read for a question is its right answer. "unclear", an empty reading or none is wrong.
 export function readingIsRight(item: SheetItem, reading: string | undefined): boolean {
   if (reading === undefined) return false;
+  if (isVerdict(reading)) return reading === SAID_RIGHT;
   const text = reading.trim();
   if (text.length === 0 || text.toLowerCase() === UNCLEAR) return false;
   const { question, form } = item;

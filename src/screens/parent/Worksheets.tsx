@@ -4,7 +4,7 @@ import { listSkills } from '../../app/awardsRun';
 import { SUBJECT_NAMES } from '../../content/catalogue';
 import { loadChildDay } from '../../app/childDay';
 import { GRADE_NAME, troubleSpots } from '../../app/parentData';
-import { unmarkedSheets } from '../../app/photoPages';
+import { isPhoto, unmarkedSheets } from '../../app/photoPages';
 import { newSheetSeed } from '../../app/planSheet';
 import { printTodaysPlan } from '../../app/printPlan';
 import { shownSheets } from '../../app/sheetLists';
@@ -174,16 +174,18 @@ export default function Worksheets() {
             </p>
           )}
           {inFlight.map((sheet) => {
-            const read = sheet.photoPages.filter((photo) => photo.readings !== null).length;
-            const failed = sheet.photoPages.filter((photo) => photo.failed).length;
+            // The photos a grown-up took: not the cut-outs of handwriting sent on from them.
+            const photos = sheet.photoPages.filter(isPhoto);
+            const read = photos.filter((photo) => photo.readings !== null).length;
+            const failed = photos.filter((photo) => photo.failed).length;
             const countdown = readingOf(sheet.id)?.countdown ?? null;
             return (
-              <div key={sheet.id} className={styles.line} data-sheet-progress={sheet.id} data-photos-read={read} data-photos={sheet.photoPages.length}>
+              <div key={sheet.id} className={styles.line} data-sheet-progress={sheet.id} data-photos-read={read} data-photos={photos.length}>
                 <span>
-                  {sheet.title} · sheet {sheet.request.seed} — {read} of {sheet.photoPages.length} {sheet.photoPages.length === 1 ? 'photo' : 'photos'} read
+                  {sheet.title} · sheet {sheet.request.seed} — {read} of {photos.length} {photos.length === 1 ? 'photo' : 'photos'} read
                   {failed > 0 ? ` · ${failed} could not be read` : ''}
                   {countdown !== null ? ` · marking in ${countdown} s` : ''}
-                  <progress className={styles.thinBar} value={read} max={sheet.photoPages.length} aria-label={`Photos of sheet ${sheet.request.seed} read`} />
+                  <progress className={styles.thinBar} value={read} max={photos.length} aria-label={`Photos of sheet ${sheet.request.seed} read`} />
                 </span>
                 <ActionButton size="small" onClick={() => markPage(sheet)}>
                   Open
