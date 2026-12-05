@@ -1,25 +1,31 @@
-/* Who is playing, at the head of the menu. */
+/* Who is playing, at the head of the menu: picture, name over grade, and the way to another child.
+   Across the top of a phone it is one row that never wraps. */
 .who {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-3);
   padding: 0 var(--space-2) var(--space-3);
 }
 
 .avatar {
+  flex: none;
   font-size: var(--emoji-l);
   line-height: 1;
 }
 
+/* The name's box takes the room the button leaves, and the name is cut with "…" only when even its smallest
+   size does not fit. */
 .names {
-  flex: 1;
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.switch {
+/* Named twice: BigButton's own kid size (a 200 px minimum width) is on the same element, and the build may put
+   its rule after this one. */
+.switch.switch {
   /* Tall enough for a child's finger, but no wider or louder than it needs to be beside the name. */
   flex: none;
   min-width: 0;
@@ -27,25 +33,57 @@
   font-size: var(--text-m);
 }
 
+/* A name is one line and never breaks inside a word. A long one is written smaller, in two steps. */
 .name {
   margin: 0;
   font-size: var(--text-l);
   line-height: 1.15;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.name[data-fit='long'] {
+  font-size: var(--text-name-long);
+}
+
+.name[data-fit='longer'] {
+  font-size: var(--text-m);
 }
 
 .grade {
   font-size: var(--text-s);
   color: var(--color-ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* On a narrow screen the way to another child is a round picture button, so the name keeps the row. Its words
+   stay as the button's name for a screen reader. */
+@media (max-width: 37.49em) {
+  .switch.switch {
+    width: var(--tap-min);
+    height: var(--tap-min);
+    padding: 0;
+    border-radius: var(--radius-round);
+    font-size: var(--text-l);
+  }
+
+  .switchWords {
+    display: none;
+  }
 }
 
 /* On a phone the places sit side by side and wrap. In the column they are a list. */
 .places {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--size-button-min-width), 1fr));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(var(--size-button-min-width), 1fr)
+  );
   gap: var(--space-1);
 }
-
 
 .page {
   width: 100%;
@@ -54,7 +92,6 @@
   flex-direction: column;
   gap: var(--space-4);
 }
-
 
 /* Today's goal and the one big next step. */
 .today {
@@ -111,22 +148,28 @@
 }
 
 .places,
-
 .places {
   border-top: var(--border-thin) solid var(--color-line);
 }
 
 @media (min-width: 48em) {
-  /* In the narrow menu column the button goes under the name, the full width of the column. */
-  .switch {
+  /* In the menu column the button goes under the name, the full width of the column. */
+  .switch.switch {
     width: 100%;
   }
 
+  /* A name too long to stand beside the picture goes under it, on a line of its own. */
   .who {
     order: 0;
+    flex-wrap: wrap;
     padding: 0 var(--space-2) var(--space-3);
     background: none;
     border-bottom: 0;
+  }
+
+  .names {
+    flex: 1 1 auto;
+    max-width: 100%;
   }
 
   .places {
@@ -134,7 +177,6 @@
     background: none;
     border-top: 0;
   }
-
 
   .places {
     grid-template-columns: minmax(0, 1fr);
@@ -145,3 +187,14 @@
   }
 }
 
+/* A tablet held upright has the narrow menu column: the head and its button use all of it, so "Switch child"
+   stays on one line inside the column. */
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .who {
+    padding: 0 0 var(--space-3);
+  }
+
+  .switch.switch {
+    padding: 0 var(--space-2);
+  }
+}

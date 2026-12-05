@@ -139,12 +139,45 @@
   gap: var(--space-2);
 }
 
+/* The pairs' frame is as wide as the card, so the pictures inside can ask how much room there is. */
+.pairsFrame {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  container: pairs / inline-size;
+}
+
+/* Two columns that share the card and never grow past it: a column gives way before its things run out of the
+   card (a plain `1fr` cannot go under the width of what is in it). */
 .pairs {
   position: relative; /* the threads between matched things are drawn over it */
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-4) var(--space-6);
   justify-items: center;
+  max-width: 100%;
+}
+
+.pairs > .tile {
+  max-width: 100%;
+}
+
+/* A group of things to count is five across, so on a narrow card its pictures are drawn smaller, all by the same
+   amount, until five fit their column (five pictures and the gaps between them are 6.35 times one picture's size). */
+.pairs [data-visual='emojiGroup'] {
+  font-size: min(var(--emoji-l), calc(((100cqi - var(--space-6)) / 2 - 2 * var(--space-3) - 2 * var(--border)) / 6.5));
+}
+
+/* Numbers matched to groups: the numbers' column is only as wide as a number, and the groups take the rest, so the
+   pictures stay as large as the card allows. */
+.pairs:has([data-right] [data-visual='emojiGroup']) {
+  --pairs-gap: clamp(var(--space-4), 6cqi, var(--space-6));
+  grid-template-columns: fit-content(50%) minmax(0, 1fr);
+  column-gap: var(--pairs-gap);
+}
+
+.pairs [data-right] [data-visual='emojiGroup'] {
+  font-size: min(var(--emoji-l), calc((100cqi - var(--pairs-gap, var(--space-6)) - var(--size-tile) - 2 * var(--space-3) - 2 * var(--border)) / 6.5));
 }
 
 .slots {

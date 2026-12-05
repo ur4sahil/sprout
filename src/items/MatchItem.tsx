@@ -52,93 +52,95 @@ export default function MatchItem({ question, disabled, onChange, onSpeak, right
   const pairOfRight = (r: number): number => pairs.findIndex(([, right]) => right === r);
 
   return (
-    <div ref={group} className={styles.pairs} role="group" aria-label="Match the pairs">
-      {question.left.map((_, row) => {
-        const left = question.left[row];
-        const right = question.right[row];
-        if (!left || !right) return null;
-        const leftPair = pairOfLeft(row);
-        const rightPair = pairOfRight(row);
-        const holding = heldLeft === row && leftPair < 0;
-        return [
-          <button
-            key={`l${row}`}
-            type="button"
-            className={`${styles.tile} ${heldLeft === row || leftPair >= 0 ? styles.picked : ''} ${holding ? styles.threadEnd : ''}`}
-            aria-pressed={heldLeft === row || leftPair >= 0}
-            aria-label={`${describeVisual(left)}${leftPair >= 0 ? `, pair ${leftPair + 1}` : ''}`}
-            disabled={disabled}
-            data-left={row}
-            data-feel={holding ? '' : undefined}
-            data-thread-end={holding ? '' : undefined}
-            onClick={() => {
-              if (leftPair >= 0) {
-                update(pairs.filter(([l]) => l !== row));
-                return;
-              }
-              setHeldLeft(heldLeft === row ? null : row);
-              const say = heldLeft === row ? null : speakable(question, left.speak);
-              if (say) onSpeak(say);
-            }}
-          >
-            {leftPair >= 0 && (
-              <span className={styles.badge} data-pair={leftPair + 1}>
-                {leftPair + 1}
-              </span>
-            )}
-            <VisualView visual={left} />
-          </button>,
-          <button
-            key={`r${row}`}
-            type="button"
-            className={`${styles.tile} ${rightPair >= 0 ? styles.picked : ''}`}
-            aria-pressed={rightPair >= 0}
-            aria-label={`${describeVisual(right)}${rightPair >= 0 ? `, pair ${rightPair + 1}` : ''}`}
-            disabled={disabled}
-            data-right={row}
-            onClick={() => {
-              if (rightPair >= 0) {
-                update(pairs.filter(([, r]) => r !== row));
-                return;
-              }
-              const say = speakable(question, right.speak);
-              if (say) onSpeak(say);
-              if (heldLeft === null) return;
-              update([...pairs, [heldLeft, row]]);
-              setHeldLeft(null);
-            }}
-          >
-            {rightPair >= 0 && (
-              <span className={styles.badge} data-pair={rightPair + 1}>
-                {rightPair + 1}
-              </span>
-            )}
-            <VisualView visual={right} />
-          </button>,
-        ];
-      })}
-      {/* The threads lie over the gap between the two sides. They are a picture only: taps pass through. */}
-      <svg className={styles.threadLayer} aria-hidden="true" data-threads={pairs.length}>
-        {pairs.map(([l, r], n) => {
-          const at = threads[n] ?? { x1: 0, y1: 0, x2: 0, y2: 0 };
-          return (
-            <g key={`${l}-${r}`} data-thread={n + 1}>
-              <path className={`${styles.thread} ${won ? styles.threadDone : ''}`} d={`M${at.x1} ${at.y1}L${at.x2} ${at.y2}`} pathLength="1" data-feel="" />
-              {won && (
-                <g transform={`translate(${(at.x1 + at.x2) / 2} ${(at.y1 + at.y2) / 2})`}>
-                  {/* A bow: two loops, two tails and the knot between them. */}
-                  <g className={styles.bow} style={turn(n)} data-feel="" data-bow={n + 1}>
-                    <path d="M0 0L-13 -8L-13 8Z" />
-                    <path d="M0 0L13 -8L13 8Z" />
-                    <path d="M0 0L-7 12M0 0L7 12" />
-                    <circle cx="0" cy="0" r="3.5" />
-                  </g>
-                </g>
+    <div className={styles.pairsFrame}>
+      <div ref={group} className={styles.pairs} role="group" aria-label="Match the pairs">
+        {question.left.map((_, row) => {
+          const left = question.left[row];
+          const right = question.right[row];
+          if (!left || !right) return null;
+          const leftPair = pairOfLeft(row);
+          const rightPair = pairOfRight(row);
+          const holding = heldLeft === row && leftPair < 0;
+          return [
+            <button
+              key={`l${row}`}
+              type="button"
+              className={`${styles.tile} ${heldLeft === row || leftPair >= 0 ? styles.picked : ''} ${holding ? styles.threadEnd : ''}`}
+              aria-pressed={heldLeft === row || leftPair >= 0}
+              aria-label={`${describeVisual(left)}${leftPair >= 0 ? `, pair ${leftPair + 1}` : ''}`}
+              disabled={disabled}
+              data-left={row}
+              data-feel={holding ? '' : undefined}
+              data-thread-end={holding ? '' : undefined}
+              onClick={() => {
+                if (leftPair >= 0) {
+                  update(pairs.filter(([l]) => l !== row));
+                  return;
+                }
+                setHeldLeft(heldLeft === row ? null : row);
+                const say = heldLeft === row ? null : speakable(question, left.speak);
+                if (say) onSpeak(say);
+              }}
+            >
+              {leftPair >= 0 && (
+                <span className={styles.badge} data-pair={leftPair + 1}>
+                  {leftPair + 1}
+                </span>
               )}
-            </g>
-          );
+              <VisualView visual={left} />
+            </button>,
+            <button
+              key={`r${row}`}
+              type="button"
+              className={`${styles.tile} ${rightPair >= 0 ? styles.picked : ''}`}
+              aria-pressed={rightPair >= 0}
+              aria-label={`${describeVisual(right)}${rightPair >= 0 ? `, pair ${rightPair + 1}` : ''}`}
+              disabled={disabled}
+              data-right={row}
+              onClick={() => {
+                if (rightPair >= 0) {
+                  update(pairs.filter(([, r]) => r !== row));
+                  return;
+                }
+                const say = speakable(question, right.speak);
+                if (say) onSpeak(say);
+                if (heldLeft === null) return;
+                update([...pairs, [heldLeft, row]]);
+                setHeldLeft(null);
+              }}
+            >
+              {rightPair >= 0 && (
+                <span className={styles.badge} data-pair={rightPair + 1}>
+                  {rightPair + 1}
+                </span>
+              )}
+              <VisualView visual={right} />
+            </button>,
+          ];
         })}
-      </svg>
+        {/* The threads lie over the gap between the two sides. They are a picture only: taps pass through. */}
+        <svg className={styles.threadLayer} aria-hidden="true" data-threads={pairs.length}>
+          {pairs.map(([l, r], n) => {
+            const at = threads[n] ?? { x1: 0, y1: 0, x2: 0, y2: 0 };
+            return (
+              <g key={`${l}-${r}`} data-thread={n + 1}>
+                <path className={`${styles.thread} ${won ? styles.threadDone : ''}`} d={`M${at.x1} ${at.y1}L${at.x2} ${at.y2}`} pathLength="1" data-feel="" />
+                {won && (
+                  <g transform={`translate(${(at.x1 + at.x2) / 2} ${(at.y1 + at.y2) / 2})`}>
+                    {/* A bow: two loops, two tails and the knot between them. */}
+                    <g className={styles.bow} style={turn(n)} data-feel="" data-bow={n + 1}>
+                      <path d="M0 0L-13 -8L-13 8Z" />
+                      <path d="M0 0L13 -8L13 8Z" />
+                      <path d="M0 0L-7 12M0 0L7 12" />
+                      <circle cx="0" cy="0" r="3.5" />
+                    </g>
+                  </g>
+                )}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
     </div>
   );
 }

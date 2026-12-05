@@ -7,6 +7,7 @@ import { lightAt } from '../garden/layout';
 import { now } from '../lib/clock';
 import Art from '../visuals/Art';
 import { PALETTE } from '../visuals/palette';
+import { nameFit } from './nameFit';
 import { plantKindFor } from './plantKind';
 import styles from './ProfileCard.module.css';
 import SunnyWeek from './SunnyWeek';
@@ -65,7 +66,7 @@ export default function ProfileCard({ name, avatar, grade, done, goal, plants = 
           <Art emoji={avatar} />
         </span>
       </span>
-      <span className={styles.name} aria-hidden="true">
+      <span className={styles.name} aria-hidden="true" data-fit={nameFit(name)}>
         {name}
       </span>
       <span className={styles.grade} aria-hidden="true">

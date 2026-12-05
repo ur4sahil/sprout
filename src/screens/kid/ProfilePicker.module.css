@@ -28,13 +28,19 @@
   text-align: center;
 }
 
-/* As many cards across as fit, centred. */
+/* As many cards across as fit, centred. Where two full cards do not fit side by side (a phone, the closed Duo),
+   two share the row, each half of it, so no child is a screen away and no width stands empty. */
 .children {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, var(--profile-card));
-  justify-content: center;
-  gap: var(--space-4);
-  width: 100%;
+  composes: row from '../../components/CenterRow.module.css';
+}
+
+.children > * {
+  flex: 0 1 min(var(--profile-card), calc(50% - var(--space-4) / 2));
+}
+
+/* One child alone keeps the full card. */
+.children > :only-child {
+  flex-basis: var(--profile-card);
 }
 
 /* For grown-ups: one slim bar at the foot of the page. */

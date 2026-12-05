@@ -4,8 +4,11 @@
   align-items: center;
   justify-content: flex-start;
   gap: var(--space-1);
+  /* As wide as a card likes to be, and never wider than the room it is given. The profile page shares a row
+     between cards; the row's tallest card sets the height of the others. */
   width: var(--profile-card);
-  min-height: calc(var(--size-play) + var(--space-7));
+  max-width: 100%;
+  min-width: 0;
   padding: var(--space-3) var(--space-3) var(--space-4);
   background: var(--color-surface);
   border: var(--border-thick) solid var(--color-line);
@@ -74,12 +77,21 @@
   }
 }
 
+/* A long name is written smaller, in two steps, so it stays whole on a narrow card. */
 .name {
   max-width: 100%;
   overflow-wrap: anywhere;
   font-size: var(--text-l);
   font-weight: 700;
   line-height: 1.15;
+}
+
+.name[data-fit='long'] {
+  font-size: var(--text-name-long);
+}
+
+.name[data-fit='longer'] {
+  font-size: var(--text-m);
 }
 
 .grade,
@@ -91,7 +103,8 @@
 .suns {
   display: flex;
   justify-content: center;
-  max-width: 100%;
+  width: 100%;
+  min-width: 0;
 }
 
 /* Today's goal as a thin bar. */

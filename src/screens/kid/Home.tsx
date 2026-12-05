@@ -22,6 +22,7 @@ import Icon, { type IconName } from '../../components/Icon';
 import KidScreen from '../../components/KidScreen';
 import { openSets } from '../../engine/facts';
 import NavButton from '../../components/NavButton';
+import { nameFit } from '../../components/nameFit';
 import TodayPlan, { partSay, partTitle } from '../../components/TodayPlan';
 import SproutSays from '../../components/SproutSays';
 import GardenStrip from '../../garden/GardenStrip';
@@ -139,13 +140,16 @@ export default function Home() {
               <Art emoji={child.avatar} />
             </span>
             <div className={styles.names}>
-              <h1 className={styles.name}>{child.name}</h1>
+              <h1 className={styles.name} data-fit={nameFit(child.name)}>
+                {child.name}
+              </h1>
               <span className={styles.grade}>{GRADE_NAME[child.grade] ?? child.grade}</span>
             </div>
             {/* Back to the profile page, where another child can be picked. At the top, where it is easy to find. */}
-            <BigButton size="kid" tone="quiet" className={styles.switch} onClick={() => go('/')}>
+            {/* On a narrow screen only the picture shows, so the button is named for a screen reader as well. */}
+            <BigButton size="kid" tone="quiet" className={styles.switch} aria-label="Switch child" data-switch-child="" onClick={() => go('/')}>
               <Icon name="person" />
-              Switch child
+              <span className={styles.switchWords}>Switch child</span>
             </BigButton>
           </div>
           <div className={styles.places} role="group" aria-label="Places to go">
