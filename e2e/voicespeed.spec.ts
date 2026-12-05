@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, signUp, test, typePin } from './support/fixtures';
 import { addChild, answerRight, holdHome, openSkill } from './support/kid';
+import { openParentPage } from './support/parent';
 import { checkScreen } from './support/layout';
 import { giveHistory, openHome } from './support/sheets';
 import { saveScores, screenSettled } from './support/sweep';
@@ -131,7 +132,7 @@ test.describe('voice speed', () => {
     await signUp(page);
     await addChild(page, 'Robin', 'Kindergarten');
     await page.getByRole('button', { name: 'Grown-ups' }).click();
-    await page.getByRole('tab', { name: 'Settings' }).click();
+    await openParentPage(page, 'Settings');
     const speed = page.getByLabel('Voice speed');
     await expect(speed).toHaveValue('0.85');
     expect(await speed.locator('option').evaluateAll((all) => all.map((each) => [(each as HTMLOptionElement).value, each.textContent ?? '']))).toEqual([
@@ -194,7 +195,7 @@ test.describe('voice speed', () => {
     await signUp(page);
     await addChild(page, 'Robin', 'Kindergarten');
     await page.getByRole('button', { name: 'Grown-ups' }).click();
-    await page.getByRole('tab', { name: 'Settings' }).click();
+    await openParentPage(page, 'Settings');
     await page.getByLabel('Voice speed').selectOption({ label: 'Slow' });
     await expect.poll(() => savedRate(page)).toEqual([0.7]);
     await page.getByRole('button', { name: 'Done' }).click();

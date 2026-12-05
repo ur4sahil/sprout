@@ -1,6 +1,7 @@
 import { expect, signUp, test, typePin } from './support/fixtures';
 import { addChild } from './support/kid';
 import { checkScreen } from './support/layout';
+import { openParentPage } from './support/parent';
 
 // The grown-ups pages added by plan section 15: levels by topic, fast facts and worksheets.
 test.describe('grown-ups: levels, fast facts and worksheets', () => {
@@ -8,11 +9,12 @@ test.describe('grown-ups: levels, fast facts and worksheets', () => {
     await signUp(page);
     await addChild(page, 'Robin', 'Grade 1');
     await page.getByRole('button', { name: 'Grown-ups' }).click();
+    await openParentPage(page, 'Dashboard');
     const topics = page.getByRole('region', { name: 'Levels by topic' });
     await expect(topics.locator('[data-topic="add-subtract"]')).toBeVisible();
     await expect(topics.locator('[data-topic="phonics"]')).toContainText(/not tried yet|about/);
     await checkScreen(page, 'dashboard with levels', 44);
-    await page.getByRole('tab', { name: 'Fast facts' }).click();
+    await openParentPage(page, 'Fast facts');
     await expect(page.getByRole('region', { name: 'Adding within 10' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Division facts' }).getByRole('button', { name: 'Open early' })).toBeVisible();
     await checkScreen(page, 'grown-ups fast facts', 44);

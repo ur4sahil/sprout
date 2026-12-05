@@ -4,6 +4,7 @@ import { DEVANAGARI, expectShapedHindi, hearHindi } from './support/hindi';
 import { addChild } from './support/kid';
 import { checkScreen } from './support/layout';
 import { fakeMic, refuseMic } from './support/mic';
+import { openParentPage } from './support/parent';
 import { openHome } from './support/sheets';
 
 // Recording and speaking (plan section 22): the grown-ups' page where a parent records the Hindi letters and words
@@ -18,7 +19,7 @@ async function openSettingsBehindPin(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Grown-ups only' })).toBeVisible();
   await expect(page.getByRole('button', { name: '1', exact: true })).toBeVisible();
   await typePin(page);
-  await page.getByRole('tab', { name: 'Settings' }).click();
+  await openParentPage(page, 'Settings');
 }
 
 async function openRecorder(page: Page): Promise<void> {

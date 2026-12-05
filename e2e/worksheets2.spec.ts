@@ -1,6 +1,7 @@
 import { expect, signUp, test, typePin } from './support/fixtures';
 import { addChild } from './support/kid';
 import { checkScreen } from './support/layout';
+import { hasSidebar, openParentPage, openPlace, sidebar } from './support/parent';
 import { countPrints, giveHistory, openHome, openWorksheets, pastStickers, printClipping, printOnDevice, printsSoFar } from './support/sheets';
 
 // Worksheets as overhauled in plan section 21: W2 (they live in each child's own menu, Print today's plan, printed
@@ -43,12 +44,20 @@ test.describe('worksheets, overhauled', () => {
     // Home as a list has the same item.
     await page.getByRole('button', { name: /Switch child/ }).click();
     await page.getByRole('button', { name: 'Grown-ups' }).click();
-    await page.getByRole('tab', { name: 'Settings' }).click();
+    await openParentPage(page, 'Settings');
     await page.getByLabel('Home shows').selectOption('list');
     await expect(page.getByRole('status')).toHaveText('Saved.');
-    // The grown-ups area never lists Worksheets among its pages any more.
+    // Worksheets is also one of the grown-ups' jobs (the redesign, plan section 23), never a tab. Through that door
+    // the page keeps the grown-ups' menu, and Done leaves Grown-ups for the start screen, not a child's home.
     await expect(page.getByRole('tab', { name: 'Worksheets' })).toHaveCount(0);
+    await openPlace(page, 'Worksheets');
+    await expect(page.getByRole('heading', { name: 'Worksheets for Robin' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Make a worksheet' })).toBeVisible();
+    if (hasSidebar(page)) await expect(sidebar(page).getByRole('button', { name: /^Worksheets/ })).toHaveAttribute('aria-current', 'page');
+    else await expect(page.getByRole('button', { name: 'Back to Home' })).toBeVisible();
     await page.getByRole('button', { name: 'Done' }).click();
+    await expect(page.getByRole('button', { name: 'Robin', exact: true })).toBeVisible();
+    await expect(page.getByRole('list', { name: "Today's plan" })).toHaveCount(0);
     await openHome(page, 'Robin');
     await expect(page.locator('[data-home-view="list"]')).toBeVisible();
     // The pass from a moment ago still holds, so the page opens straight away.
@@ -137,7 +146,7 @@ test.describe('worksheets, overhauled', () => {
     // The question log says where each answer came from, and the scores have moved.
     await page.getByRole('button', { name: /Switch child/ }).click();
     await page.getByRole('button', { name: 'Grown-ups' }).click();
-    await page.getByRole('tab', { name: 'Question log' }).click();
+    await openParentPage(page, 'Question log');
     const answers = page.getByRole('region', { name: 'Answers' });
     await expect(answers.locator('[data-log-row]').first()).toBeVisible();
     const rows = await answers.locator('[data-log-row]').count();
@@ -146,7 +155,7 @@ test.describe('worksheets, overhauled', () => {
     await expect(answers.locator('[data-paper]').first()).toHaveText(/on paper/);
     // Every paper answer, and the four answers the child had from before today.
     await expect(answers.locator('[data-log-count]')).toHaveText(`${counted + 4} answers`);
-    await page.getByRole('tab', { name: 'Scores' }).click();
+    await openParentPage(page, 'Scores');
     await expect(page.locator('[data-skill-row] [data-cell="score"]').filter({ hasText: /^[1-9]\d*$/ }).first()).toBeVisible();
     const practised = await page.locator('[data-skill-row] [data-cell="score"]').filter({ hasText: /^[1-9]\d*$/ }).count();
     expect(practised).toBeGreaterThanOrEqual(parts.length - 1);

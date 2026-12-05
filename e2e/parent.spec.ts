@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { PIN, expect, openSignedOut, askForCode, fillNewPassword, listedEmail, signUp, test, typePin } from './support/fixtures';
 import { addChild, answerRight, holdHome, openSkill, shoot } from './support/kid';
 import { checkScreen } from './support/layout';
+import { expectParentHome, openParentPage } from './support/parent';
 
 // The grown-ups area, added in Phase 8a: the PIN gate, dashboard, scores, settings and data tools.
 
@@ -39,7 +40,7 @@ test.describe('the grown-ups area', () => {
     await expect(page.getByRole('heading', { name: 'Choose a grown-ups PIN' })).toHaveCount(0);
   });
 
-  test('the gate keeps a child out: a wrong PIN is refused and the right one opens the dashboard', async ({ page }) => {
+  test('the gate keeps a child out: a wrong PIN is refused and the right one opens Home', async ({ page }) => {
     await signUp(page);
     await addChild(page, 'Robin', 'Kindergarten');
     await closeGate(page);
@@ -56,8 +57,9 @@ test.describe('the grown-ups area', () => {
     await expect(page.getByRole('alert')).toHaveText('That PIN is not right.');
     await expect(page.locator('[data-parent-page]')).toHaveCount(0);
     await typePin(page, PIN);
-    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
-    await expect(page).toHaveURL(/\/parent\/dashboard$/);
+    // Grown-ups opens on Home.
+    await expectParentHome(page);
+    await expect(page).toHaveURL(/\/parent\/home$/);
 
     // A grown-up page opened by its address asks too.
     await page.goto('/parent/data');
@@ -75,6 +77,8 @@ test.describe('the grown-ups area', () => {
     await holdHome(page);
     await page.getByRole('button', { name: /Switch child/ }).click();
     await openGrownUps(page);
+    await expectParentHome(page);
+    await openParentPage(page, 'Dashboard');
 
     const practice = page.getByRole('region', { name: 'Practice' });
     await expect(practice.locator('[data-fact="goal"]')).toHaveText(/^Today's plan: 3 of \d+ questions$/);
@@ -83,7 +87,7 @@ test.describe('the grown-ups area', () => {
     await checkScreen(page, 'dashboard', 44);
     await shoot(page, 'parent-dashboard');
 
-    await page.getByRole('tab', { name: 'Scores' }).click();
+    await openParentPage(page, 'Scores');
     const row = page.locator('[data-skill-row="M-K-C4"]');
     await expect(row.locator('[data-cell="score"]')).toHaveText('31');
     await expect(row.locator('[data-stage]')).toHaveText('Getting started');
@@ -92,7 +96,7 @@ test.describe('the grown-ups area', () => {
     await checkScreen(page, 'scores', 44);
     await shoot(page, 'parent-scores');
 
-    await page.getByRole('tab', { name: 'Settings' }).click();
+    await openParentPage(page, 'Settings');
     await page.getByRole('switch', { name: /Reasoning practice/ }).click();
     await expect(page.getByRole('status')).toHaveText('Saved.');
     await page.getByRole('switch', { name: /Pre-reader mode/ }).click();
@@ -102,7 +106,7 @@ test.describe('the grown-ups area', () => {
     await expect(page.getByRole('region', { name: 'Sound check' })).toBeVisible();
     await checkScreen(page, 'sound check', 44);
 
-    await page.getByRole('tab', { name: 'Data' }).click();
+    await openParentPage(page, 'Data');
     await expect(page.locator('[data-signed-in]')).toContainText('Signed in as');
     await expect(page.getByRole('region', { name: 'Credits' })).toContainText('Illustrative Mathematics');
     await checkScreen(page, 'data', 44);
@@ -130,7 +134,7 @@ test.describe('the grown-ups area', () => {
     await holdHome(page);
     await page.getByRole('button', { name: /Switch child/ }).click();
     await openGrownUps(page);
-    await page.getByRole('tab', { name: 'Data' }).click();
+    await openParentPage(page, 'Data');
 
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export everything' }).click()]);
     expect(download.suggestedFilename()).toMatch(/^sprout-backup-\d{4}-\d{2}-\d{2}\.json$/);
@@ -151,7 +155,7 @@ test.describe('the grown-ups area', () => {
     await expect(page.getByText('Robin starts again from the beginning.')).toBeVisible();
     await page.locator('[data-import-file]').setInputFiles(file);
     await expect(page.getByText(/^Imported\./)).toBeVisible();
-    await page.getByRole('tab', { name: 'Scores' }).click();
+    await openParentPage(page, 'Scores');
     await expect(page.locator('[data-skill-row="M-K-C4"] [data-cell="score"]')).toHaveText('0');
     void browserName;
   });
@@ -160,7 +164,7 @@ test.describe('the grown-ups area', () => {
     const email = await signUp(page, listedEmail(), PASSWORD);
     await addChild(page, 'Robin', 'Kindergarten');
     await openGrownUps(page);
-    await page.getByRole('tab', { name: 'Data' }).click();
+    await openParentPage(page, 'Data');
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
     await page.getByLabel('Email').fill(email);
@@ -171,7 +175,7 @@ test.describe('the grown-ups area', () => {
     await expect(page.getByRole('heading', { name: 'Choose a grown-ups PIN' })).toHaveCount(0);
     await openGrownUps(page);
     await typePin(page, PIN);
-    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+    await expectParentHome(page);
   });
 
   test('Forgot PIN: the right password lets a grown-up choose a new PIN', async ({ page }) => {
@@ -188,12 +192,12 @@ test.describe('the grown-ups area', () => {
     await expect(page.getByRole('heading', { name: 'Choose a new PIN' })).toBeVisible();
     await typePin(page, '2468');
     await typePin(page, '2468');
-    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+    await expectParentHome(page);
     await closeGate(page);
     await openGrownUps(page);
     await typePin(page, PIN);
     await expect(page.getByRole('alert')).toHaveText('That PIN is not right.');
     await typePin(page, '2468');
-    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+    await expectParentHome(page);
   });
 });

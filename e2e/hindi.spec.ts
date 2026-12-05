@@ -5,6 +5,7 @@ import { expect, signUp, test } from './support/fixtures';
 import { addChild, holdHome } from './support/kid';
 import { checkScreen } from './support/layout';
 import { pickHelp } from './support/lesson';
+import { openParentPage } from './support/parent';
 import { DEVANAGARI, expectHindiFits, expectShapedHindi, hearHindi, spell, traceLetter } from './support/hindi';
 import { openHome, openWorksheets } from './support/sheets';
 import { openFromSubject, saveScores, submit, sweepHardestLevels } from './support/sweep';
@@ -23,12 +24,11 @@ const places = (page: Page) => page.getByRole('group', { name: 'Places to go' })
 const plan = (page: Page) => page.getByRole('list', { name: "Today's plan" });
 const hindiSwitch = (page: Page) => page.getByRole('switch', { name: /^Hindi(?! practice)/ });
 
-// From a child's home to Grown-ups → Settings.
+// From a child's home to Grown-ups → Home → Settings.
 async function openSettings(page: Page): Promise<void> {
   await page.getByRole('button', { name: /Switch child/ }).click();
   await page.getByRole('button', { name: 'Grown-ups' }).click();
-  await page.getByRole('tab', { name: 'Settings' }).click();
-  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await openParentPage(page, 'Settings');
 }
 
 // No trace of Hindi for this child: home, its menu, today's plan, the Hindi page's own address.
@@ -90,15 +90,16 @@ test.describe('Hindi', () => {
     // Grown-ups: the phrase with how it is said and what it means, the switch, the plan part and the recording page.
     await page.getByRole('button', { name: /Switch child/ }).click();
     await page.getByRole('button', { name: 'Grown-ups' }).click();
+    await openParentPage(page, 'Dashboard');
     const today = page.getByRole('region', { name: 'Hindi phrase of the day' });
     await expect(today.locator('[data-phrase-say]')).toHaveText(/^Said: [A-Za-z~' -]+/);
     await expect(today.locator('[data-phrase-means]')).toHaveText(/^Means: .+/);
-    await page.getByRole('tab', { name: 'Settings' }).click();
+    await openParentPage(page, 'Settings');
     await expect(hindiSwitch(page)).toBeChecked();
     await expect(page.getByRole('switch', { name: /^Hindi practice/ })).toBeChecked();
     await expect(page.getByRole('button', { name: 'Record Hindi in your voice' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Restart Hindi check-in' })).toBeVisible();
-    await page.getByRole('tab', { name: 'Scores' }).click();
+    await openParentPage(page, 'Scores');
     await expect(page.locator(`[data-skill-row="${EAR[0]?.[0]}"]`)).toHaveCount(1);
   });
 
@@ -124,15 +125,15 @@ test.describe('Hindi', () => {
     await expect(page.getByRole('switch', { name: /^Hindi practice/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Record Hindi in your voice' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Restart Hindi check-in' })).toHaveCount(0);
-    await page.getByRole('tab', { name: 'Scores' }).click();
+    await openParentPage(page, 'Scores');
     await expect(page.locator('[data-skill-row]').first()).toBeVisible();
     await expect(page.locator('[data-skill-row^="H-"]')).toHaveCount(0);
-    await page.getByRole('tab', { name: 'Dashboard' }).click();
+    await openParentPage(page, 'Dashboard');
     await expect(page.getByRole('region', { name: 'Practice' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Hindi phrase of the day' })).toHaveCount(0);
 
     // On: the switch, and with it the plan part and the recording page's link.
-    await page.getByRole('tab', { name: 'Settings' }).click();
+    await openParentPage(page, 'Settings');
     await hindiSwitch(page).click();
     await expect(page.getByRole('status')).toHaveText('Saved.');
     await expect(hindiSwitch(page)).toBeChecked();

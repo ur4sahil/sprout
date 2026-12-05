@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import path from 'node:path';
 import { PASSWORD, fillSignIn, openSignedOut, signUp, typePin } from '../e2e/support/fixtures';
 import { addChild, answer, answerRight, sum } from '../e2e/support/kid';
+import { expectParentHome, openParentPage } from '../e2e/support/parent';
 import { DIR } from '../e2e/support/paths';
 
 // One walk through the deployed test copy with a made-up family: sign-up, the look, practice,
@@ -129,9 +130,11 @@ test('the deployed app works end to end for a new family', async ({ page, browse
     await page.goto('/');
     await page.getByRole('button', { name: 'Grown-ups' }).click();
     const gate = page.getByRole('heading', { name: 'Grown-ups only' });
-    await expect(gate.or(page.getByRole('heading', { name: 'Dashboard' }))).toBeVisible();
+    await expect(gate.or(page.getByRole('heading', { name: 'Home', exact: true }))).toBeVisible();
     if (await gate.isVisible()) await typePin(page);
-    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+    // Grown-ups opens on Home; the practice is on Progress → Dashboard.
+    await expectParentHome(page);
+    await openParentPage(page, 'Dashboard');
     await expect(page.locator('[data-fact="goal"]')).toContainText('Today: 2 of');
     await shot(page, '6-dashboard');
   });

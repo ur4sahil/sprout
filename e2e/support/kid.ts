@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import path from 'node:path';
 import { expect, test, typePin } from './fixtures';
+import { openParentPage } from './parent';
 import { DIR } from './paths';
 
 // Saved for a person to look at: .e2e/shots/<device>-<screen>.png
@@ -46,7 +47,7 @@ export async function finishCheckIn(page: Page): Promise<void> {
 }
 
 // Adds a child through the screens: from the start screen's "Add a child" for the first child,
-// and from Grown-ups → Settings after that. Ends on the profile picker.
+// and from Grown-ups → Home → Settings after that. Ends on the profile picker.
 // A new child would start with the placement check-in. Tests about anything else skip it: the check-in
 // is marked finished unless `checkIn` is 'new'.
 // Hindi is on for a new child in the app. Most tests are about everything else and were written for a child with
@@ -61,11 +62,12 @@ export async function addChild(page: Page, name: string, grade: string, checkIn:
   // Adding a child is behind the grown-ups gate. A grown-up who has just chosen the PIN is let through.
   // One who signed in on a device that already knew the family's PIN is asked for it.
   const gate = page.getByRole('heading', { name: 'Grown-ups only' });
-  const next = fromStart ? page.getByLabel('First name') : page.getByRole('heading', { name: 'Dashboard' });
+  const next = fromStart ? page.getByLabel('First name') : page.getByRole('heading', { name: 'Home', exact: true });
   await expect(gate.or(next)).toBeVisible();
   if (await gate.isVisible()) await typePin(page);
   if (!fromStart) {
-    await page.getByRole('tab', { name: 'Settings' }).click();
+    // Grown-ups opens on Home; adding a child is in Settings (a tile on a phone, the sidebar on an iPad).
+    await openParentPage(page, 'Settings');
     await page.getByRole('button', { name: 'Add a child' }).click();
   }
   await page.getByLabel('First name').fill(name);

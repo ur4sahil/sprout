@@ -2,6 +2,7 @@ import type { APIRequestContext, Page } from '@playwright/test';
 import { expect, signUp, test } from './support/fixtures';
 import { addChild } from './support/kid';
 import { checkScreen } from './support/layout';
+import { openParentPage } from './support/parent';
 import { BASE_URL, MARKER_KEY } from './support/paths';
 import { countPrints, openHome, openWorksheets, printOnDevice } from './support/sheets';
 
@@ -177,7 +178,7 @@ test.describe('marking a sheet from a photo', () => {
     await page.getByRole('button', { name: 'Done' }).click();
     await page.getByRole('button', { name: /Switch child/ }).click();
     await page.getByRole('button', { name: 'Grown-ups' }).click();
-    await page.getByRole('tab', { name: 'Question log' }).click();
+    await openParentPage(page, 'Question log');
     const log = page.getByRole('region', { name: 'Answers' });
     await expect(log.locator('[data-log-count]')).toHaveText('10 answers');
     await expect(log.locator('[data-log-row] [data-paper]')).toHaveCount(10);

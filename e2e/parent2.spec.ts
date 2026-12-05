@@ -2,6 +2,7 @@ import { CATALOGUE } from '../src/content/catalogue';
 import { expect, signUp, test } from './support/fixtures';
 import { addChild, answer, answerRight, gotIt, holdHome, openSkill, shoot, sum } from './support/kid';
 import { checkScreen } from './support/layout';
+import { PROGRESS_PAGES, SETTINGS_PAGES, hasSidebar, jobTiles, openParentPage, openPlace, sidebar } from './support/parent';
 
 // The grown-ups area, part 2 (Phase 8b): trouble spots, the question log with flags, and plans.
 
@@ -20,7 +21,7 @@ test.describe('grown-ups area, part 2', () => {
     await holdHome(page);
     await page.getByRole('button', { name: /Switch child/ }).click();
     await page.getByRole('button', { name: 'Grown-ups' }).click();
-    await page.getByRole('tab', { name: 'Question log' }).click();
+    await openParentPage(page, 'Question log');
 
     await expect(page.locator('[data-log-row]')).toHaveCount(2);
     await expect(page.locator('[data-log-count]')).toHaveText('2 answers');
@@ -36,7 +37,7 @@ test.describe('grown-ups area, part 2', () => {
     await page.getByLabel(/What is wrong with this question/).fill('Too hard to read');
     await page.getByRole('button', { name: 'Save flag' }).click();
     await expect(newest.locator('[data-flagged]')).toBeVisible();
-    await page.getByRole('tab', { name: 'Data' }).click();
+    await openParentPage(page, 'Data');
     await expect(page.locator('[data-fact="flags"]')).toHaveText('Flagged questions: 1');
     await expect(page.locator('[data-flag]')).toContainText('M-K-C4, level 1');
     await expect(page.locator('[data-flag]')).toContainText('Too hard to read');
@@ -46,7 +47,7 @@ test.describe('grown-ups area, part 2', () => {
     await signUp(page);
     await addChild(page, 'Robin', 'Kindergarten');
     await page.getByRole('button', { name: 'Grown-ups' }).click();
-    await page.getByRole('tab', { name: 'Plans' }).click();
+    await openParentPage(page, 'Plans');
     await expect(page.getByRole('status')).toContainText('No plans yet');
     await checkScreen(page, 'plans, empty', 44);
     await page.getByRole('button', { name: 'Use this plan' }).click();
@@ -74,11 +75,24 @@ test.describe('grown-ups area, part 2', () => {
     await signUp(page);
     await addChild(page, 'Robin', 'Kindergarten');
     await page.getByRole('button', { name: 'Grown-ups' }).click();
-    await page.getByRole('tab', { name: 'Trouble spots' }).click();
+    await openParentPage(page, 'Trouble spots');
     await expect(page.getByRole('status')).toContainText('No trouble spots for Robin.');
     await checkScreen(page, 'trouble spots', 44);
-    // All eight tabs are there (Worksheets moved to each child's home menu) and none is cut off.
-    await expect(page.getByRole('tab')).toHaveText(['Dashboard', 'Scores', 'Trouble spots', 'Fast facts', 'Question log', 'Plans', 'Settings', 'Data']);
+    // Progress holds its five pages as tabs, Settings its two, and none is cut off (checkScreen above and below).
+    await expect(page.getByRole('tab')).toHaveText(PROGRESS_PAGES);
     await shoot(page, 'parent-tabs');
+    await openParentPage(page, 'Settings');
+    await expect(page.getByRole('tab')).toHaveText(SETTINGS_PAGES);
+    await checkScreen(page, 'settings with its two tabs', 44);
+    // The jobs, for a family with no Hindi: Worksheets, Progress, Plans and Settings, and Plans is a page with no tabs.
+    await openPlace(page, 'Home');
+    if (hasSidebar(page)) {
+      for (const job of ['Home', 'Worksheets', 'Progress', 'Plans', 'Settings']) await expect(sidebar(page).getByRole('button', { name: new RegExp(`^${job}`) })).toBeVisible();
+      await expect(sidebar(page).getByRole('button', { name: /Hindi voice/ })).toHaveCount(0);
+    } else {
+      await expect(jobTiles(page).getByRole('button')).toHaveText([/^Worksheets/, /^Progress/, /^Plans/, /^Settings/]);
+    }
+    await openParentPage(page, 'Plans');
+    await expect(page.getByRole('tab')).toHaveCount(0);
   });
 });
