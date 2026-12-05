@@ -20,10 +20,11 @@ export interface MarkPhotoApi {
   check(id: string): Promise<JobState>;
 }
 
-// How often the marking page asks whether the photo has been read, and how long before it says the computer is asleep.
-export const PHOTO_TIMING = { pollMs: 3000, asleepMs: 60_000 };
+// How often the marking page asks whether the photo has been read, how long before it says the computer is asleep,
+// and how long a sheet with no page layout waits for another photo before it marks itself from the photos read.
+export const PHOTO_TIMING = { pollMs: 3000, asleepMs: 60_000, autoMarkMs: 30_000 };
 const timing = { ...PHOTO_TIMING };
-export const photoTiming = (): { pollMs: number; asleepMs: number } => timing;
+export const photoTiming = (): { pollMs: number; asleepMs: number; autoMarkMs: number } => timing;
 
 export const LONG_SIDE = 1600;
 export const JPEG_QUALITY = 0.82;
@@ -92,7 +93,8 @@ export function markPhotoApi(): MarkPhotoApi {
 }
 
 // For tests: the marking page talks to this stand-in. Pass null for the real one.
-export function setMarkPhotoApiForTests(api: MarkPhotoApi | null, pollMs: number = PHOTO_TIMING.pollMs): void {
+export function setMarkPhotoApiForTests(api: MarkPhotoApi | null, pollMs: number = PHOTO_TIMING.pollMs, autoMarkMs: number = PHOTO_TIMING.autoMarkMs): void {
   testApi = api;
   timing.pollMs = pollMs;
+  timing.autoMarkMs = autoMarkMs;
 }

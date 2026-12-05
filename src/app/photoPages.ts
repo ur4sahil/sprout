@@ -11,7 +11,8 @@ import type { Sheet, SheetItem } from './worksheet';
 // question (`PageLayout`, read back from the PDF when it was made), a photo is a page: its job lists only the
 // questions on that page, its tile says "Page 3", and the sheet is marked once every page with questions has been
 // read. When it does not (a sheet printed before, or printed from the device), each photo's job lists every counted
-// question, and the grown-up marks the sheet from the photos once they have been read.
+// question, and the sheet marks itself too (`autoMark`, the owner's choice of Dec 4, 2026: "Too many clicks!"): at
+// once when the photos read give every counted question a clear reading, else after a short wait for another photo.
 //
 // Which page a photo is: the order they are taken in. The next photo goes to the first page after the last one
 // added that has no photo yet. A grown-up who shoots out of order taps a tile and moves it to its page, or takes
@@ -86,12 +87,26 @@ export const pendingEntries = (entries: readonly PhotoPage[]): PhotoPage[] => en
 
 // Whether every page that needs reading has been read, so the sheet can be marked: with the pages known, every page
 // holding a counted question has a read photo; a whole-sheet job from before Dec 4, 2026 covers every page. Without
-// the pages known it is never complete by itself: the grown-up says when the photos are all there.
+// the pages known this never says so: `autoMark` decides for those sheets.
 export function readEnough(entries: readonly PhotoPage[], sheet: Sheet, layout: PageLayout | null): boolean {
   if (entries.some((entry) => entry.whole && entry.readings !== null)) return true;
   if (!layout) return false;
   const pages = pagesToRead(sheet, layout);
   return pages.length > 0 && pages.every((page) => entries.some((entry) => entry.page === page && entry.readings !== null));
+}
+
+// Whether a sheet with no page layout should mark itself from its photos. `unsettled` is whether any photo on the
+// page is still being got ready or sent, or could not be sent. 'no' while any photo is unsettled, being read or
+// could not be read, when none is read yet, and for a sheet `readEnough` decides (pages known, or a whole-sheet job).
+// 'now' when every counted question has a clear reading. 'wait' when some have none (a question that is not on a
+// photo comes back "unclear"): there may be another page to photograph, so the page waits before it marks.
+export type AutoMark = 'no' | 'wait' | 'now';
+export function autoMark(entries: readonly PhotoPage[], sheet: Sheet, layout: PageLayout | null, unsettled: boolean): AutoMark {
+  if (layout || unsettled || entries.some((entry) => entry.whole)) return 'no';
+  if (entries.length === 0 || entries.some((entry) => entry.readings === null)) return 'no';
+  const merged = mergedReadings(entries);
+  const clear = (value: string | undefined): boolean => value !== undefined && value !== UNCLEAR;
+  return countedItems(sheet).every((item) => clear(merged[String(item.number)])) ? 'now' : 'wait';
 }
 
 // The photos with one slot's photo taken out, or replaced by `entry`.

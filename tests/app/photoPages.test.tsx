@@ -5,7 +5,7 @@ import { setMarkPhotoApiForTests } from '../../src/app/markPhotoApi';
 import { countedItems } from '../../src/app/paperMarking';
 import type { PhotoJob } from '../../src/app/photoMarking';
 import { UNCLEAR } from '../../src/app/photoMarking';
-import { MAX_SHEET_PHOTOS, jobForSlot, mergedReadings, nextSlot, pageLayoutFor, pagesToRead, readEnough, unmarkedSheets } from '../../src/app/photoPages';
+import { MAX_SHEET_PHOTOS, autoMark, jobForSlot, mergedReadings, nextSlot, pageLayoutFor, pagesToRead, readEnough, unmarkedSheets } from '../../src/app/photoPages';
 import { printedSheetFor, requestSkills } from '../../src/app/planSheet';
 import type { SheetItem, SheetRequest } from '../../src/app/worksheet';
 import { LETTERS, buildSheet } from '../../src/app/worksheet';
@@ -110,6 +110,33 @@ describe('putting the pages’ readings together', () => {
     expect(readEnough([entry(1, { readings: {} }), entry(3, { readings: {} })], SHEET, LAYOUT)).toBe(true);
     expect(readEnough([entry(1, { page: null, readings: {} })], SHEET, null)).toBe(false);
     expect(readEnough([entry(1, { page: null, whole: true, readings: {} })], SHEET, null)).toBe(true);
+  });
+});
+
+describe('a sheet with no page layout marks itself', () => {
+  const loose = (slot: number, change: Partial<PhotoPage> = {}): PhotoPage => entry(slot, { page: null, ...change });
+  const all = Object.fromEntries(COUNTED.map((item) => [String(item.number), '1']));
+  const some = { [String(COUNTED[0]?.number)]: '1', [String(COUNTED[1]?.number)]: UNCLEAR };
+
+  it('at once when every counted question has a clear reading, after a wait when some have none', () => {
+    expect(autoMark([loose(1, { readings: all })], SHEET, null, false)).toBe('now');
+    expect(autoMark([loose(1, { readings: some })], SHEET, null, false)).toBe('wait');
+    // "unclear" is what a question that is not on the photo comes back as: it is not a reading.
+    expect(autoMark([loose(1, { readings: { ...all, [String(COUNTED[3]?.number)]: UNCLEAR } })], SHEET, null, false)).toBe('wait');
+    // Two photos that disagree leave the question unclear.
+    expect(autoMark([loose(1, { readings: all }), loose(2, { readings: { [String(COUNTED[0]?.number)]: '2' } })], SHEET, null, false)).toBe('wait');
+    expect(autoMark([loose(1, { readings: some }), loose(2, { readings: all })], SHEET, null, false)).toBe('now');
+  });
+
+  it('never while a photo is going up, being read or failed, with no photo read, or when the pages are known', () => {
+    expect(autoMark([], SHEET, null, false)).toBe('no');
+    expect(autoMark([loose(1, { readings: all })], SHEET, null, true)).toBe('no');
+    expect(autoMark([loose(1, { readings: all }), loose(2)], SHEET, null, false)).toBe('no');
+    expect(autoMark([loose(1, { readings: all }), loose(2, { failed: true })], SHEET, null, false)).toBe('no');
+    expect(autoMark([loose(1, { readings: some }), loose(2, { failed: true })], SHEET, null, false)).toBe('no');
+    expect(autoMark([entry(1, { readings: all }), entry(3, { readings: all })], SHEET, LAYOUT, false)).toBe('no');
+    // A whole-sheet job from before is marked by the old rule.
+    expect(autoMark([loose(1, { whole: true, readings: all })], SHEET, null, false)).toBe('no');
   });
 });
 
@@ -326,19 +353,110 @@ describe('the marking page: photos page by page', () => {
     expect(within(marking).getByRole('button', { name: /Photo of the next page/ }).hasAttribute('disabled')).toBe(true);
   });
 
-  it('without page numbers, the grown-up marks from the photos once they are read; unread questions count as wrong', async () => {
+  // ---- A sheet with no page layout marks itself (the owner's choice of Dec 4, 2026) ----
+  const ALL = (): Record<string, string> => Object.fromEntries(COUNTED.map((item) => [String(item.number), keyReading(item)]));
+  // What a photo of the first page gives: its two questions read, the others "not on this photo".
+  const FIRST_HALF = (): Record<string, string> => ({ [String(COUNTED[0]?.number)]: keyReading(COUNTED[0] as SheetItem), [String(COUNTED[1]?.number)]: keyReading(COUNTED[1] as SheetItem), [String(COUNTED[2]?.number)]: UNCLEAR });
+  const SECOND_HALF = (): Record<string, string> => ({ [String(COUNTED[2]?.number)]: keyReading(COUNTED[2] as SheetItem), [String(COUNTED[3]?.number)]: keyReading(COUNTED[3] as SheetItem), [String(COUNTED[0]?.number)]: UNCLEAR });
+  const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+  it('without page numbers there is no button: the sheet marks itself at once when the photos read answer every question', async () => {
     const kid = await setUp('1');
     const record = await printed(kid);
     const api = fakeApi();
-    setMarkPhotoApiForTests(api, 10);
+    // A wait far longer than the test: only the "every question read" path can mark it.
+    setMarkPhotoApiForTests(api, 10, 600_000);
+    const { user, marking, input, tile } = await openMarking(kid, record);
+    await user.upload(input('camera'), photoFile('page one'));
+    await waitFor(() => expect(api.sent).toHaveLength(1));
+    await waitFor(() => expect(tile(1).textContent).toContain('Reading… (about 2 min)'));
+    expect(within(marking).queryByRole('button', { name: /Mark from these photos/ })).toBeNull();
+    expect(marking.querySelector('[data-photo-countdown]')).toBeNull();
+    expect((await saved(kid))?.markedAt).toBeNull();
+    api.answers.set('job-0000000000000001', done(ALL()));
+    expect(await within(marking).findByText(/Marked from the photos: 4 of 4 right/)).toBeTruthy();
+    expect((await saved(kid))?.markedAt).not.toBeNull();
+  });
+
+  it('some questions still unread: a quiet countdown, then the sheet marks itself and the unread ones count as wrong', async () => {
+    const kid = await setUp('1');
+    const record = await printed(kid);
+    const api = fakeApi();
+    setMarkPhotoApiForTests(api, 10, 1200);
     const { user, marking, input } = await openMarking(kid, record);
     await user.upload(input('camera'), photoFile('page one'));
     await waitFor(() => expect(api.sent).toHaveLength(1));
+    api.answers.set('job-0000000000000001', done(FIRST_HALF()));
+    expect(await within(marking).findByText(/^Marking in \d+ s… add another photo to wait$/)).toBeTruthy();
+    expect((await saved(kid))?.markedAt).toBeNull();
     expect(within(marking).queryByRole('button', { name: /Mark from these photos/ })).toBeNull();
-    // The photo showed the first two questions; the others were on a page not photographed.
-    api.answers.set('job-0000000000000001', done({ [String(COUNTED[0]?.number)]: keyReading(COUNTED[0] as SheetItem), [String(COUNTED[1]?.number)]: keyReading(COUNTED[1] as SheetItem), [String(COUNTED[2]?.number)]: UNCLEAR }));
-    await user.click(await within(marking).findByRole('button', { name: /Mark from these photos/ }));
-    expect(await within(marking).findByText(/Marked from the photos: 2 of 4 right/)).toBeTruthy();
+    expect(await within(marking).findByText(/Marked from the photos: 2 of 4 right/, undefined, { timeout: 8000 })).toBeTruthy();
+  }, 15_000);
+
+  it('a photo added during the countdown cancels it: nothing marks while it is read, then both photos mark the sheet', async () => {
+    const kid = await setUp('1');
+    const record = await printed(kid);
+    const api = fakeApi();
+    setMarkPhotoApiForTests(api, 10, 3000);
+    const { user, marking, input } = await openMarking(kid, record);
+    await user.upload(input('camera'), photoFile('page one'));
+    await waitFor(() => expect(api.sent).toHaveLength(1));
+    api.answers.set('job-0000000000000001', done(FIRST_HALF()));
+    await waitFor(() => expect(marking.querySelector('[data-photo-countdown]')).not.toBeNull());
+    await user.upload(input('camera'), photoFile('page two'));
+    await waitFor(() => expect(marking.querySelector('[data-photo-countdown]')).toBeNull());
+    await waitFor(() => expect(api.sent).toHaveLength(2));
+    // Well past the wait, with the second photo still being read: not marked, and tapping and Save still work.
+    await pause(3600);
+    expect((await saved(kid))?.markedAt).toBeNull();
+    expect(marking.querySelector('[data-photo-countdown]')).toBeNull();
+    expect(within(marking).getByRole('button', { name: /Save marks/ }).hasAttribute('disabled')).toBe(false);
+    api.answers.set('job-0000000000000002', done(SECOND_HALF()));
+    expect(await within(marking).findByText(/Marked from the photos: 4 of 4 right/)).toBeTruthy();
+  }, 20_000);
+
+  it('nothing marks while a photo could not be read, even with every question read on another; removing it lets the sheet mark', async () => {
+    const kid = await setUp('1');
+    const record = await printed(kid);
+    const api = fakeApi();
+    setMarkPhotoApiForTests(api, 10, 50);
+    api.answers.set('job-0000000000000001', done(ALL()));
+    api.answers.set('job-0000000000000002', { status: 'failed', created: NOW.toISOString(), result: null });
+    const { user, marking, input, tile } = await openMarking(kid, record);
+    await user.upload(input('library'), [photoFile('page one'), photoFile('page two')]);
+    await waitFor(() => expect(tile(2).textContent).toContain('Could not read: tap to try again'));
+    expect(tile(1).textContent).toContain('Read');
+    await pause(400);
+    expect((await saved(kid))?.markedAt).toBeNull();
+    expect(marking.querySelector('[data-photo-countdown]')).toBeNull();
+    await user.click(tile(2));
+    await user.click(within(marking).getByRole('button', { name: /Remove/ }));
+    expect(await within(marking).findByText(/Marked from the photos: 4 of 4 right/)).toBeTruthy();
+  });
+
+  it('nothing marks while a photo could not be sent or is still going up; sent again and read, the sheet marks', async () => {
+    const kid = await setUp('1');
+    const record = await printed(kid);
+    const api = fakeApi();
+    setMarkPhotoApiForTests(api, 10, 50);
+    api.failSends = 1;
+    // The second photo goes up first (the first failed) and answers every question.
+    api.answers.set('job-0000000000000001', done(ALL()));
+    const { user, marking, input, tile } = await openMarking(kid, record);
+    await user.upload(input('library'), [photoFile('page one'), photoFile('page two')]);
+    await waitFor(() => expect(tile(1).textContent).toContain('Could not send: tap to try again'));
+    await waitFor(() => expect(tile(2).getAttribute('data-photo-state')).toBe('done'));
+    await pause(400);
+    expect((await saved(kid))?.markedAt).toBeNull();
+    expect(marking.querySelector('[data-photo-countdown]')).toBeNull();
+    await user.click(tile(1));
+    await user.click(within(marking).getByRole('button', { name: /Try again/ }));
+    await waitFor(() => expect(api.sent).toHaveLength(2));
+    // Being read now: still nothing.
+    await pause(400);
+    expect((await saved(kid))?.markedAt).toBeNull();
+    api.answers.set('job-0000000000000002', done(FIRST_HALF()));
+    expect(await within(marking).findByText(/Marked from the photos: 4 of 4 right/)).toBeTruthy();
   });
 
   it('readings that arrive while the page is closed are picked up when it opens again; it says when the computer is asleep', async () => {

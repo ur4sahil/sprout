@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { markPhotoApi, photoTiming } from '../../../app/markPhotoApi';
 import type { Marking } from '../../../app/paperMarking';
 import { markFromPhoto, photoResultSchema } from '../../../app/photoMarking';
-import { MAX_SHEET_PHOTOS, itemsOnPage, jobForSlot, legacyEntry, mergedReadings, nextSlot, pageCount, pendingEntries, readEnough, withEntry } from '../../../app/photoPages';
+import { MAX_SHEET_PHOTOS, autoMark, itemsOnPage, jobForSlot, legacyEntry, mergedReadings, nextSlot, pageCount, pendingEntries, readEnough, withEntry } from '../../../app/photoPages';
 import type { Sheet } from '../../../app/worksheet';
 import BigButton from '../../../components/BigButton';
 import CenterRow from '../../../components/CenterRow';
@@ -24,8 +24,10 @@ import styles from '../Parent.module.css';
 // lists only the questions on its page, so a failed upload or reading loses only that page and is tried again from its
 // tile. Readings are kept on the printed sheet as they arrive (and the grown-up's switches below follow them), and
 // the sheet is marked once every page with questions has been read. Without page numbers on record (a sheet printed
-// before them, or from the device's own print) each photo is read for every question, and the grown-up marks the
-// sheet from the photos once they are read. The photos themselves stay in this page's memory only.
+// before them, or from the device's own print) each photo is read for every question, and the sheet marks itself as
+// well (the owner's choice of Dec 4, 2026): at once when the photos read give every counted question a clear reading,
+// else `autoMarkMs` (30 s) after the last one was read, a wait that starts again when a photo is added or taken
+// again. Nothing marks while a photo is going up, being read or failed. The photos stay in this page's memory only.
 
 type Stage = 'waiting' | 'sending' | 'unsent' | 'sent' | 'skip';
 interface Shot {
@@ -59,6 +61,8 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
   const [asleep, setAsleep] = useState(false);
   const [offline, setOffline] = useState(false);
   const [marking, setMarking] = useState(false);
+  const [adding, setAdding] = useState(0); // photos being got ready, not on a tile yet
+  const [countdown, setCountdown] = useState<number | null>(null); // seconds until the sheet marks itself
   // The printed sheet as this keeps it: changed only here, so two changes made close together both stay.
   const [current, setCurrent] = useState(record);
   const latest = useRef(record);
@@ -228,6 +232,15 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
   // New photos: each to the next page without one (or to `target`, taking that page again), made smaller and queued.
   async function addPhotos(files: File[], target: number | null): Promise<void> {
     setError(null);
+    setAdding((count) => count + 1);
+    try {
+      await queuePhotos(files, target);
+    } finally {
+      if (alive.current) setAdding((count) => count - 1);
+    }
+  }
+
+  async function queuePhotos(files: File[], target: number | null): Promise<void> {
     const filled = new Set(taken);
     let after = last;
     for (const file of files) {
@@ -291,25 +304,61 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
   function tile(slot: number): { status: string; tone: 'empty' | 'busy' | 'done' | 'problem' | 'none' } {
     const shot = shots.find((each) => each.slot === slot);
     const entry = entries.find((each) => each.slot === slot);
-    if (shot?.stage === 'waiting') return { status: 'Waiting to send', tone: 'busy' };
+    if (shot?.stage === 'waiting') return { status: 'Sending…', tone: 'busy' };
     if (shot?.stage === 'sending') return { status: 'Sending…', tone: 'busy' };
-    if (shot?.stage === 'unsent') return { status: 'Not sent: tap', tone: 'problem' };
+    if (shot?.stage === 'unsent') return { status: 'Could not send: tap to try again', tone: 'problem' };
     if (shot?.stage === 'skip' || (!shot && !entry && !needsPhoto(slot))) return { status: 'Nothing to mark', tone: 'none' };
     if (entry?.readings) return { status: 'Read', tone: 'done' };
-    if (entry?.failed) return { status: 'Not read: tap', tone: 'problem' };
-    if (entry) return { status: 'Reading…', tone: 'busy' };
+    if (entry?.failed) return { status: 'Could not read: tap to try again', tone: 'problem' };
+    if (entry) return { status: 'Reading… (about 2 min)', tone: 'busy' };
     return { status: 'No photo yet', tone: 'empty' };
   }
   const chosen = selected === null ? null : { slot: selected, shot: shots.find((each) => each.slot === selected) ?? null, entry: entries.find((each) => each.slot === selected) ?? null };
   const word = total !== null ? 'Page' : 'Photo';
-  const marksReady = layout === null && readCount > 0 && !reading && !busy && !entries.some((entry) => entry.whole);
+
+  // A sheet with no page layout marks itself from its photos: at once when every counted question has a clear reading,
+  // else after a wait in which another photo may be added. Any photo added, taken again or removed starts it afresh,
+  // and nothing happens while a photo is going up, being read or failed. A save that fails is tried again.
+  const unsettled = adding > 0 || busy || shots.some((shot) => shot.stage === 'unsent');
+  const auto = autoMark(entries, sheet, layout, unsettled);
+  const readKey = entries.map((entry) => entry.job).join(',');
+  useEffect(() => {
+    setCountdown(null);
+    if (auto === 'no') return;
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    async function mark(): Promise<void> {
+      if (stop || (await markNow()) || stop) return;
+      timer = setTimeout(() => void mark(), photoTiming().pollMs);
+    }
+    let left = auto === 'now' ? 0 : photoTiming().autoMarkMs;
+    function tick(): void {
+      if (left <= 0) {
+        setCountdown(null);
+        void mark();
+        return;
+      }
+      setCountdown(Math.ceil(left / 1000));
+      const step = Math.min(1000, left);
+      timer = setTimeout(() => {
+        left -= step;
+        tick();
+      }, step);
+    }
+    tick();
+    return () => {
+      stop = true;
+      if (timer) clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the photos read
+  }, [auto, readKey]);
 
   return (
     <div className={styles.panel} data-photo-marking="" data-photo-pages={total ?? 'unknown'}>
       <p className={styles.soft}>
         {total !== null
           ? `Take a photo of each page in order, page 1 to ${total}. Each one is sent as soon as it is ready, and the marks are saved when every page has been read.`
-          : 'This sheet has no page numbers on record, so take one photo of each page in order. Each one is sent as soon as it is ready and read for every question; when they are all read, tap Mark from these photos.'}
+          : 'This sheet has no page numbers on record, so take one photo of each page in order. Each one is sent as soon as it is ready and read for every question, and the sheet is marked by itself when they are all read.'}
         {layout !== null && layout.sheetPages > MAX_SHEET_PHOTOS ? ` Only the first ${MAX_SHEET_PHOTOS} pages can be photographed: mark the rest by tapping.` : ''}
       </p>
       <p className={styles.prompt} data-photo-progress="">
@@ -376,16 +425,10 @@ export default function PhotoMarking({ child, record, sheet, onRecord, onMarked 
       )}
       {reading && <Notice role="status">{asleep ? 'Waiting for the marking computer to wake up. You can leave this page and come back.' : 'Reading the photos…'}</Notice>}
       {offline && reading && <Notice role="status">No internet just now. The marks will be fetched when it is back.</Notice>}
-      {marksReady && (
-        <BigButton
-          onClick={() => {
-            void markNow();
-          }}
-          disabled={marking}
-        >
-          <Icon name="check" />
-          Mark from these photos
-        </BigButton>
+      {countdown !== null && (
+        <p className={styles.soft} role="status" data-photo-countdown={countdown}>
+          Marking in {countdown} s… add another photo to wait
+        </p>
       )}
       {error && <Notice role="alert">{error}</Notice>}
     </div>
