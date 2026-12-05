@@ -2,9 +2,10 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { loadChildDay } from '../../src/app/childDay';
 import { PLACES, placeOf, placesFor } from '../../src/app/parentPlaces';
-import { MARK_WITHIN_DAYS, dayWords, homeTodo, sheetsToMark } from '../../src/app/parentSummary';
+import { dayWords, homeTodo, sheetsToMark } from '../../src/app/parentSummary';
 import { throughHub, visitChild } from '../../src/app/parentVisit';
 import { printedSheetFor } from '../../src/app/planSheet';
+import { UNMARKED_SHOWN_DAYS, shownSheets } from '../../src/app/sheetLists';
 import { useAppStore } from '../../src/app/store';
 import { planProgress } from '../../src/app/todaysPlan';
 import { addDays, localDay, localDayOf } from '../../src/lib/clock';
@@ -77,10 +78,28 @@ describe('what waits for a grown-up (pure)', () => {
   const sheet = (id: string, day: string, change: Partial<PrintedSheet> = {}): PrintedSheet => ({ id, childId: 'kid-1', day, title: 'Worksheet', request: { skillIds: ['M-K-C4'], count: 10, shift: 0, seed: 1, grade: 'K' }, createdAt: `${day}T10:00:00.000Z`, updatedAt: `${day}T10:00:00.000Z`, markedAt: null, wrong: [], right: 0, counted: 0, photoJob: null, mixedSize: null, photoPages: [], pageLayout: null, paperLayout: null, round: 0, before: null, beforeAt: {}, undo: null, ...change });
   const daysAgo = (n: number): string => localDayOf(addDays(at, -n));
 
-  it('a sheet waits to be marked for two weeks from its day; a marked one never waits', () => {
-    const sheets = [sheet('old', daysAgo(MARK_WITHIN_DAYS)), sheet('edge', daysAgo(MARK_WITHIN_DAYS - 1)), sheet('marked', daysAgo(1), { markedAt: at }), sheet('new', TODAY)];
+  it('a sheet waits to be marked for as long as Worksheets shows it; a marked one never waits', () => {
+    const sheets = [sheet('old', daysAgo(UNMARKED_SHOWN_DAYS + 1)), sheet('edge', daysAgo(UNMARKED_SHOWN_DAYS)), sheet('marked', daysAgo(1), { markedAt: at }), sheet('new', TODAY)];
     expect(sheetsToMark(sheets, TODAY).map((each) => each.id)).toEqual(['new', 'edge']);
     expect(sheetsToMark([], TODAY)).toEqual([]);
+  });
+
+  it("a plan sheet opened, never used and replaced the same day is not counted: Home counts what Worksheets shows", () => {
+    const planned = (id: string, time: string, change: Partial<PrintedSheet> = {}): PrintedSheet => sheet(id, TODAY, { title: "Today's plan", createdAt: `${TODAY}T${time}:00.000Z`, request: { skillIds: [], count: 10, shift: 0, seed: Number(time.slice(0, 2)), grade: 'K', sections: [{ skillId: 'M-K-C4', count: 10, kind: 'practice', part: 'Math practice' }] }, ...change });
+    // Three presses of Print today's plan as the plan changed: only the newest is the paper.
+    const pressed = [planned('first', '09:00'), planned('second', '10:00'), planned('third', '11:00')];
+    expect(sheetsToMark(pressed, TODAY).map((each) => each.id)).toEqual(['third']);
+    const base = { goal: { done: 0, goal: 20 }, trouble: [], today: TODAY };
+    expect(homeTodo({ ...base, sheets: pressed })).toMatchObject({ planLeft: 0, rows: 1 });
+    expect(homeTodo({ ...base, sheets: pressed }).toMark.map((each) => each.id)).toEqual(['third']);
+    // An earlier one that became paper (a PDF was made, photos were sent, or its marking was undone) still waits.
+    const used = [planned('first', '09:00', { round: 1 }), planned('second', '10:00', { photoJob: 'job-1' }), planned('third', '11:00')];
+    expect(sheetsToMark(used, TODAY).map((each) => each.id)).toEqual(['third', 'second', 'first']);
+    // A worksheet made by hand is never replaced by another.
+    const made = [sheet('a', TODAY, { createdAt: `${TODAY}T09:00:00.000Z` }), sheet('b', TODAY, { createdAt: `${TODAY}T10:00:00.000Z` })];
+    expect(sheetsToMark(made, TODAY).map((each) => each.id)).toEqual(['b', 'a']);
+    // Always the unmarked ones of the Worksheets page's own list.
+    for (const list of [pressed, used, made]) expect(sheetsToMark(list, TODAY)).toEqual(shownSheets(list, `${TODAY}T12:00:00`).filter((each) => each.markedAt === null));
   });
 
   it("today's plan is to print while it has questions left and no plan sheet was printed today", () => {

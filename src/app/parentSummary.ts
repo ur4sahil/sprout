@@ -4,6 +4,7 @@ import { loadChildDay } from './childDay';
 import { hindiLevelOf } from './hindiSpeaking';
 import type { DayBar, TroubleSpot } from './parentData';
 import { LADDER_NAME, dayBars, ladderLevel, troubleSpots } from './parentData';
+import { shownSheets } from './sheetLists';
 import { planProgress } from './todaysPlan';
 import type { TopicRow } from './topicLevels';
 import { topicLevels, topicRows, withWeek } from './topicLevels';
@@ -76,12 +77,14 @@ export async function summarise(child: Child): Promise<Summary> {
 
 // A printed sheet waits to be marked for this many days. An older one is still on the Worksheets page, but it no
 // longer asks: nothing on Home should nag for ever about paper that was thrown away.
-export const MARK_WITHIN_DAYS = 14;
-
-// Sheets printed in the last two weeks and not marked yet, the newest day first. `today` is a local day, YYYY-MM-DD.
+// The sheets waiting to be marked, the newest day first: the ones the Worksheets page shows (`shownSheets`) that are not
+// marked. So a "Today's plan" sheet that was opened, never used and replaced by a newer one the same day is not
+// counted, and neither is a sheet not marked more than UNMARKED_SHOWN_DAYS after its day: Home never counts a sheet
+// its own Mark button could not find. `today` is a local day, YYYY-MM-DD.
 export function sheetsToMark(sheets: readonly PrintedSheet[], today: string): PrintedSheet[] {
-  const from = localDayOf(addDays(`${today}T12:00:00`, -(MARK_WITHIN_DAYS - 1)));
-  return sheets.filter((sheet) => sheet.markedAt === null && sheet.day >= from && sheet.day <= today).sort((a, b) => b.day.localeCompare(a.day) || b.createdAt.localeCompare(a.createdAt));
+  return shownSheets(sheets, `${today}T12:00:00`)
+    .filter((sheet) => sheet.markedAt === null && sheet.day <= today)
+    .sort((a, b) => b.day.localeCompare(a.day) || b.createdAt.localeCompare(a.createdAt));
 }
 
 // What is waiting for a grown-up (Home's To do card). Only real things: a part with nothing in it is left off.
