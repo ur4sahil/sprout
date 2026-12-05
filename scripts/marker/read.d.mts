@@ -10,6 +10,7 @@ export interface MarkerJob {
   questions: MarkerQuestion[];
   sheetPage?: number | null;
   sheetPages?: number | null;
+  crops?: boolean;
 }
 export const UNCLEAR: 'unclear';
 export function buildPrompt(job: MarkerJob, page?: number, pages?: number): string;

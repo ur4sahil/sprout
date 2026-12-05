@@ -47,8 +47,14 @@ export interface PhotoJob {
   photos: number;
   sheetPage?: number | null;
   sheetPages?: number | null;
+  // Answers read on the phone (the owner's design of Dec 4, 2026): each photo is not a page but a small piece cut
+  // out of one, holding one question's handwriting; each question's `page` is then the photo it is in.
+  crops?: boolean;
   questions: JobQuestion[];
 }
+
+// A written number answer has a box for each digit (the owner's choice of Dec 4, 2026).
+const WRITTEN_NUMBER = 'A number written in a row of boxes, one digit in each box. Report the digits written, in order.';
 
 const shown = (visual: Visual): string => describeVisual(visual);
 const lettered = (options: readonly Visual[]): { letter: string; is: string }[] => options.map((option, i) => ({ letter: LETTERS[i] ?? '?', is: shown(option) }));
@@ -60,7 +66,7 @@ export function jobQuestion(item: SheetItem): JobQuestion {
   switch (question.type) {
     case 'choice':
       if (form === 'circle') return { ...base, marks: 'letter', how: 'Options printed with letters A, B, C. The child circles one. Report the letter circled.', options: lettered(question.options) };
-      if (form === 'write') return { ...base, marks: 'number', how: 'A number written in a box. Report the digits written.' };
+      if (form === 'write') return { ...base, marks: 'number', how: WRITTEN_NUMBER };
       if (form === 'tracePick') return { ...base, marks: 'option', how: 'Every option is printed in dotted lines. The child traces one. Report the option traced, as printed.', options: question.options.map((option) => ({ is: shown(option) })) };
       return { ...base, marks: 'option', how: 'The child circles one option, then traces it in a dotted row of digits or letters. Report what was circled or traced.', options: question.options.map((option) => ({ is: shown(option) })) };
     case 'multiSelect':
@@ -68,7 +74,7 @@ export function jobQuestion(item: SheetItem): JobQuestion {
     case 'numberPad':
       return form === 'circleTrace'
         ? { ...base, marks: 'number', how: 'A dotted row of digits 0 to 9. The child circles one digit and traces it. Report that digit.' }
-        : { ...base, marks: 'number', how: 'A number written in a box. Report the digits written.' };
+        : { ...base, marks: 'number', how: WRITTEN_NUMBER };
     case 'columnSum':
       return { ...base, marks: 'number', how: 'A sum written in columns; the child writes the answer under the line. Report the digits of the answer.' };
     case 'fillShape':
@@ -112,6 +118,31 @@ export function photoJob(printed: PrintedSheet, built: Sheet, photos: number): P
 // counted question is listed and the marking computer says "unclear" for the ones not on the photo.
 export function pageJob(printed: PrintedSheet, items: readonly SheetItem[], page: number | null, pages: number | null): PhotoJob {
   return { kind: 'sprout-sheet', version: 1, sheetId: printed.id, grade: printed.request.grade, photos: 1, sheetPage: page, sheetPages: pages, questions: items.map(jobQuestion) };
+}
+
+// Handwriting jobs: the phone reads the circled answers itself and sends only what was written by hand, each
+// question's answer cut out of the photo as a small picture of its own. Up to CROPS_A_JOB of them go in one job (the
+// server takes six photos a job), each question naming its picture, so a page of sums is two or three small jobs.
+// As always, a job never holds an answer.
+export const CROPS_A_JOB = 6;
+
+export function cropJobs(printed: PrintedSheet, items: readonly SheetItem[], page: number | null, pages: number | null): PhotoJob[] {
+  const jobs: PhotoJob[] = [];
+  for (let from = 0; from < items.length; from += CROPS_A_JOB) {
+    const group = items.slice(from, from + CROPS_A_JOB);
+    jobs.push({
+      kind: 'sprout-sheet',
+      version: 1,
+      sheetId: printed.id,
+      grade: printed.request.grade,
+      photos: group.length,
+      sheetPage: page,
+      sheetPages: pages,
+      crops: true,
+      questions: group.map((item, index) => ({ ...jobQuestion(item), page: index + 1 })),
+    });
+  }
+  return jobs;
 }
 
 // ---- Comparing a reading with the key ----

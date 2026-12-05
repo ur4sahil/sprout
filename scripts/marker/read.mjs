@@ -21,11 +21,22 @@ export function buildPrompt(job, page = 1, pages = 1) {
   const example = Object.fromEntries(here.slice(0, 2).map((question, i) => [String(question.number), i === 0 ? '<what the child marked>' : UNCLEAR]));
   const known = Number.isInteger(job?.sheetPage) && Number.isInteger(job?.sheetPages) && pages === 1;
   const where = known ? `page ${job.sheetPage} of ${job.sheetPages}` : `page ${page} of ${pages}`;
+  // A job of crops (answers read on the phone, Dec 4, 2026): each photo is one question's answer cut out of the page,
+  // straightened, so the question's number may not be in it.
+  const opening =
+    job?.crops === true
+      ? [
+          "This is a small piece cut out of a photo of a young child's printed worksheet: the place where one question is answered by hand, with a pencil or crayon.",
+          'Report only what the child wrote, traced or drew there. Anything printed (boxes, dotted letters, lines, the question itself) is not the answer.',
+        ]
+      : [
+          `This is a photo of ${where} of a young child's printed worksheet, filled in by hand with a pencil or crayon.`,
+          'Each question has its number printed beside it. For each question listed below, report only what the child wrote, circled, traced or drew.',
+        ];
   return [
-    `This is a photo of ${where} of a young child's printed worksheet, filled in by hand with a pencil or crayon.`,
-    'Each question has its number printed beside it. For each question listed below, report only what the child wrote, circled, traced or drew.',
+    ...opening,
     'Do not work out the questions yourself and do not correct the child. Report what is on the paper, even if it looks wrong.',
-    `If a question is not on this photo, or you are not sure what the child marked, report "${UNCLEAR}".`,
+    job?.crops === true ? `If nothing is written, or you are not sure what it says, report "${UNCLEAR}".` : `If a question is not on this photo, or you are not sure what the child marked, report "${UNCLEAR}".`,
     '',
     ...here.map(questionLine),
     '',
