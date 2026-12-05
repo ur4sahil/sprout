@@ -188,9 +188,10 @@ describe('walking the Hindi check-in', () => {
       expect(attempt.kind).toBe('diagnostic');
       expect(attempt.scoreAfter).toBe(attempt.scoreBefore);
     }
-    // Today's Hindi part is the placement skill.
+    // Today's Hindi part is the placement skill: its lesson day, as the plan's new Hindi skill (nothing is in progress
+    // yet to mix; the owner's choice, Dec 5, 2026).
     const day = await loadChildDay(child);
-    expect(day.plan.find((part) => part.kind === 'keepGoing' && part.subject === 'hindi')).toMatchObject({ skillId: 'H-1E3' });
+    expect(day.plan.find((part) => part.kind === 'new' && part.hindi === true)).toMatchObject({ skillId: 'H-1E3' });
     expect(recentErrors()).toEqual([]);
   });
 

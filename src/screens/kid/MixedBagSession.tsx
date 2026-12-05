@@ -23,12 +23,15 @@ import type { Child } from '../../storage/schema';
 import bagStyles from './MixedBagSession.module.css';
 import styles from './ReviewSession.module.css';
 
-// One Mixed bag, from its first question to its last card.
-export default function MixedBagSession({ child, onDone }: { child: Child; onDone: () => void }) {
+// One Mixed bag, from its first question to its last card. With `run`, the same screen runs Hindi practice as a mix
+// (the owner's choice, Dec 5, 2026): its skills' questions in the plan's order, no basket and no skips, and its own
+// end card ("Next one" while today's plan goes on, as a Practice part's medal says).
+export default function MixedBagSession({ child, onDone, run = null }: { child: Child; onDone: () => void; run?: { order: readonly string[]; more: boolean } | null }) {
   // Everything here is said at the child's own speed, or slower while their turtle is on: it lasts for this bag.
   const speed = useVoiceSpeed(child);
   const rate = speed.rate;
-  const bag = useMixedBag(child, rate);
+  const bag = useMixedBag(child, rate, run);
+  const hindi = run !== null;
   const { phase, question } = bag;
   // Each question, its steps and hints are said by its skill's subject friend once the server speaks with the new
   // voices, by Sprout until then (plan section 20); the end card by Sprout.
@@ -47,7 +50,8 @@ export default function MixedBagSession({ child, onDone }: { child: Child; onDon
   }, [questionId]);
 
   useEffect(() => {
-    if (phase === 'done') void speak(LINES.mixedDone, rate);
+    if (phase === 'done' && !hindi) void speak(LINES.mixedDone, rate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `hindi` is fixed for the screen
   }, [phase, rate]);
 
   // 3 hints for the whole bag, each remembered by the question it was opened on.
@@ -76,8 +80,9 @@ export default function MixedBagSession({ child, onDone }: { child: Child; onDon
         <>
           <HoldButton icon="home" label="Back to home" onHeld={onDone} />
           <h1 className={styles.title}>
-            <Icon name="bag" />
-            Mixed bag{bag.skill ? `: ${bag.skill.name}` : ''}
+            <Icon name={hindi ? 'chat' : 'bag'} />
+            {hindi ? 'Hindi practice' : 'Mixed bag'}
+            {bag.skill ? `: ${bag.skill.name}` : ''}
           </h1>
         </>
       }
@@ -86,7 +91,7 @@ export default function MixedBagSession({ child, onDone }: { child: Child; onDon
           <>
             <SpeedButton slow={speed.slow} onToggle={changeSpeed} />
             <HintButton left={bag.hints.left} open={bag.hints.opened(questionId)} disabled={phase !== 'asking' || !bag.hints.canOpen(questionId)} onOpen={openHint} />
-            <SkipButton left={bag.skipsLeft} disabled={phase !== 'asking'} onSkip={bag.skip} />
+            {!hindi && <SkipButton left={bag.skipsLeft} disabled={phase !== 'asking'} onSkip={bag.skip} />}
           </>
         ) : undefined
       }
@@ -97,15 +102,17 @@ export default function MixedBagSession({ child, onDone }: { child: Child; onDon
       }
     >
       {phase === 'loading' && <p className={styles.wait} aria-busy="true" aria-label="Getting ready" />}
-      {phase === 'failed' && <Notice role="alert">The Mixed bag could not be opened. Go back and try again.</Notice>}
+      {phase === 'failed' && <Notice role="alert">{hindi ? 'Hindi practice' : 'The Mixed bag'} could not be opened. Go back and try again.</Notice>}
       {question && bag.skill && asking && (
         // The bag is a basket (game feel, phase 5): each question flies out of it as a card edged in its subject's colour.
         <div className={bagStyles.bag} data-subject={bag.skill.subject}>
+          {!hindi && (
           <svg key={question.key} className={bagStyles.basket} viewBox="0 0 60 40" aria-hidden="true" data-basket="">
             <path d="M18 18 C 18 2, 42 2, 42 18" stroke={PALETTE.garden.basketDark} strokeWidth="3" fill="none" />
             <path d="M10 17 L 50 17 L 45 38 L 15 38 Z" fill={PALETTE.garden.basket} stroke={PALETTE.garden.basketDark} strokeWidth="1.5" strokeLinejoin="round" />
             <path d="M12 24 L 48 24 M 13.5 31 L 46.5 31" stroke={PALETTE.garden.basketDark} strokeWidth="1.2" />
           </svg>
+          )}
           <QuestionStage
             question={question}
             phase={phase}
@@ -122,7 +129,15 @@ export default function MixedBagSession({ child, onDone }: { child: Child; onDon
         </div>
       )}
       {hinting && question && <HintPanel question={question} who={voice} onClose={closeHint} onSpeak={say} />}
-      {(phase === 'done' || phase === 'none') && (
+      {hindi && (phase === 'done' || phase === 'none') && (
+        <FullScreenCard emoji="🦜" title="Hindi practice done" line={`${bag.right} of ${bag.asked} right.`} name="hindi-practice-done">
+          <BigButton size="kid" onClick={onDone}>
+            <Icon name="next" />
+            {run?.more ? 'Next one' : 'All done'}
+          </BigButton>
+        </FullScreenCard>
+      )}
+      {!hindi && (phase === 'done' || phase === 'none') && (
         <FullScreenCard
           emoji={phase === 'done' ? '🎒' : '🌱'}
           title={phase === 'done' ? 'Mixed bag done' : 'Nothing to mix yet'}

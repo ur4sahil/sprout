@@ -26,7 +26,7 @@ export function profilePlants(states: readonly SkillState[], plan: readonly Plan
     .filter((state) => isStarted(state) && order.has(state.skillId))
     .sort((a, b) => stageOf(b) - stageOf(a) || b.score - a.score || (order.get(a.skillId)?.i ?? 0) - (order.get(b.skillId)?.i ?? 0))
     .map((state) => state.skillId);
-  const planned = plan.flatMap((part) => (part.kind === 'keepGoing' || part.kind === 'new' ? [part.skillId] : [])).filter((skillId) => order.has(skillId));
+  const planned = plan.flatMap((part) => (part.kind === 'keepGoing' ? (part.mix ?? []).map((each) => each.skillId).concat(part.skillId) : part.kind === 'new' ? [part.skillId] : [])).filter((skillId) => order.has(skillId));
   const chosen = [...new Set([...begun, ...planned])].slice(0, Math.max(0, most));
   return chosen.flatMap((skillId) => {
     const skill = order.get(skillId)?.skill;

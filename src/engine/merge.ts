@@ -35,6 +35,13 @@ function laterChoice(a: PlannedSkill | null | undefined, b: PlannedSkill | null 
   if (a.at !== b.at) return a.at > b.at ? a : b;
   return a.skillId <= b.skillId ? a : b;
 }
+// The Hindi mix is one choice: the later one wins, a tie going to the list that sorts first.
+function laterMix(a: DayPlan['hindiMix'] | undefined, b: DayPlan['hindiMix'] | undefined): DayPlan['hindiMix'] {
+  if (!a) return b ?? null;
+  if (!b) return a;
+  if (a.at !== b.at) return a.at > b.at ? a : b;
+  return a.skillIds.join(',') <= b.skillIds.join(',') ? a : b;
+}
 export function mergeDayPlan(local: DayPlan, incoming: DayPlan): DayPlan {
   if (local.day !== incoming.day) return incoming.day > local.day ? incoming : local;
   const practice: DayPlan['practice'] = {};
@@ -47,6 +54,8 @@ export function mergeDayPlan(local: DayPlan, incoming: DayPlan): DayPlan {
     day: local.day,
     newSkill: laterChoice(local.newSkill, incoming.newSkill),
     practice,
+    hindiMix: laterMix(local.hindiMix, incoming.hindiMix),
+    hindiNew: laterChoice(local.hindiNew, incoming.hindiNew),
     changedAt: later(local.changedAt, incoming.changedAt),
     updatedAt: incoming.updatedAt > local.updatedAt ? incoming.updatedAt : local.updatedAt,
   };

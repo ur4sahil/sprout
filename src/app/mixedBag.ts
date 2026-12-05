@@ -6,6 +6,7 @@ import { allGenerators, nextQuestion } from '../content/registry';
 import type { Offered } from '../engine/grades';
 import { keptApart, learnerOf, maxLevelFor, offeredToChild } from '../engine/grades';
 import { seedFor } from '../engine/seed';
+import { gateFor } from './hindiGate';
 import { lastWasMiss, levelToAsk } from '../engine/skillscore';
 import type { Question } from '../engine/types';
 import type { Child, Grade, SkillState } from '../storage/schema';
@@ -93,8 +94,9 @@ export function mixedBagOrder(states: readonly SkillState[], ladders: readonly L
   return order;
 }
 
-// The question a skill would ask next in practice, at its level, avoiding the questions just asked.
-export function mixedTurn(child: Child, skill: Skill, state: SkillState, recentKeys: readonly string[]): Question {
+// The question a skill would ask next in practice, at its level, avoiding the questions just asked. `heard`: the words
+// the child has heard by ear, so a Hindi letters skill keeps to them (the listening gate, hindiGate.ts).
+export function mixedTurn(child: Child, skill: Skill, state: SkillState, recentKeys: readonly string[], heard: ReadonlySet<string> | null = null): Question {
   const level = levelToAsk(state.score, lastWasMiss(state), maxLevelFor(skill, child.grade));
-  return nextQuestion(skill.id, level, seedFor(child.id, skill.id, 'practice', state.attempts), recentKeys);
+  return nextQuestion(skill.id, level, seedFor(child.id, skill.id, 'practice', state.attempts), recentKeys, gateFor(skill, heard));
 }

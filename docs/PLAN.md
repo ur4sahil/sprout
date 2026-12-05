@@ -2663,6 +2663,7 @@ The owner watched the four-beat lessons with his children and found them unusabl
 - "Today's plan" replaces "Today's picks" on home: one list, in order, each part ticked off when done.
   1. Review: mastered skills due today (3 questions each, as reviews are now).
   2. Practice: one skill a day in each of Math, Language Arts and Reasoning (owner, Nov 18, 2026), titled "Math practice" and so on. In each subject: a skill practised today, else a grown-up's plan, trouble spot or skill in progress, else Sprout's next pick.
+     Hindi practice is a mix of 2 or 3 skills, with a new Hindi lesson of its own (section 22, the owner's choice, Dec 5, 2026).
   3. New skill: one new skill; it opens on the bulb's choice screen (video, lesson, example) before practice.
   4. Mixed bag (section 17). Before two topics are in progress it is shown greyed out ("Opens after you practice two topics"), cannot be opened, and is not part of the goal.
 - Each part has a fixed size of its own. The daily goal is the plan's questions added up (owner's choice, Nov 18, 2026): the ring, the profile card and the dashboard show answers inside the plan's parts out of that total, and the old Daily goal setting is gone. Answers past a part's size, or on skills outside the plan, do not count.
@@ -2761,6 +2762,12 @@ The research behind this section is `~/reports/Hindi teacher app for children.md
 - **Speaking is record and compare only**, never scored: the child hears the model, records, and hears both. No machine judges a child's speech, and nothing spoken moves a Skill Score. A daily "say this to someone" phrase is shown, not ticked.
 - **No English letters for the child.** Children see Devanagari and pictures only. Grown-up pages and read-aloud scripts show both.
 - **Today's plan gains a Hindi part** (10 answers) for a child with Hindi on; a grown-up turns Hindi on or off for each child in Settings. Hindi is on by default (the owner's choice, Nov 30, 2026): a new child has it on, and each existing child is turned on once, after which only the Settings switch changes it and a child turned off stays off on every device.
+- **Hindi practice is a mix (the owner's choice, Dec 5, 2026),** not one skill a day. Up to 3 Hindi skills are in progress together, and the part's 10 answers are shared between them (4, 3 and 3; 5 and 5 with two; all 10 with one) and asked in one run, interleaved so the same skill does not come twice running where another can come between. Each skill keeps its own Skill Score and is mastered on its own.
+  - Which skills: the Hindi skills in progress (started, under 100, not placed past), a grown-up's choice first (a skill plan, a trouble spot), then the lower level, the ear track before the letters track on a level, then the ladder's order. At most 3.
+  - New skills join gradually: at most one new Hindi lesson a day, and only while fewer than 3 are in progress. On its lesson day the new skill is its own part, "New Hindi skill" (5 answers, opening on the lesson), and it joins the mix the next day. The next skill is the first not started on either Hindi ladder (after the check-in's placement), the lower level first, a track not yet in the mix first, then the ear track. A skill mastered during the day makes room from the next day: a mix already under way is not joined that day.
+  - A child with nothing Hindi in progress has the lesson as the day's Hindi part (no mix that day). With "something new each day" off, there are no Hindi lessons: the next skill goes straight into practice when nothing is in progress, as before.
+  - While Hindi practice is in the plan, the plan's other new skill is never Hindi. A child without Hindi, or with Hindi practice off, has the plan exactly as before.
+  - On paper the mix is one section for each of its skills under one "Hindi practice" heading, each holding what the run would still ask of it, so marking puts each answer on its own skill. The new Hindi skill is its own section, "New Hindi skill".
 - **No approval gate.** Hindi content is built and pushed without waiting for the owner's review. A grown-up flags a wrong item from the question log, as for any question.
 
 ### The ladder

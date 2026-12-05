@@ -8,6 +8,6 @@ export async function planChanged(repo: Repo, childIds: readonly string[]): Prom
   const at = nowIso();
   const day = localDay();
   for (const childId of new Set(childIds)) {
-    await repo.saveDayPlan({ childId, day, newSkill: null, practice: {}, changedAt: at, updatedAt: at });
+    await repo.saveDayPlan({ childId, day, newSkill: null, practice: {}, hindiMix: null, hindiNew: null, changedAt: at, updatedAt: at });
   }
 }

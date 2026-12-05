@@ -5,12 +5,13 @@ import type { PlanPart } from '../../src/app/todaysPlan';
 import { REVIEW_QUESTIONS } from '../../src/engine/review';
 import type { TodayPick } from '../../src/engine/recommend';
 import type { Attempt, Child, DayPlan, PrintedSheet, Session, SkillState } from '../../src/storage/schema';
-import { defaultSettings, newSkillState } from '../../src/storage/schema';
+import { defaultSettings, newSkillState, withHindi } from '../../src/storage/schema';
 
 // Today's plan (plan section 18).
 const TODAY = '2026-03-09';
 const NOW = `${TODAY}T16:30:00.000Z`;
-const child = (change: Partial<Child['settings']> = {}): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade: 'K', settings: { ...defaultSettings('K'), ...change }, resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: NOW, updatedAt: NOW, deletedAt: null });
+// Hindi is off here, as for every test child unless a test asks (its mix has its own tests: hindiMix.test.ts).
+const child = (change: Partial<Child['settings']> = {}): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade: 'K', settings: { ...withHindi(defaultSettings('K'), false), ...change }, resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: NOW, updatedAt: NOW, deletedAt: null });
 const going = (skillId: string, at = NOW): SkillState => ({ ...newSkillState('kid-1', skillId, NOW), attempts: 4, correct: 2, score: 30, lastPracticedAt: at });
 let made = 0;
 const answer = (skillId: string, sessionId = 's1', day = TODAY): Attempt => ({ id: `${skillId}-${(made += 1)}`, childId: 'kid-1', skillId, sessionId, level: 1, seed: 1, itemType: 'choice', response: { index: 0 }, source: 'app', contentVersion: 1, snapshot: { prompt: '', correct: '', given: '' }, correct: true, hinted: false, ms: 3000, scoreBefore: 0, scoreAfter: 0, kind: 'practice', day, createdAt: NOW });
@@ -184,6 +185,8 @@ describe('the plan is remembered', () => {
       day: TODAY,
       newSkill: { skillId: 'M-K-A1', at: NOW },
       practice: { math: { skillId: 'M-K-B1', at: NOW }, ela: { skillId: 'E-K-A1', at: NOW }, reasoning: { skillId: 'R-A1', at: NOW } },
+      hindiMix: null,
+      hindiNew: null,
       changedAt: null,
       updatedAt: NOW,
     });

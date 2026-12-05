@@ -1,3 +1,4 @@
+import { namesOf } from '../app/hindiMix';
 import { visitors } from './visitors';
 import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -186,7 +187,8 @@ export default function Garden({ grade, hindi = false, day, calm, places = ALL_P
 
   const stoneLabel = (stone: Stone): string => {
     const part = stone.part;
-    const name = 'skillId' in part ? (byId.get(part.skillId)?.name ?? '') : '';
+    // Hindi practice as a mix names every skill it holds (hindiMix.ts).
+    const name = part.kind === 'keepGoing' && part.mix && part.mix.length > 1 ? namesOf(part.mix.map((each) => each.skillId)) : 'skillId' in part ? (byId.get(part.skillId)?.name ?? '') : '';
     const what = part.kind === 'review' ? home.stones.review : part.kind === 'keepGoing' ? `${home.stones.practice}: ${name}` : part.kind === 'new' ? `${home.stones.fresh}: ${name}` : part.locked ? home.stones.locked : home.stones.mixed;
     return part.done ? `${what}. ${home.stones.done}` : what;
   };

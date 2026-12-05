@@ -5,6 +5,8 @@ import type { TodayPick } from '../engine/recommend';
 import type { Attempt, Child, DayPlan, PlannedSkill, PrintedSheet, Session, SkillState } from '../storage/schema';
 import { offeredToChild, subjectOffered } from '../engine/grades';
 import { REVIEW_QUESTIONS } from '../engine/review';
+import type { MixShare } from './hindiMix';
+import { HINDI_MIX_MOST, HINDI_MIX_QUESTIONS, byHindiOrder, hindiInProgress, isHindiSkill, mixShares, nextHindiSkill } from './hindiMix';
 import { inProgress, mixedBagOrder } from './mixedBag';
 
 // Today's plan (plan section 18): one list in order, each part ticked off when done.
@@ -23,8 +25,11 @@ export const MIXED_QUESTIONS = 20; // the most a Mixed bag asks: 5 from each of 
 
 export type PlanPart =
   | { kind: 'review'; skillIds: string[]; answered: number; done: boolean } // skillIds: the ones still due
-  | { kind: 'keepGoing'; subject: Skill['subject']; skillId: string; answered: number; done: boolean }
-  | { kind: 'new'; skillId: string; answered: number; done: boolean }
+  // Hindi's Practice part is a mix (hindiMix.ts): `mix` holds its 1 to 3 skills, each with its share of the 10 and its
+  // answers today; `skillId` is the first of them and `answered` all their answers. Other subjects have no `mix`.
+  | { kind: 'keepGoing'; subject: Skill['subject']; skillId: string; answered: number; done: boolean; mix?: MixShare[] }
+  // `hindi`: today's new Hindi skill, its lesson day (one a day at most; it joins the Hindi mix tomorrow).
+  | { kind: 'new'; skillId: string; answered: number; done: boolean; hindi?: boolean }
   | { kind: 'mixed'; answered: number; size: number; done: boolean; locked: boolean }; // size: the questions this bag asks; locked: nothing to mix yet
 
 export interface PlanInput {
@@ -90,8 +95,8 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   // A choice made now is kept with a time after the one it replaces and after the grown-up's change, whatever this
   // device's clock says, so it is not taken for an old one and made yet again.
   const nowIso = input.nowIso ?? EPOCH;
-  const choiceAt = (replaced: PlannedSkill | null | undefined): string => [nowIso, justAfter(replaced?.at ?? null), justAfter(changedAt)].sort().at(-1) as string;
-  const remember: DayPlan = kept ? { ...kept, practice: { ...kept.practice } } : { childId: child.id, day: today, newSkill: null, practice: {}, changedAt: null, updatedAt: nowIso };
+  const choiceAt = (replaced: { at: string } | null | undefined): string => [nowIso, justAfter(replaced?.at ?? null), justAfter(changedAt)].sort().at(-1) as string;
+  const remember: DayPlan = kept ? { ...kept, practice: { ...kept.practice } } : { childId: child.id, day: today, newSkill: null, practice: {}, hindiMix: null, hindiNew: null, changedAt: null, updatedAt: nowIso };
   let changed = false;
 
   // 1. Review: shown while reviews are due, and ticked once today's are all done.
@@ -99,11 +104,16 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   if (reviewsDue.length > 0 || reviewAnswers > 0) parts.push({ kind: 'review', skillIds: [...reviewsDue], answered: reviewAnswers, done: reviewsDue.length === 0 });
 
   // 2, the kept ones first: a subject's Practice skill that still stands is never taken for the new skill.
-  const subjects = SUBJECTS.filter((subject) => settings.planPractice.includes(subject) && subjectOffered(subject, child));
+  const withHindi = SUBJECTS.filter((subject) => settings.planPractice.includes(subject) && subjectOffered(subject, child));
+  // Hindi practice is a mix of its own (hindiMix.ts), with its own new skill: while it is in the plan, Hindi is never
+  // the plan's other new skill, and the subjects below are the others.
+  const hindiLane = withHindi.includes('hindi');
+  const subjects = withHindi.filter((subject) => subject !== 'hindi');
+  const ownLane = (skillId: string): boolean => !(hindiLane && isHindiSkill(skillId));
   // One not started yet gives way to another skill of its subject the child has practised today (the plan follows
   // the child, as it always has), but never to the kept new skill.
   const keptNew = kept?.newSkill;
-  const keptNewId = settings.planNew && stands(keptNew) ? keptNew.skillId : null;
+  const keptNewId = settings.planNew && stands(keptNew) && ownLane(keptNew.skillId) ? keptNew.skillId : null;
   const practisedInstead = (subject: Skill['subject'], skillId: string): boolean =>
     states.some((state) => state.skillId !== skillId && state.skillId !== keptNewId && skillById(state.skillId)?.subject === subject && usable(state.skillId) && practisedToday(state.skillId) > 0 && (inProgress(state) || masteredToday(state.skillId)));
   const keptPractice = new Map<Skill['subject'], string>();
@@ -121,8 +131,8 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   if (settings.planNew) {
     if (keptNewId) fresh = keptNewId;
     else {
-      const startedToday = states.find((state) => state.attempts > 0 && usable(state.skillId) && !taken.has(state.skillId) && !input.attempts.some((attempt) => attempt.skillId === state.skillId && attempt.day < today) && practisedToday(state.skillId) > 0);
-      fresh = startedToday?.skillId ?? picks.find((pick) => pick.reason === 'next' && (stateOf(pick.skillId)?.attempts ?? 0) === 0 && usable(pick.skillId) && !taken.has(pick.skillId))?.skillId ?? null;
+      const startedToday = states.find((state) => state.attempts > 0 && usable(state.skillId) && ownLane(state.skillId) && !taken.has(state.skillId) && !input.attempts.some((attempt) => attempt.skillId === state.skillId && attempt.day < today) && practisedToday(state.skillId) > 0);
+      fresh = startedToday?.skillId ?? picks.find((pick) => pick.reason === 'next' && (stateOf(pick.skillId)?.attempts ?? 0) === 0 && usable(pick.skillId) && ownLane(pick.skillId) && !taken.has(pick.skillId))?.skillId ?? null;
       if (fresh) {
         remember.newSkill = { skillId: fresh, at: choiceAt(keptNew) };
         changed = true;
@@ -158,9 +168,68 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
     parts.push({ kind: 'keepGoing', subject, skillId, answered, done: answered >= KEEP_GOING_QUESTIONS || masteredToday(skillId) || markedOnPaper(skillId, 'practice') });
   }
 
+  // Hindi practice, the mix (the owner's choice, Dec 5, 2026; hindiMix.ts), and today's new Hindi skill.
+  let hindiNewId: string | null = null;
+  if (hindiLane) {
+    // A skill first answered today (every answer it has is today's) is new today: it joins the mix tomorrow.
+    const firstToday = (skillId: string): boolean => {
+      const state = stateOf(skillId);
+      const answersToday = todays.filter((attempt) => attempt.skillId === skillId).length;
+      return !!state && state.attempts > 0 && answersToday > 0 && state.attempts <= answersToday;
+    };
+    const newToday = new Set(states.filter((state) => isHindiSkill(state.skillId) && firstToday(state.skillId)).map((state) => state.skillId));
+    // A grown-up's choice comes first: a skill plan's next skill, a trouble spot.
+    const wanted = picks.filter((pick) => (pick.reason === 'plan' || pick.reason === 'troubleSpot') && isHindiSkill(pick.skillId)).map((pick) => pick.skillId);
+    const before = hindiInProgress(states, child, newToday, wanted);
+    // The new Hindi skill: the kept one all day; else, while the mix has room, a Hindi skill first answered today,
+    // else the next one on the Hindi ladders. One a day at most.
+    // A mix already started today is not joined by a new skill during the day (one mastered today makes room tomorrow).
+    const keptHindiNew = kept?.hindiNew;
+    const keptMix = kept?.hindiMix;
+    const mixUnderWay = !!keptMix && keptMix.skillIds.some(started);
+    if (settings.planNew) {
+      if (stands(keptHindiNew) && isHindiSkill(keptHindiNew.skillId)) hindiNewId = keptHindiNew.skillId;
+      else if (before.length < HINDI_MIX_MOST && !mixUnderWay) {
+        hindiNewId = [...newToday].filter((skillId) => usable(skillId)).sort(byHindiOrder)[0] ?? nextHindiSkill(states, child, before, wanted);
+        if (hindiNewId) {
+          remember.hindiNew = { skillId: hindiNewId, at: choiceAt(keptHindiNew) };
+          changed = true;
+        }
+      }
+    }
+    const notYet = new Set([...newToday, ...(hindiNewId ? [hindiNewId] : [])]);
+    // The kept mix stays all day once started; one not started gives way as a Practice skill does.
+    const mixStands =
+      !!keptMix &&
+      keptMix.skillIds.every((skillId) => usable(skillId) && isHindiSkill(skillId) && skillId !== hindiNewId) &&
+      (mixUnderWay || keptMix.skillIds.every((skillId) => !stateOf(skillId)?.placedOut && (stateOf(skillId)?.score ?? 0) < 100 && (changedAt === null || keptMix.at >= changedAt)));
+    let mix: string[] = mixStands && keptMix ? [...keptMix.skillIds] : before.filter((skillId) => !notYet.has(skillId)).slice(0, HINDI_MIX_MOST);
+    // Nothing in progress and nothing new (new skills are off, or a lesson is not due): the next skill straight into
+    // practice, as Hindi practice always was. On a lesson day with nothing in progress, the lesson is Hindi's part.
+    if (mix.length === 0 && !hindiNewId) {
+      const next = nextHindiSkill(states, child, [], wanted, notYet);
+      if (next) mix = [next];
+    }
+    if (mix.length > 0) {
+      if (!mixStands) {
+        remember.hindiMix = { skillIds: mix, at: choiceAt(keptMix) };
+        changed = true;
+      }
+      const shares = mixShares(mix.length);
+      const share: MixShare[] = mix.map((skillId, i) => ({ skillId, share: shares[i] ?? 0, answered: practisedToday(skillId) }));
+      const answered = share.reduce((sum, each) => sum + each.answered, 0);
+      const done = answered >= HINDI_MIX_QUESTIONS || mix.every(masteredToday) || mix.some((skillId) => markedOnPaper(skillId, 'practice'));
+      parts.push({ kind: 'keepGoing', subject: 'hindi', skillId: mix[0] as string, answered, done, mix: share });
+    }
+  }
+
   if (fresh) {
     const answered = practisedToday(fresh);
     parts.push({ kind: 'new', skillId: fresh, answered, done: answered >= NEW_QUESTIONS || markedOnPaper(fresh, 'new') });
+  }
+  if (hindiNewId) {
+    const answered = practisedToday(hindiNewId);
+    parts.push({ kind: 'new', skillId: hindiNewId, answered, done: answered >= NEW_QUESTIONS || markedOnPaper(hindiNewId, 'new'), hindi: true });
   }
 
   // 4. The Mixed bag: open whenever it has two topics to mix, which takes each topic's next skill when its skills are
@@ -228,6 +297,7 @@ export function planProgress(plan: readonly PlanPart[]): { done: number; goal: n
 // Where a part is done: the review, a skill's practice, the new skill's choice screen (video, lesson, example), or the bag.
 export function partPath(part: PlanPart): string {
   if (part.kind === 'review') return '/review';
+  if (isHindiMix(part)) return HINDI_PRACTICE_PATH; // one run across the mix's skills
   if (part.kind === 'mixed') return '/mixed';
   if (part.kind === 'new' && part.answered === 0) return `/skill/${part.skillId}/learn`;
   return `/skill/${part.skillId}`;
@@ -241,6 +311,13 @@ export function partRunPath(part: PlanPart): string {
   return `${path}?run=${Math.max(left, 1)}`;
 }
 
+// The Hindi practice run (the owner's choice, Dec 5, 2026): a mix of 2 or 3 skills in one run. A mix of one skill is
+// ordinary practice of that skill, as Hindi practice always was.
+export const HINDI_PRACTICE_PATH = '/hindi-practice';
+export function isHindiMix(part: PlanPart): part is Extract<PlanPart, { kind: 'keepGoing' }> & { mix: MixShare[] } {
+  return part.kind === 'keepGoing' && (part.mix?.length ?? 0) > 1;
+}
+
 // The first part not yet done, or null when the plan is finished. The Mixed bag is extra practice after the plan:
 // Start never goes to it, and the plan is done without it (the owner's choice, Nov 19, 2026).
 export function nextPart(plan: readonly PlanPart[]): PlanPart | null {
@@ -251,6 +328,6 @@ export function nextPart(plan: readonly PlanPart[]): PlanPart | null {
 // nextPart. A skill mastered on its part then says "Next one" on the medal, and "All done" on the plan's last part
 // (the owner's choice, Nov 22, 2026).
 export function moreAfter(plan: readonly PlanPart[], skillId: string): boolean {
-  const own = (part: PlanPart): boolean => (part.kind === 'keepGoing' || part.kind === 'new') && part.skillId === skillId;
+  const own = (part: PlanPart): boolean => (part.kind === 'keepGoing' || part.kind === 'new') && (part.skillId === skillId || (part.kind === 'keepGoing' && (part.mix ?? []).some((each) => each.skillId === skillId)));
   return plan.some((part) => !part.done && part.kind !== 'mixed' && !own(part));
 }

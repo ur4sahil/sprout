@@ -11,6 +11,7 @@ import { logError } from '../lib/errorLog';
 import { openRepo } from '../storage/index';
 import type { Child, Session, SkillState } from '../storage/schema';
 import { newSkillState } from '../storage/schema';
+import { heardFor } from './hindiGate';
 import { mixable, mixedBagOrder, mixedTurn } from './mixedBag';
 import { newSession, recentKeys, recordAnswer } from './practiceRecord';
 import { TIMING } from './timing';
@@ -52,7 +53,12 @@ const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(
 
 // `rate` is the speed everything here is said at: the screen's own (`useVoiceSpeed`, which follows the child's turtle
 // button); left out, the child's setting.
-export function useMixedBag(child: Child, rate: number = child.settings.speechRate): MixedBag {
+// `run`: Hindi practice as a mix (the owner's choice, Dec 5, 2026; hindiMix.ts) runs here too, with the order the plan
+// gives (its skills interleaved). Its answers are ordinary practice, not a Mixed bag's (its sessions are not `mixed`), so
+// they count for the plan's Hindi part; it has no skips; and a skill mastered during the run gives its later turns to
+// the run's other skills, so the run still asks what the part needs. Read once, as the run opens.
+export function useMixedBag(child: Child, rate: number = child.settings.speechRate, run: { order: readonly string[] } | null = null): MixedBag {
+  const runOrder = useRef(run);
   // Read when a line is said, so a tap on the turtle changes the very next thing spoken.
   const said = useRef(rate);
   useEffect(() => {
@@ -68,7 +74,7 @@ export function useMixedBag(child: Child, rate: number = child.settings.speechRa
   const [lastResponse, setLastResponse] = useState<Response | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const hints = useHintBook(asked);
-  const [skipsLeft, setSkipsLeft] = useState(MIXED_SKIPS);
+  const [skipsLeft, setSkipsLeft] = useState(run ? 0 : MIXED_SKIPS);
   const usedHint = hints.usedOn;
 
   const live = useRef<{
@@ -77,6 +83,8 @@ export function useMixedBag(child: Child, rate: number = child.settings.speechRa
     states: Map<string, SkillState>;
     keys: Map<string, string[]>; // each skill's latest question keys, so a question is not asked twice running
     sessions: Map<string, Session>;
+    heard: ReadonlySet<string> | null; // the words heard by ear, for a Hindi letters skill (the listening gate)
+    last: string | null; // the skill asked last
     question: Question | null;
     skill: Skill | null;
     shownAt: Date;
@@ -84,20 +92,30 @@ export function useMixedBag(child: Child, rate: number = child.settings.speechRa
     right: number; // right answers in this bag
     cheer: { index: number | null }; // the friend's last cheer, so it is not said twice running
     alive: boolean;
-  }>({ order: [], at: 0, states: new Map(), keys: new Map(), sessions: new Map(), question: null, skill: null, shownAt: now(), pending: null, right: 0, cheer: { index: null }, alive: true });
+  }>({ order: [], at: 0, states: new Map(), keys: new Map(), sessions: new Map(), heard: null, last: null, question: null, skill: null, shownAt: now(), pending: null, right: 0, cheer: { index: null }, alive: true });
 
   // Shows the next turn whose skill is not yet mastered; ends the bag when none is left.
   const next = useCallback((): void => {
     const self = live.current;
+    const stateFor = (id: string): SkillState => self.states.get(id) ?? newSkillState(child.id, id, now().toISOString());
     while (self.at < self.order.length) {
-      const id = self.order[self.at] as string;
+      let id = self.order[self.at] as string;
       self.at += 1;
+      // Hindi practice: a skill mastered during the run hands its turn to another of the run's skills, one not asked
+      // just now where there is one.
+      if (runOrder.current && !mixable(stateFor(id))) {
+        const others = [...new Set(self.order)].filter((each) => mixable(stateFor(each)) && skillById(each));
+        const swap = others.find((each) => each !== self.last) ?? others[0];
+        if (!swap) break;
+        id = swap;
+      }
       const found = skillById(id);
       // A topic's next skill may not be started yet: it begins here, from a blank score.
-      const state = self.states.get(id) ?? newSkillState(child.id, id, now().toISOString());
+      const state = stateFor(id);
       if (!found || !mixable(state)) continue;
       self.states.set(id, state);
-      const q = mixedTurn(child, found, state, self.keys.get(id) ?? []);
+      self.last = id;
+      const q = mixedTurn(child, found, state, self.keys.get(id) ?? [], self.heard);
       self.question = q;
       self.skill = found;
       self.shownAt = now();
@@ -121,7 +139,7 @@ export function useMixedBag(child: Child, rate: number = child.settings.speechRa
       try {
         const { repo } = await openRepo();
         const states = await repo.getSkillStates(child.id);
-        const order = mixedBagOrder(states, LADDERS, child);
+        const order = runOrder.current ? [...runOrder.current.order] : mixedBagOrder(states, LADDERS, child);
         if (!self.alive) return;
         if (order.length === 0) {
           setPhase('none');
@@ -132,6 +150,7 @@ export function useMixedBag(child: Child, rate: number = child.settings.speechRa
         self.right = 0;
         self.states = new Map(states.map((state) => [state.skillId, state]));
         const attempts = await repo.listAttempts(child.id, {});
+        self.heard = await heardFor(repo, child.id, [...new Set(order)].flatMap((id) => skillById(id) ?? []));
         for (const id of new Set(order)) {
           const found = skillById(id);
           if (found) self.keys.set(id, recentKeys(attempts.filter((attempt) => attempt.skillId === id), found));
@@ -166,7 +185,7 @@ export function useMixedBag(child: Child, rate: number = child.settings.speechRa
     setSaveError(null);
     setLastResponse(response);
     void (async () => {
-      const session = self.sessions.get(current.id) ?? { ...newSession(child, current.id, now()), mixed: true };
+      const session = self.sessions.get(current.id) ?? { ...newSession(child, current.id, now()), mixed: runOrder.current === null };
       const outcome = self.pending ?? recordAnswer({ child, skill: current, state, session, question: q, response, shownAt: self.shownAt, answeredAt: now(), hinted: usedHint(hintId(q)) });
       self.pending = outcome;
       try {

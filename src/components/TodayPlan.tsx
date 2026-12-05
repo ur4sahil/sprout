@@ -1,6 +1,7 @@
 import type { PlanPart } from '../app/todaysPlan';
 import { KEEP_GOING_QUESTIONS, NEW_QUESTIONS, nextPart, partSize } from '../app/todaysPlan';
 import { CAST_NAMES, Character, castFor } from '../cast';
+import { NEW_HINDI_TITLE, namesOf } from '../app/hindiMix';
 import { SUBJECT_NAMES, skillById } from '../content/catalogue';
 import type { Say } from '../engine/types';
 import type { IconName } from './Icon';
@@ -24,8 +25,14 @@ function words(part: PlanPart): { icon: IconName; title: string; detail: string;
     case 'review':
       return { icon: 'repeat', title: 'Review', detail: part.done ? 'Done' : `${part.skillIds.length} ${part.skillIds.length === 1 ? 'skill' : 'skills'} · ${Math.min(part.answered, partSize(part))} of ${partSize(part)}`, say: ['Review the skills you know.'] };
     case 'keepGoing':
+      // Hindi practice as a mix: every skill it holds, by name.
+      if (part.mix && part.mix.length > 1) {
+        const ids = part.mix.map((each) => each.skillId);
+        return { icon: 'pencil', title: `${SUBJECT_WORD[part.subject]} practice`, detail: `${namesOf(ids)} · ${Math.min(part.answered, KEEP_GOING_QUESTIONS)} of ${KEEP_GOING_QUESTIONS}`, say: [`${SUBJECT_WORD[part.subject]} practice:`, `${namesOf(ids)}.`] };
+      }
       return { icon: 'pencil', title: `${SUBJECT_WORD[part.subject]} practice`, detail: `${name(part.skillId)} · ${Math.min(part.answered, KEEP_GOING_QUESTIONS)} of ${KEEP_GOING_QUESTIONS}`, say: [`${SUBJECT_WORD[part.subject]} practice:`, ...(skillById(part.skillId)?.speakName ?? [])] };
     case 'new':
+      if (part.hindi) return { icon: 'bulb', title: NEW_HINDI_TITLE, detail: `${name(part.skillId)} · ${Math.min(part.answered, NEW_QUESTIONS)} of ${NEW_QUESTIONS}`, say: ['A new Hindi skill:', ...(skillById(part.skillId)?.speakName ?? [])] };
       return { icon: 'bulb', title: 'New skill', detail: `${name(part.skillId)} · ${Math.min(part.answered, NEW_QUESTIONS)} of ${NEW_QUESTIONS}`, say: ['A new skill:', ...(skillById(part.skillId)?.speakName ?? [])] };
     case 'mixed':
       if (part.locked) return { icon: 'bag', title: 'Mixed bag', detail: 'Opens when there is something to mix', say: ['Mixed bag. It opens when there is something to mix.'] };
@@ -65,7 +72,7 @@ export default function TodayPlan({ plan, onOpen, onSpeak, look = 'list' }: Prop
         const size = partSize(part);
         const isNext = part === next;
         return (
-          <li key={`${part.kind}|${'skillId' in part ? part.skillId : i}`} className={styles.row} data-plan-part={part.kind} data-skill={'skillId' in part ? part.skillId : undefined} data-subject={part.kind === 'keepGoing' ? part.subject : undefined} data-done={part.done ? '' : undefined} data-locked={locked ? '' : undefined} data-next={isNext ? '' : undefined}>
+          <li key={`${part.kind}|${'skillId' in part ? part.skillId : i}`} className={styles.row} data-plan-part={part.kind} data-skill={'skillId' in part ? part.skillId : undefined} data-subject={part.kind === 'keepGoing' ? part.subject : part.kind === 'new' && part.hindi ? 'hindi' : undefined} data-done={part.done ? '' : undefined} data-locked={locked ? '' : undefined} data-next={isNext ? '' : undefined}>
             <button type="button" className={styles.open} disabled={locked} onClick={() => onOpen(part)} aria-label={`${shown.title}. ${shown.detail}${part.done ? '. Done' : ''}`}>
               <span className={styles.icon}>
                 {friend && !part.done ? <Character who={friend} mood={isNext ? 'greet' : 'idle'} size={cards ? (isNext ? 64 : 48) : 32} /> : <Icon name={part.done ? 'check' : shown.icon} />}

@@ -308,6 +308,10 @@ export const dayPlanSchema = z.object({
   day, // the local day this plan is for
   newSkill: plannedSkillSchema.nullable().default(null),
   practice: z.record(z.string(), plannedSkillSchema).default({}), // by subject
+  // Hindi practice as a mix (the owner's choice, Dec 5, 2026): the 1 to 3 Hindi skills in progress together today, in
+  // the run's order, chosen at one time; and today's new Hindi skill (its lesson day; it joins the mix tomorrow).
+  hindiMix: z.object({ skillIds: z.array(z.string().min(1)).min(1).max(3), at: iso }).nullable().default(null),
+  hindiNew: plannedSkillSchema.nullable().default(null),
   changedAt: iso.nullable().default(null),
   updatedAt: iso,
 });

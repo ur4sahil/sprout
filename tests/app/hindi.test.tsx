@@ -325,8 +325,10 @@ describe('the screens', () => {
     const user = openApp('/home');
     const plan = await screen.findByRole('list', { name: "Today's plan" });
     expect(places()).toEqual(expect.arrayContaining(['Math', 'Language Arts', 'Reasoning', 'Hindi']));
-    await waitFor(() => expect(plan.textContent).toMatch(/Hindi practice/));
-    expect(plan.querySelector('[data-skill="H-1E1"]')).not.toBeNull();
+    // A child with no Hindi started begins with a lesson: the first skill is the plan's new Hindi skill, and it joins
+    // Hindi practice tomorrow (the mix, the owner's choice, Dec 5, 2026).
+    await waitFor(() => expect(plan.textContent).toMatch(/New Hindi skill/));
+    expect(plan.querySelector('[data-plan-part="new"][data-skill="H-1E1"]')).not.toBeNull();
 
     await user.click(screen.getByRole('button', { name: 'Hindi' }));
     await screen.findByRole('heading', { name: /^Hindi$/ });
@@ -432,6 +434,7 @@ describe('the screens', () => {
     if (!added) throw new Error('no child');
     expect(subjectOffered('hindi', added)).toBe(true);
     const today = summariseDay({ child: added, nowIso: NOW, states: [], attempts: [], sessions: [], plans: [], diagnostics: [], canListen: true });
-    expect(today.plan.some((part) => part.kind === 'keepGoing' && part.subject === 'hindi')).toBe(true);
+    // Its first Hindi skill comes as today's new Hindi skill (its lesson day); the mix starts tomorrow.
+    expect(today.plan.some((part) => part.kind === 'new' && part.hindi === true && part.skillId === 'H-1E1')).toBe(true);
   });
 });

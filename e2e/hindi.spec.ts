@@ -2,12 +2,12 @@ import type { Page } from '@playwright/test';
 import { CATALOGUE } from '../src/content/catalogue';
 import { HINDI_WORDS } from '../src/content/data/hindi/words';
 import { expect, signUp, test } from './support/fixtures';
-import { addChild, holdHome } from './support/kid';
+import { addChild, answerAnything, holdHome } from './support/kid';
 import { checkScreen } from './support/layout';
 import { pickHelp } from './support/lesson';
 import { openParentPage } from './support/parent';
 import { DEVANAGARI, expectHindiFits, expectShapedHindi, hearHindi, spell, traceLetter } from './support/hindi';
-import { openHome, openWorksheets } from './support/sheets';
+import { giveHistory, openHome, openWorksheets } from './support/sheets';
 import { openFromSubject, saveScores, submit, sweepHardestLevels } from './support/sweep';
 import { closeMenu, openMenu } from './support/menu';
 
@@ -51,8 +51,10 @@ async function expectNoHindi(page: Page): Promise<void> {
 async function expectHindiOnHome(page: Page): Promise<void> {
   await expect((await places(page)).getByRole('button', { name: 'Hindi', exact: true })).toBeVisible();
   await closeMenu(page);
-  await expect(plan(page).locator('[data-plan-part="keepGoing"][data-subject="hindi"]')).toHaveCount(1);
-  await expect(plan(page).locator('[data-subject="hindi"]').getByRole('button', { name: /^Hindi practice\. / })).toBeVisible();
+  // A child with no Hindi started begins with a lesson: the first Hindi skill is the plan's new Hindi skill, and Hindi
+  // practice (the mix of skills in progress) starts the day after (the owner's choice, Dec 5, 2026).
+  await expect(plan(page).locator('[data-plan-part="new"][data-subject="hindi"]')).toHaveCount(1);
+  await expect(plan(page).locator('[data-subject="hindi"]').getByRole('button', { name: /^New Hindi skill\. / })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Say this to someone today' })).toBeVisible();
 }
 
@@ -277,6 +279,34 @@ test.describe('Hindi', () => {
     if (await send.isVisible()) await submit(page);
     await expect(page.locator('[data-phase="correct"]')).toBeVisible();
     await expect(page.locator('[data-answered]')).toHaveText('1');
+  });
+
+  test('Hindi practice is a mix: two skills in progress share the 10 in one run, taking turns, and the next skill has its lesson (Dec 5, 2026)', async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await hearHindi(page);
+    await signUp(page);
+    await addChild(page, 'Robin', 'Kindergarten', 'done', true);
+    await giveHistory(page, ['H-1E1', 'H-1E2']);
+    await openHome(page, 'Robin');
+    const mix = plan(page).locator('[data-plan-part="keepGoing"][data-subject="hindi"]');
+    await expect(mix.getByRole('button', { name: /^Hindi practice\. Find the animal and Find the colour · 0 of 10/ })).toBeVisible();
+    await expect(plan(page).locator('[data-plan-part="new"][data-subject="hindi"][data-skill="H-1E3"]')).toHaveCount(1);
+    await mix.getByRole('button', { name: /^Hindi practice\./ }).click();
+    await expect(page).toHaveURL(/\/hindi-practice$/);
+    const titles: string[] = [];
+    for (let turn = 0; turn < 10; turn += 1) {
+      await expect(page.locator('[data-phase="asking"]')).toBeVisible();
+      titles.push((await page.locator('h1').first().innerText()).trim());
+      await answerAnything(page);
+    }
+    await expect(page.getByText('Hindi practice done')).toBeVisible();
+    expect(titles.filter((title) => title.endsWith('Find the animal'))).toHaveLength(5);
+    expect(titles.filter((title) => title.endsWith('Find the colour'))).toHaveLength(5);
+    for (let i = 1; i < titles.length; i += 1) expect(titles[i]).not.toBe(titles[i - 1]);
+    await checkScreen(page, 'Hindi practice done', 64);
+    await page.getByRole('button', { name: /All done|Next one/ }).click();
+    await expect(mix.getByRole('button', { name: /^Hindi practice\..*Done$/ })).toBeVisible();
   });
 
   test('the three letters answer types by touch: trace a letter, build a word from tiles, build a syllable with its sign', async ({ page }) => {

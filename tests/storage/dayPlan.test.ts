@@ -12,7 +12,7 @@ import { fakeDataApi, trackedBackend } from '../../src/storage/online';
 import type { Repo } from '../../src/storage/repo';
 import { makeRepo } from '../../src/storage/repoCore';
 import type { DayPlan } from '../../src/storage/schema';
-import { defaultSettings } from '../../src/storage/schema';
+import { dayPlanSchema, defaultSettings } from '../../src/storage/schema';
 import type { Syncer } from '../../src/storage/sync';
 import { makeSyncer } from '../../src/storage/sync';
 import { child } from './fixtures';
@@ -22,7 +22,7 @@ import { child } from './fixtures';
 
 const DAY = '2026-03-09';
 const at = (minute: number): string => `${DAY}T15:${String(minute).padStart(2, '0')}:00.000Z`;
-const plan = (change: Partial<DayPlan> = {}): DayPlan => ({ childId: 'a', day: DAY, newSkill: { skillId: 'M-K-A1', at: at(0) }, practice: { math: { skillId: 'M-K-B1', at: at(0) } }, changedAt: null, updatedAt: at(0), ...change });
+const plan = (change: Partial<DayPlan> = {}): DayPlan => ({ childId: 'a', day: DAY, newSkill: { skillId: 'M-K-A1', at: at(0) }, practice: { math: { skillId: 'M-K-B1', at: at(0) } }, hindiMix: null, hindiNew: null, changedAt: null, updatedAt: at(0), ...change });
 
 interface Device {
   repo: Repo;
@@ -48,12 +48,26 @@ describe('mergeDayPlan', () => {
     expect(mergeDayPlan(one, two)).toEqual({
       childId: 'a',
       day: DAY,
+      hindiMix: null,
+      hindiNew: null,
       newSkill: { skillId: 'M-K-C1', at: at(5) },
       practice: { ela: { skillId: 'E-K-A1', at: at(5) }, math: { skillId: 'M-K-B1', at: at(0) } },
       changedAt: null,
       updatedAt: at(5),
     });
     expect(mergeDayPlan(one, three)).toMatchObject({ newSkill: one.newSkill, practice: { math: one.practice.math, reasoning: three.practice.reasoning }, changedAt: at(3) });
+  });
+
+  it('the Hindi mix is one choice and the new Hindi skill another: the later wins, a tie to the list that sorts first (Dec 5, 2026)', () => {
+    const a = plan({ hindiMix: { skillIds: ['H-1E1', 'H-1E2'], at: at(1) }, hindiNew: { skillId: 'H-1E3', at: at(1) } });
+    const b = plan({ hindiMix: { skillIds: ['H-1E2', 'H-1E3'], at: at(4) }, hindiNew: null });
+    const tie = plan({ hindiMix: { skillIds: ['H-1E1'], at: at(1) } });
+    expect(mergeDayPlan(a, b)).toMatchObject({ hindiMix: b.hindiMix, hindiNew: a.hindiNew });
+    expect(mergeDayPlan(b, a)).toEqual(mergeDayPlan(a, b));
+    expect(mergeDayPlan(a, tie).hindiMix).toEqual(tie.hindiMix);
+    expect(mergeDayPlan(tie, a)).toEqual(mergeDayPlan(a, tie));
+    // A record kept before Dec 5, 2026 has neither: it loads with both empty.
+    expect(dayPlanSchema.parse({ childId: 'a', day: DAY, newSkill: null, practice: {}, changedAt: null, updatedAt: at(0) })).toMatchObject({ hindiMix: null, hindiNew: null });
   });
 
   it('gives the same plan whichever way round, however often, and in any grouping', () => {
@@ -128,7 +142,7 @@ describe('the kept plan in the Repo', () => {
     await planChanged(repo, ['a', 'b', 'a']);
     expect(await repo.getDayPlan('a')).toEqual(plan({ changedAt: now, updatedAt: now > at(0) ? now : at(0) }));
     // Yesterday's plan is replaced by today's note: nothing chosen yet, so today's plan is made from the new settings.
-    expect(await repo.getDayPlan('b')).toEqual({ childId: 'b', day: DAY, newSkill: null, practice: {}, changedAt: now, updatedAt: now });
+    expect(await repo.getDayPlan('b')).toEqual({ childId: 'b', day: DAY, newSkill: null, practice: {}, hindiMix: null, hindiNew: null, changedAt: now, updatedAt: now });
   });
 });
 

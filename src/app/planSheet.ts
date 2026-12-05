@@ -5,6 +5,7 @@ import { REVIEW_QUESTIONS } from '../engine/review';
 import { localDay, now } from '../lib/clock';
 import { newId } from '../lib/ids';
 import type { Child, PrintedSheet, SkillState } from '../storage/schema';
+import { NEW_HINDI_TITLE, runTurns } from './hindiMix';
 import { mixedBagOrder } from './mixedBag';
 import type { PlanPart } from './todaysPlan';
 import { KEEP_GOING_QUESTIONS, NEW_QUESTIONS } from './todaysPlan';
@@ -30,10 +31,17 @@ export function planSheetSections(child: Child, plan: readonly PlanPart[], state
         for (const skillId of part.skillIds) entries.push({ skillId, count: REVIEW_QUESTIONS, kind: 'review', part: 'Review' });
         break;
       case 'keepGoing':
+        // Hindi practice as a mix (the owner's choice, Dec 5, 2026): one section for each of its skills, under one
+        // "Hindi practice" heading, holding what the run would still ask of it, so each answer is marked on its own skill.
+        if (part.mix && part.mix.length > 1) {
+          const open = (skillId: string): boolean => (states.find((state) => state.skillId === skillId)?.score ?? 0) < 100;
+          for (const turn of runTurns(part.mix, open)) if (turn.turns > 0) entries.push({ skillId: turn.skillId, count: turn.turns, kind: 'practice', part: `${SUBJECT_WORD[part.subject]} practice` });
+          break;
+        }
         entries.push({ skillId: part.skillId, count: Math.max(KEEP_GOING_QUESTIONS - part.answered, 1), kind: 'practice', part: `${SUBJECT_WORD[part.subject]} practice` });
         break;
       case 'new':
-        entries.push({ skillId: part.skillId, count: Math.max(NEW_QUESTIONS - part.answered, 1), kind: 'new', part: 'New skill' });
+        entries.push({ skillId: part.skillId, count: Math.max(NEW_QUESTIONS - part.answered, 1), kind: 'new', part: part.hindi ? NEW_HINDI_TITLE : 'New skill' });
         break;
       case 'mixed': {
         if (part.locked) break;
