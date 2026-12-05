@@ -1,5 +1,6 @@
 import type { ChoiceReading } from './choices';
 import { choiceArea, readChoices } from './choices';
+import { cutPicture, writingArea } from './crop';
 import type { Nudge, PageMap, Point } from './geometry';
 import { apply, scaleAt, toPhoto } from './geometry';
 import type { Gray } from './image';
@@ -12,7 +13,7 @@ import { MARKS, markCentre } from './pageCode';
 import type { Patch } from './patch';
 import { cutPatch } from './patch';
 import { findPencil } from './pencil';
-import { readTracedPick } from './traces';
+import { readTracedPick, readTracedRow } from './traces';
 import type { Scan } from './scan';
 import { findBlobNear, findMarks, scan } from './scan';
 
@@ -115,17 +116,21 @@ export interface QuestionReading {
 
 // The part of the page a question's answer is in.
 export function answerArea(question: PaperQuestion): Box {
-  if ((question.kind === 'pickOne' || question.kind === 'pickMany' || question.kind === 'tracePick') && question.choices.length > 0) return choiceArea(question.choices);
+  if (question.kind !== 'written' && question.choices.length > 0) return choiceArea(question.choices);
   return grown(question.box, 4);
 }
 
 export function readQuestion(gray: Gray, map: PageMap, page: PaperPage, question: PaperQuestion, pinned: boolean): QuestionReading & { patch: Patch | null } {
   const area = answerArea(question);
   const base = { number: question.number, picked: [], crossed: [], area };
-  if (question.kind === 'written' || question.kind === 'traced') return { ...base, status: 'written', why: 'written by hand', patch: null };
+  if (question.kind === 'written') return { ...base, status: 'written', why: 'written by hand', patch: null };
   if (question.choices.length === 0) return { ...base, status: 'unclear', why: 'no choices in the layout', patch: null };
   const patch = cutPatch(gray, map, area);
   if (!pinned) return { ...base, status: 'unclear', why: 'the question was not found on the photo', patch };
+  if (question.kind === 'traced') {
+    const row = readTracedRow(patch, question.choices, question.lines ?? []);
+    return { ...base, status: row.status, picked: row.picked, crossed: [], why: row.why, detail: row, patch };
+  }
   const printed = printedOn(page).filter((box) => touches(box, area));
   const pencil = findPencil(patch, printed, question.choices.map((choice) => choice.box));
   // A dotted choice is traced; a child who circles one instead is read by the circle.
@@ -135,6 +140,9 @@ export function readQuestion(gray: Gray, map: PageMap, page: PaperPage, question
 }
 
 export interface PageReading {
+  // A picture of each question that was not read here, by its number: the handwriting of a written one (for the
+  // vision model), the answer area of an unclear or blank one (for a grown-up to look at). Only when asked for.
+  cuts?: Record<string, Gray>;
   code: PageCode;
   scale: number;
   crisp: number;
@@ -146,7 +154,7 @@ export interface PageReading {
 // not know, or an older print of it) gives `unknown` with the code read.
 export type PhotoReading = { ok: true; page: PageReading } | { ok: false; retake: Retake; corner?: number } | { ok: false; unknown: PageCode };
 
-export function readPhoto(gray: Gray, layoutFor: (code: PageCode) => PaperPage | null): PhotoReading {
+export function readPhoto(gray: Gray, layoutFor: (code: PageCode) => PaperPage | null, withCuts = false): PhotoReading {
   const fixed = fixPage(gray);
   if (!fixed.ok) return fixed;
   const page = layoutFor(fixed.fix.code);
@@ -156,5 +164,14 @@ export function readPhoto(gray: Gray, layoutFor: (code: PageCode) => PaperPage |
     const { number, status, picked, crossed, why, area, detail } = readQuestion(gray, map, page, question, pinned.has(question.number) || question.badge === null);
     return { number, status, picked, crossed, why, area, ...(detail ? { detail } : {}) };
   });
-  return { ok: true, page: { code: fixed.fix.code, scale: fixed.fix.scale, crisp: fixed.fix.crisp, missingCorner: fixed.fix.missingCorner, questions } };
+  const reading: PageReading = { code: fixed.fix.code, scale: fixed.fix.scale, crisp: fixed.fix.crisp, missingCorner: fixed.fix.missingCorner, questions };
+  if (withCuts) {
+    reading.cuts = {};
+    for (const read of questions) {
+      const question = page.questions.find((each) => each.number === read.number);
+      if (read.status === 'read' || !question) continue;
+      reading.cuts[String(read.number)] = cutPicture(gray, map, read.status === 'written' ? writingArea(question) : read.area);
+    }
+  }
+  return { ok: true, page: reading };
 }

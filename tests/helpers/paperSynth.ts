@@ -403,3 +403,8 @@ export function drawTracing(page: Drawn, h: Hand, path: readonly Point[]): void 
   }
   drawLine(page, h, points);
 }
+
+// A solid printed line across the page, as a writing row has (a headline, a base line).
+export function drawRule(page: Drawn, x: number, y: number, wide: number): void {
+  fillRect(page, [x, y - 0.3, wide, 0.6], 0.45);
+}

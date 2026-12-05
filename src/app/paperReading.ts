@@ -1,6 +1,6 @@
 import { describeVisual } from '../engine/describe';
 import type { PageReading } from '../lib/paper/readPage';
-import { readingIsRight } from './photoMarking';
+import { TRACED, readingIsRight } from './photoMarking';
 import type { SheetItem } from './worksheet';
 import { LETTERS } from './worksheet';
 
@@ -31,8 +31,10 @@ export function pageAnswers(items: readonly SheetItem[], page: PageReading): Pag
       continue;
     }
     if (read.status === 'written') out.written.push(item.number);
+    // A row traced over is done: there is no right or wrong to it.
+    else if (item.question.type === 'trace' && read.status === 'read') out.readings[String(item.number)] = TRACED;
     else if (read.status === 'read' && read.picked.length > 0 && read.picked.every((place) => LETTERS[place] !== undefined)) {
-      const lettered = item.form === 'circle' || item.form === 'circleRow';
+      const lettered = item.form === 'circle' || item.form === 'circleRow' || item.question.type === 'dragWord';
       const question = item.question;
       out.readings[String(item.number)] = [...read.picked]
         .sort((a, b) => a - b)

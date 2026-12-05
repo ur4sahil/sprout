@@ -58,6 +58,13 @@ export default function WritingRow({ pieces = [], mode = 'trace', label, script 
           <path d={`M 0 ${MIDDLE_LINE} H ${width}`} className={styles.rowMiddle} />
         </>
       )}
+      {/* Where each letter to trace is, for a sheet whose answers are read from a photo (sheetForPdf lays a link over
+          each; it draws nothing). */}
+      {mode === 'trace' &&
+        placed.map(({ char, x: at }, i) => {
+          const glyph = glyphOf(char);
+          return glyph ? <rect key={`box-${i}`} x={at} y={0} width={glyph.width} height={height} fill="none" data-pdf-box={`t${i}`} /> : null;
+        })}
       {placed.map(({ char, x: at }, i) => {
         const glyph = glyphOf(char);
         return glyph ? <StrokeGlyph key={i} glyph={glyph} x={at} mode={mode} /> : null;

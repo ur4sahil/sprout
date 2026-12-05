@@ -252,6 +252,7 @@ export const paperLayoutSchema = z.object({
           choices: z.array(z.object({ box: paperBox, letter: paperBox.nullable() })),
           writes: z.array(paperBox),
           ink: z.array(paperBox),
+          lines: z.array(z.number()).optional(),
         }),
       ),
     }),

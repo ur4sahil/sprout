@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { PaperPage } from '../../../src/lib/paper/layout';
 import { readPhoto } from '../../../src/lib/paper/readPage';
 import type { Drawn, Shot } from '../../helpers/paperSynth';
-import { drawCircle, drawDotted, drawSheet, drawTracing, hand, letterPath, makePage, photograph } from '../../helpers/paperSynth';
+import { drawCircle, drawDotted, drawRule, drawSheet, drawTracing, hand, letterPath, makePage, photograph } from '../../helpers/paperSynth';
 
 // "Trace the one you choose" (the owner's choice of Dec 4, 2026: read on the phone by which dotted letter has pencil
 // over it). The numbers in the reader come from a real kindergarten sheet drawn by the print engine; here the letters
@@ -71,4 +71,42 @@ describe('a traced pick', () => {
     drawTracing(half.page, hand(4, 0.45, 1), letterPath(box, 'N').slice(0, 2).map(([x, y], n) => [x, n === 1 ? y + 11 : y]));
     expect(read(half.layout, half.page)[0]?.status).not.toBe('read');
   });
+});
+
+// A row of dotted letters to trace, all of them (the owner's choice of Dec 4, 2026): done or not done, never wrong.
+// Six letters 55 points high in boxes of 119, hanging from a headline with a base line under them, as a Hindi row.
+describe('a traced row', () => {
+  const HEAD = 55 / 215;
+  const BASE = 155 / 215;
+  const LINES = [HEAD, BASE];
+  function rowSheet(): { layout: PaperPage; page: Drawn; paths: [number, number][][] } {
+    const layout = makePage(CODE.page, ['pictures']);
+    const question = layout.questions[0];
+    if (!question) throw new Error('no question');
+    question.kind = 'traced';
+    question.lines = LINES;
+    question.ink = [];
+    question.choices = [0, 1, 2, 3, 4, 5].map((n) => ({ box: [70 + n * 60, 110, 44, 119], letter: null }));
+    const page = drawSheet({ ...layout, questions: [{ ...question, choices: [] }] }, CODE);
+    for (const share of LINES) drawRule(page, 40, 110 + 119 * share, 420);
+    const paths = question.choices.map((choice, n) => letterPath([choice.box[0], 110 + 119 * HEAD + 1, 44, 119 * (BASE - HEAD) - 2], SHAPES[n % 3] ?? 'L'));
+    for (const path of paths) drawDotted(page, path);
+    return { layout, page, paths };
+  }
+
+  for (const [name, shot] of Object.entries(SHOTS)) {
+    it(`${name}: every letter traced is done, none is not done, half is for a grown-up`, () => {
+      for (const [traced, want] of [[6, 'read'], [4, 'read'], [0, 'blank'], [2, 'unclear']] as const) {
+        const { layout, page, paths } = rowSheet();
+        paths.slice(0, traced).forEach((path, n) => drawTracing(page, hand(n + 1, 0.45, 1), path));
+        const [row] = read(layout, page, shot);
+        // A soft photo may leave a done row for a grown-up (the pencil is too pale to follow); it never calls an
+        // untouched row done, nor a traced one untouched.
+        if (name === 'a little soft' && want === 'read') expect(['read', 'unclear'], `${traced} traced`).toContain(row?.status);
+        else expect(row?.status, `${traced} traced`).toBe(want);
+        // Never a letter more than was traced; in a soft photo a faint one may be missed.
+        if (want === 'read') expect(row?.picked.every((letter) => letter < traced)).toBe(true);
+      }
+    });
+  }
 });

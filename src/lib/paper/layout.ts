@@ -23,6 +23,9 @@ export interface PaperQuestion {
   choices: PaperChoice[]; // pickOne, pickMany, tracePick: in order. traced: each dotted letter
   writes: Box[]; // written: each box or line the child writes in (empty: the whole question is the answer)
   ink: Box[]; // everything else printed in the question (its words, its picture): never mistaken for pencil
+  // traced: where the row's printed lines cross each letter's box, as shares of the box's height (they are not the
+  // child's, and not the letter).
+  lines?: number[];
 }
 
 export interface PaperPage {

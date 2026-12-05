@@ -203,3 +203,22 @@ describe('handwriting sent as small jobs', () => {
     expect(buildPrompt({ ...job, crops: false }, 1, 1)).toContain('This is a photo of page 1 of 3');
   });
 });
+
+describe('a row to trace', () => {
+  it('each letter of the row gets a link of the drawing’s own kind, and the layout holds the letters and the row’s lines', async () => {
+    await setUp('1', { hindi: true });
+    openApp('/parent/worksheet?child=kid-1&skills=H-2L4&n=3&shift=0&seed=4242');
+    const article = await screen.findByRole('article', { name: 'Worksheet' });
+    await waitFor(() => expect(article.querySelectorAll('li[data-question]').length).toBeGreaterThan(1));
+    const main = article.closest('main');
+    if (!main) throw new Error('no page');
+    const html = sheetForPdf(main, 'Sprout worksheet', document, { sheet: 3 }).html;
+    const li = main.querySelector('li[data-question]:not([data-together] li)') ?? main.querySelector('li[data-question]');
+    const q = `q${li?.getAttribute('data-question') ?? ''}`;
+    expect(html).toMatch(new RegExp(`<a href="/\\?sheet-box=${q}t0" data-pdf-box-link="${q}t0"><rect [^>]*data-pdf-box="t0"[^>]*></rect></a>`));
+    // Only the row to trace has them: the model row and the row to write on do not.
+    const rows = main.querySelectorAll(`li[data-question="${q.slice(1)}"] [data-writing-row]`);
+    expect([...rows].map((row) => row.querySelectorAll('[data-pdf-box]').length > 0)).toEqual([...rows].map((row) => row.getAttribute('data-writing-row') === 'trace'));
+    expect(main.querySelector('a[data-pdf-box-link]')).toBeNull();
+  });
+});

@@ -1,7 +1,7 @@
 import type { BrowserRunPDFOptions } from '@cloudflare/workers-types';
 import { z } from 'zod';
 import { json } from './auth';
-import { layoutTag } from './pageCode';
+import { MAX_CODE_PAGE, layoutTag } from './pageCode';
 import type { PdfBox, PdfLayout } from './pdfLayout';
 import { openPdf, readPdfBoxes, readPdfLayout } from './pdfLayout';
 import { stampPdf } from './pdfMarks';
@@ -311,7 +311,9 @@ export async function makeSheetPdf(deps: SheetPdfDeps, request: Request): Promis
     return json(502, { error: 'pdf_failed' });
   }
   let pdf = await reply.arrayBuffer();
-  let layout = sheetLayout(readPdfLayout(pdf));
+  // The PDF is opened once and read from that (its 2 MB as text is most of the work).
+  let opened = openPdf(pdf);
+  let layout = sheetLayout(opened ? readPdfLayout(opened) : null);
   let secondMs: number | null = null;
   // A key after the sheet: made again with the sheet's own page count at the foot, but only inside the time budget
   // (`SECOND_PASS`), so the app's first wait (PDF_FIRST_WAIT_MS, 20 s) never runs out on a normal request and asks
@@ -338,24 +340,29 @@ export async function makeSheetPdf(deps: SheetPdfDeps, request: Request): Promis
     secondMs = Date.now() - secondStarted;
     if (got) {
       pdf = got;
-      layout = sheetLayout(readPdfLayout(got)) ?? layout;
+      opened = openPdf(got);
+      layout = sheetLayout(opened ? readPdfLayout(opened) : null) ?? layout;
     } else console.log('sheet pdf, second pass not used after', secondMs, 'ms');
   }
   // The page marks and the page code, drawn onto the finished PDF (nothing is made again, no page break moves). A PDF
   // that cannot be marked is sent as it is, and the app is told nothing of marks or boxes.
   const mark = parsed.data.mark;
+  let marked = 'not asked for';
   if (mark && layout) {
-    const opened = openPdf(pdf);
     const read = opened ? readPdfBoxes(opened) : null;
+    marked = 'not marked: the boxes could not be read';
     if (opened && read) {
       const { boxes, tag } = sheetBoxes(read, layout.sheetPages);
       const stamped = stampPdf(pdf, layout.sheetPages, mark.sheet, tag, opened);
       if (stamped) {
         pdf = stamped.buffer.slice(stamped.byteOffset, stamped.byteOffset + stamped.byteLength) as ArrayBuffer;
         layout = { ...layout, boxes, mark: { sheet: mark.sheet, tag } };
-      } else console.error('sheet pdf could not be marked');
+        // For the logs: how many boxes came back, how many pages were marked, and what the page codes say.
+        marked = `${Object.keys(boxes).length} boxes, marks on ${Math.min(layout.sheetPages, MAX_CODE_PAGE)} pages, sheet ${mark.sheet} tag ${tag}`;
+      } else marked = `not marked: ${Object.keys(read).length} boxes read, the pages could not be drawn on`;
     }
   }
+  console.log('sheet pdf marks:', marked);
   const id = newId();
   await deps.sheetPdfs.put(id, pdf, made.toISOString());
   console.log('sheet pdf made', pdf.byteLength, 'bytes in', browserMs, 'ms', secondMs === null ? '' : `+ ${secondMs} ms`, layout ? `${layout.sheetPages} of ${layout.pages} pages` : 'no layout');

@@ -1,3 +1,4 @@
+import { HINDI_BASE, HINDI_GLYPH_HEIGHT, HINDI_HEADLINE } from '../content/data/hindi/strokes';
 import type { Box, PaperChoice, PaperKind, PaperPage, PaperQuestion } from '../lib/paper/layout';
 import { around, bottom } from '../lib/paper/layout';
 import type { PaperLayout, PrintedSheet } from '../storage/schema';
@@ -32,8 +33,13 @@ export function paperKind(item: SheetItem): PaperKind {
   if ((form === 'circle' || form === 'circleTrace') && question.type === 'choice') return 'pickOne';
   if (form === 'circle' && question.type === 'multiSelect') return 'pickMany';
   if (form === 'circleRow' && question.type === 'order') return 'pickOne';
+  // A sentence with a gap: the word that goes in it is circled among lettered choices.
+  if (question.type === 'dragWord') return 'pickOne';
   return 'written';
 }
+
+// A trace question is a Hindi letter (plan section 22): its row's headline and base line cross every letter's box.
+const HINDI_ROW_LINES = [HINDI_HEADLINE / HINDI_GLYPH_HEIGHT, HINDI_BASE / HINDI_GLYPH_HEIGHT];
 
 type Boxes = NonNullable<SheetLayout['boxes']>;
 const boxOf = (boxes: Boxes, name: string, page: number): Box | null => {
@@ -54,6 +60,14 @@ function questionLayout(item: SheetItem, boxes: Boxes): { page: number; question
     if (!choice) break;
     choices.push({ box: choice, letter: boxOf(boxes, `${name}o${n}l`, page) });
   }
+  // A row to trace: each letter of it stands where a choice would.
+  if (item.question.type === 'trace') {
+    for (let n = 0; n < 40; n += 1) {
+      const letter = boxOf(boxes, `${name}t${n}`, page);
+      if (!letter) break;
+      choices.push({ box: letter, letter: null });
+    }
+  }
   const writes: Box[] = [];
   for (let n = 0; n < 12; n += 1) {
     const write = boxOf(boxes, `${name}w${n}`, page);
@@ -63,6 +77,8 @@ function questionLayout(item: SheetItem, boxes: Boxes): { page: number; question
   let kind = paperKind(item);
   // A circled question whose choices did not come back cannot be read by its circles: it is handed on as written.
   if ((kind === 'pickOne' || kind === 'pickMany' || kind === 'tracePick') && choices.length < 2) kind = 'written';
+  if (kind === 'traced' && choices.length === 0) kind = 'written';
+  if (kind === 'traced') return { page, question: { number: item.number, kind, box, badge: boxOf(boxes, `${name}b`, page), choices, writes: [], ink: [], lines: HINDI_ROW_LINES } };
   // What else is printed in the question: everything above its choices (its words and picture), and anything
   // printed under them (a row to trace).
   const ink: Box[] = [];
@@ -71,7 +87,7 @@ function questionLayout(item: SheetItem, boxes: Boxes): { page: number; question
     if (area[1] - box[1] > 3) ink.push([box[0], box[1], box[2], area[1] - box[1] - 2]);
     if (bottom(box) - bottom(area) > 14) ink.push([box[0], bottom(area) + 2, box[2], bottom(box) - bottom(area) - 2]);
   }
-  return { page, question: { number: item.number, kind, box, badge: boxOf(boxes, `${name}b`, page), choices, writes, ink } };
+  return { page, question: { number: item.number, kind, box, badge: boxOf(boxes, `${name}b`, page), choices, writes, ink, lines: [] } };
 }
 
 // The layout to keep with a printed sheet, from what the server answered for its PDF. Null when the PDF was not

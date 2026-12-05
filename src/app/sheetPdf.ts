@@ -107,12 +107,22 @@ function markPlaces(copy: HTMLElement, doc: Document): void {
 // (`o1` the second choice, `o1l` its letter, `b` the badge, `w0` the first box to write in, `t3` a letter to trace).
 export const boxHref = (name: string): string => `/?sheet-box=${name}`;
 const BOX_STYLE = 'position:absolute;inset:0;overflow:hidden';
+const SVG = 'http://www.w3.org/2000/svg';
 
 function markBoxes(copy: HTMLElement, doc: Document): void {
-  for (const thing of copy.querySelectorAll<HTMLElement>('[data-pdf-box]')) {
+  for (const thing of copy.querySelectorAll<HTMLElement | SVGElement>('[data-pdf-box]')) {
     const question = thing.closest('[data-question]')?.getAttribute('data-question') ?? '';
     const name = `q${question}${thing.getAttribute('data-pdf-box') ?? ''}`;
     if (!/^\d{1,3}$/.test(question) || !PLACE_NAME.test(name)) continue;
+    // A shape inside a drawing (a letter of a row to trace): the drawing's own kind of link goes round it.
+    if (thing.namespaceURI === SVG) {
+      const link = doc.createElementNS(SVG, 'a');
+      link.setAttribute('href', boxHref(name));
+      link.setAttribute('data-pdf-box-link', name);
+      thing.replaceWith(link);
+      link.append(thing);
+      continue;
+    }
     const style = thing.getAttribute('style') ?? '';
     if (/position\s*:/.test(style)) continue;
     thing.setAttribute('style', style.length > 0 ? `${style};position:relative` : 'position:relative');

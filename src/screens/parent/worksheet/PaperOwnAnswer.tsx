@@ -139,8 +139,10 @@ export default function PaperOwnAnswer({ question }: { question: Question }) {
           <PaperHow picture="circle" words="Circle the one that goes in the gap." />
           <div className={styles.options}>
             {question.options.map((option, i) => (
-              <div key={i} className={styles.option}>
-                <span className={styles.letter}>{LETTERS[i]}</span>
+              <div key={i} className={styles.option} data-pdf-box={`o${i}`}>
+                <span className={styles.letter} data-pdf-box={`o${i}l`}>
+                  {LETTERS[i]}
+                </span>
                 <VisualView visual={option} />
               </div>
             ))}
