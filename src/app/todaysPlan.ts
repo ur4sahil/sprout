@@ -4,6 +4,7 @@ import type { Skill } from '../content/catalogue';
 import type { TodayPick } from '../engine/recommend';
 import type { Attempt, Child, DayPlan, PlannedSkill, PrintedSheet, Session, SkillState } from '../storage/schema';
 import { offeredToChild, subjectOffered } from '../engine/grades';
+import { localDayOf } from '../lib/clock';
 import { REVIEW_QUESTIONS } from '../engine/review';
 import type { MixShare } from './hindiMix';
 import { HINDI_MIX_MOST, HINDI_MIX_QUESTIONS, byHindiOrder, hindiInProgress, isHindiSkill, mixShares, nextHindiSkill } from './hindiMix';
@@ -63,6 +64,22 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   const practisedToday = (skillId: string): number => todays.filter((attempt) => attempt.skillId === skillId && attempt.kind === 'practice' && !mixedSessions.has(attempt.sessionId)).length;
   const stateOf = (skillId: string): SkillState | undefined => states.find((state) => state.skillId === skillId);
   const masteredToday = (skillId: string): boolean => (stateOf(skillId)?.masteredAt ?? '').length > 0 && todays.some((attempt) => attempt.skillId === skillId);
+  // Mastered on a day before today (a review may still be due; the skill is no Practice or new skill today).
+  const masteredBefore = (skillId: string): boolean => {
+    const at = stateOf(skillId)?.masteredAt ?? null;
+    return at !== null && localDayOf(at) < today;
+  };
+  // A skill that can be today's new skill: never answered before today. Read from the skill's own record (its answer
+  // count, mastery and placement), not only from the answers this device holds, which are the last 14 days at most,
+  // so a skill started weeks ago or mastered is never taken for new. With no record at all, the answers decide.
+  const newToChild = (skillId: string): boolean => {
+    if (input.attempts.some((attempt) => attempt.skillId === skillId && attempt.day < today)) return false;
+    const state = stateOf(skillId);
+    if (!state) return true;
+    if (state.placedOut || masteredBefore(skillId)) return false;
+    const practiceToday = todays.filter((attempt) => attempt.skillId === skillId && attempt.kind === 'practice').length;
+    return state.attempts <= practiceToday;
+  };
   const usable = (skillId: string): boolean => {
     const skill = skillById(skillId);
     return !!skill && !skill.retired && offeredToChild(skill, child);
@@ -114,14 +131,17 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   const ownLane = (skillId: string): boolean => !(hindiLane && isHindiSkill(skillId));
   // One not started yet gives way to another skill of its subject the child has practised today (the plan follows
   // the child, as it always has), but never to the kept new skill.
+  // A kept new skill that turns out not to be new (a device that had not caught up chose it, Dec 5, 2026) gives way
+  // even when started: it is re-chosen, and the kept choice replaced.
   const keptNew = kept?.newSkill;
-  const keptNewId = settings.planNew && stands(keptNew) && ownLane(keptNew.skillId) ? keptNew.skillId : null;
+  const keptNewId = settings.planNew && stands(keptNew) && ownLane(keptNew.skillId) && newToChild(keptNew.skillId) ? keptNew.skillId : null;
   const practisedInstead = (subject: Skill['subject'], skillId: string): boolean =>
     states.some((state) => state.skillId !== skillId && state.skillId !== keptNewId && skillById(state.skillId)?.subject === subject && usable(state.skillId) && practisedToday(state.skillId) > 0 && (inProgress(state) || masteredToday(state.skillId)));
   const keptPractice = new Map<Skill['subject'], string>();
   for (const subject of subjects) {
     const choice = kept?.practice[subject];
-    if (!stands(choice) || skillById(choice.skillId)?.subject !== subject || choice.skillId === keptNewId) continue;
+    // A Practice skill mastered before today gives way too, started or not: it is reviewed, not practised.
+    if (!stands(choice) || skillById(choice.skillId)?.subject !== subject || choice.skillId === keptNewId || masteredBefore(choice.skillId)) continue;
     if (!started(choice.skillId) && practisedInstead(subject, choice.skillId)) continue;
     keptPractice.set(subject, choice.skillId);
   }
@@ -133,8 +153,8 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   if (settings.planNew) {
     if (keptNewId) fresh = keptNewId;
     else {
-      const startedToday = states.find((state) => state.attempts > 0 && usable(state.skillId) && ownLane(state.skillId) && !taken.has(state.skillId) && !input.attempts.some((attempt) => attempt.skillId === state.skillId && attempt.day < today) && practisedToday(state.skillId) > 0);
-      fresh = startedToday?.skillId ?? picks.find((pick) => pick.reason === 'next' && (stateOf(pick.skillId)?.attempts ?? 0) === 0 && usable(pick.skillId) && ownLane(pick.skillId) && !taken.has(pick.skillId))?.skillId ?? null;
+      const startedToday = states.find((state) => state.attempts > 0 && usable(state.skillId) && ownLane(state.skillId) && !taken.has(state.skillId) && newToChild(state.skillId) && practisedToday(state.skillId) > 0);
+      fresh = startedToday?.skillId ?? picks.find((pick) => pick.reason === 'next' && (stateOf(pick.skillId)?.attempts ?? 0) === 0 && newToChild(pick.skillId) && usable(pick.skillId) && ownLane(pick.skillId) && !taken.has(pick.skillId))?.skillId ?? null;
       if (fresh) {
         remember.newSkill = { skillId: fresh, at: choiceAt(keptNew) };
         changed = true;
@@ -147,7 +167,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   // in progress, then Sprout's next pick. Today's new skill is never also a Practice skill.
   const chosen = new Set<string>();
   for (const subject of subjects) {
-    const mine = (skillId: string): boolean => skillById(skillId)?.subject === subject && skillId !== fresh && !chosen.has(skillId) && usable(skillId);
+    const mine = (skillId: string): boolean => skillById(skillId)?.subject === subject && skillId !== fresh && !chosen.has(skillId) && usable(skillId) && !masteredBefore(skillId) && !stateOf(skillId)?.placedOut;
     const choose = (): string | undefined => {
       const today = states
         .filter((state) => mine(state.skillId) && practisedToday(state.skillId) > 0 && (inProgress(state) || masteredToday(state.skillId)))
@@ -193,7 +213,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
     const keptMix = kept?.hindiMix;
     const mixUnderWay = !!keptMix && keptMix.skillIds.some(started);
     if (settings.planNew) {
-      if (stands(keptHindiNew) && isHindiSkill(keptHindiNew.skillId)) hindiNewId = keptHindiNew.skillId;
+      if (stands(keptHindiNew) && isHindiSkill(keptHindiNew.skillId) && newToChild(keptHindiNew.skillId)) hindiNewId = keptHindiNew.skillId;
       else if (before.length < HINDI_MIX_MOST && !mixUnderWay) {
         hindiNewId = [...newToday].filter((skillId) => usable(skillId)).sort(byHindiOrder)[0] ?? nextHindiSkill(states, child, before, wanted);
         if (hindiNewId) {

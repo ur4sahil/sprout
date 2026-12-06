@@ -104,6 +104,16 @@ export async function syncFamily(): Promise<SyncResult> {
   return result;
 }
 
+// Whether this device may keep choices it makes from its own copy, such as today's plan (childDay.ts): only once
+// the server's records have been merged in since the app opened. A device that was put away for days holds an old
+// copy until then: the plan it chose from it at launch (skills mastered since taken for new ones, Dec 5, 2026) was
+// kept all day on every device. Before that, and with no internet, its plan is shown but not kept. A device with no
+// server (unit tests) is always in step.
+export async function inStepWithServer(): Promise<boolean> {
+  const { syncer } = await open();
+  return !syncer || syncer.fetched();
+}
+
 // How many records on this device are still waiting to be sent.
 export async function waitingToSend(): Promise<number> {
   const { syncer } = await open();

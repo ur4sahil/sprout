@@ -23,14 +23,14 @@ export const MIXED_PER_TOPIC = 5;
 // In progress: started, and not yet mastered or placed past, with a generator.
 export function inProgress(state: SkillState): boolean {
   const skill = skillById(state.skillId);
-  return !!skill && !skill.retired && state.attempts > 0 && state.score < 100 && !state.placedOut && allGenerators().some((generator) => generator.skillId === skill.id);
+  return !!skill && !skill.retired && state.attempts > 0 && state.score < 100 && state.masteredAt === null && !state.placedOut && allGenerators().some((generator) => generator.skillId === skill.id);
 }
 
 // A skill the bag may ask: real, not retired, with a generator, and not mastered or placed past. It may be one the
 // child has not started yet (the owner's choice, Nov 19, 2026: the bag also starts each topic's next skill).
 export function mixable(state: SkillState): boolean {
   const skill = skillById(state.skillId);
-  return !!skill && !skill.retired && state.score < 100 && !state.placedOut && allGenerators().some((generator) => generator.skillId === skill.id);
+  return !!skill && !skill.retired && state.score < 100 && state.masteredAt === null && !state.placedOut && allGenerators().some((generator) => generator.skillId === skill.id);
 }
 
 const GRADE_RANK: Record<string, number> = { PK: 0, K: 1, '1': 2, '2': 3, '3': 4, '4': 5, '5': 6 };

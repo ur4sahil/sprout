@@ -14,7 +14,7 @@ import { seedFor } from '../engine/seed';
 import { lastWasMiss, levelToAsk } from '../engine/skillscore';
 import { addDays, localDay, now } from '../lib/clock';
 import { logError } from '../lib/errorLog';
-import { openRepo } from '../storage/index';
+import { inStepWithServer, openRepo } from '../storage/index';
 import type { Attempt, Child, DayPlan, DiagnosticResult, Plan, PrintedSheet, Session, SkillState } from '../storage/schema';
 import type { BothProgress, SchoolSubject } from './checkIn';
 import { checkInToday, isFirstVisit, latestPlacements } from './checkIn';
@@ -121,9 +121,12 @@ export function summariseDay(input: {
 
 // The one place a child's day is loaded, and so the one place the day's plan is kept: a choice the plan made just now
 // (the day's first plan, a subject added, a skill that gave way) is saved before the day is handed back, through the
-// Repo, so it reaches the other devices. A failed save fails the load, which every screen shows.
+// Repo, so it reaches the other devices, but only once this device is in step with the server (inStepWithServer).
+// A failed save fails the load, which every screen shows.
 export async function loadChildDay(child: Child): Promise<ChildDay> {
   const { repo } = await openRepo();
+  // Asked before anything is read, so a merge that ends while this load is reading cannot pass for one before it.
+  const inStep = await inStepWithServer();
   const nowIso = now().toISOString();
   const [states, attempts, sessions, plans, diagnostics, math, ela, dayPlan, sheets] = await Promise.all([
     repo.getSkillStates(child.id),
@@ -139,6 +142,9 @@ export async function loadChildDay(child: Child): Promise<ChildDay> {
   const input = { child, nowIso, states, attempts, sessions, plans, diagnostics, progress: { math, ela }, canListen: !isMuted() && isSpeechAvailable(), sheets };
   const day = summariseDay({ ...input, dayPlan });
   if (!day.remember) return day;
+  // A device that has not merged the server's records since it opened chooses from an old copy: the plan is shown,
+  // and chosen again (and kept) once the device has caught up.
+  if (!inStep) return { ...day, remember: null };
   // Kept joined with whatever arrived from another device meanwhile; if that changed a choice, the day is worked out
   // once more from the plan as it is now kept.
   const kept = await repo.saveDayPlan(day.remember);

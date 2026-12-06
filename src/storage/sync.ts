@@ -94,10 +94,12 @@ export interface Syncer {
   run(): Promise<SyncResult>; // fetch, then send. A second call while one is running joins it
   send(): Promise<SyncResult>; // send only: used straight after a change
   waiting(): Promise<number>; // records not yet sent
+  fetched(): boolean; // the server's records have been merged into this device at least once since this page opened
 }
 
 export function makeSyncer(repo: Repo, backend: TrackedBackend, api: DataApi): Syncer {
   let running: Promise<SyncResult> | null = null;
+  let merged = false;
 
   async function fetchAndMerge(): Promise<boolean> {
     const rows = await api.load();
@@ -135,6 +137,7 @@ export function makeSyncer(repo: Repo, backend: TrackedBackend, api: DataApi): S
     let sent = 0;
     try {
       changed = await fetchAndMerge();
+      merged = true;
       // A device joining online storage sends up everything it holds, once.
       if (!(await repo.getDeviceState()).movedOnline) {
         await backend.noteEverything();
@@ -181,5 +184,6 @@ export function makeSyncer(repo: Repo, backend: TrackedBackend, api: DataApi): S
     async waiting() {
       return (await backend.waiting()).length;
     },
+    fetched: () => merged,
   };
 }

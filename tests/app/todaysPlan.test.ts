@@ -351,3 +351,75 @@ describe('the Mixed bag stays at its printed size', () => {
     expect(kindOf(todaysPlan({ ...base, child: bagChild, states: four, picks: [], sheets: others }), 'mixed')).toMatchObject({ size: 20 });
   });
 });
+
+// Dec 5, 2026: a device put away for two weeks opened, chose the day's plan from its old copy before it had caught up
+// with the server, and kept it: a skill mastered three days before came back as the new skill, and mastered skills as
+// Practice. The plan reads the skill's own record, not only the device's 14 days of answers, and a kept choice that
+// turns out wrong is chosen again.
+describe('a new skill is new, and a Practice skill is not mastered', () => {
+  const DAYS_AGO = (days: number): string => new Date(Date.parse(NOW) - days * 86_400_000).toISOString();
+  const mastered = (skillId: string, attempts: number, days = 3): SkillState => ({ ...newSkillState('kid-1', skillId, DAYS_AGO(days)), attempts, correct: attempts, score: 100, bestScore: 100, streak: attempts, recent: Array.from({ length: 10 }, () => true), masteredAt: DAYS_AGO(days), reviewBox: 1, reviewDueAt: DAYS_AGO(-5), lastPracticedAt: DAYS_AGO(days), updatedAt: DAYS_AGO(days) });
+  const old = (skillId: string, count: number, day: string): Attempt[] => Array.from({ length: count }, () => answer(skillId, 'old', day));
+  const plan = { ...base, child: child({ planMixed: false }), picks: [next('M-K-A1'), next('M-K-B1'), next('E-K-A1'), next('R-A1'), next('M-K-C1'), next('R-A2')] };
+  // What a stale device kept: the mastered skill as new, mastered skills as Practice, after a grown-up's change.
+  const staleKept = (at: string): DayPlan => ({ childId: 'kid-1', day: TODAY, newSkill: { skillId: 'M-K-A1', at }, practice: { math: { skillId: 'M-K-B1', at }, reasoning: { skillId: 'R-A1', at } }, hindiMix: null, hindiNew: null, changedAt: DAYS_AGO(0.2), updatedAt: at });
+  const newPart = (parts: PlanPart[]) => parts.find((part) => part.kind === 'new');
+  const practiceOf = (parts: PlanPart[], subject: string) => parts.find((part) => part.kind === 'keepGoing' && part.subject === subject);
+  const practiceId = (parts: PlanPart[], subject: string): string | null => {
+    const part = practiceOf(parts, subject);
+    return part?.kind === 'keepGoing' ? part.skillId : null;
+  };
+
+  for (const [where, days] of [['inside', 3], ['outside', 20]] as const) {
+    it(`a kept new skill mastered ${days} days ago (its answers ${where} the 14 days the device reads) is chosen again`, () => {
+      // The device that reads the plan has the whole record: the skill has 19 answers and was mastered.
+      const states = [mastered('M-K-A1', 19, days), mastered('M-K-B1', 10, days), mastered('R-A1', 10, days)];
+      const attempts = days <= 14 ? old('M-K-A1', 17, '2026-03-06') : [];
+      const made = planToday({ ...plan, states, attempts, remembered: staleKept(DAYS_AGO(0.1)), nowIso: NOW });
+      expect(newPart(made.plan)).toMatchObject({ kind: 'new', skillId: 'E-K-A1' });
+      expect(practiceId(made.plan, 'math')).not.toBe('M-K-B1');
+      expect(practiceId(made.plan, 'reasoning')).toBe('R-A2');
+      // The replacements are kept, after the bad choices, so every device takes them in the merge.
+      expect(made.remember?.newSkill).toEqual({ skillId: 'E-K-A1', at: NOW });
+      expect(made.remember?.practice.math?.skillId).not.toBe('M-K-B1');
+      expect(made.remember?.practice.reasoning?.skillId).toBe('R-A2');
+    });
+  }
+
+  it('the exact day: the mastered skill reviewed, then answered as the new skill, still gives way (19 answers, 2 today)', () => {
+    const states = [mastered('M-K-A1', 19)];
+    const attempts = [...old('M-K-A1', 17, '2026-03-06'), { ...answer('M-K-A1', 'review'), kind: 'review' as const }, answer('M-K-A1', 'new'), answer('M-K-A1', 'new')];
+    const made = planToday({ ...plan, child: child({ planMixed: false, planPractice: [] }), states, attempts, remembered: staleKept(DAYS_AGO(0.1)), nowIso: NOW });
+    expect(newPart(made.plan)).toMatchObject({ skillId: 'M-K-B1' });
+    expect(made.remember?.newSkill?.skillId).toBe('M-K-B1');
+  });
+
+  it("a first plan never takes a mastered or placed-past skill for new, even with no answers on record (Sprout's next pick)", () => {
+    const placed = { ...newSkillState('kid-1', 'M-K-A1', NOW), placedOut: true };
+    const masteredNoAnswers = { ...mastered('M-K-B1', 0) };
+    const made = planToday({ ...plan, child: child({ planMixed: false, planPractice: [] }), states: [placed, masteredNoAnswers], nowIso: NOW });
+    expect(newPart(made.plan)).toMatchObject({ skillId: 'E-K-A1' });
+  });
+
+  it('a skill answered weeks ago (outside the 14 days) and practised again today is not taken for new', () => {
+    const state = { ...going('M-K-A1'), attempts: 12 };
+    const made = planToday({ ...plan, child: child({ planMixed: false, planPractice: [] }), states: [state], attempts: [answer('M-K-A1'), answer('M-K-A1')], nowIso: NOW });
+    expect(newPart(made.plan)).toMatchObject({ skillId: 'M-K-B1' });
+  });
+
+  it("a Practice skill is never one mastered before today, even as Sprout's next pick", () => {
+    const made = planToday({ ...plan, picks: [next('M-K-B1'), next('M-K-C1'), next('E-K-A1')], child: child({ planMixed: false, planNew: false, planPractice: ['math'] }), states: [mastered('M-K-B1', 10)], nowIso: NOW });
+    expect(practiceOf(made.plan, 'math')).toMatchObject({ skillId: 'M-K-C1' });
+  });
+
+  it('a genuinely new skill started today, and a Practice skill mastered today on its part, stay as kept', () => {
+    const at = DAYS_AGO(0.1);
+    const kept: DayPlan = { childId: 'kid-1', day: TODAY, newSkill: { skillId: 'M-K-A1', at }, practice: { math: { skillId: 'M-K-B1', at } }, hindiMix: null, hindiNew: null, changedAt: null, updatedAt: at };
+    const states = [{ ...going('M-K-A1'), attempts: 3 }, { ...mastered('M-K-B1', 10, 0), masteredAt: NOW }];
+    const attempts = [...old('M-K-A1', 3, TODAY), ...old('M-K-B1', 4, '2026-03-05'), ...old('M-K-B1', 6, TODAY)];
+    const made = planToday({ ...plan, child: child({ planMixed: false, planPractice: ['math'] }), states, attempts, remembered: kept, nowIso: NOW });
+    expect(newPart(made.plan)).toMatchObject({ skillId: 'M-K-A1', answered: 3 });
+    expect(practiceOf(made.plan, 'math')).toMatchObject({ skillId: 'M-K-B1', done: true });
+    expect(made.remember).toBeNull();
+  });
+});
