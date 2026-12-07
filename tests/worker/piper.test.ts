@@ -84,7 +84,7 @@ describe('POST /api/voice with Piper', () => {
     // A line with no speaker named is Sprout's.
     expect(await piperKey('Well done.')).toBe(await piperKey('Well done.', 'sprout'));
     const folders = (await Promise.all(who.map((each) => piperKey('Well done.', each)))).map((key) => key.split('/')[0]);
-    expect(folders).toEqual(['piper-amy-1.6', 'piper-ryan-1.6', 'piper-kristin-1.6', 'piper-joe-1.6']);
+    expect(folders).toEqual(['piper-amy-1.6', 'piper-ryan-1.6', 'piper-kristin-us-1.6', 'piper-joe-1.6']);
     expect((await ask({ text: 'Well done.', who: 'nobody' })).status).toBe(400);
   });
 

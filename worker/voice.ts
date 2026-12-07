@@ -170,9 +170,12 @@ export const PIPER_VOICE: Record<Who, PiperVoice> = { sprout: 'amy', pip: 'ryan'
 // The name each voice key is sent to its voice machine under: its own, except the Hindi voice.
 export const PIPER_SENT: Record<PiperVoice, string> = { amy: 'amy', ryan: 'ryan', kristin: 'kristin', joe: 'joe', hi: 'mithu' };
 export const PIPER_PACE = '1.6';
+// The folder each voice's sentences are kept in. Olive's voice says words the American way since Dec 6, 2026 (the
+// owner's choice: "zee", not "zed"), so her sentences are kept in a new folder and none said the British way is served.
+export const PIPER_FOLDER: Record<PiperVoice, string> = { amy: 'amy', ryan: 'ryan', kristin: 'kristin-us', joe: 'joe', hi: 'hi' };
 
 export async function piperKey(text: string, who: Who = 'sprout'): Promise<string> {
-  return `piper-${PIPER_VOICE[who]}-${PIPER_PACE}/${await sha256Hex(text)}.mp3`;
+  return `piper-${PIPER_FOLDER[PIPER_VOICE[who]]}-${PIPER_PACE}/${await sha256Hex(text)}.mp3`;
 }
 
 // The timing file kept beside a sentence's MP3.
