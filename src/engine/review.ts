@@ -7,7 +7,9 @@ import type { Level } from './types';
 export const REVIEW_INTERVALS = [2, 5, 12, 30, 60] as const; // days, by box
 export const REVIEW_QUESTIONS = 3;
 export const REVIEW_LEVEL: Level = 3;
-export const REVIEW_SESSION_SKILLS = 4;
+// Up to 8 skills a review (the owner's choice, Dec 9, 2026: with 4, a child with more due found a new review
+// waiting the moment the last one ended).
+export const REVIEW_SESSION_SKILLS = 8;
 export const FAILED_REVIEW_SCORE = 85;
 
 function interval(box: number): number {
@@ -26,7 +28,7 @@ export function isReviewDue(state: Pick<SkillState, 'masteredAt' | 'reviewDueAt'
   return localDayOf(nowIso) >= localDayOf(state.reviewDueAt);
 }
 
-// The skills for one review session: up to 4, the longest overdue first.
+// The skills for one review session: up to 8, the longest overdue first.
 export function dueForReview(states: readonly SkillState[], nowIso: string): SkillState[] {
   return states
     .filter((state) => isReviewDue(state, nowIso))

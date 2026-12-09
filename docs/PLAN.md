@@ -1095,7 +1095,7 @@ Five right out of five is 100%, so a child who is doing well is never flagged fo
 - Intervals by box: 2, 5, 12, 30, 60 days.
 - Mastering a skill puts it in box 0, due in 2 days.
 - A skill is due once today's local day reaches the local day of `reviewDueAt`. The time of day does not matter, so a child who practised at 5 pm on Monday can review at 9 am on Wednesday.
-- A review asks 3 questions at level 3, clamped to the skill's `maxLevel`. A review session covers up to 4 due skills.
+- A review asks 3 questions at level 3, clamped to the skill's `maxLevel`. A review session covers up to 8 due skills (4 until Dec 9, 2026, the owner's choice).
 - 3 correct: move up one box, staying in box 4 at the top. 2 correct: stay in the box. Either way the next due date is today plus that box's interval.
 - 0 or 1 correct: the skill drops to a score of 85, loses its medal, returns to box 0 with no due date, and goes back to normal practice.
 - Review answers are logged with kind `review`. Apart from that drop to 85, they never change the score.

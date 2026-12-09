@@ -7,7 +7,7 @@ import type { Skill } from '../../content/catalogue';
 import DailyLimit from './DailyLimit';
 import ReviewSession from './ReviewSession';
 
-// /review. A review session for the mastered skills that are due, up to 4.
+// /review. A review session for the mastered skills that are due, up to 8.
 export default function Review() {
   const navigate = useNavigate();
   const [params] = useSearchParams();

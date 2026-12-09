@@ -27,12 +27,12 @@ describe('review dates', () => {
     expect(isReviewDue(mastered({ reviewDueAt: null }), at(2027, 1, 1, 9))).toBe(false);
   });
 
-  it('a review session takes up to 4 due skills, the longest overdue first', () => {
-    const states = [5, 1, 3, 2, 4, 9].map((offset, i) =>
+  it('a review session takes up to 8 due skills, the longest overdue first', () => {
+    const states = [5, 1, 3, 2, 4, 9, 8, 7, 6, 10, 11].map((offset, i) =>
       mastered({ skillId: `S-${i}`, reviewDueAt: at(2026, 3, offset, 12) }),
     );
-    const due = dueForReview(states, at(2026, 3, 6, 9));
-    expect(due.map((state) => state.skillId)).toEqual(['S-1', 'S-3', 'S-2', 'S-4']);
+    const due = dueForReview(states, at(2026, 3, 12, 9));
+    expect(due.map((state) => state.skillId)).toEqual(['S-1', 'S-3', 'S-2', 'S-4', 'S-0', 'S-8', 'S-7', 'S-6']);
     expect(dueForReview(states, at(2026, 2, 1, 9))).toEqual([]);
   });
 
