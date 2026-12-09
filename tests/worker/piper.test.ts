@@ -77,14 +77,14 @@ describe('POST /api/voice with Piper', () => {
   });
 
   it('each friend has its own voice and folder: Sprout Amy, Pip Ryan, Olive Kristin, Finn Joe', async () => {
-    expect(PIPER_VOICE).toEqual({ sprout: 'amy', pip: 'ryan', olive: 'kristin', finn: 'joe', mithu: 'hi' });
+    expect(PIPER_VOICE).toEqual({ sprout: 'amy', pip: 'ryan', olive: 'lt396', finn: 'joe', mithu: 'hi' });
     const who: Who[] = ['sprout', 'pip', 'olive', 'finn'];
     for (const each of who) await ask({ text: 'Well done.', who: each });
-    expect(made.map((each) => each.voice)).toEqual(['amy', 'ryan', 'kristin', 'joe']);
+    expect(made.map((each) => each.voice)).toEqual(['amy', 'ryan', 'lt396', 'joe']);
     // A line with no speaker named is Sprout's.
     expect(await piperKey('Well done.')).toBe(await piperKey('Well done.', 'sprout'));
     const folders = (await Promise.all(who.map((each) => piperKey('Well done.', each)))).map((key) => key.split('/')[0]);
-    expect(folders).toEqual(['piper-amy-1.6', 'piper-ryan-1.6', 'piper-kristin-us-1.6', 'piper-joe-1.6']);
+    expect(folders).toEqual(['piper-amy-1.6', 'piper-ryan-1.6', 'piper-libritts-396-1.6', 'piper-joe-1.6']);
     expect((await ask({ text: 'Well done.', who: 'nobody' })).status).toBe(400);
   });
 
@@ -93,7 +93,7 @@ describe('POST /api/voice with Piper', () => {
     expect(lesson.headers.get('X-Voice')).toBe('made');
     const normal = await ask({ text: 'Count the dots.', who: 'olive' });
     expect(normal.headers.get('X-Voice')).toBe('saved');
-    expect(made).toEqual([{ text: 'Count the dots.', voice: 'kristin' }]);
+    expect(made).toEqual([{ text: 'Count the dots.', voice: 'lt396' }]);
     expect((await ask({ text: 'Count the dots.', pace: 'fast' })).status).toBe(400);
   });
 

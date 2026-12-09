@@ -152,7 +152,7 @@ for (const engine of ['kokoro', 'piper'] as const) {
 describe('Mithu\'s voice key', () => {
   it('is hi, which the voice machine is sent as "mithu"; every other voice is sent under its own name', () => {
     expect(PIPER_VOICE.mithu).toBe('hi');
-    expect(PIPER_SENT).toEqual({ amy: 'amy', ryan: 'ryan', kristin: 'kristin', joe: 'joe', hi: 'mithu' });
+    expect(PIPER_SENT).toEqual({ amy: 'amy', ryan: 'ryan', lt396: 'lt396', joe: 'joe', hi: 'mithu' });
   });
 });
 

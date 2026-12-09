@@ -160,19 +160,20 @@ export function remoteVoiceMaker(url: string, key: string, fetcher: typeof fetch
 
 // ---- Piper (plan section 20, the owner's choices of Nov 21 to 22, 2026) ----
 
-// One voice for each English-speaking friend: Sprout Amy, Pip Ryan, Olive Kristin, Finn Joe. The voice machine applies the one slow
+// One voice for each English-speaking friend: Sprout Amy, Pip Ryan, Olive LibriTTS speaker 396, Finn Joe. The voice machine applies the one slow
 // pace (Piper length 1.6) and makes Pip and Finn younger, so the Worker sends only the text and the voice. The app's
 // two paces are that one pace, so both are kept in one folder for each voice: piper-<voice>-1.6/<sha256>.mp3, with
 // the sentence's timing beside it as <sha256>.json. No Kokoro file is ever served for a Piper sentence.
 // Mithu's key is `hi`: the Hindi voice, which the Hindi machine knows by the name "mithu" (PIPER_SENT).
-export type PiperVoice = 'amy' | 'ryan' | 'kristin' | 'joe' | 'hi';
-export const PIPER_VOICE: Record<Who, PiperVoice> = { sprout: 'amy', pip: 'ryan', olive: 'kristin', finn: 'joe', mithu: 'hi' };
+export type PiperVoice = 'amy' | 'ryan' | 'lt396' | 'joe' | 'hi';
+export const PIPER_VOICE: Record<Who, PiperVoice> = { sprout: 'amy', pip: 'ryan', olive: 'lt396', finn: 'joe', mithu: 'hi' };
 // The name each voice key is sent to its voice machine under: its own, except the Hindi voice.
-export const PIPER_SENT: Record<PiperVoice, string> = { amy: 'amy', ryan: 'ryan', kristin: 'kristin', joe: 'joe', hi: 'mithu' };
+export const PIPER_SENT: Record<PiperVoice, string> = { amy: 'amy', ryan: 'ryan', lt396: 'lt396', joe: 'joe', hi: 'mithu' };
 export const PIPER_PACE = '1.6';
-// The folder each voice's sentences are kept in. Olive's voice says words the American way since Dec 6, 2026 (the
-// owner's choice: "zee", not "zed"), so her sentences are kept in a new folder and none said the British way is served.
-export const PIPER_FOLDER: Record<PiperVoice, string> = { amy: 'amy', ryan: 'ryan', kristin: 'kristin-us', joe: 'joe', hi: 'hi' };
+// The folder each voice's sentences are kept in. Olive is LibriTTS speaker 396 since Dec 9, 2026 (the owner's pick by
+// ear), trained on American English, so she says "zee". Kristin (Olive until then) was trained on British sounds: set to
+// American on Dec 6 she garbled words ("Which letter" came out "Which law"), so neither of her folders is served.
+export const PIPER_FOLDER: Record<PiperVoice, string> = { amy: 'amy', ryan: 'ryan', lt396: 'libritts-396', joe: 'joe', hi: 'hi' };
 
 export async function piperKey(text: string, who: Who = 'sprout'): Promise<string> {
   return `piper-${PIPER_FOLDER[PIPER_VOICE[who]]}-${PIPER_PACE}/${await sha256Hex(text)}.mp3`;

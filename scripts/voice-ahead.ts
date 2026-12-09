@@ -10,7 +10,7 @@
 //   5. stories, their pages and tapped words
 //   6. the common questions (every skill, levels 1 to 3, seeds 1 to 50), fast facts and the check-in, in blocks:
 //      the questions, the hint's worked examples, fast facts, the check-in, then Pop (Sprout's) at the very end
-// `voice` is the Piper voice the voice machine is asked for (PIPER_VOICE: amy, ryan, kristin, joe), `sentence` the
+// `voice` is the Piper voice the voice machine is asked for (PIPER_VOICE: amy, ryan, lt396, joe), `sentence` the
 // text exactly as the Worker hashes it, and `key` is piperKey(sentence, who), both from worker/voice.ts. A recording
 // goes up under `key`, with its timing file beside it (timingKey). The report gives each group's and block's lines.
 //

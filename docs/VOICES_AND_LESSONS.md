@@ -13,7 +13,7 @@ The two prototypes the owner approved are the reference for look, timing and voi
 
 | Topic | Decision |
 |---|---|
-| Voices | Piper. Sprout `en_US-amy-medium`; Pip (Math) `ryan-medium`, made younger; Finn (Reasoning) `joe-medium`, made younger; Olive (Language Arts and the stories) `kristin-medium`. "Younger" is pitch and formant up by 1.12 with the tempo kept (ffmpeg `asetrate`, `aresample`, `atempo`). |
+| Voices | Piper. Sprout `en_US-amy-medium`; Pip (Math) `ryan-medium`, made younger; Finn (Reasoning) `joe-medium`, made younger; Olive (Language Arts and the stories) `libritts_r-medium` speaker 396 since Dec 9, 2026 (`kristin-medium` until then: trained on British sounds, it said "zed", and garbled words when set to American). "Younger" is pitch and formant up by 1.12 with the tempo kept (ffmpeg `asetrate`, `aresample`, `atempo`). |
 | Pace | One slow pace for every child: Piper `length_scale` 1.6, a 0.7 s pause after a sentence and 0.42 s after a comma between spoken parts. |
 | Who speaks | The subject's friend says everything inside its subject: questions, hints, wrong-answer steps, praise, lessons and their examples. Sprout says everything outside: home, the garden, menus, today's plan, stickers, check-in openings, games. |
 | Letter sounds | Chatterbox (its own voice), made once. Used in phonics questions, lessons, a tapped letter, hints and wrong-answer steps. Once inside a sentence, three times on its own. |
