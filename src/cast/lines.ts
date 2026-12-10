@@ -39,7 +39,7 @@ export const LINES: Record<Who, Record<LineKind, readonly Say[]>> = {
   },
   finn: {
     greet: [['Ribbit! Hello!'], ['Hi! Finn here. Ready for a puzzle?'], ['Hop on over! I have something to show you.'], ['Hello, puzzle friend!'], ['There you are! Let us think together.']],
-    cheer: [['You cracked it!'], ['Yes! Good thinking!'], ['Hop, hop, hooray!'], ['That is it!'], ['Clever you!']],
+    cheer: [['You cracked it!'], ['Yes! Good thinking!'], ['Hop, hop! Well done!'], ['That is it!'], ['Clever you!']],
     cheerBig: [['Wow! What a thinker you are!'], ['Splash! You got every one!'], ['That was a giant leap! Well done!'], ['Ribbit, ribbit, hooray! You did it!']],
     encourage: [['Good try! Let us look for a clue.'], ['Almost. Have another hop at it.'], ['Puzzles take a few tries. That is the fun.'], ['Let us look at it another way.'], ['I like how you are thinking.']],
     think: [['Hmm, a puzzle.'], ['Let me think. What changes?'], ['I spy a clue.'], ['Ooh, this is a good one.']],
