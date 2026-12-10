@@ -175,8 +175,14 @@ export const PIPER_PACE = '1.6';
 // American on Dec 6 she garbled words ("Which letter" came out "Which law"), so neither of her folders is served.
 export const PIPER_FOLDER: Record<PiperVoice, string> = { amy: 'amy', ryan: 'ryan', lt396: 'libritts-396', joe: 'joe', hi: 'hi' };
 
+// One word said alone ("Twenty.") came out garbled (Dec 10, 2026: Pip said 17 of 29 numbers wrong). Since then the voice
+// machine says such a word inside a short sentence and keeps only the word (its ONE_WORD rule, which this copies), so
+// those words are kept in a folder of their own and none made the old way is served.
+export const ONE_WORD = /^[A-Za-z][A-Za-z'’-]*[.!?]?$/;
+
 export async function piperKey(text: string, who: Who = 'sprout'): Promise<string> {
-  return `piper-${PIPER_FOLDER[PIPER_VOICE[who]]}-${PIPER_PACE}/${await sha256Hex(text)}.mp3`;
+  const lone = ONE_WORD.test(text.trim()) ? '-one' : '';
+  return `piper-${PIPER_FOLDER[PIPER_VOICE[who]]}-${PIPER_PACE}${lone}/${await sha256Hex(text)}.mp3`;
 }
 
 // The timing file kept beside a sentence's MP3.

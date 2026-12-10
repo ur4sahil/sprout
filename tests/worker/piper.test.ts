@@ -76,7 +76,7 @@ describe('POST /api/voice with Piper', () => {
     expect(made).toHaveLength(1);
   });
 
-  it('each friend has its own voice and folder: Sprout Amy, Pip Ryan, Olive Kristin, Finn Joe', async () => {
+  it('each friend has its own voice and folder: Sprout Amy, Pip Ryan, Olive LibriTTS 396, Finn Joe', async () => {
     expect(PIPER_VOICE).toEqual({ sprout: 'amy', pip: 'ryan', olive: 'lt396', finn: 'joe', mithu: 'hi' });
     const who: Who[] = ['sprout', 'pip', 'olive', 'finn'];
     for (const each of who) await ask({ text: 'Well done.', who: each });
@@ -86,6 +86,15 @@ describe('POST /api/voice with Piper', () => {
     const folders = (await Promise.all(who.map((each) => piperKey('Well done.', each)))).map((key) => key.split('/')[0]);
     expect(folders).toEqual(['piper-amy-1.6', 'piper-ryan-1.6', 'piper-libritts-396-1.6', 'piper-joe-1.6']);
     expect((await ask({ text: 'Well done.', who: 'nobody' })).status).toBe(400);
+  });
+
+  it('a word said alone is kept in its own folder, since the machine cuts it from a sentence', async () => {
+    for (const text of ['Twenty.', 'twenty', 'Twenty-one.', "Don't!", 'Yes?']) {
+      expect((await piperKey(text, 'pip')).split('/')[0]).toBe('piper-ryan-1.6-one');
+    }
+    for (const text of ['Well done.', 'Count to twenty.', '20', 'A, B.']) {
+      expect((await piperKey(text, 'pip')).split('/')[0]).toBe('piper-ryan-1.6');
+    }
   });
 
   it('both paces are the one slow pace: one folder, made once, and the machine is never sent a speed', async () => {
