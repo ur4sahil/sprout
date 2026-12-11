@@ -59,12 +59,19 @@ export function keptApart(skill: { subject?: string }): boolean {
   return skill.subject === 'hindi';
 }
 
+// The highest level a pre-K or kindergarten child is asked on a reasoning skill that names no `youngMaxLevel` of its
+// own (the owner's choice, Dec 10, 2026: a kindergarten child at a Skill Score of 92 was asked the growing series
+// 7, 9, 13, 19, 27 at level 4).
+export const YOUNG_REASONING_MAX_LEVEL: Level = 2;
+
 // The highest level a child of this grade is asked on a skill: the skill's own top level, except that a pre-K or
-// kindergarten child stops at the row's `youngMaxLevel` when it names one. Number analogies (R-A8) has 1, so a young
-// child masters it on "goes up by 1" (the owner's choice, Nov 22, 2026). This is the one place that decides it, and
-// every place that chooses a level for a child reads it: practice and its short skip test, the Mixed bag, Pop,
-// reviews, the check on a listen question in today's day, and worksheets.
-export function maxLevelFor(skill: { maxLevel: Level; youngMaxLevel?: Level }, grade: Grade): Level {
+// kindergarten child stops at the row's `youngMaxLevel` when it names one, and at YOUNG_REASONING_MAX_LEVEL on any
+// other reasoning skill. Number analogies (R-A8) has 1, so a young child masters it on "goes up by 1" (the owner's
+// choice, Nov 22, 2026). This is the one place that decides it, and every place that chooses a level for a child
+// reads it: practice and its short skip test, the Mixed bag, Pop, reviews, the check on a listen question in today's
+// day, and worksheets.
+export function maxLevelFor(skill: { maxLevel: Level; youngMaxLevel?: Level; subject?: string }, grade: Grade): Level {
   const young = grade === 'PK' || grade === 'K';
-  return young && skill.youngMaxLevel !== undefined ? (Math.min(skill.maxLevel, skill.youngMaxLevel) as Level) : skill.maxLevel;
+  const cap = !young ? undefined : (skill.youngMaxLevel ?? (skill.subject === 'reasoning' ? YOUNG_REASONING_MAX_LEVEL : undefined));
+  return cap !== undefined ? (Math.min(skill.maxLevel, cap) as Level) : skill.maxLevel;
 }

@@ -120,8 +120,14 @@ export function rankCandidates(input: RecommendInput): TodayPick[] {
       if (atGrade === -1) continue; // nothing on this ladder at or above the child's grade
       from = atGrade;
     }
-    // A skill the child was placed past by a test is not offered again: the next one is.
-    const next = ladder.skillIds.slice(from).find((skillId) => usable(skillId) && !mastered(skillId) && !isPlacedPast(stateById.get(skillId)));
+    // A skill the child was placed past by a test is not offered again: the next one is. A skill above the child's
+    // grade is never offered as new (the owner's choice, Dec 10, 2026: a kindergarten child who had mastered the
+    // kindergarten counting skills was offered grade 1's Count to 120). The ladder then simply ends at the grade.
+    const inGrade = (skillId: string): boolean => {
+      const skill = skillById.get(skillId);
+      return skill !== undefined && gradeRank(skill.grade, input.grade) <= childRank;
+    };
+    const next = ladder.skillIds.slice(from).find((skillId) => inGrade(skillId) && usable(skillId) && !mastered(skillId) && !isPlacedPast(stateById.get(skillId)));
     if (next) add(next, 'next');
   }
 

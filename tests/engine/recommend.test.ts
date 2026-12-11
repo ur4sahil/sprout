@@ -199,6 +199,21 @@ describe('recommend: each rule', () => {
     expect(moved[0]).toEqual({ skillId: 'M-K-A2', reason: 'next' });
   });
 
+  it('5. next: never a skill above the child\'s grade, even with the grade\'s skills on the ladder all mastered', () => {
+    // The owner's choice, Dec 10, 2026: a kindergarten child who had mastered kindergarten counting was offered
+    // grade 1's Count to 120. The counting ladder runs M-K-A1, M-K-A2, then grade 1.
+    const withGrade1 = [...SKILLS, skill('M-1-A1', 'CC'), skill('M-1-A2', 'CC')];
+    const kDone = [masteredState('M-K-A1', null), masteredState('M-K-A2', null)];
+    const kPicks = recommend(input({ skills: withGrade1, states: kDone }));
+    expect(kPicks.some((pick) => pick.skillId.startsWith('M-1-'))).toBe(false);
+    // A placement above the grade gives nothing either.
+    const placed = recommend(input({ skills: withGrade1, placements: { counting: 'M-1-A1' } }));
+    expect(placed.some((pick) => pick.skillId.startsWith('M-1-'))).toBe(false);
+    // A grade 1 child is offered it as before.
+    const g1 = recommend(input({ skills: withGrade1, states: kDone, grade: '1' }));
+    expect(g1.some((pick) => pick.skillId === 'M-1-A1' && pick.reason === 'next')).toBe(true);
+  });
+
   it('5. next: reasoning ladders start at their first skill for every child', () => {
     const picks = recommend(input({ skills: SKILLS.filter((row) => row.id === 'R-A1'), grade: '2' }));
     expect(picks).toEqual([{ skillId: 'R-A1', reason: 'next' }]);

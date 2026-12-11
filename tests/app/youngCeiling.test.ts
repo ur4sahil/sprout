@@ -8,7 +8,7 @@ import { reviewTurn } from '../../src/app/useReview';
 import { buildSheet } from '../../src/app/worksheet';
 import { CATALOGUE, skillById } from '../../src/content/catalogue';
 import type { Skill } from '../../src/content/catalogue';
-import { maxLevelFor } from '../../src/engine/grades';
+import { maxLevelFor, YOUNG_REASONING_MAX_LEVEL } from '../../src/engine/grades';
 import { REVIEW_LEVEL } from '../../src/engine/review';
 import { teachingPart2For } from '../../src/lessons';
 import type { Child, Grade, SkillState } from '../../src/storage/schema';
@@ -16,7 +16,9 @@ import { defaultSettings, newSkillState } from '../../src/storage/schema';
 
 // A young child's ceiling (the owner's choice, Nov 22, 2026): a pre-K or kindergarten child is never asked number
 // analogies (R-A8) above level 1, "goes up by 1" with dots, and masters it there. A grade 1 child climbs all four
-// levels, as before. `maxLevelFor` decides it, and every place that chooses a level for a child reads it.
+// levels, as before. Every other Reasoning skill stops at level 2 for a pre-K or kindergarten child (the owner's
+// choice, Dec 10, 2026, after a kindergarten child was asked the growing series 7, 9, 13, 19, 27). `maxLevelFor`
+// decides it, and every place that chooses a level for a child reads it.
 
 // The levels the day's summary asks the generators for, to see which level its listen check looks at.
 const asked = vi.hoisted(() => [] as number[]);
@@ -51,9 +53,22 @@ describe('the young-grade ceiling', () => {
   it('caps a pre-K or kindergarten child at level 1 and leaves every other grade the whole skill', () => {
     for (const grade of YOUNG) expect(maxLevelFor(analogies(), grade), grade).toBe(1);
     for (const grade of [...OLDER, '4', '5'] as Grade[]) expect(maxLevelFor(analogies(), grade), grade).toBe(4);
-    // A skill without a ceiling is asked to its top at every grade.
+    // Any other skill is asked to its top from grade 1, and below grade 1 too unless it is a Reasoning skill.
     for (const skill of CATALOGUE.filter((each) => each.youngMaxLevel === undefined)) {
-      for (const grade of [...YOUNG, ...OLDER]) expect(maxLevelFor(skill, grade), `${skill.id} ${grade}`).toBe(skill.maxLevel);
+      for (const grade of OLDER) expect(maxLevelFor(skill, grade), `${skill.id} ${grade}`).toBe(skill.maxLevel);
+      const young = skill.subject === 'reasoning' ? Math.min(skill.maxLevel, YOUNG_REASONING_MAX_LEVEL) : skill.maxLevel;
+      for (const grade of YOUNG) expect(maxLevelFor(skill, grade), `${skill.id} ${grade}`).toBe(young);
+    }
+  });
+
+  it('stops every other Reasoning skill at level 2 below grade 1, so number series is never a growing series there', () => {
+    expect(YOUNG_REASONING_MAX_LEVEL).toBe(2);
+    const series = skillById('R-A10') as Skill;
+    for (const grade of YOUNG) expect(maxLevelFor(series, grade), grade).toBe(2);
+    for (const grade of OLDER) expect(maxLevelFor(series, grade), grade).toBe(series.maxLevel);
+    // Math, Language Arts and Hindi are not touched.
+    for (const skill of CATALOGUE.filter((each) => each.subject !== 'reasoning')) {
+      for (const grade of YOUNG) expect(maxLevelFor(skill, grade), `${skill.id} ${grade}`).toBe(skill.maxLevel);
     }
   });
 });
@@ -136,7 +151,8 @@ describe('every place that chooses a level for a child reads the ceiling', () =>
   it('the second lesson, which teaches the harder levels, is not offered to a child who is never asked them', () => {
     for (const grade of YOUNG) expect(teachingPart2For('R-A8', grade), grade).toBeNull();
     for (const grade of OLDER) expect(teachingPart2For('R-A8', grade), grade).not.toBeNull();
-    // Every other skill's second lesson is offered as before.
-    for (const grade of YOUNG) expect(teachingPart2For('R-A10', grade), grade).not.toBeNull();
+    // Number series stops at level 2 below grade 1, so its second lesson waits for grade 1 too.
+    for (const grade of YOUNG) expect(teachingPart2For('R-A10', grade), grade).toBeNull();
+    for (const grade of OLDER) expect(teachingPart2For('R-A10', grade), grade).not.toBeNull();
   });
 });

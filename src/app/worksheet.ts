@@ -358,10 +358,12 @@ function traceRowFor(items: readonly SheetItem[], grade: Grade): string[] {
 
 // The level a skill is asked at on a sheet: the child's level, one easier or one harder, never past what this child is
 // asked (a young child's ceiling, when the skill has one). A review part asks at the review level, as the app's review does.
+// A level kept on a printed sheet is used as it was: a sheet is built again from its record to mark it, and must hold
+// the very questions on the paper even when a ceiling came in after it was printed (the Reasoning ceiling of Dec 10, 2026).
 function levelFor(skill: Skill, states: readonly SkillState[], request: SheetRequest, kind: SheetKind): Level {
   const top = maxLevelFor(skill, request.grade);
   const kept = request.levels?.[skill.id];
-  if (kept !== undefined) return Math.min(kept, top) as Level;
+  if (kept !== undefined) return Math.min(kept, skill.maxLevel) as Level;
   if (kind === 'review') return reviewLevel(top);
   const base = levelToAsk(states.find((state) => state.skillId === skill.id)?.score ?? 0, false, top);
   return Math.min(Math.max(base + request.shift, 1), top) as Level;
