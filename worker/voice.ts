@@ -180,9 +180,27 @@ export const PIPER_FOLDER: Record<PiperVoice, string> = { amy: 'amy', ryan: 'rya
 // those words are kept in a folder of their own and none made the old way is served.
 export const ONE_WORD = /^[A-Za-z][A-Za-z'’-]*[.!?]?$/;
 
+// How a line is said, not what it is (Dec 10, 2026, every number line checked by Whisper). Pip and Olive blur a
+// hyphened number ("forty-five" heard as "4 to 5", "eight hundred forty-six" as "840, 6") and say it clearly with a
+// space (Pip 18 to 40 of 49 hard lines right, Olive 23 to 60 of 60). A line of more than one word that ends with no
+// stop loses its last sound in Pip's, Olive's and Finn's voices ("eight hundred eight" heard as "800 A"), so it is
+// given one. The voice machine keeps the same rules; the key is made from the words as said, so a line these rules
+// change is made again and every other line keeps its recording.
+const TENS_UNIT = /\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(one|two|three|four|five|six|seven|eight|nine)\b/gi;
+const UNHYPHENED: ReadonlySet<PiperVoice> = new Set(['ryan', 'lt396']);
+const STOPPED: ReadonlySet<PiperVoice> = new Set(['ryan', 'lt396', 'joe']);
+const ENDS_STOPPED = /[.!?]["”’']?\s*$/;
+
+export function spokenText(text: string, voice: PiperVoice): string {
+  const spaced = UNHYPHENED.has(voice) ? text.replace(TENS_UNIT, '$1 $2') : text;
+  if (!STOPPED.has(voice) || ONE_WORD.test(spaced.trim()) || ENDS_STOPPED.test(spaced)) return spaced;
+  return `${spaced.trimEnd()}.`;
+}
+
 export async function piperKey(text: string, who: Who = 'sprout'): Promise<string> {
-  const lone = ONE_WORD.test(text.trim()) ? '-one' : '';
-  return `piper-${PIPER_FOLDER[PIPER_VOICE[who]]}-${PIPER_PACE}${lone}/${await sha256Hex(text)}.mp3`;
+  const said = spokenText(text, PIPER_VOICE[who]);
+  const lone = ONE_WORD.test(said.trim()) ? '-one' : '';
+  return `piper-${PIPER_FOLDER[PIPER_VOICE[who]]}-${PIPER_PACE}${lone}/${await sha256Hex(said)}.mp3`;
 }
 
 // The timing file kept beside a sentence's MP3.
@@ -246,7 +264,7 @@ export async function piperVoice(store: VoiceStore, maker: PiperMaker | null, re
   if (asked instanceof Response) return asked;
   if (asked.lang === 'hi') return hindiVoice(store, hindi, asked.sentence, defer);
   const { sentence, who } = asked; // the pace is checked, but there is one pace
-  return madeOrSaved(store, maker, await piperKey(sentence, who), sentence, PIPER_VOICE[who], defer);
+  return madeOrSaved(store, maker, await piperKey(sentence, who), spokenText(sentence, PIPER_VOICE[who]), PIPER_VOICE[who], defer);
 }
 
 // ---- Hindi (plan section 22) ----

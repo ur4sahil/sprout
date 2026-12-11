@@ -4,7 +4,8 @@ import type { Env } from '../../worker/index';
 import worker, { buildDeps } from '../../worker/index';
 import { r2VoiceStore } from '../../worker/store';
 import type { PiperVoice, Who } from '../../worker/voice';
-import { PIPER_VOICE, cleanTiming, piperKey, remotePiperMaker, timingKey, voiceKey } from '../../worker/voice';
+import { createHash } from 'node:crypto';
+import { PIPER_VOICE, cleanTiming, piperKey, remotePiperMaker, spokenText, timingKey, voiceKey } from '../../worker/voice';
 import type { Harness } from './harness';
 import { makeHarness } from './harness';
 
@@ -18,6 +19,7 @@ let cookie: string;
 let made: { text: string; voice: PiperVoice }[];
 let timing: string | null;
 const bytes = (text: string): ArrayBuffer => new TextEncoder().encode(`mp3:${text}`).buffer as ArrayBuffer;
+const sha = (text: string): string => createHash('sha256').update(text).digest('hex');
 const decode = async (reply: Response): Promise<string> => new TextDecoder().decode(await reply.arrayBuffer());
 const ask = (body: Record<string, unknown>, options: Parameters<Harness['call']>[3] = {}): Promise<Response> => h.call('POST', '/api/voice', body, { cookie, ...options });
 
@@ -89,12 +91,40 @@ describe('POST /api/voice with Piper', () => {
   });
 
   it('a word said alone is kept in its own folder, since the machine cuts it from a sentence', async () => {
-    for (const text of ['Twenty.', 'twenty', 'Twenty-one.', "Don't!", 'Yes?']) {
+    for (const text of ['Twenty.', 'twenty', "Don't!", 'Yes?']) {
       expect((await piperKey(text, 'pip')).split('/')[0]).toBe('piper-ryan-1.6-one');
     }
+    // Sprout says a hyphened number as written, so it is one word for her; Pip says it as two (below).
+    expect((await piperKey('Twenty-one.', 'sprout')).split('/')[0]).toBe('piper-amy-1.6-one');
+    expect((await piperKey('Twenty-one.', 'pip')).split('/')[0]).toBe('piper-ryan-1.6');
     for (const text of ['Well done.', 'Count to twenty.', '20', 'A, B.']) {
       expect((await piperKey(text, 'pip')).split('/')[0]).toBe('piper-ryan-1.6');
     }
+  });
+
+  it('says a hyphened number with a space for Pip and Olive, and ends a line with no stop for Pip, Olive and Finn', async () => {
+    expect(spokenText('Count by fives: forty-five, fifty.', 'ryan')).toBe('Count by fives: forty five, fifty.');
+    expect(spokenText('eight hundred forty-six', 'lt396')).toBe('eight hundred forty six.');
+    expect(spokenText('eight hundred eight', 'joe')).toBe('eight hundred eight.');
+    expect(spokenText('Seventy-Two!', 'ryan')).toBe('Seventy Two!');
+    expect(spokenText('He said "yes."', 'ryan')).toBe('He said "yes."');
+    // A word said alone already ends with a stop on the machine, so it keeps its key and its recording.
+    expect(spokenText('twenty', 'ryan')).toBe('twenty');
+    // Sprout said every number line right: nothing changes for her, nor Finn's hyphens, nor Mithu.
+    expect(spokenText('forty-five', 'amy')).toBe('forty-five');
+    expect(spokenText('forty-five', 'joe')).toBe('forty-five');
+    expect(spokenText('eight hundred eight', 'amy')).toBe('eight hundred eight');
+    // The key is the words as said, so a changed line is made again and an unchanged one keeps its file.
+    expect(await piperKey('eight hundred eight', 'finn')).toBe(`piper-joe-1.6/${sha('eight hundred eight.')}.mp3`);
+    expect(await piperKey('Well done.', 'pip')).toBe(`piper-ryan-1.6/${sha('Well done.')}.mp3`);
+  });
+
+  it('sends the machine the words as said, and keeps them under that key', async () => {
+    const reply = await ask({ text: 'Count by fives: forty-five, fifty', who: 'pip' });
+    expect(reply.status).toBe(200);
+    expect(made).toEqual([{ text: 'Count by fives: forty five, fifty.', voice: 'ryan' }]);
+    await h.flush();
+    expect(h.voice.keys()).toContain(await piperKey('Count by fives: forty-five, fifty', 'pip'));
   });
 
   it('both paces are the one slow pace: one folder, made once, and the machine is never sent a speed', async () => {
