@@ -10,7 +10,7 @@ import { endSitting, newProgress, nextStep, recordAnswer } from '../engine/diagn
 import { seedFor } from '../engine/seed';
 import type { Question, Response } from '../engine/types';
 import { localDay, now } from '../lib/clock';
-import { logError } from '../lib/errorLog';
+import { logError, answerNotSaved } from '../lib/errorLog';
 import { newId } from '../lib/ids';
 import { openRepo } from '../storage/index';
 import type { Attempt, Child, DiagnosticProgress, DiagnosticSubject, Session, SkillState } from '../storage/schema';
@@ -188,7 +188,7 @@ export function useDiagnostic(child: Child, subject: DiagnosticSubject): Diagnos
         } catch (error) {
           logError(error);
           if (!self.alive) return;
-          setSaveError('Your answer could not be saved. Tap again to try once more.');
+          setSaveError(answerNotSaved(error));
           setPhase('asking');
           return;
         }

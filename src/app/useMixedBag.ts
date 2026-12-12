@@ -7,7 +7,7 @@ import { skillById } from '../content/catalogue';
 import { LADDERS } from '../content/ladders';
 import type { Question, Response } from '../engine/types';
 import { now } from '../lib/clock';
-import { logError } from '../lib/errorLog';
+import { logError, answerNotSaved } from '../lib/errorLog';
 import { openRepo } from '../storage/index';
 import type { Child, Session, SkillState } from '../storage/schema';
 import { newSkillState } from '../storage/schema';
@@ -196,7 +196,7 @@ export function useMixedBag(child: Child, rate: number = child.settings.speechRa
       } catch (error) {
         logError(error);
         if (!self.alive) return;
-        setSaveError('Your answer could not be saved. Tap again to try once more.');
+        setSaveError(answerNotSaved(error));
         setPhase('asking');
         return;
       }

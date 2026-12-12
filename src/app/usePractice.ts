@@ -18,7 +18,7 @@ import { maxLevelFor } from '../engine/grades';
 import { lastWasMiss, levelToAsk } from '../engine/skillscore';
 import type { Question, Response, Say } from '../engine/types';
 import { now } from '../lib/clock';
-import { logError } from '../lib/errorLog';
+import { logError, answerNotSaved } from '../lib/errorLog';
 import { openRepo } from '../storage/index';
 import type { Child, Session, SkillState } from '../storage/schema';
 import { newSkillState } from '../storage/schema';
@@ -271,7 +271,7 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
         } catch (error) {
           logError(error);
           if (!self.alive) return;
-          setSaveError('Your answer could not be saved. Tap again to try once more.');
+          setSaveError(answerNotSaved(error));
           setPhase('asking');
           return;
         }

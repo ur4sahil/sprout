@@ -10,7 +10,7 @@ import { REVIEW_QUESTIONS, applyReview, reviewLevel, reviewRight } from '../engi
 import { seedFor } from '../engine/seed';
 import type { Question, Response } from '../engine/types';
 import { now } from '../lib/clock';
-import { logError } from '../lib/errorLog';
+import { logError, answerNotSaved } from '../lib/errorLog';
 import { openRepo } from '../storage/index';
 import type { Child, Session, SkillState } from '../storage/schema';
 import { newReviewSession, recentKeys, recordReviewAnswer } from './practiceRecord';
@@ -220,7 +220,7 @@ export function useReview(child: Child, skills: readonly Skill[], rate: number =
       } catch (error) {
         logError(error);
         if (!self.alive) return;
-        setSaveError('Your answer could not be saved. Tap again to try once more.');
+        setSaveError(answerNotSaved(error));
         setPhase('asking');
         return;
       }
