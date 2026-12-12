@@ -205,21 +205,24 @@ describe('the short test on a new skill', () => {
     await (await repo()).saveSkillState({ ...newSkillState('kid-1', 'M-K-C3', NOW.toISOString()), score: 100, bestScore: 100, attempts: 10, correct, masteredAt: NOW.toISOString(), lastPracticedAt: NOW.toISOString() });
   };
 
-  it('two right answers at the hardest level pass the skill, with a card that says so', async () => {
+  it('five right answers at the hardest level pass the skill, with a card that says so (two were too few, Dec 12, 2026)', async () => {
     await setUp('1');
     await masterTheOneBefore();
     const user = openApp();
     await openSkill(user, 'Add to 10');
-    await answer(user, sumOnScreen());
-    await settled();
-    await screen.findByRole('region', { name: 'Question' });
+    for (let n = 1; n < 5; n += 1) {
+      await answer(user, sumOnScreen());
+      await settled();
+      expect(screen.queryByRole('dialog', { name: 'You know this one!' })).toBeNull();
+      await screen.findByRole('region', { name: 'Question' });
+    }
     await answer(user, sumOnScreen());
     const card = await screen.findByRole('dialog', { name: 'You know this one!' });
     expect(card.textContent).toContain('Add to 10');
-    // Both questions were the skill's hardest.
-    expect((await attempts()).map((a) => a.level)).toEqual([4, 4]);
+    // All five questions were the skill's hardest.
+    expect((await attempts()).map((a) => a.level)).toEqual([4, 4, 4, 4, 4]);
     // The child is placed past the skill, as the check-in would have done, with nothing to pick up again.
-    expect(await stateOf()).toMatchObject({ score: 80, placedOut: true, masteredAt: null, lastPracticedAt: null, attempts: 2, correct: 2 });
+    expect(await stateOf()).toMatchObject({ score: 80, placedOut: true, masteredAt: null, lastPracticedAt: null, attempts: 5, correct: 5 });
     await user.click(screen.getByRole('button', { name: /Home/ }));
     await screen.findByRole('heading', { name: 'Robin' });
   });

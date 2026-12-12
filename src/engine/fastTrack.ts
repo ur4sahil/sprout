@@ -3,11 +3,12 @@ import type { SkillState } from '../storage/schema';
 // The fast track (the owner's choice, Nov 17, 2026), for a child who already knows a skill.
 // 1. The first five answers on a skill all right: the score goes straight to 90, the challenge zone.
 // 2. A skill mastered without one miss earns a short test on the next skill of its ladder:
-//    two questions at that skill's hardest level. Both right and the skill is passed without practising it.
+//    five questions at that skill's hardest level (two until Dec 12, 2026, when the owner found two right too few to
+//    skip a skill). All right and the skill is passed without practising it.
 // Pure functions.
 
 export const FAST_RUN = 5;
-export const SKIP_TEST_QUESTIONS = 2;
+export const SKIP_TEST_QUESTIONS = 5;
 export const SKIPPED_SCORE = 80; // the same score the check-in gives a skill it places a child past
 
 // Mastered, never answered wrong on the way, and never helped by a hint.
