@@ -3494,6 +3494,8 @@ const BASE: readonly Skill[] = [
     version: 3,
     itemTypes: ['choice', 'numberPad'],
     maxLevel: 4,
+    // Pre-K and K stop at level 1, counting up by ones or twos: level 2 counts by fives and down (the owner, Dec 12, 2026).
+    youngMaxLevel: 1,
     prereqs: [],
   },
   {

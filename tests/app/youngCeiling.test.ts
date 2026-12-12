@@ -46,8 +46,8 @@ const analogies = (): Skill => {
 };
 
 describe('the young-grade ceiling', () => {
-  it('only number analogies has one, and it is level 1', () => {
-    expect(CATALOGUE.filter((skill) => skill.youngMaxLevel !== undefined).map((skill) => [skill.id, skill.youngMaxLevel])).toEqual([['R-A8', 1]]);
+  it('number analogies and number series have one, and it is level 1', () => {
+    expect(CATALOGUE.filter((skill) => skill.youngMaxLevel !== undefined).map((skill) => [skill.id, skill.youngMaxLevel])).toEqual([['R-A8', 1], ['R-A10', 1]]);
   });
 
   it('caps a pre-K or kindergarten child at level 1 and leaves every other grade the whole skill', () => {
@@ -61,10 +61,10 @@ describe('the young-grade ceiling', () => {
     }
   });
 
-  it('stops every other Reasoning skill at level 2 below grade 1, so number series is never a growing series there', () => {
+  it('stops every other Reasoning skill at level 2 below grade 1, and number series at level 1 (no fives, no counting down)', () => {
     expect(YOUNG_REASONING_MAX_LEVEL).toBe(2);
     const series = skillById('R-A10') as Skill;
-    for (const grade of YOUNG) expect(maxLevelFor(series, grade), grade).toBe(2);
+    for (const grade of YOUNG) expect(maxLevelFor(series, grade), grade).toBe(1);
     for (const grade of OLDER) expect(maxLevelFor(series, grade), grade).toBe(series.maxLevel);
     // Math, Language Arts and Hindi are not touched.
     for (const skill of CATALOGUE.filter((each) => each.subject !== 'reasoning')) {
