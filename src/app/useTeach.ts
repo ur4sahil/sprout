@@ -1,17 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Who } from '../audio/voice';
 import { PRAISE } from '../audio/say';
+import { HINDI_PRAISE, isHindiQuestion } from '../audio/hindiLines';
 import { TIMING } from './timing';
 import { playSfx } from '../audio/sfx';
 import { speak, stop } from '../audio/speech';
 import { warmAll } from '../audio/voice';
 import { check } from '../engine/check';
 import { makeRng } from '../engine/rng';
-import type { Response } from '../engine/types';
+import type { Question, Response, Say } from '../engine/types';
 import { lessonSays } from '../lessons';
 import { NO_CUE, partCue, whyCue } from '../lessons/actor';
 import type { HostCue } from '../lessons/actor';
 import type { Lesson, Moment, Turn } from '../lessons/types';
+
+// The praise after a lesson turn answered right. A Hindi turn is praised in Hindi, as in practice: Mithu said
+// "That's right." in English (Dec 12, 2026).
+export function lessonPraise(question: Question, attempt: number): Say {
+  const pick = makeRng(question.seed + attempt);
+  return isHindiQuestion(question) ? pick.pick(HINDI_PRAISE) : pick.pick(PRAISE).say;
+}
 
 // Runs a lesson that teaches (plan section 16). Moments play one after another; a turn waits for the child.
 // A miss plays the turn's why, then asks the same question once more; a second miss shows the answer.
@@ -143,7 +151,7 @@ export function useTeach(lesson: Lesson, rate: number, who: Who): Teach {
       praising.current = true;
       playSfx('chime');
       setCheering(true);
-      const praise = makeRng(turn.question.seed + attempt).pick(PRAISE);
+      const praise = { say: lessonPraise(turn.question, attempt) };
       const jump = jumps.current;
       void (async () => {
         await sayNow(praise.say, rate, 'normal', who);
