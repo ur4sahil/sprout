@@ -50,7 +50,7 @@ function open(): Promise<Opened> {
       if (testDevice) device = testDevice;
       else {
         if (typeof indexedDB === 'undefined') throw new Error('IndexedDB is not available');
-        device = idbBackend(await openSproutDb());
+        device = idbBackend(await openSproutDb(), () => openSproutDb());
       }
     } catch (error) {
       logError(error);

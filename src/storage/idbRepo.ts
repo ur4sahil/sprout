@@ -58,7 +58,43 @@ export async function openSproutDb(name = DB_NAME): Promise<IDBPDatabase> {
   });
 }
 
-export function idbBackend(db: IDBPDatabase): Backend {
+// True when an error says the database connection is gone, not that the data was refused. iPad Safari drops the
+// connection after a sleep or when storage runs short ("Connection to Indexed Database server lost. Refresh the
+// page to try again."), and every later read and write throws until the app is restarted. A closed connection
+// throws InvalidStateError.
+export function isLostConnection(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const { name, message } = error as { name?: unknown; message?: unknown };
+  if (name === 'InvalidStateError' || name === 'UnknownError') return true;
+  return typeof message === 'string' && /connection|is closing|database is closed/i.test(message);
+}
+
+// The device's database. With `reopen`, a read or write that fails because the connection was lost opens the
+// database again and is tried once more: a failed transaction changed nothing, so trying again is safe.
+export function idbBackend(first: IDBPDatabase, reopen?: () => Promise<IDBPDatabase>): Backend {
+  let db = first;
+  let reopening: Promise<IDBPDatabase> | null = null;
+  async function again(): Promise<void> {
+    if (!reopen) return;
+    reopening ??= reopen().finally(() => (reopening = null));
+    const fresh = await reopening;
+    if (fresh === db) return;
+    try {
+      db.close();
+    } catch {
+      // already gone
+    }
+    db = fresh;
+  }
+  async function retried<T>(job: () => Promise<T>): Promise<T> {
+    try {
+      return await job();
+    } catch (error) {
+      if (!reopen || !isLostConnection(error)) throw error;
+      await again();
+      return job();
+    }
+  }
   async function rows(store: StoreName, index?: string, query?: IDBValidKey): Promise<Row[]> {
     const tx = db.transaction(store, 'readonly');
     const source = index ? tx.store.index(index) : tx.store;
@@ -72,42 +108,38 @@ export function idbBackend(db: IDBPDatabase): Backend {
     return out;
   }
   return {
-    all: (store) => rows(store),
-    byChild: (store, childId) => (CHILD_STORES.includes(store) ? rows(store, 'childId', childId) : Promise.resolve([])),
-    async get(store, key) {
-      return (await db.get(store, key)) as unknown;
-    },
-    async keys(store) {
-      return (await db.getAllKeys(store)).map(String);
-    },
-    async write(changes) {
-      const puts = changes.puts ?? [];
-      const removes = changes.removes ?? [];
-      const names = [...new Set([...puts.map((put) => put.store), ...removes.map((remove) => remove.store)])];
-      if (names.length === 0) return;
-      const tx = db.transaction(names, 'readwrite');
-      try {
-        // A request that fails later rejects tx.done. The catch here stops it also being reported as unhandled.
-        for (const put of puts) tx.objectStore(put.store).put(put.value, put.key).catch(() => undefined);
-        for (const remove of removes) tx.objectStore(remove.store).delete(remove.key).catch(() => undefined);
-      } catch (error) {
-        // A value that cannot be stored throws at once. Undo the writes already queued, or they would be saved alone.
-        tx.abort();
-        await tx.done.catch(() => undefined);
-        throw error;
-      }
-      await tx.done; // rejects, and rolls everything back, if any write failed
-    },
-    async quarantine(item) {
-      const id = `${item.store}|${item.key}`;
-      const tx = db.transaction(QUARANTINE, 'readwrite');
-      if ((await tx.store.get(id)) === undefined) await tx.store.put(item, id);
-      await tx.done;
-    },
-    async quarantined() {
-      return (await db.getAll(QUARANTINE)) as QuarantinedItem[];
-    },
+    all: (store) => retried(() => rows(store)),
+    byChild: (store, childId) => (CHILD_STORES.includes(store) ? retried(() => rows(store, 'childId', childId)) : Promise.resolve([])),
+    get: (store, key) => retried(async () => (await db.get(store, key)) as unknown),
+    keys: (store) => retried(async () => (await db.getAllKeys(store)).map(String)),
+    write: (changes) => retried(() => writeOnce(changes)),
+    quarantine: (item) => retried(() => quarantineOnce(item)),
+    quarantined: () => retried(async () => (await db.getAll(QUARANTINE)) as QuarantinedItem[]),
   };
+  async function writeOnce(changes: Parameters<Backend['write']>[0]): Promise<void> {
+    const puts = changes.puts ?? [];
+    const removes = changes.removes ?? [];
+    const names = [...new Set([...puts.map((put) => put.store), ...removes.map((remove) => remove.store)])];
+    if (names.length === 0) return;
+    const tx = db.transaction(names, 'readwrite');
+    try {
+      // A request that fails later rejects tx.done. The catch here stops it also being reported as unhandled.
+      for (const put of puts) tx.objectStore(put.store).put(put.value, put.key).catch(() => undefined);
+      for (const remove of removes) tx.objectStore(remove.store).delete(remove.key).catch(() => undefined);
+    } catch (error) {
+      // A value that cannot be stored throws at once. Undo the writes already queued, or they would be saved alone.
+      tx.abort();
+      await tx.done.catch(() => undefined);
+      throw error;
+    }
+    await tx.done; // rejects, and rolls everything back, if any write failed
+  }
+  async function quarantineOnce(item: QuarantinedItem): Promise<void> {
+    const id = `${item.store}|${item.key}`;
+    const tx = db.transaction(QUARANTINE, 'readwrite');
+    if ((await tx.store.get(id)) === undefined) await tx.store.put(item, id);
+    await tx.done;
+  }
 }
 
 export async function idbRepo(name = DB_NAME): Promise<Repo> {
