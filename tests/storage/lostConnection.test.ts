@@ -2,7 +2,7 @@
 // saved") until the app was restarted (Dec 12, 2026). The backend now opens the database again and tries once more.
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { idbBackend, isLostConnection, openSproutDb } from '../../src/storage/idbRepo';
+import { idbBackend, isLostConnection, openSproutDb, refusalOf } from '../../src/storage/idbRepo';
 
 let n = 0;
 const freshName = (): string => `lost-${Date.now()}-${(n += 1)}`;
@@ -59,5 +59,18 @@ describe('a lost database connection', () => {
     expect(isLostConnection(new DOMException('The database connection is closing.', 'InvalidStateError'))).toBe(true);
     expect(isLostConnection(new DOMException('could not be cloned', 'DataCloneError'))).toBe(false);
     expect(isLostConnection(new Error('A review has 0 to 3 right answers'))).toBe(false);
+  });
+});
+
+describe('a refused write', () => {
+  it('reports the reason the database gave, not the bare AbortError', () => {
+    const abort = new DOMException('', 'AbortError');
+    const quota = new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    const out = refusalOf(abort, null, { error: quota, where: 'attempts' }) as Error;
+    expect(out.name).toBe('QuotaExceededError');
+    expect(out.message).toContain('quota');
+    expect(out.message).toContain('attempts');
+    expect((refusalOf(abort, quota, null) as Error).name).toBe('QuotaExceededError');
+    expect(refusalOf(abort, null, null)).toBe(abort);
   });
 });

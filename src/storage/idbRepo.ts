@@ -69,6 +69,18 @@ export function isLostConnection(error: unknown): boolean {
   return typeof message === 'string' && /connection|is closing|database is closed/i.test(message);
 }
 
+// The error to report for a failed write: the reason the database gave (the transaction's own error, or the first
+// refused write, with its store), not the AbortError every failed transaction ends with. Its name is kept, so
+// isLostConnection still reads it.
+export function refusalOf(thrown: unknown, txError: unknown, refused: { error: unknown; where: string } | null): unknown {
+  const cause = txError ?? refused?.error;
+  if (typeof cause !== 'object' || cause === null) return thrown;
+  const { name, message } = cause as { name?: unknown; message?: unknown };
+  const out = new Error(`${typeof message === 'string' && message ? message : 'refused'}${refused ? ` (writing ${refused.where})` : ''}`);
+  out.name = typeof name === 'string' ? name : 'Error';
+  return out;
+}
+
 // The device's database. With `reopen`, a read or write that fails because the connection was lost opens the
 // database again and is tried once more: a failed transaction changed nothing, so trying again is safe.
 export function idbBackend(first: IDBPDatabase, reopen?: () => Promise<IDBPDatabase>): Backend {
@@ -122,17 +134,27 @@ export function idbBackend(first: IDBPDatabase, reopen?: () => Promise<IDBPDatab
     const names = [...new Set([...puts.map((put) => put.store), ...removes.map((remove) => remove.store)])];
     if (names.length === 0) return;
     const tx = db.transaction(names, 'readwrite');
+    // The first write the database refused, and where. tx.done then rejects with a bare AbortError, which hides why
+    // (Dec 12, 2026: every answer on the iPad failed with "AbortError" and nothing more).
+    let refused: { error: unknown; where: string } | null = null;
+    const noteRefusal = (where: string) => (error: unknown) => {
+      refused ??= { error, where };
+    };
     try {
       // A request that fails later rejects tx.done. The catch here stops it also being reported as unhandled.
-      for (const put of puts) tx.objectStore(put.store).put(put.value, put.key).catch(() => undefined);
-      for (const remove of removes) tx.objectStore(remove.store).delete(remove.key).catch(() => undefined);
+      for (const put of puts) tx.objectStore(put.store).put(put.value, put.key).catch(noteRefusal(put.store));
+      for (const remove of removes) tx.objectStore(remove.store).delete(remove.key).catch(noteRefusal(remove.store));
     } catch (error) {
       // A value that cannot be stored throws at once. Undo the writes already queued, or they would be saved alone.
       tx.abort();
       await tx.done.catch(() => undefined);
       throw error;
     }
-    await tx.done; // rejects, and rolls everything back, if any write failed
+    try {
+      await tx.done; // rejects, and rolls everything back, if any write failed
+    } catch (error) {
+      throw refusalOf(error, tx.error, refused);
+    }
   }
   async function quarantineOnce(item: QuarantinedItem): Promise<void> {
     const id = `${item.store}|${item.key}`;
