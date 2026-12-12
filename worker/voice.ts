@@ -165,15 +165,19 @@ export function remoteVoiceMaker(url: string, key: string, fetcher: typeof fetch
 // two paces are that one pace, so both are kept in one folder for each voice: piper-<voice>-1.6/<sha256>.mp3, with
 // the sentence's timing beside it as <sha256>.json. No Kokoro file is ever served for a Piper sentence.
 // Mithu's key is `hi`: the Hindi voice, which the Hindi machine knows by the name "mithu" (PIPER_SENT).
-export type PiperVoice = 'amy' | 'ryan' | 'lt396' | 'joe' | 'hi';
-export const PIPER_VOICE: Record<Who, PiperVoice> = { sprout: 'amy', pip: 'ryan', olive: 'lt396', finn: 'joe', mithu: 'hi' };
+export type PiperVoice = 'amy' | 'ryan' | 'lt396' | 'bryce' | 'hi';
+export const PIPER_VOICE: Record<Who, PiperVoice> = { sprout: 'amy', pip: 'ryan', olive: 'lt396', finn: 'bryce', mithu: 'hi' };
 // The name each voice key is sent to its voice machine under: its own, except the Hindi voice.
-export const PIPER_SENT: Record<PiperVoice, string> = { amy: 'amy', ryan: 'ryan', lt396: 'lt396', joe: 'joe', hi: 'mithu' };
+export const PIPER_SENT: Record<PiperVoice, string> = { amy: 'amy', ryan: 'ryan', lt396: 'lt396', bryce: 'bryce', hi: 'mithu' };
 export const PIPER_PACE = '1.6';
+// Each voice's pace, in its folder's name. Finn is Bryce since Dec 12, 2026 (the owner's pick: speech-to-text heard every
+// word of his test lines, Joe's swallowed "are" and "is"); Bryce at the one pace talks slower than Joe did, so the
+// voice machine makes him at 1.35 (`PACES` in its server.py).
+export const PIPER_PACES: Record<PiperVoice, string> = { amy: PIPER_PACE, ryan: PIPER_PACE, lt396: PIPER_PACE, bryce: '1.35', hi: PIPER_PACE };
 // The folder each voice's sentences are kept in. Olive is LibriTTS speaker 396 since Dec 9, 2026 (the owner's pick by
 // ear), trained on American English, so she says "zee". Kristin (Olive until then) was trained on British sounds: set to
 // American on Dec 6 she garbled words ("Which letter" came out "Which law"), so neither of her folders is served.
-export const PIPER_FOLDER: Record<PiperVoice, string> = { amy: 'amy', ryan: 'ryan', lt396: 'libritts-396', joe: 'joe', hi: 'hi' };
+export const PIPER_FOLDER: Record<PiperVoice, string> = { amy: 'amy', ryan: 'ryan', lt396: 'libritts-396', bryce: 'bryce', hi: 'hi' };
 
 // One word said alone ("Twenty.") came out garbled (Dec 10, 2026: Pip said 17 of 29 numbers wrong). Since then the voice
 // machine says such a word inside a short sentence and keeps only the word (its ONE_WORD rule, which this copies), so
@@ -188,7 +192,7 @@ export const ONE_WORD = /^[A-Za-z][A-Za-z'’-]*[.!?]?$/;
 // change is made again and every other line keeps its recording.
 const TENS_UNIT = /\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(one|two|three|four|five|six|seven|eight|nine)\b/gi;
 const UNHYPHENED: ReadonlySet<PiperVoice> = new Set(['ryan', 'lt396']);
-const STOPPED: ReadonlySet<PiperVoice> = new Set(['ryan', 'lt396', 'joe']);
+const STOPPED: ReadonlySet<PiperVoice> = new Set(['ryan', 'lt396', 'bryce']);
 const ENDS_STOPPED = /[.!?]["”’']?\s*$/;
 
 export function spokenText(text: string, voice: PiperVoice): string {
@@ -200,7 +204,7 @@ export function spokenText(text: string, voice: PiperVoice): string {
 export async function piperKey(text: string, who: Who = 'sprout'): Promise<string> {
   const said = spokenText(text, PIPER_VOICE[who]);
   const lone = ONE_WORD.test(said.trim()) ? '-one' : '';
-  return `piper-${PIPER_FOLDER[PIPER_VOICE[who]]}-${PIPER_PACE}${lone}/${await sha256Hex(said)}.mp3`;
+  return `piper-${PIPER_FOLDER[PIPER_VOICE[who]]}-${PIPER_PACES[PIPER_VOICE[who]]}${lone}/${await sha256Hex(said)}.mp3`;
 }
 
 // The timing file kept beside a sentence's MP3.

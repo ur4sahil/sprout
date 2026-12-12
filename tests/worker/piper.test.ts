@@ -79,14 +79,14 @@ describe('POST /api/voice with Piper', () => {
   });
 
   it('each friend has its own voice and folder: Sprout Amy, Pip Ryan, Olive LibriTTS 396, Finn Joe', async () => {
-    expect(PIPER_VOICE).toEqual({ sprout: 'amy', pip: 'ryan', olive: 'lt396', finn: 'joe', mithu: 'hi' });
+    expect(PIPER_VOICE).toEqual({ sprout: 'amy', pip: 'ryan', olive: 'lt396', finn: 'bryce', mithu: 'hi' });
     const who: Who[] = ['sprout', 'pip', 'olive', 'finn'];
     for (const each of who) await ask({ text: 'Well done.', who: each });
-    expect(made.map((each) => each.voice)).toEqual(['amy', 'ryan', 'lt396', 'joe']);
+    expect(made.map((each) => each.voice)).toEqual(['amy', 'ryan', 'lt396', 'bryce']);
     // A line with no speaker named is Sprout's.
     expect(await piperKey('Well done.')).toBe(await piperKey('Well done.', 'sprout'));
     const folders = (await Promise.all(who.map((each) => piperKey('Well done.', each)))).map((key) => key.split('/')[0]);
-    expect(folders).toEqual(['piper-amy-1.6', 'piper-ryan-1.6', 'piper-libritts-396-1.6', 'piper-joe-1.6']);
+    expect(folders).toEqual(['piper-amy-1.6', 'piper-ryan-1.6', 'piper-libritts-396-1.6', 'piper-bryce-1.35']);
     expect((await ask({ text: 'Well done.', who: 'nobody' })).status).toBe(400);
   });
 
@@ -105,17 +105,17 @@ describe('POST /api/voice with Piper', () => {
   it('says a hyphened number with a space for Pip and Olive, and ends a line with no stop for Pip, Olive and Finn', async () => {
     expect(spokenText('Count by fives: forty-five, fifty.', 'ryan')).toBe('Count by fives: forty five, fifty.');
     expect(spokenText('eight hundred forty-six', 'lt396')).toBe('eight hundred forty six.');
-    expect(spokenText('eight hundred eight', 'joe')).toBe('eight hundred eight.');
+    expect(spokenText('eight hundred eight', 'bryce')).toBe('eight hundred eight.');
     expect(spokenText('Seventy-Two!', 'ryan')).toBe('Seventy Two!');
     expect(spokenText('He said "yes."', 'ryan')).toBe('He said "yes."');
     // A word said alone already ends with a stop on the machine, so it keeps its key and its recording.
     expect(spokenText('twenty', 'ryan')).toBe('twenty');
     // Sprout said every number line right: nothing changes for her, nor Finn's hyphens, nor Mithu.
     expect(spokenText('forty-five', 'amy')).toBe('forty-five');
-    expect(spokenText('forty-five', 'joe')).toBe('forty-five');
+    expect(spokenText('forty-five', 'bryce')).toBe('forty-five');
     expect(spokenText('eight hundred eight', 'amy')).toBe('eight hundred eight');
     // The key is the words as said, so a changed line is made again and an unchanged one keeps its file.
-    expect(await piperKey('eight hundred eight', 'finn')).toBe(`piper-joe-1.6/${sha('eight hundred eight.')}.mp3`);
+    expect(await piperKey('eight hundred eight', 'finn')).toBe(`piper-bryce-1.35/${sha('eight hundred eight.')}.mp3`);
     expect(await piperKey('Well done.', 'pip')).toBe(`piper-ryan-1.6/${sha('Well done.')}.mp3`);
   });
 
@@ -295,7 +295,7 @@ describe('the link to the Piper voice machine', () => {
         throw new Error('offline');
       },
     ];
-    for (const reply of replies) expect(await remotePiperMaker('https://piper.test', 'k', reply).make('hi', 'joe')).toBeNull();
+    for (const reply of replies) expect(await remotePiperMaker('https://piper.test', 'k', reply).make('hi', 'bryce')).toBeNull();
   });
 });
 
