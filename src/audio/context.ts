@@ -86,6 +86,25 @@ export function wakeAudioOnTaps(): () => void {
   };
 }
 
+// After a video, the iPad hands the sound to YouTube's player, and Sprout's context still says "running" but plays
+// nothing until the app is closed and opened again (Dec 29, 2026). So when a video closes the old context is closed
+// and dropped, and a new one is made and woken at once: inside the Close tap it starts straight away, otherwise at the
+// next tap (`wakeAudioOnTaps`). Everything else asks `audioContext()` for each sound, so it uses the new one; the
+// music notices the change and starts its loop again on the new context.
+export function renewAudioContext(): void {
+  const old = context;
+  context = null;
+  if (old && old.state !== 'closed') {
+    try {
+      void old.close().catch(() => undefined);
+    } catch {
+      // Already gone.
+    }
+  }
+  playAsMedia();
+  void unlockAudio();
+}
+
 // For tests.
 export function resetAudioContext(): void {
   context = null;

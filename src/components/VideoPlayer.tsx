@@ -1,5 +1,7 @@
 import Icon from './Icon';
 import { useEffect, useRef } from 'react';
+import { renewAudioContext } from '../audio/context';
+import { stop } from '../audio/speech';
 import type { Video } from '../content/videos';
 import { embedAddress, FRAME_SANDBOX, PLAYER_ORIGIN, playTime, shouldClose } from '../content/videos';
 import BigButton from './BigButton';
@@ -27,6 +29,16 @@ export default function VideoPlayer({ video, onClose }: Props) {
     window.addEventListener('message', heard);
     return () => window.removeEventListener('message', heard);
   }, [video, onClose]);
+
+  // When the video goes (Close, its own end, or leaving the screen), Sprout's sound is started afresh: after YouTube
+  // has played, the iPad leaves the old audio context silent until the app is opened again (renewAudioContext).
+  useEffect(
+    () => () => {
+      stop();
+      renewAudioContext();
+    },
+    [],
+  );
 
   // Asks the player to report its play time. It answers with a message every few moments.
   // The frame may have landed somewhere other than the player (a consent or error page, or no network):

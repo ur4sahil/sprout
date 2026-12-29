@@ -47,6 +47,7 @@ interface Playing {
   duckNode: GainLike;
   bus: GainLike;
   filter: FilterLike;
+  ctx: MusicAudio; // the context it plays on: a renewed context (after a video, renewAudioContext) starts it again
 }
 
 let wish: MusicWish = { mood: null, hush: false, calm: false };
@@ -109,7 +110,7 @@ function begin(ctx: MusicAudio, mood: Mood): Playing {
   const duck = duckWanted(loop);
   duckNode.gain.setValueAtTime(duck, at);
   duckNode.connect(bus);
-  return { mood, loop, events: eventsFor(mood), seconds: loopSeconds(loop), index: 0, loopStart: at + 0.1, level, duck, duckNode, bus, filter };
+  return { mood, loop, events: eventsFor(mood), seconds: loopSeconds(loop), index: 0, loopStart: at + 0.1, level, duck, duckNode, bus, filter, ctx };
 }
 
 // Fades a loop out and lets it go. The notes already lined up play on into silence and end by themselves.
@@ -151,6 +152,8 @@ function lineUp(ctx: MusicAudio, now: Playing): void {
 // Works out what should be heard now and makes it so. Called on every change and on every tick.
 function update(): void {
   const ctx = audio();
+  // Its context was closed and replaced: its nodes are gone with it, so it is let go and begun again below.
+  if (playing && playing.ctx !== ctx) playing = null;
   const able = wish.mood !== null && ctx !== null && ctx.state === 'running' && !isMuted() && !hidden();
   if (!able || !ctx || wish.mood === null) {
     if (playing) fadeOut(ctx, playing, wish.mood === null ? FADE_OUT : QUICK_OUT);
@@ -185,7 +188,7 @@ function heardSpeaking(speaking: boolean): void {
   restore = null;
   const apply = (): void => {
     const ctx = audio();
-    if (!playing || !ctx) return;
+    if (!playing || !ctx || playing.ctx !== ctx) return;
     const duck = duckWanted(playing.loop);
     if (duck === playing.duck) return;
     glide(playing.duckNode.gain, duck, ctx.currentTime, duck < playing.duck ? DUCK_DOWN : DUCK_UP);
