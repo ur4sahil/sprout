@@ -13,7 +13,7 @@ import { ladderPrerequisite } from '../content/ladders';
 import { nextQuestion } from '../content/registry';
 import { makeRng } from '../engine/rng';
 import { seedFor } from '../engine/seed';
-import { SKIP_TEST_QUESTIONS, earnsSkipTest, passedByTest } from '../engine/fastTrack';
+import { SKIP_TEST_ON, SKIP_TEST_QUESTIONS, earnsSkipTest, passedByTest } from '../engine/fastTrack';
 import { maxLevelFor } from '../engine/grades';
 import { lastWasMiss, levelToAsk } from '../engine/skillscore';
 import type { Question, Response, Say } from '../engine/types';
@@ -181,9 +181,9 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
         const all = await repo.getSkillStates(child.id);
         const saved = all.find((s) => s.skillId === skill.id);
         const start = saved ?? newSkillState(child.id, skill.id, now().toISOString());
-        // The skill before this one, mastered without a miss, earns a two-question test on this one.
+        // The skill before this one, mastered without a miss, earns a short test on this one, while the test is on.
         const before = ladderPrerequisite(skill.id);
-        self.testLeft = earnsSkipTest(saved, all.find((s) => s.skillId === before)) ? SKIP_TEST_QUESTIONS : 0;
+        self.testLeft = SKIP_TEST_ON && earnsSkipTest(saved, all.find((s) => s.skillId === before)) ? SKIP_TEST_QUESTIONS : 0;
         setTesting(self.testLeft > 0);
         const attempts = await repo.listAttempts(child.id, { skillId: skill.id, limit: 12 });
         const heard = await heardFor(repo, child.id, [skill]);

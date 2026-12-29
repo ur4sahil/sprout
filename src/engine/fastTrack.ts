@@ -9,6 +9,9 @@ import type { SkillState } from '../storage/schema';
 
 export const FAST_RUN = 5;
 export const SKIP_TEST_QUESTIONS = 5;
+// The test is off (the owner's choice, Dec 29, 2026: "No skipping at all", so a child practises every new skill the
+// usual way). `earnsSkipTest` keeps the rule for the day it is turned back on.
+export const SKIP_TEST_ON = false;
 export const SKIPPED_SCORE = 80; // the same score the check-in gives a skill it places a child past
 
 // Mastered, never answered wrong on the way, and never helped by a hint.
