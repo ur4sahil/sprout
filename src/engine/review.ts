@@ -28,12 +28,31 @@ export function isReviewDue(state: Pick<SkillState, 'masteredAt' | 'reviewDueAt'
   return localDayOf(nowIso) >= localDayOf(state.reviewDueAt);
 }
 
-// The skills for one review session: up to 8, the longest overdue first.
-export function dueForReview(states: readonly SkillState[], nowIso: string): SkillState[] {
+// Every skill due for review, the longest overdue first.
+export function allDueForReview(states: readonly SkillState[], nowIso: string): SkillState[] {
   return states
     .filter((state) => isReviewDue(state, nowIso))
-    .sort((a, b) => (a.reviewDueAt ?? '').localeCompare(b.reviewDueAt ?? '') || a.skillId.localeCompare(b.skillId))
-    .slice(0, REVIEW_SESSION_SKILLS);
+    .sort((a, b) => (a.reviewDueAt ?? '').localeCompare(b.reviewDueAt ?? '') || a.skillId.localeCompare(b.skillId));
+}
+
+// The skills for one review session: up to 8, the longest overdue first.
+export function dueForReview(states: readonly SkillState[], nowIso: string): SkillState[] {
+  return allDueForReview(states, nowIso).slice(0, REVIEW_SESSION_SKILLS);
+}
+
+// One review a day (the owner's choice, Dec 29, 2026: a finished review of 24 questions opened the next 8 skills at
+// once). `due` is every skill due that the child can be asked, the longest overdue first; `reviewedToday` the skills
+// with a review answer today (on any device). A skill reviewed today and still due (its 3 questions not all answered)
+// is kept, so a review left in the middle can be finished; the others fill only the session's places not yet taken
+// today. Skills left over wait for tomorrow, still the longest overdue first.
+export function reviewForToday(due: readonly string[], reviewedToday: ReadonlySet<string>): string[] {
+  let places = Math.max(REVIEW_SESSION_SKILLS - reviewedToday.size, 0);
+  return due.filter((skillId) => {
+    if (reviewedToday.has(skillId)) return true;
+    if (places === 0) return false;
+    places -= 1;
+    return true;
+  });
 }
 
 export function reviewLevel(maxLevel: Level): Level {

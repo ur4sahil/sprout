@@ -9,7 +9,7 @@ import { allGenerators, generateQuestion } from '../content/registry';
 import type { TodayPick } from '../engine/recommend';
 import { maxLevelFor, offeredToChild } from '../engine/grades';
 import { rankCandidates, recommend } from '../engine/recommend';
-import { dueForReview } from '../engine/review';
+import { allDueForReview, reviewForToday } from '../engine/review';
 import { seedFor } from '../engine/seed';
 import { lastWasMiss, levelToAsk } from '../engine/skillscore';
 import { addDays, localDay, now } from '../lib/clock';
@@ -29,7 +29,7 @@ export interface ChildDay {
   answeredToday: number;
   minutesToday: number;
   limitReached: boolean; // the parent's daily minutes are used up
-  reviewsDue: string[]; // skill ids, at most one session's worth
+  reviewsDue: string[]; // skill ids: what is left of today's one review (reviewForToday)
   checkIn: SchoolSubject | null; // the check-in sitting offered today, if any
   firstVisit: boolean; // the child has never opened the check-in
   plan: PlanPart[]; // today's plan (plan section 18)
@@ -100,9 +100,14 @@ export function summariseDay(input: {
     const skill = skills.find((row) => row.id === skillId);
     return skill !== undefined && offeredToChild(skill, child);
   };
-  const reviewsDue = dueForReview(states, nowIso)
-    .map((state) => state.skillId)
-    .filter((skillId) => ready.has(skillId) && offered(skillId));
+  // One review a day: what is left of today's session (reviewForToday), never a second session.
+  const reviewedToday = new Set(todays.filter((attempt) => attempt.kind === 'review').map((attempt) => attempt.skillId));
+  const reviewsDue = reviewForToday(
+    allDueForReview(states, nowIso)
+      .map((state) => state.skillId)
+      .filter((skillId) => ready.has(skillId) && offered(skillId)),
+    reviewedToday,
+  );
   const planned = planToday({ child, today, states, picks: rankCandidates(recommendInput), reviewsDue, attempts, sessions, remembered: input.dayPlan ?? null, sheets: input.sheets ?? [], nowIso });
   return {
     states,
