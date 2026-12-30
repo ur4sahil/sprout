@@ -79,6 +79,25 @@ test.describe('offline and updates', () => {
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
   });
 
+  test('after an update, an offline launch opens the build whose files are on the device, never an older page', async ({ page, context }) => {
+    await signUp(page);
+    await workerInControl(page);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Add a child' })).toBeVisible();
+    // Pages from the server are not kept. An older build did keep them: its page for "/" asks for files long gone.
+    const kept = await page.evaluate(async () => {
+      const found: string[] = [];
+      for (const name of await caches.keys()) if (!name.includes('-precache-')) for (const request of await (await caches.open(name)).keys()) found.push(request.url);
+      for (const name of ['sprout-pages', 'sprout-pages-2']) await (await caches.open(name)).put('/', new Response('<title>old</title><script src="/assets/index-OLD.js"></script>', { headers: { 'Content-Type': 'text/html' } }));
+      return found;
+    });
+    expect(kept).toEqual([]);
+    await context.setOffline(true);
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Add a child' })).toBeVisible();
+    await context.setOffline(false);
+  });
+
   test('opening the app loads the page from the server, not the copy kept on the device', async ({ page }) => {
     const original = fs.readFileSync(PAGE_FILE, 'utf8');
     try {
