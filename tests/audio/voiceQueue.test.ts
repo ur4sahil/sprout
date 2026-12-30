@@ -4,7 +4,7 @@ import { setVoiceEngine } from '../../src/audio/engine';
 import { HINDI_PRAISE, MITHU_CHEERS } from '../../src/audio/hindiLines';
 import { PRAISE } from '../../src/audio/say';
 import { serverSoundClips, SOUND_REQUEST_LIMIT_MS } from '../../src/audio/soundClips';
-import { REQUEST_LIMIT_MS, dropEarlyAsks, readyVoice, resetVoice, setVoiceOn, voiceText, warm, warmAll, warmQuestion } from '../../src/audio/voice';
+import { RECORDED_WAIT_MS, REQUEST_LIMIT_MS, WAIT_AFTER_MISS_MS, dropEarlyAsks, readyVoice, recordedWaitMs, resetVoice, setVoiceOn, voiceText, warm, warmAll, warmQuestion } from '../../src/audio/voice';
 import { warmPraise } from '../../src/audio/warmPraise';
 import { generateQuestion } from '../../src/content/registry';
 import { hi } from '../../src/engine/lang';
@@ -140,6 +140,34 @@ describe('a request that stalls', () => {
     await vi.advanceTimersByTimeAsync(SOUND_REQUEST_LIMIT_MS + 1);
     expect(await first).toBeNull();
     expect(text(await source.get('sound:b:once'))).toBe('mp3:b');
+  });
+});
+
+describe('after a sentence misses its wait', () => {
+  it('the next ones are waited for 4 seconds, until one arrives in good time again', async () => {
+    expect(recordedWaitMs()).toBe(RECORDED_WAIT_MS);
+    reply = async () => 'stall';
+    const first = readyVoice(['One.'], recordedWaitMs());
+    await vi.advanceTimersByTimeAsync(RECORDED_WAIT_MS);
+    expect(await first).toBeNull();
+    expect(recordedWaitMs()).toBe(WAIT_AFTER_MISS_MS);
+    const second = readyVoice(['Two.'], recordedWaitMs());
+    await vi.advanceTimersByTimeAsync(WAIT_AFTER_MISS_MS);
+    expect(await second).toBeNull();
+    // One that comes, but after more than the full wait, does not count as good time.
+    reply = (sentence) => new Promise((resolve) => setTimeout(() => resolve(audio(sentence)), RECORDED_WAIT_MS + 500));
+    warm(['Three.']);
+    await vi.advanceTimersByTimeAsync(RECORDED_WAIT_MS + 600);
+    expect(recordedWaitMs()).toBe(WAIT_AFTER_MISS_MS);
+    reply = async (sentence) => audio(sentence);
+    expect(await readyVoice(['Four.'], recordedWaitMs())).not.toBeNull();
+    expect(recordedWaitMs()).toBe(RECORDED_WAIT_MS);
+  });
+
+  it('a refusal is not a miss: the device voice takes over at once', async () => {
+    reply = async () => new Response('{}', { status: 502 });
+    expect(await readyVoice(['One.'], recordedWaitMs())).toBeNull();
+    expect(recordedWaitMs()).toBe(RECORDED_WAIT_MS);
   });
 });
 

@@ -3,7 +3,7 @@ import type { Say } from '../engine/types';
 import { playBytes, stopClip } from './clips';
 import { newVoicesOn } from './engine';
 import type { Pace, Who } from './voice';
-import { pieceLang, readyVoice, soundClipOf, voicePieces } from './voice';
+import { pieceLang, readyVoice, recordedWaitMs, soundClipOf, voicePieces } from './voice';
 import { isMuted } from './mute';
 import { loneSound, saySegments } from './say';
 import { familyRecording } from './recordings';
@@ -19,9 +19,6 @@ import { withinTime } from './timeLimit';
 export const DEFAULT_RATE = 0.85;
 const CANCEL_WAIT_MS = 60; // speaking straight after a cancel can drop the new sentence
 const VOICE_WAIT_MS = 1000;
-// The recorded voice is waited for, even while the voice machine makes a new sentence (the owner's choice,
-// Nov 17, 2026). This is only a safety limit, so a child is never left in silence if the machine hangs.
-export const RECORDED_WAIT_MS = 20_000;
 // A recorded letter sound is waited for this long; then it is said by its letters, as where it has no recording.
 export const SOUND_WAIT_MS = 4000;
 // In a lesson, the pause between one sentence and the next: a second, as before the switch to the new voices, and
@@ -182,7 +179,7 @@ export async function speak(say: Say, rate: number = DEFAULT_RATE, pace: Pace = 
         }
         if (mine !== generation) return false;
       }
-      const recorded = await readyVoice(piece, RECORDED_WAIT_MS, pace, who);
+      const recorded = await readyVoice(piece, recordedWaitMs(), pace, who);
       if (mine !== generation) return false;
       if (recorded && (await playBytes(recorded, rate / DEFAULT_RATE))) {
         spoke = true;

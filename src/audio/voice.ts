@@ -21,6 +21,12 @@ const SAFE_TEXT = /^[A-Za-z0-9 .,:;!?'’"“”-]+$/;
 // waits behind at most this many being made.
 const AT_ONCE = 2;
 const MAX_HELD = 150; // sentences kept in memory
+// The recorded voice is waited for, even while the voice machine makes a new sentence (the owner's choice,
+// Nov 17, 2026). This is only a safety limit, so a child is never left in silence if the machine hangs.
+export const RECORDED_WAIT_MS = 20_000;
+// Once a sentence has missed its wait, the ones after it are waited for this long only, before the device's own voice
+// says them, until a sentence arrives from the server in good time again (the owner's choice, Dec 30, 2026).
+export const WAIT_AFTER_MISS_MS = 4000;
 // A request that has not answered by now is given up, so it cannot hold up the sentences behind it. Just over the
 // 25 seconds the server itself waits for the voice machine.
 export const REQUEST_LIMIT_MS = 26_000;
@@ -36,6 +42,7 @@ let gone = false; // this server has no voice machine: stop asking
 // exist the server answers 503 (or 404), the app stops asking for Hindi until the next launch, and English carries
 // on being asked for exactly as before.
 let goneHindi = false;
+let missed = false; // the last sentence waited for did not come in time, and none has come in time since
 // Sentences the server's Hindi voice does not have (404): it makes none itself, so they are not asked for again until
 // the app next opens, and the device's voice says them without a wait.
 const notMade = new Set<string>();
@@ -131,6 +138,7 @@ export function resetVoice(): void {
   on = false;
   gone = false;
   goneHindi = false;
+  missed = false;
   held.clear();
   notMade.clear();
   inFlight = 0;
@@ -188,7 +196,13 @@ function ask(id: string, urgent: boolean, lasting: boolean, request: () => Promi
   return new Promise((resolve) => {
     const start = (): void => {
       inFlight += 1;
+      let inTime = true;
+      const slow = setTimeout(() => {
+        inTime = false;
+      }, RECORDED_WAIT_MS);
       void request().then((bytes) => {
+        clearTimeout(slow);
+        if (bytes !== null && inTime) missed = false;
         inFlight = Math.max(0, inFlight - 1);
         resolve(bytes);
         // One finished frees one place. A sentence wanted now may have made one more than usual under way.
@@ -224,6 +238,11 @@ export function dropEarlyAsks(): void {
     held.delete(each.id);
     each.drop();
   }
+}
+
+// How long speech waits for a recorded sentence now.
+export function recordedWaitMs(): number {
+  return missed ? WAIT_AFTER_MISS_MS : RECORDED_WAIT_MS;
 }
 
 async function readSentence(body: object, signal: AbortSignal, refused: (status: number) => void): Promise<ArrayBuffer | null> {
@@ -407,7 +426,10 @@ export async function readyVoice(say: Say, waitMs: number, pace: Pace = 'normal'
   if (!asked) return null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<null>((resolve) => {
-    timer = setTimeout(() => resolve(null), waitMs);
+    timer = setTimeout(() => {
+      missed = true;
+      resolve(null);
+    }, waitMs);
   });
   try {
     return await Promise.race([asked, late]);
