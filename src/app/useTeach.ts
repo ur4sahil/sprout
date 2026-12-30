@@ -2,14 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Who } from '../audio/voice';
 import { PRAISE } from '../audio/say';
 import { HINDI_PRAISE, isHindiQuestion } from '../audio/hindiLines';
-import { TIMING } from './timing';
+import { TIMING, praiseLimitMs, readingMs } from './timing';
 import { playSfx } from '../audio/sfx';
 import { speak, stop } from '../audio/speech';
-import { warmAll } from '../audio/voice';
+import { dropEarlyAsks, warmAll } from '../audio/voice';
 import { check } from '../engine/check';
 import { makeRng } from '../engine/rng';
 import type { Question, Response, Say } from '../engine/types';
-import { lessonSays } from '../lessons';
 import { NO_CUE, partCue, whyCue } from '../lessons/actor';
 import type { HostCue } from '../lessons/actor';
 import type { Lesson, Moment, Turn } from '../lessons/types';
@@ -53,23 +52,28 @@ export interface Teach {
 }
 
 // `who`: the friend of the skill's subject, who says every moment, turn and praise (plan section 20).
-export function useTeach(lesson: Lesson, rate: number, who: Who): Teach {
+// `held`: something covers the lesson (a video). It keeps its place and says nothing until that goes.
+export function useTeach(lesson: Lesson, rate: number, who: Who, held = false): Teach {
   const [partIndex, setPartIndex] = useState(0);
   const [phase, setPhase] = useState<TeachPhase>(() => (lesson.parts[0]?.kind === 'turn' ? 'asking' : 'showing'));
   const [whyIndex, setWhyIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [pausedByChild, setPaused] = useState(false);
+  const paused = pausedByChild || held;
   const [attempt, setAttempt] = useState(0);
   const [response, setResponse] = useState<Response | null>(null);
   const [lastMoment, setLastMoment] = useState<Moment | null>(null);
   const [talking, setTalking] = useState(false);
   const [cheering, setCheering] = useState(false);
   // Says something and marks the host as talking while it is said.
+  // A line cut off by the next one ends after that one has begun: only the latest line may end the talking.
+  const lines = useRef(0);
   const sayNow = useCallback(async (...args: Parameters<typeof speak>): Promise<boolean> => {
+    const mine = (lines.current += 1);
     setTalking(true);
     try {
       return await speak(...args);
     } finally {
-      setTalking(false);
+      if (mine === lines.current) setTalking(false);
     }
   }, []);
   const alive = useRef(true);
@@ -78,9 +82,17 @@ export function useTeach(lesson: Lesson, rate: number, who: Who): Teach {
 
   useEffect(() => {
     alive.current = true;
-    warmAll(lessonSays(lesson), 'lesson', who);
+    // Each line is asked for at the pace it is said at (a turn's question at the normal one), or the early ask is wasted.
+    for (const each of lesson.parts) {
+      if (each.kind === 'show') warmAll([each.moment.say], 'lesson', who);
+      else {
+        warmAll([each.turn.question.prompt.speak], 'normal', who);
+        warmAll(each.turn.why.map((why) => why.say), 'lesson', who);
+      }
+    }
     return () => {
       alive.current = false;
+      dropEarlyAsks();
       stop();
     };
   }, [lesson, who]);
@@ -113,7 +125,8 @@ export function useTeach(lesson: Lesson, rate: number, who: Who): Teach {
     if (paused || (phase !== 'showing' && phase !== 'why') || !current) return;
     let cancelled = false;
     void (async () => {
-      await sayNow(current.say, rate, 'lesson', who);
+      const said = await sayNow(current.say, rate, 'lesson', who);
+      if (!said && !cancelled) await new Promise((resolve) => setTimeout(resolve, readingMs(current.text, rate)));
       await new Promise((resolve) => setTimeout(resolve, TIMING.momentGapMs));
       if (cancelled || !alive.current) return;
       if (phase === 'showing') goTo(partIndex + 1);
@@ -154,7 +167,8 @@ export function useTeach(lesson: Lesson, rate: number, who: Who): Teach {
       const praise = { say: lessonPraise(turn.question, attempt) };
       const jump = jumps.current;
       void (async () => {
-        await sayNow(praise.say, rate, 'normal', who);
+        // As in practice, praise that is slow to come is not waited for: Check would be dead meanwhile.
+        await Promise.race([sayNow(praise.say, rate, 'normal', who), new Promise((resolve) => setTimeout(resolve, praiseLimitMs(rate)))]);
         await new Promise((resolve) => setTimeout(resolve, TIMING.momentGapMs));
         if (jump !== jumps.current) return; // the child chose a chapter meanwhile
         praising.current = false;
@@ -201,8 +215,8 @@ export function useTeach(lesson: Lesson, rate: number, who: Who): Teach {
     submit,
     next: () => goTo(partIndex + 1),
     togglePause: () => {
-      if (!paused) stop();
-      setPaused(!paused);
+      if (!pausedByChild) stop();
+      setPaused(!pausedByChild);
     },
     talking,
     cheering,

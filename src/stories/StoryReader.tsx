@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { speak, stop } from '../audio/speech';
-import { warm } from '../audio/voice';
+import { dropEarlyAsks, warm } from '../audio/voice';
 import Character from '../cast/Character';
 import { useStill } from '../cast/useStill';
 import BigButton from '../components/BigButton';
@@ -51,6 +51,7 @@ export default function StoryReader({ episode, rate, calm, onDone, onClose }: St
   useEffect(() => {
     for (const each of episode.pages) warm(each.say, 'lesson', 'olive');
     warm(episode.question.say, 'lesson', 'olive');
+    return dropEarlyAsks;
   }, [episode]);
 
   // Read the page aloud. Each word lights up in turn, its time shared out evenly across the line's reading

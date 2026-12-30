@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { playBytes, resetClips, stopClip } from '../../src/audio/clips';
-import { resetAudioContext } from '../../src/audio/context';
+import { renewAudioContext, resetAudioContext } from '../../src/audio/context';
 import { playingClip, playingRecording } from '../../src/audio/playing';
 import { audioContext } from '../../src/audio/sfx';
 import { recentErrors } from '../../src/lib/errorLog';
@@ -36,6 +36,8 @@ interface FakeSource {
   playbackRate: { value: number };
   onended: (() => void) | null;
   connect: () => void;
+  disconnect: () => void;
+  stops?: number;
   stop: () => void;
   start: () => void;
 }
@@ -91,7 +93,7 @@ beforeEach(() => {
       return new FakeBuffer(channels, length, sampleRate);
     }
     createBufferSource(): FakeSource {
-      const source: FakeSource = { buffer: null, playbackRate: { value: 1 }, onended: null, connect: () => undefined, stop: () => undefined, start: () => sources.push(source) };
+      const source: FakeSource = { buffer: null, playbackRate: { value: 1 }, onended: null, connect: () => undefined, disconnect: () => undefined, stop: () => { source.stops = (source.stops ?? 0) + 1; }, start: () => sources.push(source) };
       return source;
     }
   }
@@ -225,6 +227,59 @@ describe('playBytes at a speed', () => {
     await vi.advanceTimersByTimeAsync(600);
     expect(await playing).toBe(false);
     expect(playingRecording()).toBeNull();
+  });
+
+  it('a recording stopped while it is still being decoded never starts (two voices at once, Dec 30, 2026)', async () => {
+    const first = playBytes(new ArrayBuffer(8));
+    stopClip(); // the next thing said stops what came before
+    const second = playBytes(new ArrayBuffer(8));
+    expect(await first).toBe(false);
+    const source = await started(1);
+    source.onended?.();
+    expect(await second).toBe(true);
+    expect(sources).toHaveLength(1);
+  });
+
+  it('on a context that is asleep it gives up in half a second and is stopped, so it does not play later', async () => {
+    vi.useFakeTimers();
+    const ctx = audioContext() as unknown as { state: string };
+    ctx.state = 'suspended';
+    const playing = playBytes(new ArrayBuffer(8));
+    await vi.advanceTimersByTimeAsync(501);
+    expect(await playing).toBe(false);
+    expect(sources[0]?.stops).toBe(1);
+    expect(playingRecording()).toBeNull();
+  });
+
+  it('plays on the new context when the sound was started afresh while it was being decoded', async () => {
+    const playing = playBytes(new ArrayBuffer(8));
+    renewAudioContext();
+    const source = await started(1);
+    expect(decodes).toBe(2);
+    source.onended?.();
+    expect(await playing).toBe(true);
+  });
+
+  it('a sound that wakes within the half second plays on', async () => {
+    vi.useFakeTimers();
+    const ctx = audioContext() as unknown as { state: string; currentTime: number };
+    ctx.state = 'suspended';
+    const playing = playBytes(new ArrayBuffer(8));
+    await vi.advanceTimersByTimeAsync(300);
+    ctx.state = 'running';
+    ctx.currentTime += 0.2;
+    await vi.advanceTimersByTimeAsync(300);
+    expect(sources[0]?.stops).toBeUndefined();
+    sources[0]?.onended?.();
+    expect(await playing).toBe(true);
+  });
+
+  it('one given up after its whole length is stopped too', async () => {
+    vi.useFakeTimers();
+    const playing = playBytes(new ArrayBuffer(8));
+    await vi.advanceTimersByTimeAsync(SECONDS * 1000 + 1501);
+    expect(await playing).toBe(false);
+    expect(sources[0]?.stops).toBe(1);
   });
 
   it('a stop clears what is playing, stretched or not', async () => {

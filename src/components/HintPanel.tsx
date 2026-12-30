@@ -5,7 +5,7 @@ import { HINDI_HINT_EXAMPLE, HINDI_HINT_NUDGE, isHindiQuestion } from '../audio/
 import { LINES } from '../audio/lines';
 import { spokenSteps } from '../audio/stepSay';
 import type { Who } from '../audio/voice';
-import { warmQuestion } from '../audio/voice';
+import { warmAll } from '../audio/voice';
 import { describeAnswer } from '../engine/describe';
 import type { Question, Say } from '../engine/types';
 import VisualView from '../visuals/VisualView';
@@ -32,10 +32,19 @@ export default function HintPanel({ question, who, onClose, onSpeak }: Props) {
   const hindi = isHindiQuestion(question);
   const [stage, setStage] = useState<'nudge' | 'example'>(nudge || !example ? 'nudge' : 'example');
 
-  // The example's steps are fetched early in the voice that will say them.
+  // How the example opens: its question and its first step, said as one line.
+  const opening = useMemo<Say | null>(() => {
+    if (!example) return null;
+    const first = spokenSteps(example)[0] ?? [];
+    return hindi ? [...HINDI_HINT_EXAMPLE, ...example.prompt.speak, ...first] : [...LINES.hintExample, ' ', ...example.prompt.speak, ' ', ...first];
+  }, [example, hindi]);
+
+  // Exactly what the example will say is fetched early, in the voice that will say it: its opening line, then each
+  // later step.
   useEffect(() => {
-    if (example) warmQuestion(example, who);
-  }, [example, who]);
+    if (!example || !opening) return;
+    warmAll([opening, ...spokenSteps(example).slice(1).filter((step): step is Say => step !== null)], 'normal', who);
+  }, [example, opening, who]);
 
   // Each stage is said as it opens: the nudge, or the example's question and its first step.
   useEffect(() => {
@@ -43,7 +52,7 @@ export default function HintPanel({ question, who, onClose, onSpeak }: Props) {
       if (nudge?.say) onSpeak(hindi ? [...HINDI_HINT_NUDGE, ...nudge.say] : [...LINES.hintNudge, ' ', ...nudge.say]);
       return;
     }
-    if (example) onSpeak(hindi ? [...HINDI_HINT_EXAMPLE, ...example.prompt.speak, ...(spokenSteps(example)[0] ?? [])] : [...LINES.hintExample, ' ', ...example.prompt.speak, ' ', ...(spokenSteps(example)[0] ?? [])]);
+    if (opening) onSpeak(opening);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once as each stage opens
   }, [stage]);
 

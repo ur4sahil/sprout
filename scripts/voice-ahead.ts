@@ -149,7 +149,7 @@ export async function voiceAhead(options: { seeds?: number } = {}): Promise<Ahea
   const { diagnosticLevel } = await import('../src/engine/diagnostic');
   const { FACT_SETS } = await import('../src/engine/facts');
   const { speakable } = await import('../src/items/itemProps');
-  const { allLessons, lessonSays, teachingFor } = await import('../src/lessons');
+  const { allLessons, teachingFor } = await import('../src/lessons');
   const { EPISODES } = await import('../src/stories/episodes');
   const { replySay, storyWords } = await import('../src/stories/words');
 
@@ -296,10 +296,13 @@ export async function voiceAhead(options: { seeds?: number } = {}): Promise<Ahea
       }
       const who = voiceFor(skill.subject);
       const lesson = make();
-      // Every moment, turn and why, asked for early at the lesson pace and said at it (useTeach.ts).
-      for (const words of lessonSays(lesson)) sends(4, 'lesson', skillId, `${name} lesson`, words, 'lesson', who);
+      // Every moment and why, asked for early at the lesson pace and said at it (useTeach.ts).
       for (const part of lesson.parts) {
-        if (part.kind !== 'turn') continue;
+        if (part.kind === 'show') {
+          sends(4, 'lesson', skillId, `${name} lesson`, part.moment.say, 'lesson', who);
+          continue;
+        }
+        for (const why of part.turn.why) sends(4, 'lesson', skillId, `${name} lesson`, why.say, 'lesson', who);
         // A turn's question is said at the normal pace (useTeach.ts), and its pictures when tapped (TeachLesson.tsx).
         sends(4, 'lesson', skillId, `${name} turn`, part.turn.question.prompt.speak, 'normal', who);
         for (const words of tapped(part.turn.question)) sends(4, 'lesson', skillId, `${name} turn, tapped`, words, 'normal', who);
@@ -368,14 +371,12 @@ export async function voiceAhead(options: { seeds?: number } = {}): Promise<Ahea
       }
     }
     // The hint's worked example, another question of the same skill and level: the line that opens it, and
-    // everything warmQuestion asks for as the hint opens and the walk says (HintPanel.tsx, StepWalk.tsx).
+    // each step the walk says (HintPanel.tsx, StepWalk.tsx). Its question alone and "Not quite" are never said.
     for (const { question, who, tag } of sample) {
       const example = exampleFor(question);
       if (!example) continue;
       const skillId = question.skillId;
       sends(6, 'hint example', skillId, `${tag}, hint example`, [...LINES.hintExample, ' ', ...example.prompt.speak, ' ', ...(spokenSteps(example)[0] ?? [])], 'normal', who);
-      sends(6, 'hint example', skillId, `${tag}, hint example question`, example.prompt.speak, 'normal', who);
-      sends(6, 'hint example', skillId, `${tag}, hint example not quite`, openingWords(example), 'normal', who);
       spokenSteps(example).forEach((step, i) => {
         if (step) sends(6, 'hint example', skillId, `${tag}, hint example step ${i + 1}`, step, 'normal', who);
       });

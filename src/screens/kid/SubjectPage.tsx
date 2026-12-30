@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useChildDay } from '../../app/childDay';
 import { useAppStore } from '../../app/store';
 import { useHindiCheckIn } from '../../app/useHindiCheckIn';
-import { speak } from '../../audio/speech';
+import { speak, stop } from '../../audio/speech';
 import BigButton from '../../components/BigButton';
 import CenterRow from '../../components/CenterRow';
 import DailyPhrase from '../../components/DailyPhrase';
@@ -27,6 +27,8 @@ import styles from './SubjectPage.module.css';
 // One subject: grade tabs, then lettered categories of skill tiles, each category in its own colour band.
 export default function SubjectPage() {
   const navigate = useNavigate();
+  // Leaving the screen stops what it was saying, or it carries on over the next one.
+  useEffect(() => () => stop(), []);
   const { subject: subjectId } = useParams();
   const child = useAppStore((s) => s.child);
   const { day, failed } = useChildDay(child);

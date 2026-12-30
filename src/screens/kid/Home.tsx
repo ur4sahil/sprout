@@ -12,7 +12,7 @@ import { setThroughHub } from '../../app/parentVisit';
 import { planPrintPath } from '../../app/printPlan';
 import { refreshChild } from '../../app/refreshChild';
 import { useAppStore } from '../../app/store';
-import { speak } from '../../audio/speech';
+import { speak, stop } from '../../audio/speech';
 import { gardenMood } from '../../audio/music';
 import { useMusic } from '../../audio/useMusic';
 import BigButton from '../../components/BigButton';
@@ -68,6 +68,8 @@ export const GRADE_NAME: Record<string, string> = { PK: 'Pre-K', K: 'Kindergarte
 // in Settings: the goal card and the plain list.
 export default function Home() {
   const navigate = useNavigate();
+  // Leaving the screen stops what it was saying, or it carries on over the next one.
+  useEffect(() => () => stop(), []);
   const child = useAppStore((s) => s.child);
   const { day, failed } = useChildDay(child, { live: true });
   // The child's own record too, so a setting changed on another device is followed from here.

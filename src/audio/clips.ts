@@ -14,6 +14,8 @@ const STRETCHED_KEPT = 4;
 let stretched: { bytes: ArrayBuffer; speed: number; ctx: AudioContext; buffer: AudioBuffer }[] = [];
 
 function atSpeed(ctx: AudioContext, bytes: ArrayBuffer, buffer: AudioBuffer, speed: number): AudioBuffer {
+  // Sounds made on a context that has been replaced (after a video) are of no more use.
+  stretched = stretched.filter((kept) => kept.ctx === ctx);
   const found = stretched.find((kept) => kept.bytes === bytes && kept.speed === speed && kept.ctx === ctx);
   if (found) return found.buffer;
   const channels: Float32Array[] = [];
@@ -27,14 +29,24 @@ function atSpeed(ctx: AudioContext, bytes: ArrayBuffer, buffer: AudioBuffer, spe
   return out;
 }
 
+// Goes up at every stop. A recording still being decoded when the stop comes is not wanted any more: it must not
+// start afterwards, over whatever is said next, where nothing could stop it.
+let stops = 0;
+// A recording that has not begun to move by now, because the iPad has the sound asleep, is given up.
+const START_LIMIT_MS = 500;
+
 // Plays audio the app was just handed (a recorded sentence). `speed` 1 is as recorded; any other speed is the same
 // voice at the same pitch, slower or faster.
 // Resolves true when it has finished, false if it could not play.
 export async function playBytes(bytes: ArrayBuffer, speed = 1): Promise<boolean> {
   const ctx = audioContext();
   if (!ctx) return false;
+  const wanted = stops;
   try {
     const decoded = await ctx.decodeAudioData(bytes.slice(0));
+    if (wanted !== stops) return false;
+    // The sound was started afresh meanwhile (renewAudioContext): this one is played on the new context.
+    if (ctx !== audioContext()) return await playBytes(bytes, speed);
     // What plays, and the rate it plays at. If the stretch cannot be made, the old way still speaks: the recording
     // played faster or slower, its pitch moving with it. Never silence.
     let buffer = decoded;
@@ -54,12 +66,29 @@ export async function playBytes(bytes: ArrayBuffer, speed = 1): Promise<boolean>
       source.connect(ctx.destination);
       // Marked as playing from the moment it starts, for the friend's mouth (playing.ts).
       let over = (): void => undefined;
-      const giveUp = setTimeout(() => {
+      const startedAt = ctx.currentTime;
+      // Given up: it is stopped too, or it would play from its beginning, over other speech, once the sound wakes.
+      const abandon = (): void => {
+        clearTimeout(giveUp);
+        clearTimeout(asleep);
+        source.onended = null;
+        try {
+          source.stop();
+          source.disconnect();
+        } catch {
+          // It never started.
+        }
+        if (active === source) active = null;
         over();
         resolve(false);
-      }, Math.ceil((buffer.duration / playbackRate) * 1000) + 1500);
+      };
+      const giveUp = setTimeout(abandon, Math.ceil((buffer.duration / playbackRate) * 1000) + 1500);
+      const asleep = setTimeout(() => {
+        if ((ctx.state as string) !== 'running' && ctx.currentTime === startedAt) abandon();
+      }, START_LIMIT_MS);
       source.onended = () => {
         clearTimeout(giveUp);
+        clearTimeout(asleep);
         over();
         resolve(true);
       };
@@ -67,7 +96,7 @@ export async function playBytes(bytes: ArrayBuffer, speed = 1): Promise<boolean>
       source.start();
       // `speed` is how fast the RECORDING goes by, whichever way it is played: a second of sound heard is `speed`
       // seconds of the recording, so the mouth's timing (in seconds of the recording) stays in step at every speed.
-      over = startPlaying({ bytes, clock: ctx, startedAt: ctx.currentTime, speed, node: source });
+      over = startPlaying({ bytes, clock: ctx, startedAt, speed, node: source });
     });
   } catch (error) {
     logError(error);
@@ -78,6 +107,7 @@ export async function playBytes(bytes: ArrayBuffer, speed = 1): Promise<boolean>
 let active: AudioBufferSourceNode | null = null;
 
 export function stopClip(): void {
+  stops += 1;
   try {
     active?.stop();
   } catch {

@@ -7,7 +7,7 @@ import type { Telling } from '../../app/stickerBook';
 import { BOOK_LINES, firstPage, howToEarn, looseStickers, stickerTelling, usePlacedStickers, wordsSay } from '../../app/stickerBook';
 import { useAppStore } from '../../app/store';
 import { playSound } from '../../audio/sounds';
-import { speak } from '../../audio/speech';
+import { speak, stop } from '../../audio/speech';
 import Icon from '../../components/Icon';
 import IconButton from '../../components/IconButton';
 import KidScreen from '../../components/KidScreen';
@@ -44,6 +44,8 @@ const SWIPE_SHARE = 0.18;
 // sight but for the open one), so a count or a sticker can always be found by its mark.
 export default function Awards() {
   const navigate = useNavigate();
+  // Leaving the screen stops what it was saying, or it carries on over the next one.
+  useEffect(() => () => stop(), []);
   const child = useAppStore((s) => s.child);
   const [earned, setEarned] = useState<AwardEarned[] | null>(null);
   const [failed, setFailed] = useState(false);

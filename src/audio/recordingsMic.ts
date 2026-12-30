@@ -1,4 +1,4 @@
-import { audioContext, unlockAudio } from './context';
+import { audioContext, setMicInUse, unlockAudio } from './context';
 import type { Pcm } from './recordingsClean';
 import { toMono } from './recordingsClean';
 
@@ -40,6 +40,7 @@ export function pickMimeType(supports: (type: string) => boolean): string {
 // The iPad plays Sprout's sound as media ('playback', context.ts), and in that mode it hands the app no
 // microphone. While a take is made the session is 'play-and-record'; afterwards it goes back.
 function audioSession(type: 'playback' | 'play-and-record'): void {
+  setMicInUse(type === 'play-and-record');
   const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
   if (!session) return;
   try {
@@ -63,11 +64,14 @@ async function decode(blob: Blob): Promise<Pcm> {
   }
 }
 
+const WAKE_LIMIT_MS = 500;
+
 export function browserMic(): Mic {
   return {
     async start() {
       if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') throw new MicError('unsupported');
-      await unlockAudio();
+      // An iPad in the middle of a call or Siri may never answer: the take does not wait for it.
+      await Promise.race([unlockAudio(), new Promise<void>((resolve) => setTimeout(resolve, WAKE_LIMIT_MS))]);
       audioSession('play-and-record');
       let stream: MediaStream;
       try {

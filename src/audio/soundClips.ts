@@ -1,5 +1,6 @@
 import { isSoundKey } from '../engine/letterSounds';
 import { newVoicesOn } from './engine';
+import { mayBeAudio, withinTime } from './timeLimit';
 
 // Recorded letter sounds (the owner's choice, Nov 21, 2026): each sound is recorded once, as "sound:<key>:once"
 // (said inside a sentence) and "sound:<key>:three" (said three times, on its own). The app sets a source at launch
@@ -38,6 +39,9 @@ export function soundAddress(clip: string): string | null {
   return `/api/sound/${key}/${form}`;
 }
 
+// A letter sound that has not arrived by now is given up, and asked for again the next time it is wanted.
+export const SOUND_REQUEST_LIMIT_MS = 8000;
+
 const online = (): boolean => typeof navigator === 'undefined' || navigator.onLine !== false;
 
 // The recordings on the server (GET /api/sound/<key>/<form>). Each is fetched the first time it is wanted and held
@@ -51,16 +55,14 @@ export function serverSoundClips(): SoundClipSource {
   const asking = new Map<string, Promise<ArrayBuffer | null>>();
   const missing = new Set<string>();
 
-  async function fetchSound(key: string, address: string): Promise<ArrayBuffer | null> {
-    try {
-      const reply = await fetch(address, { credentials: 'same-origin' });
+  function fetchSound(key: string, address: string): Promise<ArrayBuffer | null> {
+    return withinTime(SOUND_REQUEST_LIMIT_MS, async (signal) => {
+      const reply = await fetch(address, { credentials: 'same-origin', signal });
       if (reply.status === 404) missing.add(key);
-      if (!reply.ok) return null;
+      if (!reply.ok || !mayBeAudio(reply)) return null;
       const bytes = await reply.arrayBuffer();
       return bytes.byteLength > 0 ? bytes : null;
-    } catch {
-      return null;
-    }
+    });
   }
 
   return {

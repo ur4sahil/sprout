@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { answerFact, clockText, factAskSay, factMissSay, factSay, factText, recordsOf } from '../../app/facts';
-import { warmAll } from '../../audio/voice';
+import { dropEarlyAsks, warmAll } from '../../audio/voice';
 import { useAppStore } from '../../app/store';
 import { useWakeLock } from '../../app/useWakeLock';
 import { playSfx } from '../../audio/sfx';
@@ -94,6 +94,7 @@ function Race({ child, setId }: { child: Child; setId: string }) {
     });
     return () => {
       self.alive = false;
+      dropEarlyAsks();
       stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one round for each child and set

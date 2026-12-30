@@ -104,6 +104,19 @@ describe('the recording format', () => {
 });
 
 describe('a take', () => {
+  it('starts even when the iPad never answers the wake-up (a call or Siri)', async () => {
+    vi.stubGlobal('AudioContext', class extends FakeContext {
+      override state = 'interrupted';
+      override resume(): Promise<void> {
+        return new Promise(() => undefined);
+      }
+    });
+    Object.defineProperty(window, 'AudioContext', { configurable: true, value: globalThis.AudioContext });
+    const take = await browserMic().start();
+    expect(made).toHaveLength(1);
+    take.cancel();
+  });
+
   it('asks for one channel, and comes back as the samples of one channel', async () => {
     const take = await browserMic().start();
     expect(asked[0]).toMatchObject({ audio: { channelCount: 1 } });
