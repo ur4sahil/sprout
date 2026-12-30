@@ -173,6 +173,20 @@ describe('the words to say with Mithu', () => {
     expect(heardWords([attempt(3, '2026-03-08T10:00:00.000Z', { skillId: 'M-K-A1', contentVersion: CATALOGUE.find((each) => each.id === 'M-K-A1')?.version ?? 1 })])).toEqual([]);
     expect(heardWords([attempt(3, '2026-03-08T10:00:00.000Z', { skillId: 'H-nothing' })])).toEqual([]);
   });
+
+  it('are always Hindi: an answer on the letters track, which names its word by id, gives the word as it is written', () => {
+    let given = 0;
+    for (const skill of CATALOGUE.filter((each) => each.subject === 'hindi')) {
+      for (let seed = 1; seed <= 6; seed += 1) {
+        const attempt: Attempt = { id: `a-${seed}`, childId: 'kid-1', skillId: skill.id, sessionId: 's1', level: 1, seed, itemType: 'choice', response: { index: 0 }, source: 'app', contentVersion: skill.version, snapshot: { prompt: '', correct: '', given: '' }, correct: true, hinted: false, ms: 3000, scoreBefore: 0, scoreAfter: 0, kind: 'practice', day: TODAY, createdAt: `${TODAY}T10:00:00.000Z` };
+        for (const word of heardWords([attempt])) {
+          given += 1;
+          expect(word, skill.id).not.toMatch(/[A-Za-z]/);
+        }
+      }
+    }
+    expect(given).toBeGreaterThan(50);
+  });
 });
 
 describe('DailyPhrase', () => {

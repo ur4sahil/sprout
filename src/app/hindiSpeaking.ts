@@ -5,7 +5,7 @@ import { HINDI_WORDS } from '../content/data/hindi/words';
 import type { HindiLevel, HindiWord } from '../content/data/hindi/words';
 import { hindiPlace } from '../content/hindiLevels';
 import { generateQuestion } from '../content/registry';
-import { canonical } from '../hindi/text';
+import { canonical, hasHindi } from '../hindi/text';
 import type { Attempt, SkillState } from '../storage/schema';
 
 // Speaking Hindi (plan section 22): which words "Say it with Mithu" offers, and the day's "say this to someone"
@@ -54,6 +54,7 @@ export function phraseWords(phrase: HindiPhrase, girl: boolean): { hi: string; s
   return girl && phrase.girl ? phrase.girl : { hi: phrase.hi, say: phrase.say };
 }
 
+const BY_ID: ReadonlyMap<string, HindiWord> = new Map(HINDI_WORDS.map((word) => [word.id, word]));
 const BY_SPELLING: ReadonlyMap<string, HindiWord> = new Map(HINDI_WORDS.map((word) => [canonical(word.hi), word]));
 
 // The words to say with Mithu: the ones the child heard most lately (newest first, each once), then level 1
@@ -77,16 +78,21 @@ export function sayItWords(heard: readonly string[], day: string, count: number 
 }
 
 // The words a child heard in their recent Hindi answers, newest first: each answer's question is made again from
-// its skill, level and seed, and its `facts.word` taken when it has one. An answer whose skill has changed since,
-// or whose question names no single word, gives nothing.
+// its skill, level and seed, and the word it asked for taken. A question names that word by its id in words.ts
+// (`facts.wordId`; the letters track by `facts.word`) or as it is written: an id is turned into its Hindi, and anything
+// that is not Hindi is left out, so an id ("namak") is never shown or said. An answer whose skill has changed since, or
+// whose question names no single word, gives nothing.
 export function heardWords(attempts: readonly Attempt[]): string[] {
   const words: string[] = [];
   for (const attempt of [...attempts].sort((a, b) => b.createdAt.localeCompare(a.createdAt))) {
     const skill = skillById(attempt.skillId);
     if (!skill || skill.subject !== 'hindi' || skill.version !== attempt.contentVersion) continue;
     try {
-      const word = generateQuestion(attempt.skillId, attempt.level, attempt.seed).facts.word;
-      if (typeof word === 'string' && word.trim() !== '') words.push(word);
+      const { word, wordId } = generateQuestion(attempt.skillId, attempt.level, attempt.seed).facts;
+      const named = typeof word === 'string' ? word : wordId;
+      if (typeof named !== 'string') continue;
+      const hi = hasHindi(named) ? named : BY_ID.get(named)?.hi;
+      if (hi) words.push(hi);
     } catch {
       // A question that can no longer be made gives no word.
     }
