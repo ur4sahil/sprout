@@ -283,7 +283,7 @@ The main device is an iPad running the app from its Home Screen icon. Phones and
 | Safari can clear a site's saved data after about a week without visits, unless the site is installed to the Home Screen | Call `navigator.storage.persist()` on first run. In a Safari tab on an iPad or iPhone the app shows only the install guide. Children are created inside the installed app |
 | The Home Screen app has its own storage and its own sign-in, separate from Safari | Nothing made in a Safari tab carries over. The manifest, icons and Apple meta tags ship in step A, so the app can be installed before the first hand check. The parent signs in inside the installed app. The install guide has a small "Use in this browser anyway" link with a warning, for laptops and for testing. It leads to the sign-in screen, which only a parent can pass |
 | iPads show no automatic install prompt | The guide shows the Share button, then "Add to Home Screen", with pictures |
-| A link in an email opens Safari, not the installed app | The sign-in email carries a six-digit code to type into the app. It never carries a link |
+| A link in an email opens Safari, not the installed app | The sign-in email carries an eight-digit code to type into the app. It never carries a link |
 | Speech is silent until the first tap | The profile tap speaks first |
 | Double-tap zooms and long-press opens a menu | `touch-action: manipulation`, `-webkit-touch-callout: none` and `user-select: none` on kid screens |
 | Pulling down reloads the page | `overscroll-behavior: none` on the app shell |
@@ -512,7 +512,7 @@ create table login_attempts (
 
 | Route | Needs a session | What it does |
 | --- | --- | --- |
-| `POST /api/auth/start` | No | Takes an email. If it is on the list, emails a six-digit code. The reply is the same whether or not it is on the list |
+| `POST /api/auth/start` | No | Takes an email. If it is on the list, emails an eight-digit code. The reply is the same whether or not it is on the list |
 | `POST /api/auth/password` | No | Takes the email, the code and a new password key. Checks the code, saves the password, ends every older session for that email and starts a new one. Used for the first sign-up and for a forgotten password |
 | `POST /api/auth/login` | No | Takes the email and password key. Starts a session |
 | `GET /api/auth/session` | Yes | Returns the email and when the session ends |
@@ -527,7 +527,7 @@ Any other path under `/api` returns 401 without a session and 404 with one. It n
 **Sign-in rules.**
 
 - Only addresses in `PARENT_EMAILS` can have an account. All of them share the one family. There is no second family and no sign-up for anyone else.
-- A code is six digits, lasts 10 minutes and allows 5 tries. Only its hash is stored. A new code can be asked for once a minute, and it replaces the old one.
+- A code is eight digits (six until Dec 30, 2026), lasts 10 minutes and allows 5 tries. Only its hash is stored. A new code can be asked for once a minute, and it replaces the old one. After 10 wrong guesses in 24 hours no code works for that email, and none is sent, until the 24 hours are over; at most 10 codes are sent in 24 hours. Codes are for the first family's parents only: an invited parent sets a new password with a reset link.
 - A password is at least 10 characters. The app never sends the password itself. The device stretches it first: PBKDF2 with SHA-256, 310,000 rounds, salted with `sprout:` plus the lower-case email. The result is the password key. The Worker stores an HMAC-SHA256 of the user's random salt plus the password key, keyed with `AUTH_PEPPER`, and compares in constant time. The slow step runs on the device because the free plan gives a Worker only a few milliseconds of processor time per request.
 - Five wrong passwords for one email lock sign-in for that email for 15 minutes. Setting a new password by emailed code clears the lock.
 - A session is 32 random bytes in a cookie named `__Host-sprout`, set `Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/`, for 30 days. D1 stores only its hash. The 30 days are fixed from sign-in and are never extended.
@@ -2051,7 +2051,7 @@ A parent signs in once on each iPad. Children never sign in and never see an ema
 
 **The sign-in screen**
 
-- It asks for the email and password, with two links: "First time here" and "Forgot password". Both links do the same thing. They ask for the email, send a six-digit code, then show one screen asking for the code and a new password, typed twice.
+- It asks for the email and password, with two links: "First time here" and "Forgot password". Both links do the same thing. They ask for the email, send an eight-digit code, then show one screen asking for the code and a new password, typed twice.
 - A wrong email, a wrong password and an address that is not on the list all get the same message: "That email or password is not right." The screen never says which.
 - After five wrong passwords it says to wait 15 minutes or use "Forgot password".
 - Signing in needs the network. With none, the screen says so in plain words.

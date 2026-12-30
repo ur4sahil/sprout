@@ -62,8 +62,8 @@ test.describe('worksheets, overhauled', () => {
     await expect(page.getByRole('list', { name: "Today's plan" })).toHaveCount(0);
     await openHome(page, 'Robin');
     await expect(page.locator('[data-home-view="list"]')).toBeVisible();
-    // The pass from a moment ago still holds, so the page opens straight away.
-    expect(await openWorksheets(page, 'Robin')).toBe(false);
+    // Done closed the gate (Dec 30, 2026), so a child handed the iPad is asked for the PIN.
+    expect(await openWorksheets(page, 'Robin')).toBe(true);
   });
 
   test("Print today's plan makes one sheet with a heading for each part, kept in Printed sheets; marking it counts and ticks the plan", async ({ page }) => {

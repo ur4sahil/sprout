@@ -124,6 +124,10 @@ export default function PrintPdf({ main, title, onPrint, onMade, autoStart = fal
                 Share or print
               </BigButton>
             )}
+            {/* The server keeps a PDF for half an hour; the link opens nothing after that. */}
+            <BigButton tone="quiet" onClick={make}>
+              Make it again
+            </BigButton>
           </>
         ) : (
           <BigButton onClick={make} disabled={stage.at === 'making'}>

@@ -160,7 +160,7 @@ export async function checkSession(): Promise<void> {
   }
 }
 
-// Emails a six-digit code if the address is on the family list.
+// Emails an eight-digit code if the address is on the family list.
 // The reply never says whether it was.
 export async function requestCode(email: string): Promise<AuthResult> {
   const reply = await post('/api/auth/start', { email: cleanEmail(email) });

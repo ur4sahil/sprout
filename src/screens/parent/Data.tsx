@@ -22,7 +22,9 @@ import { useChildren } from './useChildren';
 const CREDITS = [
   'Sprout was built for one family. It is not connected to IXL.',
   'The order of the math skills and the kinds of question follow Illustrative Mathematics K–5, © Illustrative Mathematics, used under the CC BY 4.0 licence.',
-  'Pictures are the emoji that come with this device.',
+  'Pictures are Fluent Emoji by Microsoft, used under the MIT licence.',
+  'The strokes of the Hindi letters are from Jayasree (@jayasree-stroke/hi), changed for Sprout, used under the CC BY-SA 4.0 licence. Their shapes follow Noto Sans Devanagari, under the SIL Open Font License.',
+  'Many of the videos are from Khan Academy and Khan Academy Kids; every video is its own maker’s, shown in YouTube’s player.',
   'Skills follow the Common Core State Standards. © Copyright 2010. National Governors Association Center for Best Practices and Council of Chief State School Officers. All rights reserved.',
   'Sound effects are from Interface Sounds by Kenney (kenney.nl), given to the public domain (CC0).',
   'Built with React, Vite, zustand, zod and idb, each under its own open licence.',

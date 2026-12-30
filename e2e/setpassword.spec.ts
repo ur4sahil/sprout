@@ -28,7 +28,7 @@ test.describe('first sign-up and forgotten password', () => {
     await page.getByRole('button', { name: 'First time here' }).click();
     await expect(page.getByLabel('Email')).toHaveAttribute('type', 'email');
     await expect(page.getByLabel('Email')).toHaveAttribute('autocomplete', 'username');
-    await expect(page.getByText('We will email you a six-digit code.')).toBeVisible();
+    await expect(page.getByText('We will email you an eight-digit code.')).toBeVisible();
   });
 
   test('the email step does not call the server with an empty or malformed email', async ({ page }) => {
@@ -54,7 +54,7 @@ test.describe('first sign-up and forgotten password', () => {
     expect(codeCountAfter(mark)).toBe(0);
 
     // And any code it tries is refused like a wrong one.
-    await fillNewPassword(page, '123456', PASSWORD);
+    await fillNewPassword(page, '12345678', PASSWORD);
     await expect(page.getByRole('alert')).toContainText('That code is not right');
   });
 
@@ -77,13 +77,13 @@ test.describe('first sign-up and forgotten password', () => {
     page.on('request', (request) => {
       if (request.url().includes('/api/auth/password')) calls += 1;
     });
-    await fillNewPassword(page, '12345', PASSWORD);
-    await expect(page.getByRole('alert')).toHaveText('The code is six digits.');
+    await fillNewPassword(page, '1234567', PASSWORD);
+    await expect(page.getByRole('alert')).toHaveText('The code is eight digits.');
     await fillNewPassword(page, 'abcdef', PASSWORD);
-    await expect(page.getByRole('alert')).toHaveText('The code is six digits.');
-    await fillNewPassword(page, '123456', 'too-short');
+    await expect(page.getByRole('alert')).toHaveText('The code is eight digits.');
+    await fillNewPassword(page, '12345678', 'too-short');
     await expect(page.getByRole('alert')).toHaveText('Use at least 10 characters for the password.');
-    await fillNewPassword(page, '123456', PASSWORD, `${PASSWORD}x`);
+    await fillNewPassword(page, '12345678', PASSWORD, `${PASSWORD}x`);
     await expect(page.getByRole('alert')).toHaveText('The two passwords do not match.');
     expect(calls).toBe(0);
   });

@@ -13,7 +13,13 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: (id: string) => (id.includes('/src/lessons/part2/') ? 'lessons2' : id.includes('/src/lessons/') ? 'lessons' : undefined),
+        // The second parts first: a group takes what its files import too, so 'lessons' alone would take them all.
+        codeSplitting: {
+          groups: [
+            { name: 'lessons2', test: /\/src\/lessons\/part2\//, priority: 2 },
+            { name: 'lessons', test: /\/src\/lessons\//, priority: 1 },
+          ],
+        },
       },
     },
   },
@@ -37,7 +43,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       manifest: false, // public/manifest.webmanifest
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest,woff2}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest,woff2,mp3}'],
         // No page is answered from the kept files first: '/' is not mapped to index.html.
         directoryIndex: null,
         navigateFallback: null,
@@ -46,9 +52,28 @@ export default defineConfig({
             urlPattern: ({ request, url }) => request.mode === 'navigate' && !/^\/api(\/|$)/.test(url.pathname),
             handler: 'NetworkFirst',
             options: {
-              cacheName: 'sprout-pages',
+              // Never holds anything (below); a new name, so a page kept under the old one is never answered again.
+              cacheName: 'sprout-pages-2',
               networkTimeoutSeconds: 4,
               precacheFallback: { fallbackURL: '/index.html' },
+              plugins: [
+                {
+                  // A page from the server is never kept. One kept from an older build asks for files this worker
+                  // has already thrown away, and the screen stays white.
+                  cacheWillUpdate: async () => null,
+                  // With no network, or after 4 seconds, the page is the index.html kept with this very build's
+                  // files. It must be given here too: precacheFallback alone answers only once the network has
+                  // failed, so a slow server would leave the child waiting. (Runs inside sw.js: self-contained.)
+                  cachedResponseWillBeUsed: async () => {
+                    for (const name of await caches.keys()) {
+                      if (!name.includes('-precache-')) continue;
+                      const page = await (await caches.open(name)).match('/index.html', { ignoreSearch: true });
+                      if (page) return page;
+                    }
+                    return null;
+                  },
+                },
+              ],
             },
           },
         ],

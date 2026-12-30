@@ -161,6 +161,12 @@ describe('a parent removes a video', () => {
     await waitFor(() => expect(document.querySelector(`[data-remove-video="${WITH_VIDEO}"]`)).toBeNull());
     const { repo } = await openRepo();
     await waitFor(async () => expect((await repo.getFamily()).removedVideos).toEqual([WITH_VIDEO]));
+    // One tap by mistake is put right by another; a video taken away meanwhile on another iPad stays away.
+    await repo.saveFamily({ ...(await repo.getFamily()), removedVideos: [WITH_VIDEO, 'M-K-A1'] });
+    await user.click(screen.getByRole('button', { name: 'Put the video back on Add to 5' }));
+    await waitFor(async () => expect((await repo.getFamily()).removedVideos).toEqual(['M-K-A1']));
+    await user.click(await screen.findByRole('button', { name: 'Remove the video from Add to 5' }));
+    await waitFor(async () => expect((await repo.getFamily()).removedVideos).toEqual(['M-K-A1', WITH_VIDEO]));
     document.body.innerHTML = '';
 
     const child = (await repo.listChildren())[0]!;

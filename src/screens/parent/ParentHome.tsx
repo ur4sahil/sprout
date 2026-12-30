@@ -105,6 +105,7 @@ export default function ParentHome() {
   const value = (bar: { questions: number; minutes: number }): number => (unit === 'questions' ? bar.questions : bar.minutes);
   const most = Math.max(1, ...(summary?.bars ?? []).map(value));
   const total = (summary?.bars ?? []).reduce((sum, bar) => sum + value(bar), 0);
+  const onPaper = (summary?.bars ?? []).reduce((sum, bar) => sum + bar.paper, 0);
   const kids = (children ?? []).map((each) => ({ id: each.id, name: each.name, avatar: each.avatar, detail: GRADE_NAME[each.grade] ?? each.grade }));
   const jobs = placesFor(children ?? [], voiceLeft).filter((place) => place.id !== 'home');
   const says = (place: Place): string => {
@@ -201,7 +202,10 @@ export default function ParentHome() {
               </div>
               <div data-home-stat="minutes">
                 <dd>{today?.minutes ?? 0}</dd>
-                <dt>{(today?.minutes ?? 0) === 1 ? 'minute' : 'minutes'}</dt>
+                <dt>
+                  {(today?.minutes ?? 0) === 1 ? 'minute' : 'minutes'}
+                  {(today?.paper ?? 0) > 0 ? ' on screen' : ''}
+                </dt>
               </div>
               <div data-home-stat="mastered">
                 <dd>{summary.mastered}</dd>
@@ -217,7 +221,10 @@ export default function ParentHome() {
             </div>
             <div className={styles.axis}>
               <span>{dayWords(summary.bars[0]?.day ?? '')}</span>
-              <span>{countOf(total, unit === 'questions' ? 'question' : 'minute')}</span>
+              <span data-home-total="">
+                {countOf(total, unit === 'questions' ? 'question' : 'minute')}
+                {onPaper === 0 ? '' : unit === 'questions' ? `, ${onPaper} on paper` : ' on screen'}
+              </span>
               <span>Today</span>
             </div>
           </SectionCard>

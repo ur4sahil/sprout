@@ -19,14 +19,15 @@ export function randomToken(): string {
   return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 }
 
-// Six digits, every value equally likely.
+// Eight digits (six until Dec 30, 2026), every value equally likely.
+export const CODE_DIGITS = 8;
 export function randomCode(): string {
-  const limit = 4_000_000_000; // largest multiple of 1,000,000 below 2^32
+  const limit = 4_200_000_000; // largest multiple of 100,000,000 below 2^32
   const box = new Uint32Array(1);
   for (;;) {
     crypto.getRandomValues(box);
     const n = box[0] ?? 0;
-    if (n < limit) return String(n % 1_000_000).padStart(6, '0');
+    if (n < limit) return String(n % 100_000_000).padStart(CODE_DIGITS, '0');
   }
 }
 

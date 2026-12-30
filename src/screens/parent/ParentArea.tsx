@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { followAll } from '../../app/sheetReading';
+import { followAll, watchReading } from '../../app/sheetReading';
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { GRADE_NAME } from '../../app/parentData';
@@ -7,7 +7,7 @@ import type { Place } from '../../app/parentPlaces';
 import { placeOf, placePath, placesFor, worksheetsPath } from '../../app/parentPlaces';
 import { sheetsToMark } from '../../app/parentSummary';
 import { endVisit, setThroughHub, throughHub } from '../../app/parentVisit';
-import { hasPass } from '../../app/pin';
+import { endPass, hasPass } from '../../app/pin';
 import { useAppStore } from '../../app/store';
 import { useVoiceNeeded } from '../../app/useVoiceNeeded';
 import Tabs from '../../components/Tabs';
@@ -73,7 +73,10 @@ export default function ParentArea({ page, title, children, done, columns = 'one
   const [, setPassed] = useState(0);
   const wide = useMediaQuery(TABLET_UP);
   const family = useChildren();
-  const passed = hasPass();
+  // Done closes the gate (`close`). This page stays as it is for the moment until the next one is drawn, so the PIN pad
+  // never flashes up on the way out.
+  const [leaving, setLeaving] = useState(false);
+  const passed = hasPass() || leaving;
   const alone = done !== undefined && !throughHub();
   const withSide = wide && !alone && passed;
   // On a child's worksheets the child is the one in the address.
@@ -88,17 +91,33 @@ export default function ParentArea({ page, title, children, done, columns = 'one
   useEffect(() => {
     if (passed && done === undefined) setThroughHub(true);
   }, [passed, done]);
+  // While a grown-ups page is open, photos being read are asked about often (app/sheetReading.ts).
+  useEffect(() => (passed ? watchReading() : undefined), [passed]);
   // The child whose worksheets are open stays the child on the pages opened next.
   useEffect(() => {
     if (passed && !alone && inAddress !== null) pick(inAddress);
   }, [passed, alone, inAddress, pick]);
 
   const go = (path: string): void => void navigate(path, { replace: true });
+  const close = (): void => {
+    if (hasPass()) setLeaving(true);
+    endPass();
+  };
   const leave = (): void => {
+    close();
     endVisit();
     go('/');
   };
-  const finish = alone ? done : leave;
+  // Marking one sheet, opened from a child's worksheets, goes back to them: the visit is not over.
+  const inner = done !== undefined && pathname.includes('/mark/');
+  const finish = !alone
+    ? leave
+    : inner
+      ? done
+      : () => {
+          close();
+          done();
+        };
   if (!passed) return <Gate onPass={() => setPassed((n) => n + 1)} onCancel={finish} />;
 
   const open = (to: Place): void => {
@@ -113,7 +132,6 @@ export default function ParentArea({ page, title, children, done, columns = 'one
   };
   const kids = (family.children ?? []).map((each) => ({ id: each.id, name: each.name, avatar: each.avatar, detail: GRADE_NAME[each.grade] ?? each.grade }));
   // A page inside a page (marking one sheet) goes back to the page it came from; every other page, to Home.
-  const inner = done !== undefined && pathname.includes('/mark/');
   const back = wide || alone || page === 'home' ? undefined : inner ? { label: 'Back to Worksheets', onClick: done } : { label: 'Back to Home', onClick: () => go('/parent/home') };
 
   return (

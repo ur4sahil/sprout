@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { hmacHex, randomCode, randomHex, randomToken, safeEqual, sha256Hex } from './crypto';
+import { readText } from './body';
+import { CODE_DIGITS, hmacHex, randomCode, randomHex, randomToken, safeEqual, sha256Hex } from './crypto';
 import type { Mailer } from './mailer';
 import type { SessionRow, Store } from './store';
 
@@ -10,10 +11,14 @@ export const SESSION_DAYS = 30;
 export const CODE_MINUTES = 10;
 export const CODE_TRIES = 5;
 export const CODE_RESEND_SECONDS = 60;
+// Over a day, whatever each code allows (the owner's choice, Dec 30, 2026: a new code each minute gave five tries more).
+export const CODE_WRONG_A_DAY = 10;
+export const CODES_A_DAY = 10;
 export const LOCK_TRIES = 5;
 export const LOCK_MINUTES = 15;
 export const INVITE_DAYS = 7;
 export const RESET_DAYS = 3;
+export const MAX_AUTH_BYTES = 8 * 1024; // a sign-in request: an address, a token and a key at most, well under 1 KB
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -33,7 +38,8 @@ const emailField = z.string().min(3).max(254);
 const startBody = z.object({ email: emailField });
 const passwordBody = z.object({
   email: emailField,
-  code: z.string().regex(/^\d{6}$/),
+  // A code sent before Dec 30, 2026 has six digits: taken here, and refused as run out, so the parent asks for another.
+  code: z.string().regex(/^\d{6}(\d{2})?$/),
   passwordKey: z.string().regex(/^[0-9a-f]{64}$/),
 });
 const joinBody = z.object({
@@ -116,7 +122,7 @@ function readCookie(request: Request): string | null {
 async function readBody<T>(request: Request, schema: z.ZodType<T>): Promise<T | null> {
   let raw: unknown;
   try {
-    raw = await request.json();
+    raw = JSON.parse((await readText(request, MAX_AUTH_BYTES)) ?? '');
   } catch {
     return null;
   }
@@ -164,24 +170,29 @@ export async function start(deps: AuthDeps, request: Request): Promise<Response>
   const body = await readBody(request, startBody);
   if (!body) return json(400, { error: 'bad_request' });
   const email = normalise(body.email);
-  // Checked after the reply too, so a listed and an unlisted address take the same time to answer.
-  deps.defer(isListed(deps, email).then((listed) => (listed ? sendCode(deps, email) : undefined)));
+  // Emailed codes are the first family's. An invited parent sets a new password with a reset link instead. The work
+  // comes after the reply, so a listed and an unlisted address take the same time to answer.
+  if (isFirstFamily(deps, email)) deps.defer(sendCode(deps, email));
   return json(200, { ok: true });
 }
 
 async function sendCode(deps: AuthDeps, email: string): Promise<void> {
   try {
     const at = deps.now();
-    const old = await deps.store.getCode(email);
-    if (old && at.getTime() - new Date(old.sentAt).getTime() < CODE_RESEND_SECONDS * 1000) return;
+    const dayBefore = new Date(at.getTime() - DAY).toISOString();
+    const use = await deps.store.codeUse(email, dayBefore);
+    // Nothing is sent that could not be used, and nobody's inbox is filled.
+    if (use.wrong >= CODE_WRONG_A_DAY || use.sent >= CODES_A_DAY) return;
     const code = randomCode();
-    await deps.store.saveCode({
+    const row = {
       email,
       codeHash: await codeHash(deps, email, code),
       sentAt: at.toISOString(),
       expiresAt: new Date(at.getTime() + CODE_MINUTES * MINUTE).toISOString(),
       tries: 0,
-    });
+    };
+    if (!(await deps.store.saveCode(row, new Date(at.getTime() - CODE_RESEND_SECONDS * 1000).toISOString()))) return;
+    await deps.store.countSent(email, row.sentAt, dayBefore);
     await deps.mailer.sendCode(email, code);
   } catch (error) {
     // Never log the address or the code.
@@ -195,12 +206,14 @@ export async function setPassword(deps: AuthDeps, request: Request): Promise<Res
   if (!body) return json(400, { error: 'bad_request' });
   const email = normalise(body.email);
   const fail = () => json(400, { error: 'bad_code' });
-  if (!(await isListed(deps, email))) return fail();
+  if (!isFirstFamily(deps, email) || body.code.length !== CODE_DIGITS) return fail();
   const row = await deps.store.getCode(email);
   if (!row) return fail();
   const at = deps.now();
   if (at.getTime() >= new Date(row.expiresAt).getTime()) return fail();
   if (!(await deps.store.claimCodeTry(email, CODE_TRIES))) return fail();
+  // Counted before the code is looked at, so guesses sent side by side cannot pass the day's limit together.
+  if (!(await deps.store.claimGuess(email, at.toISOString(), new Date(at.getTime() - DAY).toISOString(), CODE_WRONG_A_DAY))) return fail();
   if (!safeEqual(await codeHash(deps, email, body.code), row.codeHash)) return fail();
 
   const salt = randomHex(16);
@@ -213,6 +226,7 @@ export async function setPassword(deps: AuthDeps, request: Request): Promise<Res
     updatedAt: stamp,
   });
   await deps.store.deleteCode(email);
+  await deps.store.clearGuesses(email);
   await deps.store.deleteSessionsFor(email);
   await deps.store.clearAttempts(email);
   return startSession(deps, email);
@@ -224,6 +238,13 @@ export async function login(deps: AuthDeps, request: Request): Promise<Response>
   if (!body) return json(400, { error: 'bad_request' });
   const email = normalise(body.email);
   const at = deps.now();
+  // Rows nothing can use any more go at each sign-in try, after the reply: a flood of made-up addresses cannot pile
+  // up, and no timer is needed. A row still in its window, listed address or not, is left alone.
+  deps.defer(
+    deps.store.sweepExpired(at.toISOString(), new Date(at.getTime() - LOCK_MINUTES * MINUTE).toISOString(), new Date(at.getTime() - DAY).toISOString()).catch((error: unknown) => {
+      console.error('old sign-in rows could not be cleaned:', error instanceof Error ? error.name : 'error');
+    }),
+  );
 
   const saved = await deps.store.getAttempts(email);
   const live =

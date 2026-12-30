@@ -1,9 +1,12 @@
 import { defineConfig } from '@playwright/test';
+import { runPassword } from './e2e/support/password';
 
 // Checks against the test copy of the app (sprout-staging), which has its own database and the real voice.
 // It signs up a made-up account each run; the sign-in code is read from the Worker's log, which
 // `wrangler tail` must be writing into .e2e/worker.log. Deploy first: npm run deploy:staging
 // The shared helpers check addresses against this.
+// A new password for this run's accounts, for every process of it.
+runPassword();
 process.env.SPROUT_BASE_URL = 'https://sprout-staging.logstocks.com';
 
 export default defineConfig({

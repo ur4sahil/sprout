@@ -1,4 +1,5 @@
 import { json } from './auth';
+import { readText } from './body';
 import { randomToken, safeEqual, sha256Hex } from './crypto';
 import type { MarkJobRow, MarkJobStore, MarkerBell, PhotoStore } from './store';
 import { markPhotoKey } from './store';
@@ -69,10 +70,8 @@ const isJpeg = (bytes: Uint8Array): boolean => bytes.length > 3 && bytes[0] === 
 
 // POST /api/mark-photo { job, photos: [base64 JPEG, ...] }, signed in, for the parent's family. Gives { id }.
 export async function createMarkJob(deps: MarkDeps, family: string, request: Request): Promise<Response> {
-  const declared = Number(request.headers.get('Content-Length') ?? '0');
-  if (declared > MAX_UPLOAD_BYTES) return json(413, { error: 'too_big' });
-  const text = await request.text();
-  if (text.length > MAX_UPLOAD_BYTES) return json(413, { error: 'too_big' });
+  const text = await readText(request, MAX_UPLOAD_BYTES);
+  if (text === null) return json(413, { error: 'too_big' });
   let body: unknown;
   try {
     body = JSON.parse(text);
@@ -97,7 +96,12 @@ export async function createMarkJob(deps: MarkDeps, family: string, request: Req
   if ((await deps.markJobs.openCount(family)) >= MAX_OPEN_JOBS) return json(429, { error: 'too_many' });
   const id = randomToken();
   for (const [n, bytes] of images.entries()) await deps.markPhotos.put(markPhotoKey(id, n), bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
-  await deps.markJobs.create({ id, family, status: 'waiting', createdAt: deps.now().toISOString(), claimedAt: null, job: jobText, result: null, photos: images.length, photosGone: false });
+  const row: MarkJobRow = { id, family, status: 'waiting', createdAt: deps.now().toISOString(), claimedAt: null, job: jobText, result: null, photos: images.length, photosGone: false };
+  // Counted again as the job is kept: others may have been sent while these photos were on their way in.
+  if (!(await deps.markJobs.create(row, MAX_OPEN_JOBS))) {
+    await deps.markPhotos.remove(photoKeys(row));
+    return json(429, { error: 'too_many' });
+  }
   // Ring the marking computer after the reply. A computer that is asleep claims the job when it connects again.
   const bell = deps.markerBell;
   if (bell) {
@@ -138,12 +142,17 @@ export async function isMarker(deps: MarkDeps, request: Request): Promise<boolea
   return safeEqual(want, got);
 }
 
-// POST /api/marker/next: claims the oldest job and hands over its description and photos, or { job: null }.
+// POST /api/marker/next: claims a job and hands over its description and photos, or { job: null }. When a job is being
+// read, `retryInMs` says when it could be claimed again: the one computer is asking, so nobody is reading it (it slept
+// or restarted half way), and it asks once more then.
 export async function claimMarkJob(deps: MarkDeps): Promise<Response> {
   await sweepOld(deps);
   const at = deps.now();
   const row = await deps.markJobs.claim(at.toISOString(), new Date(at.getTime() - STUCK_MS).toISOString());
-  if (!row) return json(200, { job: null });
+  if (!row) {
+    const taken = await deps.markJobs.oldestReading();
+    return json(200, { job: null, ...(taken === null ? {} : { retryInMs: Math.max(0, new Date(taken).getTime() + STUCK_MS - at.getTime()) + 1000 }) });
+  }
   const photos: string[] = [];
   for (const key of photoKeys(row)) {
     const body = await deps.markPhotos.get(key);
@@ -173,8 +182,8 @@ function cleanResult(body: unknown): { status: 'done' | 'failed'; text: string }
 
 // POST /api/marker/result/:id: saves what was read and deletes the job's photos straight away.
 export async function saveMarkResult(deps: MarkDeps, id: string, request: Request): Promise<Response> {
-  const text = await request.text();
-  if (text.length > MAX_RESULT_BYTES) return json(413, { error: 'too_big' });
+  const text = await readText(request, MAX_RESULT_BYTES);
+  if (text === null) return json(413, { error: 'too_big' });
   const result = cleanResult(parseJson(text));
   if (!result) return json(400, { error: 'bad_result' });
   const row = await deps.markJobs.get(id);

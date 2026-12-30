@@ -1,7 +1,7 @@
 import { heardFor } from '../../app/hindiGate';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { hasPass } from '../../app/pin';
+import { endPassButPrint, hasPass, hasPrintPass } from '../../app/pin';
 import { paperCodeOf, paperLayoutFor } from '../../app/paperLayout';
 import { pageLayoutFor } from '../../app/photoPages';
 import { printTodaysPlan } from '../../app/printPlan';
@@ -59,7 +59,8 @@ export default function Worksheet() {
     },
     [fitRef],
   );
-  const passed = hasPass();
+  const fromHome = params.get('back') === 'home';
+  const passed = fromHome ? hasPrintPass() : hasPass();
   const childId = params.get('child') ?? '';
   const skillIds = (params.get('skills') ?? '').split(',').filter((id) => id.length > 0);
   const count = Math.min(Math.max(Number(params.get('n') ?? '10') || 10, 1), 40);
@@ -68,7 +69,6 @@ export default function Worksheet() {
   // From the child's own Print button on home (`planPrintPath`): today's plan sheet is made once the PIN is passed,
   // its PDF starts by itself (`auto`), and Back goes to the child's home.
   const planToday = params.get('plan') === 'today' && sheetId === null;
-  const fromHome = params.get('back') === 'home';
   const auto = params.get('auto') === '1';
   const autoUsed = useRef(false);
   const [nothingFor, setNothingFor] = useState<string | null>(null);
@@ -121,6 +121,8 @@ export default function Worksheet() {
   }, [passed, key, planToday]);
 
   const back = (): void => {
+    // Back on the child's home the gate is closed again, but for printing the plan once more.
+    if (fromHome) endPassButPrint();
     void navigate(fromHome ? '/home' : `/parent/worksheets/${encodeURIComponent(childId)}`, { replace: true });
   };
   // A print choice applies at once and is remembered on this device for the next sheet.
@@ -142,17 +144,17 @@ export default function Worksheet() {
     if (found === null || found === 'missing') return;
     autoUsed.current = true;
     setSaveError(false);
-    if (record) return { sheet: paperCodeOf(record.id) };
-    const made = printedSheetFor(found.child, found.request, found.states, 'Worksheet');
+    if (record && !saveError) return { sheet: paperCodeOf(record.id) };
+    // A sheet that could not be kept is tried again as the very same one: its number is already in the page code of
+    // any PDF made, and where its questions are is already in it.
+    const made = recordNow.current ?? printedSheetFor(found.child, found.request, found.states, 'Worksheet');
     setRecord(made);
-    recordNow.current = made;
     void (async () => {
       try {
         const { repo } = await openRepo();
         await repo.savePrintedSheet(made);
       } catch (error) {
         logError(error);
-        setRecord(null);
         setSaveError(true);
       }
     })();
@@ -173,6 +175,8 @@ export default function Worksheet() {
       try {
         const { repo } = await openRepo();
         await repo.savePrintedSheet(next);
+        // This keeps the sheet itself too, if it could not be kept when Print was tapped.
+        setSaveError(false);
       } catch (error) {
         // Not kept: the sheet can still be marked from photos, without page numbers.
         logError(error);

@@ -145,10 +145,16 @@ describe('the grown-ups gate on screen', () => {
     advanceClock(LOCK_MS);
     await typePin(user, PIN);
     expect(await screen.findByRole('heading', { name: 'Home' })).toBeTruthy();
-    // "Done" goes back to the picker. Within ten minutes the gate does not ask again.
+    // "Done" goes back to the picker and closes the gate: whoever holds the iPad next is asked again, even at once
+    // (until Dec 30, 2026 the ten minutes ran on, and a child could walk straight in).
     await user.click(screen.getByRole('button', { name: 'Done' }));
-    await user.click(await screen.findByRole('button', { name: 'Grown-ups' }));
+    await screen.findByRole('button', { name: 'Grown-ups' });
+    expect(hasPass()).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Grown-ups' }));
+    expect(await screen.findByRole('heading', { name: 'Grown-ups only' })).toBeTruthy();
+    await typePin(user, PIN);
     expect(await screen.findByRole('heading', { name: 'Home' })).toBeTruthy();
+    // And a visit left open for over ten minutes is closed too.
     advanceClock(PASS_MS + 1);
     await user.click(screen.getByRole('button', { name: 'Done' }));
     await user.click(await screen.findByRole('button', { name: 'Grown-ups' }));
@@ -202,8 +208,8 @@ describe('what the dashboard and scores are made from', () => {
     const bars = dayBars([attempt('a', 'M-K-C4', today, 50_000), attempt('b', 'M-K-C4', today, 45_000), attempt('c', 'M-K-A1', '2026-03-07', 120_000), attempt('old', 'M-K-A1', '2026-02-01', 60_000)], NOW.toISOString());
     expect(bars).toHaveLength(14);
     expect(bars[0]?.day).toBe('2026-02-24');
-    expect(bars.at(-1)).toEqual({ day: today, questions: 2, minutes: 2 });
-    expect(bars.find((bar) => bar.day === '2026-03-07')).toEqual({ day: '2026-03-07', questions: 1, minutes: 2 });
+    expect(bars.at(-1)).toEqual({ day: today, questions: 2, paper: 0, minutes: 2 });
+    expect(bars.find((bar) => bar.day === '2026-03-07')).toEqual({ day: '2026-03-07', questions: 1, paper: 0, minutes: 2 });
     expect(bars.reduce((sum, bar) => sum + bar.questions, 0)).toBe(3);
   });
 
@@ -331,7 +337,8 @@ describe('the grown-up pages', () => {
     await user.selectOptions(screen.getByLabelText('Grade'), '1');
     await waitFor(async () => expect((await (await repo()).listChildren())[0]?.grade).toBe('1'));
     await user.selectOptions(screen.getByLabelText('Daily time limit'), '20');
-    await user.selectOptions(screen.getByLabelText('Questions in a session'), '12');
+    // Nothing in the app read it, so it is no longer offered (Dec 30, 2026). The saved value is kept as it is.
+    expect(screen.queryByLabelText('Questions in a session')).toBeNull();
     await user.selectOptions(screen.getByLabelText('Voice speed'), '0.7');
     await user.click(screen.getByRole('switch', { name: /Pre-reader mode/ }));
     await user.click(screen.getByRole('switch', { name: /Gentle scoring/ }));
@@ -342,7 +349,7 @@ describe('the grown-up pages', () => {
     expect((screen.getByLabelText('Home shows') as HTMLSelectElement).value).toBe('garden');
     await user.selectOptions(screen.getByLabelText('Home shows'), 'list');
     await waitFor(async () =>
-      expect((await (await repo()).listChildren())[0]?.settings).toMatchObject({ dailyMinutes: 20, sessionLength: 12, speechRate: 0.7, preReader: false, gentleScoring: false, showTimer: true, allowVideos: false, autoSpeak: false, homeView: 'list' }),
+      expect((await (await repo()).listChildren())[0]?.settings).toMatchObject({ dailyMinutes: 20, sessionLength: 8, speechRate: 0.7, preReader: false, gentleScoring: false, showTimer: true, allowVideos: false, autoSpeak: false, homeView: 'list' }),
     );
     await user.selectOptions(screen.getByLabelText('Home shows'), 'garden');
     await waitFor(async () => expect((await (await repo()).listChildren())[0]?.settings.homeView).toBe('garden'));

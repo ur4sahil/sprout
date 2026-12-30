@@ -73,6 +73,14 @@ describe('the app routes', () => {
     expect((await upload(undefined, other)).status).toBe(200);
   });
 
+  it('uploads sent side by side cannot pass the cap together, and one turned away leaves no photo behind', async () => {
+    for (let i = 0; i < MAX_OPEN_JOBS - 1; i += 1) expect((await upload()).status).toBe(200);
+    const replies = await Promise.all([upload(), upload(), upload()]);
+    expect(replies.map((reply) => reply.status).sort((x, y) => x - y)).toEqual([200, 429, 429]);
+    expect(h.markJobs.rows()).toHaveLength(MAX_OPEN_JOBS);
+    expect(h.markPhotos.keys()).toHaveLength(MAX_OPEN_JOBS);
+  });
+
   it("keeps to the family: another family's parent never sees the job", async () => {
     const id = await idOf(await upload());
     // The invited parent of another family.
@@ -127,6 +135,21 @@ describe('the marking computer routes', () => {
     expect((await next()).job).toBeNull();
     h.advance(2000);
     expect((await next()).job?.id).toBe(id);
+  });
+
+  it('says when a job left half read can be claimed again, so the computer asks once more then', async () => {
+    const id = await idOf(await upload());
+    const ask = async (): Promise<{ job: { id: string } | null; retryInMs?: number }> => (await (await machine('POST', '/api/marker/next')).json()) as never;
+    expect((await ask()).job?.id).toBe(id);
+    h.advance(2 * 60_000);
+    const told = await ask();
+    expect(told.job).toBeNull();
+    expect(told.retryInMs).toBe(STUCK_MS - 2 * 60_000 + 1000);
+    h.advance(told.retryInMs ?? 0);
+    expect((await ask()).job?.id).toBe(id);
+    await machine('POST', `/api/marker/result/${id}`, { readings: { '1': '4' } });
+    // Nothing is being read: nothing to come back for.
+    expect(await ask()).toEqual({ job: null });
   });
 
   it('stores the result and deletes the photos at once; the app then reads it', async () => {

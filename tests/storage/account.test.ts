@@ -97,7 +97,7 @@ describe('account against the real Worker code', () => {
     stubServer();
     expect(await requestCode(STRANGER)).toEqual({ ok: true });
     expect(await signIn(STRANGER, PASSWORD)).toEqual({ ok: false, reason: 'invalid' });
-    expect(await setPasswordWithCode(STRANGER, '123456', PASSWORD)).toEqual({ ok: false, reason: 'bad_code' });
+    expect(await setPasswordWithCode(STRANGER, '12345678', PASSWORD)).toEqual({ ok: false, reason: 'bad_code' });
   });
 
   it('reports the lock after five wrong passwords', async () => {

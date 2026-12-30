@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadChildDay } from '../../src/app/childDay';
 import { mixedBagOrder } from '../../src/app/mixedBag';
 import { countedItems, markSheet } from '../../src/app/paperMarking';
+import { hasPass } from '../../src/app/pin';
 import { PLAN_SHEET_TITLE, planSheetRequest, planSheetSections, printedSheetFor, requestSkills } from '../../src/app/planSheet';
 import { printTodaysPlan } from '../../src/app/printPlan';
 import { UNMARKED_SHOWN_DAYS, hasBeenUsed, shownSheets } from '../../src/app/sheetLists';
@@ -77,6 +78,7 @@ describe("Worksheets in the child's own menu", () => {
       expect(screen.queryByRole('tablist', { name: 'Grown-ups pages' })).toBeNull();
       await user.click(screen.getByRole('button', { name: 'Done' }));
       expect(await screen.findByRole('group', { name: 'Places to go' })).toBeTruthy();
+      expect(hasPass()).toBe(false);
       expect(recentErrors()).toEqual([]);
     });
   }

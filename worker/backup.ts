@@ -1,4 +1,5 @@
 import { json } from './auth';
+import { readBytes } from './body';
 import type { BackupBase, BackupStore } from './store';
 
 // The family backup file. The caller has already checked the session and the Origin.
@@ -32,10 +33,8 @@ export async function putBackup(store: BackupStore, request: Request, now: Date)
   if (named === null || named === '') return json(400, { error: 'no_base' });
   const base: BackupBase = named === 'none' ? 'none' : { version: named };
 
-  const declared = Number(request.headers.get('Content-Length') ?? '0');
-  if (declared > MAX_BACKUP_BYTES) return json(413, { error: 'too_big' });
-  const body = await request.arrayBuffer();
-  if (body.byteLength > MAX_BACKUP_BYTES) return json(413, { error: 'too_big' });
+  const body = await readBytes(request, MAX_BACKUP_BYTES);
+  if (body === null) return json(413, { error: 'too_big' });
   if (!isGzip(body)) return json(400, { error: 'not_gzip' });
 
   // Refuse early, before touching history, when another device has uploaded in between.
