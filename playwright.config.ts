@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { runPassword } from './e2e/support/password';
 import { BASE_URL } from './e2e/support/paths';
 import type { StripOptions } from './e2e/support/strip';
 import { DUO_STRIP } from './e2e/support/strip';
@@ -6,6 +7,9 @@ import { DUO_STRIP } from './e2e/support/strip';
 // Browser tests. They run the real Worker locally over HTTPS, with a throwaway
 // database and made-up addresses. Run: npm run e2e
 const touch = { browserName: 'webkit' as const, hasTouch: true, deviceScaleFactor: 2 };
+
+// The one password of this run's made-up accounts, for every process of it.
+runPassword();
 
 export default defineConfig<StripOptions>({
   testDir: 'e2e',

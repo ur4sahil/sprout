@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import type { BrowserContext, Page } from '@playwright/test';
 import { expect, test as base } from '@playwright/test';
+import { runPassword } from './password';
 import { BASE_URL, COUNTER, POOL_SIZE, WORKER_LOG, poolEmail } from './paths';
 import type { StripOptions } from './strip';
 import { standInStrip } from './strip';
 
-export const PASSWORD = 'e2e-password-123';
+export const PASSWORD = runPassword();
 export const SAME_MESSAGE = 'That email or password is not right.';
 
 // A made-up address on the family list that no other test has used.
