@@ -5,6 +5,7 @@ import App from './app/App';
 import { wakeAudioOnTaps } from './audio/context';
 import { refreshRecordings, setRecordingsOn } from './audio/recordings';
 import { serverSoundClips, setSoundClips } from './audio/soundClips';
+import { logUncaught } from './lib/uncaught';
 import { setVoiceOn } from './audio/voice';
 // The typeface is bundled with the app, so it is there with no internet.
 import '@fontsource-variable/nunito';
@@ -12,6 +13,8 @@ import '@fontsource-variable/nunito';
 import './hindi/font.css';
 import './styles/tokens.css';
 import './styles/feel.css';
+
+logUncaught();
 
 // The recorded voice is used by the real app. Tests run without it.
 setVoiceOn(true);
