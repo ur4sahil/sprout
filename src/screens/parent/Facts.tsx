@@ -41,7 +41,8 @@ export default function Facts() {
     if (!child) return;
     try {
       const { repo } = await openRepo();
-      await repo.saveChild({ ...child, settings: { ...child.settings, factSets: [...child.settings.factSets, setId] }, updatedAt: nowIso() });
+      const saved = await repo.updateChild(child.id, (current) => ({ ...current, settings: { ...current.settings, factSets: [...new Set([...current.settings.factSets, setId])] }, updatedAt: nowIso() }));
+      if (!saved) throw new Error('The child whose facts were opened could not be read');
       setMessage(`${name} is open for ${child.name} now.`);
       reload();
     } catch (error) {

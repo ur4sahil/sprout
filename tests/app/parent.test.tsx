@@ -314,6 +314,16 @@ describe('the grown-up pages', () => {
     expect([...document.querySelectorAll('[data-skill-row]')].slice(0, 2).map((el) => el.getAttribute('data-skill-row'))).toEqual(['M-K-C4', 'M-K-A1']);
   });
 
+  it('a settings switch changes the record as it is saved now, never an older copy of it', async () => {
+    const child = await setUp('K');
+    const user = openApp('/parent/settings');
+    await screen.findByRole('region', { name: 'Settings for Robin' });
+    // Changed on another device after this page read the child.
+    await (await repo()).saveChild({ ...child, settings: { ...child.settings, dailyMinutes: 30 } });
+    await user.click(screen.getByRole('switch', { name: /Show a timer/ }));
+    await waitFor(async () => expect((await (await repo()).listChildren())[0]?.settings).toMatchObject({ showTimer: true, dailyMinutes: 30 }));
+  });
+
   it('settings saves each change to the child, restarts a check-in, and mutes the device', async () => {
     await setUp('K');
     const user = openApp('/parent/settings');

@@ -67,12 +67,16 @@ export default function Settings() {
   const [message, setMessage] = useState<string | null>(null);
   const [muted, setMutedHere] = useState(isMuted());
 
-  async function save(next: Child): Promise<void> {
+  // The change is made to the record as it is saved now, never to the copy this page read: two switches tapped quickly,
+  // or a change from another device, must both stay.
+  async function save(change: (current: Child) => Child): Promise<void> {
+    if (!child) return;
     try {
       const { repo } = await openRepo();
-      await repo.saveChild({ ...next, updatedAt: now().toISOString() });
+      const saved = await repo.updateChild(child.id, (current) => ({ ...change(current), updatedAt: now().toISOString() }));
+      if (!saved) throw new Error('The child whose settings changed could not be read');
       // Parts of today's plan not started yet are chosen again from the new settings.
-      await planChanged(repo, [next.id]);
+      await planChanged(repo, [saved.id]);
       setMessage('Saved.');
       reload();
     } catch (error) {
@@ -80,9 +84,8 @@ export default function Settings() {
       setMessage('That could not be saved. Try again.');
     }
   }
-  const set = (change: Partial<ChildSettings>): void => {
-    if (child) void save({ ...child, settings: { ...child.settings, ...change } });
-  };
+  const set = (change: Partial<ChildSettings> | ((settings: ChildSettings) => Partial<ChildSettings>)): void =>
+    void save((current) => ({ ...current, settings: { ...current.settings, ...(typeof change === 'function' ? change(current.settings) : change) } }));
 
   // Starts the check-in again for one subject. Skill Scores are not touched, and the new check-in starts from the last placement.
   async function restart(subject: DiagnosticSubject): Promise<void> {
@@ -126,7 +129,7 @@ export default function Settings() {
           <h2>
             <Art emoji={child.avatar} /> {child.name}
           </h2>
-          <SelectField label="Grade" value={child.grade} options={GRADES} onValue={(grade) => void save({ ...child, grade: grade as Grade })} />
+          <SelectField label="Grade" value={child.grade} options={GRADES} onValue={(grade) => void save((current) => ({ ...current, grade: grade as Grade }))} />
           <SelectField label="Questions in a session" value={String(child.settings.sessionLength)} options={withValue(SESSION, child.settings.sessionLength, 'questions')} onValue={(value) => set({ sessionLength: Number(value) })} />
           <SelectField label="Daily time limit" value={String(child.settings.dailyMinutes)} options={withValue(MINUTES, child.settings.dailyMinutes, 'minutes')} onValue={(value) => set({ dailyMinutes: Number(value) })} />
           <SelectField label="Voice speed" value={String(child.settings.speechRate)} options={withValue(RATE, child.settings.speechRate, '')} onValue={(value) => set({ speechRate: Number(value) })} />
@@ -146,7 +149,7 @@ export default function Settings() {
               label={`${label} practice`}
               hint="One skill a day, 10 questions."
               checked={child.settings.planPractice.includes(id)}
-              onChange={(on) => set({ planPractice: PRACTICE_SUBJECTS.map((subject) => subject.id).filter((each) => (each === id ? on : child.settings.planPractice.includes(each))) })}
+              onChange={(on) => set((settings) => ({ planPractice: PRACTICE_SUBJECTS.map((subject) => subject.id).filter((each) => (each === id ? on : settings.planPractice.includes(each))) }))}
             />
           ))}
           <ToggleField label="Something new each day" hint="One new skill, opening on its video, lesson or example." checked={child.settings.planNew} onChange={(planNew) => set({ planNew })} />
@@ -156,7 +159,7 @@ export default function Settings() {
             label="Hindi"
             hint="A fourth subject, with Mithu the parrot: Hindi by ear first, then its letters. Adds Hindi practice to today's plan. While it is off, nothing about Hindi shows."
             checked={child.settings.hindi}
-            onChange={(on) => void save({ ...child, settings: withHindi(child.settings, on), hindiDefaulted: true })}
+            onChange={(on) => void save((current) => ({ ...current, settings: withHindi(current.settings, on), hindiDefaulted: true }))}
           />
           {/* The family's own voice for the Hindi words no computer voice says well (plan section 22, Dec 5, 2026):
               listed once a child has Hindi on, and kept here after they are recorded, to hear or record again. */}

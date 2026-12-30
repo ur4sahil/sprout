@@ -47,11 +47,12 @@ export async function summarise(child: Child): Promise<Summary> {
   // Each topic's level now, and this week's snapshot saved for the line over time.
   const week = localWeek();
   const levels = topicLevels(states);
-  const updated = withWeek(child, levels, week, nowIso);
+  // Added to the record as it is saved now, so the page's older copy never goes back over a change made elsewhere.
+  let updated = withWeek(child, levels, week, nowIso);
   let saveFailed = false;
   if (updated) {
     try {
-      await repo.saveChild(updated);
+      updated = await repo.updateChild(child.id, (current) => withWeek(current, levels, week, nowIso));
     } catch (error) {
       logError(error);
       saveFailed = true;
