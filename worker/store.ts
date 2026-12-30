@@ -531,10 +531,12 @@ export function memoryDataStore(): MemoryDataStore {
 export function d1DataStore(db: D1Database): DataStore {
   return {
     async page(family, after, limit) {
+      // The row-value comparison lets the primary key start at the cursor. Written out with `or`, it started at the
+      // first row of the cursor's store, so a page deep in the answers read every answer before it again.
       const found =
         after === null
           ? await db.prepare('select store, key, value from records where family = ?1 order by store, key limit ?2').bind(family, limit).all<RecordRow>()
-          : await db.prepare('select store, key, value from records where family = ?1 and (store > ?2 or (store = ?2 and key > ?3)) order by store, key limit ?4').bind(family, after.store, after.key, limit).all<RecordRow>();
+          : await db.prepare('select store, key, value from records where family = ?1 and (store, key) > (?2, ?3) order by store, key limit ?4').bind(family, after.store, after.key, limit).all<RecordRow>();
       return found.results;
     },
     async apply(family, puts, removes, at) {
