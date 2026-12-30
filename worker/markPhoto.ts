@@ -96,7 +96,12 @@ export async function createMarkJob(deps: MarkDeps, family: string, request: Req
   if ((await deps.markJobs.openCount(family)) >= MAX_OPEN_JOBS) return json(429, { error: 'too_many' });
   const id = randomToken();
   for (const [n, bytes] of images.entries()) await deps.markPhotos.put(markPhotoKey(id, n), bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
-  await deps.markJobs.create({ id, family, status: 'waiting', createdAt: deps.now().toISOString(), claimedAt: null, job: jobText, result: null, photos: images.length, photosGone: false });
+  const row: MarkJobRow = { id, family, status: 'waiting', createdAt: deps.now().toISOString(), claimedAt: null, job: jobText, result: null, photos: images.length, photosGone: false };
+  // Counted again as the job is kept: others may have been sent while these photos were on their way in.
+  if (!(await deps.markJobs.create(row, MAX_OPEN_JOBS))) {
+    await deps.markPhotos.remove(photoKeys(row));
+    return json(429, { error: 'too_many' });
+  }
   // Ring the marking computer after the reply. A computer that is asleep claims the job when it connects again.
   const bell = deps.markerBell;
   if (bell) {

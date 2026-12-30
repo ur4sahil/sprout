@@ -73,6 +73,14 @@ describe('the app routes', () => {
     expect((await upload(undefined, other)).status).toBe(200);
   });
 
+  it('uploads sent side by side cannot pass the cap together, and one turned away leaves no photo behind', async () => {
+    for (let i = 0; i < MAX_OPEN_JOBS - 1; i += 1) expect((await upload()).status).toBe(200);
+    const replies = await Promise.all([upload(), upload(), upload()]);
+    expect(replies.map((reply) => reply.status).sort((x, y) => x - y)).toEqual([200, 429, 429]);
+    expect(h.markJobs.rows()).toHaveLength(MAX_OPEN_JOBS);
+    expect(h.markPhotos.keys()).toHaveLength(MAX_OPEN_JOBS);
+  });
+
   it("keeps to the family: another family's parent never sees the job", async () => {
     const id = await idOf(await upload());
     // The invited parent of another family.

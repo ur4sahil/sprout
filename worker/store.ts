@@ -637,10 +637,14 @@ export interface MarkJobRow {
 }
 
 export interface MarkJobStore {
-  create(row: MarkJobRow): Promise<void>;
+  // Keeps a new job, unless its family has `maxOpen` jobs with photos here already: then false, and nothing is kept.
+  // The count and the insert are one step, so uploads sent side by side cannot pass the cap together.
+  create(row: MarkJobRow, maxOpen: number): Promise<boolean>;
   get(id: string): Promise<MarkJobRow | null>;
-  // Takes the oldest job that is waiting, or reading but claimed before `staleBefore` (the computer stopped half way),
-  // whose photos are still there. Marks it reading, claimed `at`. Two callers never get the same job.
+  // Takes a job that is waiting, or reading but claimed before `staleBefore` (the computer stopped half way), whose
+  // photos are still there. Families take turns: the one whose last job was taken longest ago goes first, and within
+  // a family the oldest job, so one family's long sheet never holds up another's single page. Marks it reading,
+  // claimed `at`. Two callers never get the same job.
   claim(at: string, staleBefore: string): Promise<MarkJobRow | null>;
   // Saves the result of a job being read. False when it is not being read (finished already, or never claimed).
   finish(id: string, status: 'done' | 'failed', result: string): Promise<boolean>;
@@ -661,15 +665,19 @@ export function memoryMarkJobStore(): MemoryMarkJobStore {
   const byAge = (): MarkJobRow[] => [...held.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
   return {
     rows: () => byAge().map((row) => ({ ...row })),
-    async create(row) {
+    async create(row, maxOpen) {
+      if ([...held.values()].filter((each) => each.family === row.family && !each.photosGone).length >= maxOpen) return false;
       held.set(row.id, { ...row });
+      return true;
     },
     async get(id) {
       const row = held.get(id);
       return row ? { ...row } : null;
     },
     async claim(at, staleBefore) {
-      const found = byAge().find((row) => !row.photosGone && (row.status === 'waiting' || (row.status === 'reading' && row.claimedAt !== null && row.claimedAt < staleBefore)));
+      const lastTaken = (family: string): string => [...held.values()].reduce((last, row) => (row.family === family && (row.claimedAt ?? '') > last ? (row.claimedAt ?? '') : last), '');
+      const inTurn = byAge().sort((a, b) => lastTaken(a.family).localeCompare(lastTaken(b.family)));
+      const found = inTurn.find((row) => !row.photosGone && (row.status === 'waiting' || (row.status === 'reading' && row.claimedAt !== null && row.claimedAt < staleBefore)));
       const row = found ? held.get(found.id) : undefined;
       if (!row) return null;
       row.status = 'reading';
@@ -718,11 +726,16 @@ const markJobRow = (r: MarkJobRecord): MarkJobRow => ({ id: r.id, family: r.fami
 
 export function d1MarkJobStore(db: D1Database): MarkJobStore {
   return {
-    async create(row) {
-      await db
-        .prepare('insert into mark_jobs (id, family, status, created_at, claimed_at, job, result, photos, photos_gone) values (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(row.id, row.family, row.status, row.createdAt, row.claimedAt, row.job, row.result, row.photos, row.photosGone ? 1 : 0)
+    async create(row, maxOpen) {
+      const kept = await db
+        .prepare(
+          `insert into mark_jobs (id, family, status, created_at, claimed_at, job, result, photos, photos_gone)
+           select ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9
+           where (select count(*) from mark_jobs where family = ?2 and photos_gone = 0) < ?10`,
+        )
+        .bind(row.id, row.family, row.status, row.createdAt, row.claimedAt, row.job, row.result, row.photos, row.photosGone ? 1 : 0, maxOpen)
         .run();
+      return kept.meta.changes > 0;
     },
     async get(id) {
       const r = await db.prepare('select * from mark_jobs where id = ?').bind(id).first<MarkJobRecord>();
@@ -733,8 +746,8 @@ export function d1MarkJobStore(db: D1Database): MarkJobStore {
       const r = await db
         .prepare(
           `update mark_jobs set status = 'reading', claimed_at = ?1
-           where id = (select id from mark_jobs where photos_gone = 0 and (status = 'waiting' or (status = 'reading' and claimed_at < ?2))
-                       order by created_at, id limit 1)
+           where id = (select id from mark_jobs as each where photos_gone = 0 and (status = 'waiting' or (status = 'reading' and claimed_at < ?2))
+                       order by coalesce((select max(claimed_at) from mark_jobs as taken where taken.family = each.family), ''), created_at, id limit 1)
            returning *`,
         )
         .bind(at, staleBefore)
