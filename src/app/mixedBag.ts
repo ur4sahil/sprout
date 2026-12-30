@@ -2,6 +2,7 @@ import type { Skill } from '../content/catalogue';
 import { skillById } from '../content/catalogue';
 import type { Ladder } from '../content/ladders';
 import { gradeOfSkillId } from '../content/ladders';
+import { stillWaits } from '../content/waits';
 import { allGenerators, nextQuestion } from '../content/registry';
 import type { Offered } from '../engine/grades';
 import { keptApart, learnerOf, maxLevelFor, offeredToChild } from '../engine/grades';
@@ -63,7 +64,7 @@ export function mixedBagOrder(states: readonly SkillState[], ladders: readonly L
     const state = stateOf.get(skillId);
     return !!state && (state.attempts > 0 || state.placedOut) && offeredAt(skillId, who);
   };
-  const canAsk = (skillId: string): boolean => mixable(stateOf.get(skillId) ?? { ...BLANK, skillId }) && withinGrade(skillId, grade) && offeredAt(skillId, who);
+  const canAsk = (skillId: string): boolean => !stillWaits(skillId, grade, (id) => stateOf.get(id)) && mixable(stateOf.get(skillId) ?? { ...BLANK, skillId }) && withinGrade(skillId, grade) && offeredAt(skillId, who);
   const lastPractised = (skillId: string): string => stateOf.get(skillId)?.lastPracticedAt ?? '';
   const topics: { ladder: string; skills: string[]; latest: string }[] = [];
   const untouched: { ladder: string; skills: string[]; latest: string }[] = [];

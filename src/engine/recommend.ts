@@ -1,6 +1,7 @@
 import type { Skill } from '../content/catalogue';
 import type { Ladder } from '../content/ladders';
 import { ladderPrerequisite } from '../content/ladders';
+import { stillWaits } from '../content/waits';
 import { daysBetween } from '../lib/clock';
 import type { Grade, Plan, SkillState } from '../storage/schema';
 import { isPlacedPast } from './fastTrack';
@@ -106,7 +107,9 @@ export function rankCandidates(input: RecommendInput): TodayPick[] {
   for (const state of inProgress) add(state.skillId, 'continue');
 
   // 5. next: each ladder's placement skill, or its first unmastered skill at or above the child's grade.
+  // A skill that waits for others (content/waits.ts) is passed over for the ladder's next one, until they are known.
   const childRank = gradeRank(input.grade);
+  const waiting: string[] = [];
   for (const ladder of input.ladders) {
     const placement = input.placements[ladder.id];
     if (placement === null) continue; // passed the whole ladder
@@ -128,8 +131,17 @@ export function rankCandidates(input: RecommendInput): TodayPick[] {
       const skill = skillById.get(skillId);
       return skill !== undefined && gradeRank(skill.grade, input.grade) <= childRank;
     };
-    const next = ladder.skillIds.slice(from).find((skillId) => inGrade(skillId) && usable(skillId) && !mastered(skillId) && !isPlacedPast(stateById.get(skillId)));
+    const open = ladder.skillIds.slice(from).filter((skillId) => inGrade(skillId) && usable(skillId) && !mastered(skillId) && !isPlacedPast(stateById.get(skillId)));
+    const waits = (skillId: string): boolean => stillWaits(skillId, input.grade, (id) => stateById.get(id));
+    const next = open.find((skillId) => !waits(skillId));
     if (next) add(next, 'next');
+    else if (open[0]) waiting.push(open[0]);
+  }
+  // A subject is never left with nothing to practise because of a wait (the letter skills cannot be asked on a muted
+  // device, for one): with no other pick in it, the first skill waiting comes after all.
+  for (const skillId of waiting) {
+    const subject = skillById.get(skillId)?.subject;
+    if (!candidates.some((pick) => pick.reason !== 'review' && skillById.get(pick.skillId)?.subject === subject)) add(skillId, 'next');
   }
 
   return candidates;

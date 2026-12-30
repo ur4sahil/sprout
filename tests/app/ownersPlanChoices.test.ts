@@ -6,9 +6,11 @@ import { hindiInProgress } from '../../src/app/hindiMix';
 import { inProgress, mixedBagOrder } from '../../src/app/mixedBag';
 import type { PlanPart } from '../../src/app/todaysPlan';
 import { partPath, partRunPath } from '../../src/app/todaysPlan';
-import { skillById } from '../../src/content/catalogue';
+import { CATALOGUE, skillById } from '../../src/content/catalogue';
+import { WAITS_FOR, stillWaits } from '../../src/content/waits';
 import { LADDERS } from '../../src/content/ladders';
 import { mergeSkillState } from '../../src/engine/merge';
+import { rankCandidates } from '../../src/engine/recommend';
 import { applyReview } from '../../src/engine/review';
 import { evaluateAwards } from '../../src/engine/awards';
 import { awardSkills } from '../../src/app/awardsRun';
@@ -188,5 +190,54 @@ describe('five right from the start', () => {
     // A jump that first happens in the replay (the marking undone had stood in its way) is this child's.
     const flat = five('K').map((row) => ({ ...row, scoreAfter: row.scoreBefore + 5 }));
     expect(replay(start, flat, true, fastScore('K')).score).toBe(70);
+  });
+});
+
+describe('"After letter sounds"', () => {
+  const READING = Object.keys(WAITS_FOR).filter((id) => id.startsWith('E-'));
+  const planned = (day: ReturnType<typeof dayOf>): string[] => day.plan.flatMap((part) => (part.kind === 'keepGoing' || part.kind === 'new' ? [part.skillId] : []));
+  const offered = (states: SkillState[], canListen = true): string[] => rankCandidates({ childId: 'kid-1', grade: 'K', nowIso: NOW, skills: CATALOGUE, ladders: LADDERS, states, plans: [], placements: {}, attemptsLast14Days: {}, lastSessionSkillId: null, canListen, isListenNext: (id) => id.startsWith('E-K-B'), hasGenerator: () => true }).map((pick) => pick.skillId);
+
+  it('names skills that exist, and none of them waits for one that waits', () => {
+    for (const [skillId, firsts] of Object.entries(WAITS_FOR)) {
+      for (const id of [skillId, ...firsts]) expect(skillById(id)?.grade).toBe('K');
+      for (const id of firsts) expect(WAITS_FOR[id]).toBeUndefined();
+    }
+  });
+
+  it('a new kindergartner is offered no reading skill and no teen numbers, and still has Language Arts', () => {
+    const first = offered([]);
+    for (const id of Object.keys(WAITS_FOR)) expect(first).not.toContain(id);
+    expect(first).toContain('E-K-B1');
+    // The reading ladder's heard stories do not wait.
+    expect(first).toContain('E-K-E2');
+    expect(practice(dayOf([]).plan, 'ela')).toBeDefined();
+  });
+
+  it('they come once both are at 80 or placed past, and not before', () => {
+    const at = (score: number): SkillState[] => [going('E-K-B1', YESTERDAY, 85), going('E-K-B3', YESTERDAY, score)];
+    expect(offered(at(79)).some((id) => READING.includes(id))).toBe(false);
+    expect(offered(at(80))).toEqual(expect.arrayContaining(['E-K-B4', 'E-K-C1', 'E-K-E1', 'E-K-D7']));
+    expect(offered([placed('E-K-B1'), placed('E-K-B3')])).toEqual(expect.arrayContaining(['E-K-B4', 'E-K-C1']));
+    expect(offered([going('M-K-A1', YESTERDAY, 80), going('M-K-C4', YESTERDAY, 80)])).toContain('M-K-D1');
+  });
+
+  it('one already started, or in a grown-up\'s plan, is never held back, nor is a child in another grade', () => {
+    expect(planned(dayOf([going('E-K-C1')]))).toContain('E-K-C1');
+    expect(planned(dayOf([going('M-K-B1')], { plans: [plan(['E-K-B4'])] }))).toContain('E-K-B4');
+    expect(stillWaits('E-K-B4', '1', () => undefined)).toBe(false);
+  });
+
+  it('leaves no child without a Language Arts skill', () => {
+    // Muted, so the letter skills cannot be asked, and every other kindergarten skill is mastered.
+    const rest = CATALOGUE.filter((skill) => skill.subject === 'ela' && skill.grade === 'K' && !READING.includes(skill.id) && !['E-K-B1', 'E-K-B3'].includes(skill.id)).map((skill) => mastered(skill.id));
+    expect(offered(rest, false).filter((id) => id.startsWith('E-')).length).toBeGreaterThan(0);
+    // And with every reading skill waiting, whatever else is mastered, one of the two letter skills is there.
+    expect(offered(rest)).toEqual(expect.arrayContaining(['E-K-B1']));
+  });
+
+  it('the Mixed bag does not bring one in either', () => {
+    const states = CATALOGUE.filter((skill) => skill.subject === 'ela' && skill.grade === 'K' && !(skill.id in WAITS_FOR) && skill.id !== 'E-K-B3').map((skill) => mastered(skill.id));
+    expect(mixedBagOrder([...states, going('M-K-B1')], LADDERS, 'K').some((id) => READING.includes(id))).toBe(false);
   });
 });
