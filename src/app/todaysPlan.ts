@@ -29,7 +29,8 @@ export type PlanPart =
   | { kind: 'review'; skillIds: string[]; answered: number; done: boolean } // skillIds: the ones still due
   // Hindi's Practice part is a mix (hindiMix.ts): `mix` holds its 1 to 3 skills, each with its share of the 10 and its
   // answers today; `skillId` is the first of them and `answered` all their answers. Other subjects have no `mix`.
-  | { kind: 'keepGoing'; subject: Skill['subject']; skillId: string; answered: number; done: boolean; mix?: MixShare[] }
+  // `unseen`: the child has never answered the skill, so the part opens on its lesson choice, like a new skill's.
+  | { kind: 'keepGoing'; subject: Skill['subject']; skillId: string; answered: number; done: boolean; mix?: MixShare[]; unseen?: true }
   // `hindi`: today's new Hindi skill, its lesson day (one a day at most; it joins the Hindi mix tomorrow).
   | { kind: 'new'; skillId: string; answered: number; done: boolean; hindi?: boolean }
   // size: the questions this bag asks; locked: nothing to mix yet. hindiSkills: the Hindi skills the bag may ask as its
@@ -90,6 +91,8 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
     const practiceToday = todays.filter((attempt) => attempt.skillId === skillId && attempt.kind === 'practice').length;
     return state.attempts <= practiceToday;
   };
+  // Never answered at all, on any day: a skill practised before, or brought back from the old skip test, is not unseen.
+  const unseen = (skillId: string): { unseen?: true } => ((stateOf(skillId)?.attempts ?? 0) === 0 && !input.attempts.some((attempt) => attempt.skillId === skillId && attempt.kind === 'practice') ? { unseen: true } : {});
   const usable = (skillId: string): boolean => {
     const skill = skillById(skillId);
     return !!skill && !skill.retired && offeredToChild(skill, child);
@@ -160,14 +163,61 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   }
   const taken = new Set(keptPractice.values());
 
+  // 2, what is chosen for a subject with no kept skill: a skill practised today
+  // first, then a grown-up's plan, trouble spots and Sprout's "continue" picks, then the most recently practised skill
+  // in progress, then Sprout's next pick. Today's new skill (`leaveOut`) is never also a Practice skill.
+  const choosePractice = (subject: Skill['subject'], leaveOut: string | null): string | undefined => {
+    const mine = (skillId: string): boolean => skillById(skillId)?.subject === subject && skillId !== leaveOut && usable(skillId) && !masteredBefore(skillId) && !isPlacedPast(stateOf(skillId));
+    const today = states
+      .filter((state) => mine(state.skillId) && practisedToday(state.skillId) > 0 && (inProgress(state) || masteredToday(state.skillId)))
+      .sort((a, b) => practisedToday(b.skillId) - practisedToday(a.skillId) || a.skillId.localeCompare(b.skillId))[0]?.skillId;
+    const picked = picks.find((pick) => pick.reason !== 'review' && pick.reason !== 'next' && mine(pick.skillId) && (stateOf(pick.skillId)?.masteredAt ?? null) === null)?.skillId;
+    const going = states
+      .filter((state) => mine(state.skillId) && inProgress(state))
+      .sort((a, b) => (b.lastPracticedAt ?? '').localeCompare(a.lastPracticedAt ?? '') || ladderPlace(a.skillId) - ladderPlace(b.skillId) || a.skillId.localeCompare(b.skillId))[0]?.skillId;
+    const next = picks.find((pick) => pick.reason === 'next' && mine(pick.skillId))?.skillId;
+    return today ?? picked ?? going ?? next;
+  };
+  // The new skill takes the subjects in turn (the owner's choice, Dec 30, 2026): of each subject's next skill never
+  // tried, the one whose subject last started a skill longest ago (the answer log holds 14 days; older counts as long
+  // ago), then the one with the fewest skills started, then Sprout's order. Read from the synced answers of the days
+  // before today, so every device gives the same turn. A subject whose only skill to practise is that one waits: its
+  // Practice part takes it, on its lesson, and the day keeps all its parts.
+  const newInTurn = (): string | null => {
+    const firsts = new Map<Skill['subject'], string>();
+    for (const pick of picks) {
+      const subject = skillById(pick.skillId)?.subject;
+      if (!subject || firsts.has(subject)) continue;
+      if (pick.reason === 'next' && (stateOf(pick.skillId)?.attempts ?? 0) === 0 && newToChild(pick.skillId) && usable(pick.skillId) && ownLane(pick.skillId) && !taken.has(pick.skillId)) firsts.set(subject, pick.skillId);
+    }
+    const practiceLeft = (subject: Skill['subject'], skillId: string): boolean => !subjects.some((each) => each === subject) || keptPractice.has(subject) || choosePractice(subject, skillId) !== undefined;
+    const startedBefore = (subject: Skill['subject']): { last: string; count: number } => {
+      let last = '';
+      let count = 0;
+      for (const state of states) {
+        if (skillById(state.skillId)?.subject !== subject) continue;
+        const log = input.attempts.filter((attempt) => attempt.skillId === state.skillId && attempt.kind === 'practice');
+        if (state.attempts <= log.filter((attempt) => attempt.day >= today).length) continue; // not before today
+        count += 1;
+        // Every answer it has is in the log: it was started on the first of those days.
+        const first = log.map((attempt) => attempt.day).sort()[0];
+        if (first !== undefined && state.attempts <= log.length && first > last) last = first;
+      }
+      return { last, count };
+    };
+    const turns = [...firsts].map(([subject, skillId], order) => ({ skillId, order, ready: practiceLeft(subject, skillId), ...startedBefore(subject) }));
+    turns.sort((a, b) => Number(b.ready) - Number(a.ready) || a.last.localeCompare(b.last) || a.count - b.count || a.order - b.order);
+    return turns[0]?.skillId ?? null;
+  };
+
   // 3, chosen before the other Practice skills so they leave it out: the new skill. The kept one stays all day. With
-  // none kept (the day's first plan, or a choice that gave way): a skill started today, else Sprout's next pick.
+  // none kept (the day's first plan, or a choice that gave way): a skill started today, else the next subject's turn.
   let fresh: string | null = null;
   if (settings.planNew) {
     if (keptNewId) fresh = keptNewId;
     else {
       const startedToday = states.find((state) => state.attempts > 0 && usable(state.skillId) && ownLane(state.skillId) && !taken.has(state.skillId) && newToChild(state.skillId) && practisedToday(state.skillId) > 0);
-      fresh = startedToday?.skillId ?? picks.find((pick) => pick.reason === 'next' && (stateOf(pick.skillId)?.attempts ?? 0) === 0 && newToChild(pick.skillId) && usable(pick.skillId) && ownLane(pick.skillId) && !taken.has(pick.skillId))?.skillId ?? null;
+      fresh = startedToday?.skillId ?? newInTurn();
       if (fresh) {
         remember.newSkill = { skillId: fresh, at: choiceAt(keptNew) };
         changed = true;
@@ -175,32 +225,16 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
     }
   }
 
-  // 2. Practice: one skill for each subject picked. The kept skill; with none, in a subject: a skill practised today
-  // first, then a grown-up's plan, trouble spots and Sprout's "continue" picks, then the most recently practised skill
-  // in progress, then Sprout's next pick. Today's new skill is never also a Practice skill.
-  const chosen = new Set<string>();
+  // 2. Practice: one skill for each subject picked: the kept one, else the one chosen now.
   for (const subject of subjects) {
-    const mine = (skillId: string): boolean => skillById(skillId)?.subject === subject && skillId !== fresh && !chosen.has(skillId) && usable(skillId) && !masteredBefore(skillId) && !isPlacedPast(stateOf(skillId));
-    const choose = (): string | undefined => {
-      const today = states
-        .filter((state) => mine(state.skillId) && practisedToday(state.skillId) > 0 && (inProgress(state) || masteredToday(state.skillId)))
-        .sort((a, b) => practisedToday(b.skillId) - practisedToday(a.skillId) || a.skillId.localeCompare(b.skillId))[0]?.skillId;
-      const picked = picks.find((pick) => pick.reason !== 'review' && pick.reason !== 'next' && mine(pick.skillId) && (stateOf(pick.skillId)?.masteredAt ?? null) === null)?.skillId;
-      const going = states
-        .filter((state) => mine(state.skillId) && inProgress(state))
-        .sort((a, b) => (b.lastPracticedAt ?? '').localeCompare(a.lastPracticedAt ?? '') || ladderPlace(a.skillId) - ladderPlace(b.skillId) || a.skillId.localeCompare(b.skillId))[0]?.skillId;
-      const next = picks.find((pick) => pick.reason === 'next' && mine(pick.skillId))?.skillId;
-      return today ?? picked ?? going ?? next;
-    };
-    const skillId = keptPractice.get(subject) ?? choose();
+    const skillId = keptPractice.get(subject) ?? choosePractice(subject, fresh);
     if (!skillId) continue;
     if (!keptPractice.has(subject)) {
       remember.practice[subject] = { skillId, at: choiceAt(kept?.practice[subject]) };
       changed = true;
     }
-    chosen.add(skillId);
     const answered = practisedToday(skillId);
-    parts.push({ kind: 'keepGoing', subject, skillId, answered, done: answered >= KEEP_GOING_QUESTIONS || masteredToday(skillId) || markedOnPaper(skillId, 'practice') });
+    parts.push({ kind: 'keepGoing', subject, skillId, answered, done: answered >= KEEP_GOING_QUESTIONS || masteredToday(skillId) || markedOnPaper(skillId, 'practice'), ...unseen(skillId) });
   }
 
   // Hindi practice, the mix (the owner's choice, Dec 5, 2026; hindiMix.ts), and today's new Hindi skill.
@@ -257,7 +291,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
       const share: MixShare[] = mix.map((skillId, i) => ({ skillId, share: shares[i] ?? 0, answered: practisedToday(skillId) }));
       const answered = share.reduce((sum, each) => sum + each.answered, 0);
       const done = answered >= HINDI_MIX_QUESTIONS || mix.every(spent) || mix.some((skillId) => markedOnPaper(skillId, 'practice'));
-      parts.push({ kind: 'keepGoing', subject: 'hindi', skillId: mix[0] as string, answered, done, mix: share });
+      parts.push({ kind: 'keepGoing', subject: 'hindi', skillId: mix[0] as string, answered, done, mix: share, ...(mix.length === 1 ? unseen(mix[0] as string) : {}) });
     }
     bagHindi = mix.filter((skillId) => !notYet.has(skillId));
   }
@@ -336,12 +370,13 @@ export function planProgress(plan: readonly PlanPart[]): { done: number; goal: n
   return { done, goal };
 }
 
-// Where a part is done: the review, a skill's practice, the new skill's choice screen (video, lesson, example), or the bag.
+// Where a part is done: the review, a skill's practice, the choice screen (video, lesson, example) of a skill never
+// answered, whichever part it is in ("Lesson first, every subject", the owner's choice, Dec 30, 2026), or the bag.
 export function partPath(part: PlanPart): string {
   if (part.kind === 'review') return '/review';
   if (isHindiMix(part)) return HINDI_PRACTICE_PATH; // one run across the mix's skills
   if (part.kind === 'mixed') return '/mixed';
-  if (part.kind === 'new' && part.answered === 0) return `/skill/${part.skillId}/learn`;
+  if ((part.kind === 'new' && part.answered === 0) || (part.kind === 'keepGoing' && part.unseen)) return `/skill/${part.skillId}/learn`;
   return `/skill/${part.skillId}`;
 }
 

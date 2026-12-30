@@ -5,6 +5,8 @@ import { popSkills } from '../../src/app/games';
 import { hindiInProgress } from '../../src/app/hindiMix';
 import { inProgress, mixedBagOrder } from '../../src/app/mixedBag';
 import type { PlanPart } from '../../src/app/todaysPlan';
+import { partPath, partRunPath } from '../../src/app/todaysPlan';
+import { skillById } from '../../src/content/catalogue';
 import { LADDERS } from '../../src/content/ladders';
 import { mergeSkillState } from '../../src/engine/merge';
 import { evaluateAwards } from '../../src/engine/awards';
@@ -65,5 +67,63 @@ describe('"Bring them all back": skills the old skip test passed', () => {
     const all = awardSkills(child()).map((skill) => skipped(skill.id));
     expect(evaluateAwards(all, totals, awardSkills(child()))).toEqual(evaluateAwards(all.map((each) => ({ ...each, attempts: 0 })), totals, awardSkills(child())));
     expect(state).toEqual(skipped('M-K-A2'));
+  });
+});
+
+describe('"Lesson first, every subject"', () => {
+  it('a Practice part whose skill was never answered opens on the lesson choice, alone and in the run', () => {
+    const first = dayOf([]).plan;
+    for (const subject of ['math', 'ela', 'reasoning']) {
+      const part = practice(first, subject) as PlanPart & { skillId: string };
+      expect(partPath(part)).toBe(`/skill/${part.skillId}/learn`);
+      expect(partRunPath(part)).toBe(`/skill/${part.skillId}/learn?run=10`);
+    }
+  });
+
+  it('a skill answered before opens on its questions, one brought back from the skip test too', () => {
+    for (const state of [going('M-K-A2'), skipped('M-K-A2')]) expect(partPath(practice(dayOf([state]).plan, 'math') as PlanPart)).toBe('/skill/M-K-A2');
+    // Once one answer is in, today's part goes back to the questions.
+    const begun = dayOf([going('M-K-A2', NOW)], { attempts: [answer('M-K-A2')] });
+    expect(partPath(practice(begun.plan, 'math') as PlanPart)).toBe('/skill/M-K-A2');
+  });
+
+  it('a Hindi skill practised alone and never answered opens on its lesson too', () => {
+    const who = child({ planNew: false });
+    const plan = dayOf([], { who: { ...who, settings: { ...withHindi(who.settings, true), planMixed: false } } }).plan;
+    expect(partPath(practice(plan, 'hindi') as PlanPart)).toMatch(/^\/skill\/H-1E1\/learn$/);
+  });
+
+  const fresh = (day: ReturnType<typeof dayOf>): string => {
+    const part = day.plan.find((each) => each.kind === 'new');
+    return part?.kind === 'new' ? (skillById(part.skillId)?.subject ?? '') : 'none';
+  };
+  it('the New skill goes to the subject that last started a skill longest ago', () => {
+    const start = (skillId: string, day: string): { state: SkillState; attempt: Attempt } => ({ state: { ...going(skillId, `${day}T16:00:00.000Z`), attempts: 1 }, attempt: answer(skillId, { day, createdAt: `${day}T16:00:00.000Z` }) });
+    const with2 = (math: string, ela: string) => {
+      const rows = [start('M-K-A1', math), start('E-K-A1', ela), start('R-A1', '2026-03-07')];
+      return dayOf(rows.map((row) => row.state), { attempts: rows.map((row) => row.attempt) });
+    };
+    expect(fresh(with2('2026-03-08', '2026-03-05'))).toBe('ela');
+    expect(fresh(with2('2026-03-05', '2026-03-08'))).toBe('math');
+    // Answers in another order, as another device holds them, give the same skill.
+    const rows = [start('M-K-A1', '2026-03-08'), start('E-K-A1', '2026-03-05'), start('R-A1', '2026-03-07')];
+    const flipped = dayOf(rows.map((row) => row.state).reverse(), { attempts: rows.map((row) => row.attempt).reverse() });
+    expect(flipped.plan).toEqual(with2('2026-03-08', '2026-03-05').plan);
+  });
+
+  it('stays all day once chosen, whatever is answered since', () => {
+    const first = dayOf([going('M-K-B1')], { attempts: [answer('M-K-B1', { day: '2026-03-08', createdAt: YESTERDAY })] });
+    expect(first.remember?.newSkill).toBeTruthy();
+    const kept = first.remember as DayPlan;
+    const id = kept.newSkill?.skillId as string;
+    const later = dayOf([going('M-K-B1'), { ...going(id, NOW), attempts: 1 }], { attempts: [answer(id)], kept });
+    expect(later.plan.find((part) => part.kind === 'new')).toMatchObject({ skillId: id });
+    expect(later.remember).toBeNull();
+  });
+
+  it('never leaves a subject without its Practice part', () => {
+    const day = dayOf([]);
+    expect(day.plan.filter((part) => part.kind === 'keepGoing')).toHaveLength(3);
+    expect(day.plan.filter((part) => part.kind === 'new')).toHaveLength(1);
   });
 });

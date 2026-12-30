@@ -45,7 +45,10 @@ test.describe('kid navigation', () => {
     // The ringed card starts the first part.
     await plan.locator('[data-plan-part][data-next] > button').first().click();
 
-    // The first part: keep going with one skill until its answers are in.
+    // The first part: a skill never tried opens on its lesson choice (Dec 30, 2026), and Back to practice goes on to its
+    // questions. Keep going with it until its answers are in.
+    await expect(page.locator('[data-learn-choice]')).toBeVisible();
+    await page.getByRole('button', { name: 'Back to practice' }).click();
     await expect(page.getByRole('region', { name: 'Question' })).toBeVisible();
     for (let answered = 0; answered < KEEP_GOING_QUESTIONS; ) {
       if (await page.locator('[data-celebration]').isVisible()) {

@@ -390,8 +390,8 @@ describe('a new skill is new, and a Practice skill is not mastered', () => {
     const states = [mastered('M-K-A1', 19)];
     const attempts = [...old('M-K-A1', 17, '2026-03-06'), { ...answer('M-K-A1', 'review'), kind: 'review' as const }, answer('M-K-A1', 'new'), answer('M-K-A1', 'new')];
     const made = planToday({ ...plan, child: child({ planMixed: false, planPractice: [] }), states, attempts, remembered: staleKept(DAYS_AGO(0.1)), nowIso: NOW });
-    expect(newPart(made.plan)).toMatchObject({ skillId: 'M-K-B1' });
-    expect(made.remember?.newSkill?.skillId).toBe('M-K-B1');
+    expect(newPart(made.plan)).toMatchObject({ skillId: 'E-K-A1' }); // Math has had a skill before, so Language Arts is next in turn
+    expect(made.remember?.newSkill?.skillId).toBe('E-K-A1');
   });
 
   it("a first plan never takes a mastered or placed-past skill for new, even with no answers on record (Sprout's next pick)", () => {
@@ -404,7 +404,7 @@ describe('a new skill is new, and a Practice skill is not mastered', () => {
   it('a skill answered weeks ago (outside the 14 days) and practised again today is not taken for new', () => {
     const state = { ...going('M-K-A1'), attempts: 12 };
     const made = planToday({ ...plan, child: child({ planMixed: false, planPractice: [] }), states: [state], attempts: [answer('M-K-A1'), answer('M-K-A1')], nowIso: NOW });
-    expect(newPart(made.plan)).toMatchObject({ skillId: 'M-K-B1' });
+    expect(newPart(made.plan)).toMatchObject({ skillId: 'E-K-A1' }); // Math has had a skill before, so Language Arts is next in turn
   });
 
   it("a Practice skill is never one mastered before today, even as Sprout's next pick", () => {
