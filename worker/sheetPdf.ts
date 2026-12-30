@@ -49,12 +49,19 @@ const sheetBody = z.object({
   mark: z.object({ sheet: z.number().int().min(0).max(0xffffffff) }).optional(),
 });
 
-// Elements dropped with everything inside them, and elements dropped alone (they have no content).
+// Elements dropped with everything inside them, and elements dropped alone (they have no content of their own to
+// lose). An SVG animation could set a link after the checks below, and paper does not move.
 const DROP_WITH_CONTENT = new Set(['script', 'style', 'iframe', 'frame', 'frameset', 'object', 'applet', 'template', 'noscript', 'noembed', 'noframes', 'xmp', 'title', 'textarea', 'select', 'form', 'portal', 'math', 'foreignobject']);
-const DROP_ALONE = new Set(['link', 'meta', 'base', 'embed', 'input', 'button', 'param', 'source', 'track', 'html', 'head', 'body']);
-const URL_ATTRIBUTES = new Set(['href', 'src', 'xlink:href', 'action', 'formaction', 'poster', 'background', 'data', 'cite', 'longdesc', 'usemap', 'manifest', 'codebase']);
+const DROP_ALONE = new Set(['link', 'meta', 'base', 'embed', 'input', 'button', 'param', 'source', 'track', 'html', 'head', 'body', 'animate', 'set', 'animatetransform', 'animatemotion', 'animatecolor', 'discard']);
+const URL_ATTRIBUTES = new Set(['href', 'src', 'xlink:href', 'action', 'formaction', 'poster', 'background', 'data', 'cite', 'longdesc', 'usemap', 'manifest', 'codebase', 'xml:base']);
+// Attributes that hold CSS, which can name a file to load.
+const CSS_ATTRIBUTES = new Set(['style', 'fill', 'stroke', 'filter', 'mask', 'clip-path', 'marker', 'marker-start', 'marker-mid', 'marker-end', 'cursor']);
 const DROP_ATTRIBUTES = new Set(['srcset', 'srcdoc', 'formaction', 'action', 'ping', 'http-equiv', 'autofocus', 'contenteditable']);
 const ATTRIBUTE_NAME = /^[A-Za-z_:][-A-Za-z0-9_:.]*$/;
+
+// Named characters left after `decodeForCheck`, other than the ones a browser writes itself. None can be part of an
+// address the app makes.
+const UNREAD_ENTITY = /&(?!(amp|quot|apos|lt|gt);)[a-z][a-z0-9]*;/i;
 
 function decodeForCheck(value: string): string {
   return value
@@ -70,9 +77,20 @@ function decodeForCheck(value: string): string {
     .join('');
 }
 
+// CSS that loads nothing: no url() but one of a thing in the same drawing (`url(#shade)`), no image function, no
+// import, and no backslash, which could spell any of them another way. The app's own sheets write none of these.
+export function isSafeCss(value: string): boolean {
+  const plain = decodeForCheck(value).replace(/&(quot|apos|#39);/gi, '').toLowerCase();
+  if (plain.includes('\\') || UNREAD_ENTITY.test(plain)) return false;
+  if (/@import|image-set\(|(^|[^a-z-])(image|src)\(/.test(plain)) return false;
+  return [...plain.matchAll(/url\((.?)(.?)/g)].every(([, first, second]) => first === '#' || ((first === '"' || first === "'") && second === '#'));
+}
+
 // A link inside the sheet may only point inside the app: a path, or a picture written into the page.
 export function isSafeUrl(value: string): boolean {
   const plain = decodeForCheck(value).toLowerCase();
+  // A named character this does not know (&sol; is a slash): refused, since the browser would read it.
+  if (UNREAD_ENTITY.test(plain)) return false;
   if (plain.startsWith('data:image/') && !plain.startsWith('data:image/svg')) return true;
   if (plain.startsWith('//') || plain.startsWith('\\') || plain.startsWith('/\\')) return false;
   const scheme = /^([a-z][a-z0-9+.-]*):/.exec(plain);
@@ -130,6 +148,7 @@ function keepAttribute({ name, value }: Attribute): boolean {
   if (lower.startsWith('on')) return false;
   if (DROP_ATTRIBUTES.has(lower)) return false;
   if (URL_ATTRIBUTES.has(lower) && value !== null && !isSafeUrl(value)) return false;
+  if (CSS_ATTRIBUTES.has(lower) && value !== null && !isSafeCss(value)) return false;
   return true;
 }
 

@@ -108,6 +108,30 @@ describe('POST /api/sheet-pdf', () => {
     expect(body).toContain('<main data-print-key="on">');
   });
 
+  it('strips what would still leave the app: a slash by name, a style that loads a file, an animated link', async () => {
+    const dirty = [
+      '<a href="/&sol;evil.example/">one</a><img src="/&sol;evil.example/p.png" alt="">',
+      '<a href="&bsol;&bsol;evil.example">two</a><a href="&sol;&sol;evil.example">three</a>',
+      '<div style="background:url(https://evil.example/x)">four</div>',
+      '<div style="background:URL( &quot;//evil.example/x&quot; )">five</div>',
+      '<div style="background:u\\72l(//evil.example/x)">six</div>',
+      '<div style="background:image-set(\'//evil.example/x\' 1x)">seven</div>',
+      '<svg><rect fill="url(https://evil.example/x#y)" filter="url(//evil.example/f#g)"/></svg>',
+      '<svg><image><set attributeName="href" to="https://evil.example/x"/></image><a><animate attributeName="href" values="https://evil.example/y"></animate><text>eight</text></a></svg>',
+    ].join('');
+    await make(sheet({ html: `<main>${dirty}</main>` }));
+    const page = htmlOf(asked[0]);
+    const body = page.slice(page.indexOf('<body>'));
+    expect(body).not.toMatch(/evil\.example/);
+    expect(body).not.toMatch(/<(set|animate)\b/i);
+    for (const word of ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight']) expect(body).toContain(word);
+  });
+
+  it('keeps the styles, links and shades a sheet does have', () => {
+    const kept = '<div style="--ems: 3; width: calc(100% - 2px); position:relative"><a href="/?sheet-place=q1" style="position:absolute;inset:0"></a><svg><rect fill="url(#shade)" stroke="var(--line)"></rect></svg><img src="data:image/png;base64,AAAA&amp;"></div>';
+    expect(cleanSheetHtml(kept)).toBe(kept);
+  });
+
   it('refuses a sheet over the size cap, by its declared size or its real one', async () => {
     const big = 'x'.repeat(MAX_SHEET_BYTES + 1);
     expect((await make(undefined, cookie, { rawBody: JSON.stringify(sheet({ html: big })) })).status).toBe(413);
