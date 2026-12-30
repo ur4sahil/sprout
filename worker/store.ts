@@ -83,6 +83,9 @@ export interface Store {
   saveReset(row: ResetRow): Promise<void>;
   getReset(tokenHash: string): Promise<ResetRow | null>;
   claimReset(tokenHash: string, at: string): Promise<boolean>;
+  // Deletes what can never be used again: sessions, invites and reset links past their end at `now`, and login
+  // tries whose window began at or before `triesBefore`.
+  sweepExpired(now: string, triesBefore: string): Promise<void>;
 }
 
 export function memoryStore(): Store {
@@ -176,6 +179,10 @@ export function memoryStore(): Store {
     },
     async clearAttempts(email) {
       attempts.delete(email);
+    },
+    async sweepExpired(now, triesBefore) {
+      for (const held of [sessions, invites, resets]) for (const [key, row] of held) if (row.expiresAt <= now) held.delete(key);
+      for (const [key, row] of attempts) if (row.windowStart <= triesBefore) attempts.delete(key);
     },
   };
 }
@@ -344,6 +351,14 @@ export function d1Store(db: D1Database): Store {
     },
     async clearAttempts(email) {
       await db.prepare('delete from login_attempts where email = ?').bind(email).run();
+    },
+    async sweepExpired(now, triesBefore) {
+      await db.batch([
+        db.prepare('delete from sessions where expires_at <= ?').bind(now),
+        db.prepare('delete from invites where expires_at <= ?').bind(now),
+        db.prepare('delete from reset_links where expires_at <= ?').bind(now),
+        db.prepare('delete from login_attempts where window_start <= ?').bind(triesBefore),
+      ]);
     },
   };
 }

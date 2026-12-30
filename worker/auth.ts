@@ -224,6 +224,13 @@ export async function login(deps: AuthDeps, request: Request): Promise<Response>
   if (!body) return json(400, { error: 'bad_request' });
   const email = normalise(body.email);
   const at = deps.now();
+  // Rows nothing can use any more go at each sign-in try, after the reply: a flood of made-up addresses cannot pile
+  // up, and no timer is needed. A row still in its window, listed address or not, is left alone.
+  deps.defer(
+    deps.store.sweepExpired(at.toISOString(), new Date(at.getTime() - LOCK_MINUTES * MINUTE).toISOString()).catch((error: unknown) => {
+      console.error('old sign-in rows could not be cleaned:', error instanceof Error ? error.name : 'error');
+    }),
+  );
 
   const saved = await deps.store.getAttempts(email);
   const live =
