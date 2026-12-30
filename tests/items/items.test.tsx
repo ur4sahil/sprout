@@ -229,10 +229,21 @@ describe('SortItem', () => {
     expect(document.querySelectorAll('[data-item]')).toHaveLength(0);
   });
 
-  it('tapping a bin with nothing held does nothing', async () => {
-    const { user, responses } = setup(question);
+  it('tapping a bin with nothing held answers nothing: it says the group\'s name, for a child who cannot read it', async () => {
+    const { user, responses, spoken } = setup(question);
     await tap(user, '[data-bin="0"]');
     expect(responses).toEqual([]);
+    expect(spoken).toEqual([['Animals']]);
+    // With an item in hand the tap drops it, and says nothing more.
+    await tap(user, '[data-item="0"]');
+    await tap(user, '[data-bin="1"]');
+    expect(spoken).toEqual([['Animals']]);
+  });
+
+  it.each(['read', 'listen'] as const)('a %s question never says a group\'s name', async (mode) => {
+    const { user, spoken } = setup({ ...question, mode } as Question);
+    await tap(user, '[data-bin="0"]');
+    expect(spoken).toEqual([]);
   });
 
   it('an item in a bin can be taken back out and put somewhere else', async () => {

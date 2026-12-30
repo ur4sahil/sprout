@@ -24,6 +24,18 @@ export default function SortItem({ question, disabled, onChange, onSpeak, right 
     setHeld(null);
   }
 
+  // With nothing in hand, a tap on a group says its name: a child who cannot read has no other way to tell them apart.
+  // Not where reading is the point, and never in a listen question (speakable).
+  function tapBin(binIndex: number): void {
+    if (disabled) return;
+    if (held !== null) {
+      dropInto(binIndex);
+      return;
+    }
+    const say = question.mode === 'read' ? null : speakable(question, question.bins[binIndex]?.speak);
+    if (say) onSpeak(say);
+  }
+
   return (
     <div className={styles.column}>
       <div className={styles.options} role="group" aria-label="To sort">
@@ -62,14 +74,11 @@ export default function SortItem({ question, disabled, onChange, onSpeak, right 
             aria-label={`${bin.label} group`}
             aria-disabled={disabled}
             data-bin={binIndex}
-            onClick={() => {
-              if (disabled || held === null) return;
-              dropInto(binIndex);
-            }}
+            onClick={() => tapBin(binIndex)}
             onKeyDown={(event) => {
-              if (disabled || held === null || (event.key !== 'Enter' && event.key !== ' ')) return;
+              if (disabled || event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
               event.preventDefault();
-              dropInto(binIndex);
+              tapBin(binIndex);
             }}
           >
             {bin.icon && <VisualView visual={bin.icon} />}
