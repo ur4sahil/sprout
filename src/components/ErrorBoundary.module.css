@@ -7,6 +7,10 @@
   gap: var(--space-5);
   padding: var(--space-5);
   text-align: center;
+  /* A long press on a card's words must not open the iPad's text menu, which leads out of the app. */
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .face {

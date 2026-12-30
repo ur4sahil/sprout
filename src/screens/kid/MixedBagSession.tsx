@@ -6,6 +6,7 @@ import { LINES } from '../../audio/lines';
 import { speak, stop } from '../../audio/speech';
 import { warmQuestion } from '../../audio/voice';
 import BigButton from '../../components/BigButton';
+import CouldNotOpen from '../../components/CouldNotOpen';
 import FullScreenCard from '../../components/FullScreenCard';
 import HintButton from '../../components/HintButton';
 import HintPanel from '../../components/HintPanel';
@@ -14,7 +15,6 @@ import SpeedButton from '../../components/SpeedButton';
 import HoldButton from '../../components/HoldButton';
 import Icon from '../../components/Icon';
 import KidScreen from '../../components/KidScreen';
-import Notice from '../../components/Notice';
 import QuestionStage from '../../components/QuestionStage';
 import { castFor, voiceFor } from '../../cast';
 import { PALETTE } from '../../visuals/palette';
@@ -26,12 +26,13 @@ import styles from './ReviewSession.module.css';
 // One Mixed bag, from its first question to its last card. With `run`, the same screen runs Hindi practice as a mix
 // (the owner's choice, Dec 5, 2026): its skills' questions in the plan's order, no basket and no skips, and its own
 // end card ("Next one" while today's plan goes on, as a Practice part's medal says).
-// `bagHindi`: the Hindi skills a Mixed bag may ask (today's plan's), its Hindi topic.
-export default function MixedBagSession({ child, onDone, run = null, bagHindi = [] }: { child: Child; onDone: () => void; run?: { order: readonly string[]; more: boolean } | null; bagHindi?: readonly string[] }) {
+// `onDone` is the end card's button, `onLeave` the press and hold (always home, never on to the plan's next part).
+// `left`: the questions left of today's bag, when it was left part-way. `bagHindi`: the Hindi skills a Mixed bag may ask (today's plan's), its Hindi topic.
+export default function MixedBagSession({ child, onDone, onLeave, run = null, bagHindi = [], left = null }: { child: Child; onDone: () => void; onLeave: () => void; left?: number | null; run?: { order: readonly string[]; more: boolean } | null; bagHindi?: readonly string[] }) {
   // Everything here is said at the child's own speed, or slower while their turtle is on: it lasts for this bag.
   const speed = useVoiceSpeed(child);
   const rate = speed.rate;
-  const bag = useMixedBag(child, rate, run, bagHindi);
+  const bag = useMixedBag(child, rate, run, bagHindi, left);
   const hindi = run !== null;
   const { phase, question } = bag;
   // Each question, its steps and hints are said by its skill's subject friend once the server speaks with the new
@@ -79,7 +80,7 @@ export default function MixedBagSession({ child, onDone, run = null, bagHindi = 
     <KidScreen
       bar={
         <>
-          <HoldButton icon="home" label="Back to home" onHeld={onDone} />
+          <HoldButton icon="home" label="Back to home" onHeld={onLeave} />
           <h1 className={styles.title}>
             <Icon name={hindi ? 'chat' : 'bag'} />
             {hindi ? 'Hindi practice' : 'Mixed bag'}
@@ -103,7 +104,7 @@ export default function MixedBagSession({ child, onDone, run = null, bagHindi = 
       }
     >
       {phase === 'loading' && <p className={styles.wait} aria-busy="true" aria-label="Getting ready" />}
-      {phase === 'failed' && <Notice role="alert">{hindi ? 'Hindi practice' : 'The Mixed bag'} could not be opened. Go back and try again.</Notice>}
+      {phase === 'failed' && <CouldNotOpen words={`${hindi ? 'Hindi practice' : 'The Mixed bag'} could not be opened. Go back and try again.`} onHome={onLeave} />}
       {question && bag.skill && asking && (
         // The bag is a basket (game feel, phase 5): each question flies out of it as a card edged in its subject's colour.
         <div className={bagStyles.bag} data-subject={bag.skill.subject}>
@@ -120,6 +121,7 @@ export default function MixedBagSession({ child, onDone, run = null, bagHindi = 
             response={bag.response}
             lastResponse={bag.lastResponse}
             saveError={bag.saveError}
+            retrying={bag.saveError !== null}
             onChange={bag.setResponse}
             onSubmit={bag.submit}
             onGotIt={bag.gotIt}

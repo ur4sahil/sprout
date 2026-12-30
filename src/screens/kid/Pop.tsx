@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import type { PopTurn } from '../../app/games';
 import { POP_ROUND, popSkills, popTurn } from '../../app/games';
+import type { AnswerOutcome } from '../../app/practiceRecord';
 import { newSession, recordAnswer } from '../../app/practiceRecord';
 import { useAppStore } from '../../app/store';
 import { TIMING } from '../../app/timing';
@@ -13,6 +14,7 @@ import { speak, stop } from '../../audio/speech';
 import { warmQuestion } from '../../audio/voice';
 import { openingWords } from '../../audio/stepSay';
 import BigButton from '../../components/BigButton';
+import CouldNotOpen from '../../components/CouldNotOpen';
 import FullScreenCard from '../../components/FullScreenCard';
 import type { GameBeat } from '../../components/GameFriend';
 import GameFriend from '../../components/GameFriend';
@@ -24,7 +26,6 @@ import NotQuite from '../../components/NotQuite';
 import ParticleBurst from '../../components/ParticleBurst';
 import { castFor } from '../../cast';
 import { burstAt } from '../../lib/burstAt';
-import Notice from '../../components/Notice';
 import StepWalk from '../../components/StepWalk';
 import { describeVisual } from '../../engine/describe';
 import { now } from '../../lib/clock';
@@ -110,21 +111,30 @@ function PopRound({ child }: { child: Child }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one round for each child
   }, [child]);
 
+  const [retry, setRetry] = useState<(() => void) | null>(null);
   function tap(index: number, balloon: Element | null): void {
     const self = live.current;
     if (phase !== 'asking' || !turn) return;
     if (now().getTime() - self.shownAt.getTime() < TIMING.tapGuardMs) return;
-    setPhase('saving');
     setPicked(index);
+    const session = self.sessions.get(turn.skill.id) ?? newSession(child, turn.skill.id, now());
+    save(turn, recordAnswer({ child, skill: turn.skill, state: turn.state, session, question: turn.question, response: { index }, shownAt: self.shownAt, answeredAt: now() }), balloon);
+  }
+
+  // Saves one answer, and goes on. A save that fails can be tried again with the same answer (its id is kept).
+  function save(turn: PopTurn, outcome: AnswerOutcome, balloon: Element | null): void {
+    const self = live.current;
+    setPhase('saving');
+    setRetry(null);
     void (async () => {
-      const session = self.sessions.get(turn.skill.id) ?? newSession(child, turn.skill.id, now());
-      const outcome = recordAnswer({ child, skill: turn.skill, state: turn.state, session, question: turn.question, response: { index }, shownAt: self.shownAt, answeredAt: now() });
       try {
         const { repo } = await openRepo();
         await repo.saveAnswer({ attempt: outcome.attempt, states: [outcome.state], session: outcome.session });
       } catch (error) {
         logError(error);
-        if (self.alive) setPhase('failed');
+        if (!self.alive) return;
+        setRetry(() => () => save(turn, outcome, balloon));
+        setPhase('failed');
         return;
       }
       if (!self.alive) return;
@@ -186,7 +196,7 @@ function PopRound({ child }: { child: Child }) {
         </>
       }
     >
-      {phase === 'failed' && <Notice role="alert">The game could not go on. Go back and try again.</Notice>}
+      {phase === 'failed' && <CouldNotOpen words="The game could not go on. Try again, or go back." onHome={goHome} onRetry={retry ?? undefined} />}
       {question && phase !== 'failed' && (
         <section className={styles.pop} aria-label="Question" data-phase={phase} data-skill={turn.skill.id}>
           <div className={styles.ask}>

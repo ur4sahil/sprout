@@ -18,6 +18,10 @@
   /* A card taller than a small screen scrolls inside itself. The automatic margins centre it when it fits, and,
      unlike centring the column, never push its top out of reach when it does not. */
   overflow-y: auto;
+  /* A long press on a card's words must not open the iPad's text menu, which leads out of the app. */
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .cover > :first-child {

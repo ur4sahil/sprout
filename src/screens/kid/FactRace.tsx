@@ -8,6 +8,7 @@ import { playSfx } from '../../audio/sfx';
 import { playSound } from '../../audio/sounds';
 import { speak, stop } from '../../audio/speech';
 import BigButton from '../../components/BigButton';
+import CouldNotOpen from '../../components/CouldNotOpen';
 import FullScreenCard from '../../components/FullScreenCard';
 import type { GameBeat } from '../../components/GameFriend';
 import GameFriend from '../../components/GameFriend';
@@ -16,7 +17,6 @@ import Icon from '../../components/Icon';
 import IconButton from '../../components/IconButton';
 import KidScreen from '../../components/KidScreen';
 import NotQuite from '../../components/NotQuite';
-import Notice from '../../components/Notice';
 import ParticleBurst from '../../components/ParticleBurst';
 import { castFor, voiceFor } from '../../cast';
 import type { Fact, FactRecord } from '../../engine/facts';
@@ -109,6 +109,8 @@ function Race({ child, setId }: { child: Child; setId: string }) {
   }, [phase]);
 
   const fact = round[at];
+  // The save that failed, to try again with the same answer.
+  const [retry, setRetry] = useState<(() => void) | null>(null);
 
   function answered(response: Response | null): void {
     const self = live.current;
@@ -116,15 +118,23 @@ function Race({ child, setId }: { child: Child; setId: string }) {
     if (String(response.value).length < String(fact.answer).length) return;
     const ms = now().getTime() - self.shownAt;
     const outcome = answerFact(child.id, fact, self.records.get(fact.id), response.value, ms, now().toISOString());
-    setPhase('saving');
     setGiven(response.value);
+    save(fact, outcome);
+  }
+
+  function save(fact: Fact, outcome: ReturnType<typeof answerFact>): void {
+    const self = live.current;
+    setPhase('saving');
+    setRetry(null);
     void (async () => {
       try {
         const { repo } = await openRepo();
         await repo.saveFactStates([outcome.state]);
       } catch (error) {
         logError(error);
-        if (self.alive) setPhase('failed');
+        if (!self.alive) return;
+        setRetry(() => () => save(fact, outcome));
+        setPhase('failed');
         return;
       }
       if (!self.alive) return;
@@ -191,7 +201,7 @@ function Race({ child, setId }: { child: Child; setId: string }) {
         </>
       }
     >
-      {phase === 'failed' && <Notice role="alert">The race could not go on. Go back and try again.</Notice>}
+      {phase === 'failed' && <CouldNotOpen words="The race could not go on. Try again, or go back." onHome={goHome} onRetry={retry ?? undefined} />}
       {fact && phase !== 'failed' && (
         <section className={styles.race} aria-label="Question" data-phase={phase} data-fact={fact.id}>
           {/* Sparkles for each right answer, from where the fact is written. */}

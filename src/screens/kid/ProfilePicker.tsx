@@ -10,7 +10,7 @@ import BigButton from '../../components/BigButton';
 import KidScreen from '../../components/KidScreen';
 import Notice from '../../components/Notice';
 import ProfileCard from '../../components/ProfileCard';
-import { loadChildDay } from '../../app/childDay';
+import { loadChildDay, useReturns } from '../../app/childDay';
 import type { ProfilePlant } from '../../app/profileGarden';
 import { awardSkills } from '../../app/awardsRun';
 import { profilePlants } from '../../app/profileGarden';
@@ -34,6 +34,7 @@ export default function ProfilePicker() {
   const setChild = useAppStore((s) => s.setChild);
   const account = useAppStore((s) => s.account);
   const dataVersion = useAppStore((s) => s.dataVersion);
+  const returns = useReturns();
   const [children, setChildren] = useState<Child[] | null>(null);
   // What a grown-up asked for. Both need the PIN first.
   const [asking, setAsking] = useState<'signOut' | null>(null);
@@ -58,8 +59,14 @@ export default function ProfilePicker() {
         const list = await repo.listChildren();
         const counts: Record<string, { done: number; goal: number; plants: ProfilePlant[] }> = {};
         for (const child of list) {
-          const day = await loadChildDay(child);
-          counts[child.id] = { ...planProgress(day.plan), plants: profilePlants(day.states, day.plan, awardSkills(child)) };
+          // One child's day that cannot be worked out costs that card its bar and plants, never everyone their cards.
+          try {
+            const day = await loadChildDay(child);
+            counts[child.id] = { ...planProgress(day.plan), plants: profilePlants(day.states, day.plan, awardSkills(child)) };
+          } catch (error) {
+            logError(error);
+            counts[child.id] = { done: 0, goal: 0, plants: [] };
+          }
         }
         if (!alive) return;
         setChildren(list);
@@ -80,8 +87,8 @@ export default function ProfilePicker() {
     return () => {
       alive = false;
     };
-    // Read again when another device's children arrive.
-  }, [setChild, dataVersion]);
+    // Read again when another device's children arrive, and when the app comes back to the front on another day.
+  }, [setChild, dataVersion, returns]);
 
   // Past the gate, signing out happens at once. The app then shows the sign-in screen.
   const signOutNow = asking === 'signOut' && hasPass();

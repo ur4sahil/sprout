@@ -10,10 +10,10 @@ import { useWakeLock } from '../../app/useWakeLock';
 import { speak, stop } from '../../audio/speech';
 import { warm, warmAll } from '../../audio/voice';
 import BigButton from '../../components/BigButton';
+import CouldNotOpen from '../../components/CouldNotOpen';
 import FullScreenCard from '../../components/FullScreenCard';
 import HoldButton from '../../components/HoldButton';
 import KidScreen from '../../components/KidScreen';
-import Notice from '../../components/Notice';
 import QuestionStage from '../../components/QuestionStage';
 import { voiceFor } from '../../cast';
 import type { Say } from '../../engine/types';
@@ -82,7 +82,7 @@ function Sitting({ child, subject }: { child: Child; subject: DiagnosticSubject 
       }
     >
       {phase === 'loading' && <p className={styles.wait} aria-busy="true" aria-label="Getting ready" />}
-      {phase === 'failed' && <Notice role="alert">The check-in could not be opened. Go back and try again.</Notice>}
+      {phase === 'failed' && <CouldNotOpen words="The check-in could not be opened. Go back and try again." onHome={home} />}
       {question && (phase === 'asking' || phase === 'saving') && (
         <>
           <QuestionStage

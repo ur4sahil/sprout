@@ -18,6 +18,7 @@ import { inStepWithServer, openRepo } from '../storage/index';
 import type { Attempt, Child, DayPlan, DiagnosticResult, Plan, PrintedSheet, Session, SkillState } from '../storage/schema';
 import type { BothProgress, SchoolSubject } from './checkIn';
 import { checkInToday, isFirstVisit, latestPlacements } from './checkIn';
+import { useAppStore } from './store';
 import type { PlanPart } from './todaysPlan';
 import { planToday } from './todaysPlan';
 
@@ -156,16 +157,49 @@ export async function loadChildDay(child: Child): Promise<ChildDay> {
   return canonicalJson(kept) === canonicalJson(day.remember) ? { ...day, remember: null } : { ...summariseDay({ ...input, dayPlan: kept }), remember: null };
 }
 
+export const STALE_AFTER_MS = 60_000; // back at the front after this long, the day is read again
+
+// Goes up when the app comes back to the front on a new local day, or more than a minute after the last time it did (or
+// the screen opened): an iPad asleep on home overnight must not wake to yesterday's finished plan.
+export function useReturns(): number {
+  const [returns, setReturns] = useState(0);
+  useEffect(() => {
+    let since = now();
+    const back = (): void => {
+      if (document.visibilityState === 'hidden') return;
+      const at = now();
+      if (localDay(at) === localDay(since) && at.getTime() - since.getTime() < STALE_AFTER_MS) return;
+      since = at;
+      setReturns((n) => n + 1);
+    };
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('pageshow', back);
+    return () => {
+      document.removeEventListener('visibilitychange', back);
+      window.removeEventListener('pageshow', back);
+    };
+  }, []);
+  return returns;
+}
+
 // Loads the child's day once for a screen. `failed` means saved data could not be read.
-export function useChildDay(child: Child | null): { day: ChildDay | null; failed: boolean } {
+// `live` (home and the garden only, never a screen that asks questions, where a new day could swap the screen under the
+// child): read again when the app comes back to the front (useReturns) and when records arrive from another device. The
+// day on show stays until the new one is ready, and stays if the new one cannot be read.
+export function useChildDay(child: Child | null, { live = false }: { live?: boolean } = {}): { day: ChildDay | null; failed: boolean } {
   const [day, setDay] = useState<ChildDay | null>(null);
   const [failed, setFailed] = useState(false);
+  const returns = useReturns();
+  const dataVersion = useAppStore((s) => s.dataVersion);
+  const again = live ? `${returns}|${dataVersion}` : '';
   useEffect(() => {
     if (!child) return;
     let alive = true;
     void loadChildDay(child)
       .then((loaded) => {
-        if (alive) setDay(loaded);
+        if (!alive) return;
+        setDay(loaded);
+        setFailed(false);
       })
       .catch((error: unknown) => {
         logError(error);
@@ -174,6 +208,6 @@ export function useChildDay(child: Child | null): { day: ChildDay | null; failed
     return () => {
       alive = false;
     };
-  }, [child]);
-  return { day, failed };
+  }, [child, again]);
+  return { day, failed: failed && day === null };
 }

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { cleanup, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { useAppStore } from '../../src/app/store';
 import { advanceClock } from '../../src/lib/clock';
@@ -102,4 +102,67 @@ describe('the Mixed bag', () => {
     await screen.findByRole('region', { name: 'Question' });
     expect(screen.queryByText('Nothing to mix yet')).toBeNull();
   });
+});
+
+describe('what the bag asks and what its card counts', () => {
+  // Answers with the first option until the bag's last card, and gives how many questions it asked.
+  async function run(user: ReturnType<typeof openApp>): Promise<number> {
+    let turns = 0;
+    while (!document.querySelector('[data-card="mixed-done"]') && turns < 30) {
+      await screen.findByRole('region', { name: 'Question' });
+      turns += 1;
+      await user.click(document.querySelector('[data-option]') as Element);
+      advanceClock(1000);
+      await user.click(screen.getByRole('button', { name: /Submit/ }));
+      await waitFor(() => expect(document.querySelector('[data-phase="saving"], [data-phase="correct"]')).toBeNull());
+      if (document.querySelector('[aria-label="Explanation"]')) await gotIt(user);
+    }
+    return turns;
+  }
+
+  it('a skill mastered during the bag hands its turns on, so the bag asks all 10', async () => {
+    const child = await setUp('K');
+    const { repo } = await openRepo();
+    for (const skillId of ['M-K-C1', 'M-K-B1']) {
+      await repo.saveSkillState({ ...newSkillState(child.id, skillId, NOW.toISOString()), attempts: 4, correct: 2, score: 30, lastPracticedAt: NOW.toISOString() });
+    }
+    useAppStore.getState().setChild(child);
+    const real = repo.saveAnswer.bind(repo);
+    // The first answer on M-K-B1 masters it.
+    let mastered = false;
+    repo.saveAnswer = async (parts) => {
+      const state = parts.states?.[0];
+      if (state?.skillId === 'M-K-B1' && !mastered) {
+        mastered = true;
+        Object.assign(state, { score: 100, bestScore: 100, masteredAt: NOW.toISOString() });
+      }
+      return real(parts);
+    };
+    const user = openApp('/mixed');
+    expect(await run(user)).toBe(10);
+    expect(mastered).toBe(true);
+    const attempts = await repo.listAttempts(child.id, {});
+    expect(attempts.filter((attempt) => attempt.skillId === 'M-K-B1')).toHaveLength(1);
+  }, 60_000);
+
+  it('a bag left part-way asks only what is left of it', async () => {
+    const child = await setUp('K');
+    const { repo } = await openRepo();
+    for (const skillId of ['M-K-C1', 'M-K-B1']) {
+      await repo.saveSkillState({ ...newSkillState(child.id, skillId, NOW.toISOString()), attempts: 4, correct: 2, score: 30, lastPracticedAt: NOW.toISOString() });
+    }
+    useAppStore.getState().setChild(child);
+    const user = openApp('/mixed');
+    for (let n = 0; n < 7; n += 1) {
+      await screen.findByRole('region', { name: 'Question' });
+      await user.click(document.querySelector('[data-option]') as Element);
+      advanceClock(1000);
+      await user.click(screen.getByRole('button', { name: /Submit/ }));
+      await waitFor(() => expect(document.querySelector('[data-phase="saving"], [data-phase="correct"]')).toBeNull());
+      if (document.querySelector('[aria-label="Explanation"]')) await gotIt(user);
+    }
+    cleanup();
+    const again = openApp('/mixed');
+    expect(await run(again)).toBe(3);
+  }, 60_000);
 });

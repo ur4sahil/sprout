@@ -6,6 +6,7 @@ import { useAppStore } from '../../app/store';
 import { isHindiMix } from '../../app/todaysPlan';
 import { subjectOffered } from '../../engine/grades';
 import DailyLimit from './DailyLimit';
+import DayFailed from './DayFailed';
 import MixedBagSession from './MixedBagSession';
 
 // /hindi-practice. Hindi practice as a mix (the owner's choice, Dec 5, 2026; hindiMix.ts): one run across the 2 or 3
@@ -16,13 +17,14 @@ export default function HindiPractice() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const child = useAppStore((s) => s.child);
-  const { day } = useChildDay(child);
+  const { day, failed } = useChildDay(child);
   const inRun = Number(params.get('run')) > 0;
   // The order is made once, from the plan as it was when the screen opened, so the run never changes under the child.
   const [run, setRun] = useState<{ order: string[]; more: boolean } | null>(null);
   if (!child) return <Navigate to="/" replace />;
   if (!subjectOffered('hindi', child)) return <Navigate to="/home" replace />;
-  if (!day) return null;
+  const goHome = (): void => void navigate('/home', { replace: true });
+  if (!day) return failed ? <DayFailed onHome={goHome} /> : null;
   const part = day.plan.find(isHindiMix);
   if (!part) return <Navigate to="/home" replace />;
   if (day.limitReached) return <DailyLimit child={child} onDone={() => void navigate('/', { replace: true })} />;
@@ -33,5 +35,5 @@ export default function HindiPractice() {
     return null;
   }
   const done = (): void => void navigate(inRun ? '/play' : '/home', { replace: true });
-  return <MixedBagSession key={child.id} child={child} onDone={done} run={run} />;
+  return <MixedBagSession key={child.id} child={child} onDone={done} onLeave={goHome} run={run} />;
 }

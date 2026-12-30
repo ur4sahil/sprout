@@ -14,6 +14,7 @@ import { logError, answerNotSaved } from '../lib/errorLog';
 import { openRepo } from '../storage/index';
 import type { Child, Session, SkillState } from '../storage/schema';
 import { newReviewSession, recentKeys, recordReviewAnswer } from './practiceRecord';
+import { closeSessions, withinTime } from './saving';
 import { TIMING } from './timing';
 import { hintId } from './hints';
 import type { HintAllowance } from './useHintBook';
@@ -98,12 +99,13 @@ export function useReview(child: Child, skills: readonly Skill[], rate: number =
     shownAt: Date;
     asked: number;
     pending: ReturnType<typeof recordReviewAnswer> | null;
+    inFlight: Promise<Session | null> | null; // the answer being saved now, and the session it writes (null: it failed)
     results: ReviewResult[];
     rightInAll: number; // right answers in this review, over all skills
     cheer: { index: number | null }; // the friend's last cheer, so it is not said twice running
     heard: ReadonlySet<string> | null; // the words heard by ear, for a Hindi letters skill (the listening gate)
     alive: boolean;
-  }>({ heard: null, index: 0, number: 0, right: 0, helped: 0, state: null, reviewsSoFar: 0, keys: [], session: null, question: null, shownAt: now(), asked: 0, pending: null, results: [], rightInAll: 0, cheer: { index: null }, alive: true });
+  }>({ heard: null, index: 0, number: 0, right: 0, helped: 0, state: null, reviewsSoFar: 0, keys: [], session: null, question: null, shownAt: now(), asked: 0, pending: null, inFlight: null, results: [], rightInAll: 0, cheer: { index: null }, alive: true });
 
   const show = useCallback((): void => {
     const self = live.current;
@@ -187,12 +189,7 @@ export function useReview(child: Child, skills: readonly Skill[], rate: number =
     return () => {
       self.alive = false;
       stop();
-      const session = self.session;
-      if (session && session.questions > 0) {
-        void openRepo()
-          .then(({ repo }) => repo.saveSession({ ...session, endedAt: now().toISOString() }))
-          .catch(logError);
-      }
+      if (self.session) closeSessions([self.session], self.inFlight);
     };
   }, [child, skills, open, show]);
 
@@ -204,7 +201,8 @@ export function useReview(child: Child, skills: readonly Skill[], rate: number =
     if (now().getTime() - self.shownAt.getTime() < TIMING.tapGuardMs) return;
     setPhase('saving');
     setSaveError(null);
-    setLastResponse(response);
+    // An answer owed another save is the one saved, so it stays the one shown.
+    if (!self.pending) setLastResponse(response);
     void (async () => {
       const hinted = usedHint(hintId(q));
       const outcome = self.pending ?? recordReviewAnswer({ child, skill: current, state: self.state as SkillState, session: self.session as Session, question: q, response, shownAt: self.shownAt, answeredAt: now(), hinted });
@@ -215,8 +213,9 @@ export function useReview(child: Child, skills: readonly Skill[], rate: number =
       // A right answer after a hint counts for half (`reviewRight`).
       const reviewed = last ? applyReview(self.state as SkillState, reviewRight(right - helped, helped), now().toISOString()) : null;
       try {
-        const { repo } = await openRepo();
-        await repo.saveAnswer({ attempt: outcome.attempt, states: reviewed ? [reviewed.state] : [], session: outcome.session });
+        const save = openRepo().then(({ repo }) => repo.saveAnswer({ attempt: outcome.attempt, states: reviewed ? [reviewed.state] : [], session: outcome.session }));
+        self.inFlight = save.then(() => outcome.session, () => null);
+        await withinTime(save, TIMING.saveMaxMs);
       } catch (error) {
         logError(error);
         if (!self.alive) return;
@@ -227,6 +226,7 @@ export function useReview(child: Child, skills: readonly Skill[], rate: number =
       if (!self.alive) return;
       self.pending = null;
       self.session = outcome.session;
+      self.inFlight = null;
       self.keys = [...self.keys, q.key].slice(-6);
       self.number += 1;
       self.right = right;
@@ -253,7 +253,17 @@ export function useReview(child: Child, skills: readonly Skill[], rate: number =
       playSfx('chime');
       const spoken = speak(praise.say, said.current, 'normal', praise.who);
       await Promise.all([wait(TIMING.praiseMinMs), Promise.race([spoken, wait(TIMING.praiseMaxMs)])]);
-      if (self.alive) await moveOn().catch(logError);
+      if (!self.alive) return;
+      try {
+        await moveOn();
+      } catch (error) {
+        // The next skill cannot be opened. Every answer so far is saved, so the review ends with what was done, never
+        // on a praised question with nothing to tap.
+        logError(error);
+        if (!self.alive) return;
+        setQuestion(null);
+        setPhase('done');
+      }
     })();
   }, [child, moveOn, phase, response, skills, usedHint]);
 

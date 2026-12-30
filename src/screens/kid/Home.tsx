@@ -3,13 +3,14 @@ import { EPISODES } from '../../stories/episodes';
 import { storyForToday } from '../../stories/progress';
 import { LINES } from '../../audio/lines';
 import Art from '../../visuals/Art';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { stickerFor, syncAwards } from '../../app/awardsRun';
 import { useChildDay } from '../../app/childDay';
 import { popSkills } from '../../app/games';
 import { setThroughHub } from '../../app/parentVisit';
 import { planPrintPath } from '../../app/printPlan';
+import { refreshChild } from '../../app/refreshChild';
 import { useAppStore } from '../../app/store';
 import { speak } from '../../audio/speech';
 import { gardenMood } from '../../audio/music';
@@ -68,7 +69,18 @@ export const GRADE_NAME: Record<string, string> = { PK: 'Pre-K', K: 'Kindergarte
 export default function Home() {
   const navigate = useNavigate();
   const child = useAppStore((s) => s.child);
-  const { day, failed } = useChildDay(child);
+  const { day, failed } = useChildDay(child, { live: true });
+  // The child's own record too, so a setting changed on another device is followed from here.
+  const childId = child?.id;
+  const dataVersion = useAppStore((s) => s.dataVersion);
+  useEffect(() => {
+    if (childId === undefined) return;
+    let here = true;
+    void refreshChild(childId, () => here);
+    return () => {
+      here = false;
+    };
+  }, [childId, dataVersion]);
   useMusic(child && child.settings.homeView !== 'list' && day && !day.limitReached && !day.firstVisit ? gardenMood(now()) : null);
   const [fresh, setFresh] = useState<AwardDef[]>([]);
   // Pop is offered when the child has a skill in progress whose next question is a choice.
@@ -86,21 +98,27 @@ export default function Home() {
       alive = false;
     };
   }, [child]);
+  // Whose home is on screen; null once it is left.
+  const atHome = useRef<string | null>(null);
+  useEffect(() => {
+    atHome.current = childId ?? null;
+    return () => {
+      atHome.current = null;
+    };
+  }, [childId]);
   // Stickers are worked out each time home opens: after practice, a review, a check-in or a backup from another iPad.
   useEffect(() => {
     if (!child || !day || day.firstVisit) return;
-    let alive = true;
     void openRepo()
       .then(({ repo }) => syncAwards(repo, child, now().toISOString()))
       .then((awards) => {
-        if (!alive || awards.fresh.length === 0) return;
-        setFresh(awards.fresh);
+        // The stickers are saved by now and are never fresh again, so a day read again meanwhile must not lose their
+        // card: only leaving home, or another child, does.
+        if (atHome.current !== child.id || awards.fresh.length === 0) return;
+        setFresh((shown) => [...shown, ...awards.fresh.filter((award) => !shown.some((each) => each.id === award.id))]);
         void speak(awards.fresh.length === 1 ? LINES.newSticker : LINES.newStickers, child.settings.speechRate);
       })
       .catch(logError);
-    return () => {
-      alive = false;
-    };
   }, [child, day]);
   // The garden's plants are the skills that are ready to play, as everywhere on home.
   const readySkills = useMemo(() => {

@@ -30,7 +30,7 @@ const PLACE_PATH: Record<GardenPlace, string> = { 'subjects:math': '/subject/mat
 export default function GardenVisit() {
   const navigate = useNavigate();
   const child = useAppStore((s) => s.child);
-  const { day, failed } = useChildDay(child);
+  const { day, failed } = useChildDay(child, { live: true });
   useMusic(child && day && !day.limitReached ? gardenMood(now()) : null);
   const readySkills = useMemo(() => {
     const ready = new Set(allGenerators().map((generator) => generator.skillId));

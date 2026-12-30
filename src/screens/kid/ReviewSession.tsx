@@ -8,12 +8,12 @@ import { useWakeLock } from '../../app/useWakeLock';
 import { speak, stop } from '../../audio/speech';
 import { warmQuestion } from '../../audio/voice';
 import BigButton from '../../components/BigButton';
+import CouldNotOpen from '../../components/CouldNotOpen';
 import FullScreenCard from '../../components/FullScreenCard';
 import HintButton from '../../components/HintButton';
 import HintPanel from '../../components/HintPanel';
 import HoldButton from '../../components/HoldButton';
 import KidScreen from '../../components/KidScreen';
-import Notice from '../../components/Notice';
 import QuestionStage from '../../components/QuestionStage';
 import ReviewPot from '../../components/ReviewPot';
 import SpeedButton from '../../components/SpeedButton';
@@ -119,7 +119,7 @@ export default function ReviewSession({ child, skills, doneLabel, onDone, onLeav
       }
     >
       {phase === 'loading' && <p className={styles.wait} aria-busy="true" aria-label="Getting ready" />}
-      {phase === 'failed' && <Notice role="alert">The review could not be opened. Go back and try again.</Notice>}
+      {phase === 'failed' && <CouldNotOpen words="The review could not be opened. Go back and try again." onHome={onLeave} />}
       {asking && pots.length > 0 && (
         <ul className={styles.pots} aria-label="Plants to water">
           {pots.map((pot) => (
@@ -134,6 +134,7 @@ export default function ReviewSession({ child, skills, doneLabel, onDone, onLeav
           response={review.response}
           lastResponse={review.lastResponse}
           saveError={review.saveError}
+          retrying={review.saveError !== null}
           onChange={review.setResponse}
           onSubmit={review.submit}
           onGotIt={review.gotIt}

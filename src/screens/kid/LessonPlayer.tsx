@@ -74,7 +74,7 @@ export default function LessonPlayer({ child, skill, startOnPart2 = false, run }
 
   // A video is offered only when the skill has one, the device is online, videos are on for this
   // child, and a parent has not removed it.
-  const [removed, setRemoved] = useState<string[] | null>(null);
+  const [removed, setRemoved] = useState<string[] | 'unknown' | null>(null);
   const [watching, setWatching] = useState(false);
   useEffect(() => {
     let alive = true;
@@ -82,13 +82,17 @@ export default function LessonPlayer({ child, skill, startOnPart2 = false, run }
       const { repo } = await openRepo();
       const family = await repo.getFamily();
       if (alive) setRemoved(family.removedVideos);
-    })().catch(logError);
+    })().catch((error: unknown) => {
+      logError(error);
+      // Which videos a grown-up removed is not known, so none is offered. The lessons go on.
+      if (alive) setRemoved("unknown");
+    });
     return () => {
       alive = false;
     };
   }, []);
   const video =
-    removed !== null && child.settings.allowVideos && navigator.onLine
+    removed !== null && removed !== "unknown" && child.settings.allowVideos && navigator.onLine
       ? videoFor(skill.id, removed)
       : null;
   const decided = removed !== null;

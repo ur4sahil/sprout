@@ -12,6 +12,7 @@ import { useMusic } from '../../audio/useMusic';
 import { warmQuestion } from '../../audio/voice';
 import BigButton from '../../components/BigButton';
 import Celebration from '../../components/Celebration';
+import CouldNotOpen from '../../components/CouldNotOpen';
 import FullScreenCard from '../../components/FullScreenCard';
 import type { GrowthInfo } from '../../components/GrowthShow';
 import HintButton from '../../components/HintButton';
@@ -19,7 +20,6 @@ import HintPanel from '../../components/HintPanel';
 import HoldButton from '../../components/HoldButton';
 import IconButton from '../../components/IconButton';
 import KidScreen from '../../components/KidScreen';
-import Notice from '../../components/Notice';
 import { plantKindFor } from '../../components/plantKind';
 import QuestionStage from '../../components/QuestionStage';
 import Scratchpad from '../../components/Scratchpad';
@@ -93,7 +93,14 @@ export default function PracticeSession({ child, skill, play, run }: Props) {
   // Pre-K profiles answer a choice question with one tap, unless its options say their names when tapped.
   const oneTap = child.grade === 'PK' && question?.type === 'choice' && question.options.every((option) => option.speak === undefined);
 
+  const [ignored, setIgnored] = useState(0);
   function onChange(response: Response | null): void {
+    // A tap in the first moments of a one-tap question is ignored whole (the tiles start fresh), never half taken: a
+    // tile left raised with nothing sent looked like an answer that was not heard.
+    if (oneTap && response && practice.tooSoon()) {
+      setIgnored((n) => n + 1);
+      return;
+    }
     practice.setResponse(response);
     if (oneTap && response) practice.submit(response);
   }
@@ -200,12 +207,7 @@ export default function PracticeSession({ child, skill, play, run }: Props) {
     >
       {phase === 'loading' && <p className={styles.wait} aria-busy="true" aria-label="Getting ready" />}
       {phase === 'failed' && (
-        <>
-          <Notice role="alert">This skill could not be opened. Go back and try again.</Notice>
-          <BigButton size="kid" onClick={goHome}>
-            <Icon name="home" />Back
-          </BigButton>
-        </>
+        <CouldNotOpen words="This skill could not be opened. Go back and try again." onHome={goHome} />
       )}
       {question && asking && (
         <QuestionStage
@@ -215,6 +217,8 @@ export default function PracticeSession({ child, skill, play, run }: Props) {
           response={practice.response}
           lastResponse={practice.lastResponse}
           saveError={practice.saveError}
+          retrying={practice.saveError !== null}
+          ignored={ignored}
           onChange={onChange}
           onSubmit={() => practice.submit()}
           onGotIt={practice.gotIt}
@@ -227,7 +231,7 @@ export default function PracticeSession({ child, skill, play, run }: Props) {
         <Celebration
           milestone={practice.milestone}
           skillName={skill.name}
-          onNextLesson={practice.milestone === PART2_AT_SCORE && teachingPart2For(skill.id, child.grade) ? () => void navigate(`/skill/${skill.id}/learn?part=2`, { replace: true }) : undefined}
+          onNextLesson={practice.milestone === PART2_AT_SCORE && teachingPart2For(skill.id, child.grade) ? () => void navigate(`/skill/${skill.id}/learn?part=2${run ? `&run=${Math.max(run.left - practice.answered, 1)}` : ''}`, { replace: true }) : undefined}
           onDone={practice.milestone === 100 ? finish : practice.afterCelebration} games={games} growth={growth}
           doneLabel={play || run?.more ? 'Next one' : 'All done'} />
       )}

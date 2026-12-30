@@ -28,6 +28,7 @@ import { gateFor, heardFor } from './hindiGate';
 import { HINT_REFILL_EVERY, hintId } from './hints';
 import type { AnswerOutcome } from './practiceRecord';
 import { newSession, recentKeys, recordAnswer } from './practiceRecord';
+import { closeSessions, withinTime } from './saving';
 import { TIMING } from './timing';
 import type { HintAllowance } from './useHintBook';
 import { useHintBook } from './useHintBook';
@@ -53,6 +54,7 @@ export interface Practice {
   hints: HintAllowance | null; // null during the short test on a new skill, which takes no hints
   setResponse: (response: Response | null) => void;
   submit: (response?: Response) => void;
+  tooSoon: () => boolean; // the question has only just appeared: a tap now is ignored
   gotIt: () => void; // closes the explanation
   afterCelebration: () => void;
   keepGoing: () => void; // leaves the soft break
@@ -149,12 +151,13 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
     shownAt: Date;
     answered: number;
     pending: AnswerOutcome | null; // an answer worked out but not yet saved, kept for a retry
+    inFlight: Promise<Session | null> | null; // the answer being saved now, and the session it writes (null: it failed)
     crossed: number[];
     testLeft: number; // questions still to come in the short test on a new skill. 0 when there is no test
     right: number; // right answers in this sitting
     cheer: { index: number | null }; // the friend's last cheer, so it is not said twice running
     alive: boolean;
-  }>({ state: null, session: null, keys: [], heard: null, question: null, shownAt: now(), answered: 0, pending: null, crossed: [], testLeft: 0, right: 0, cheer: { index: null }, alive: true });
+  }>({ state: null, session: null, keys: [], heard: null, question: null, shownAt: now(), answered: 0, pending: null, inFlight: null, crossed: [], testLeft: 0, right: 0, cheer: { index: null }, alive: true });
 
   const show = useCallback(
     (next: SkillState, keys: string[]): void => {
@@ -208,13 +211,7 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
     return () => {
       self.alive = false;
       stop();
-      // Close the session. Nothing is lost if this write does not land: every answer is already saved.
-      const session = self.session;
-      if (session && session.questions > 0) {
-        void openRepo()
-          .then(({ repo }) => repo.saveSession({ ...session, endedAt: now().toISOString() }))
-          .catch(logError);
-      }
+      if (self.session) closeSessions([self.session], self.inFlight);
     };
   }, [child, skill, show]);
 
@@ -248,6 +245,8 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
     if (words) void speak([words.title, words.line], said.current, 'normal', voice);
   }, [advance, voice]);
 
+  const tooSoon = useCallback((): boolean => now().getTime() - live.current.shownAt.getTime() < TIMING.tapGuardMs, []);
+
   const submit = useCallback(
     (given?: Response): void => {
       const self = live.current;
@@ -255,10 +254,11 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
       const q = self.question;
       if (phase !== 'asking' || !answer || !q || !self.state || !self.session) return;
       // Taps in the first moments after a question appears are ignored.
-      if (now().getTime() - self.shownAt.getTime() < TIMING.tapGuardMs) return;
+      if (tooSoon()) return;
       setPhase('saving');
       setSaveError(null);
-      setLastResponse(answer);
+      // An answer owed another save is the one saved, so it stays the one shown.
+      if (!self.pending) setLastResponse(answer);
       void (async () => {
         const outcome =
           self.pending ??
@@ -266,8 +266,9 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
         self.pending = outcome;
         try {
           // Each answer is saved before the next question renders. Leaving mid-session loses nothing.
-          const { repo } = await openRepo();
-          await repo.saveAnswer({ attempt: outcome.attempt, states: [outcome.state], session: outcome.session });
+          const save = openRepo().then(({ repo }) => repo.saveAnswer({ attempt: outcome.attempt, states: [outcome.state], session: outcome.session }));
+          self.inFlight = save.then(() => outcome.session, () => null);
+          await withinTime(save, TIMING.saveMaxMs);
         } catch (error) {
           logError(error);
           if (!self.alive) return;
@@ -279,6 +280,7 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
         self.pending = null;
         self.state = outcome.state;
         self.session = outcome.session;
+        self.inFlight = null;
         self.keys = [...self.keys, q.key].slice(-6);
         self.answered += 1;
         self.crossed = outcome.milestones;
@@ -332,7 +334,7 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
         if (self.alive) afterAnswer();
       })();
     },
-    [afterAnswer, child, phase, response, skill, usedHint, friend, voice],
+    [afterAnswer, child, phase, response, skill, usedHint, friend, voice, tooSoon],
   );
 
   const gotIt = useCallback((): void => {
@@ -355,5 +357,5 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
     show(self.state, self.keys);
   }, [phase, show]);
 
-  return { phase, question, state, answered, run, right, startStage, response, lastResponse, milestone, saveError, startedAt, hints: testing ? null : hintBook, setResponse, submit, gotIt, afterCelebration, keepGoing };
+  return { phase, question, state, answered, run, right, startStage, response, lastResponse, milestone, saveError, startedAt, hints: testing ? null : hintBook, setResponse, submit, tooSoon, gotIt, afterCelebration, keepGoing };
 }

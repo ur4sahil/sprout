@@ -8,6 +8,7 @@ import styles from './items.module.css';
 
 interface Props {
   question: Question;
+  ignored?: number; // goes up when a tap was ignored whole: the answer area starts fresh
   disabled: boolean;
   onChange: (response: Response | null) => void;
   onSpeak: (say: Say) => void;
@@ -16,7 +17,7 @@ interface Props {
 
 // One question: its prompt with a speaker button, its picture, and its answer area.
 // A listen question shows a large speaker button where the target would be, and never shows the target.
-export default function QuestionView({ question, disabled, onChange, onSpeak, right = false }: Props) {
+export default function QuestionView({ question, ignored = 0, disabled, onChange, onSpeak, right = false }: Props) {
   const listen = question.mode === 'listen';
   return (
     <section className={styles.question} aria-label="Question" data-friend-answers="" data-mode={question.mode} data-type={question.type} data-right={right ? '' : undefined}>
@@ -39,7 +40,7 @@ export default function QuestionView({ question, disabled, onChange, onSpeak, ri
           <VisualView visual={question.stimulus} />
         </div>
       )}
-      <ItemView key={`${question.key}|${question.seed}`} question={question} disabled={disabled} onChange={onChange} onSpeak={onSpeak} right={right} />
+      <ItemView key={`${question.key}|${question.seed}|${ignored}`} question={question} disabled={disabled} onChange={onChange} onSpeak={onSpeak} right={right} />
     </section>
   );
 }

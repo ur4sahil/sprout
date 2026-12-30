@@ -370,7 +370,9 @@ describe('the answer flow', () => {
     expect(recentErrors().map((e) => e.message)).toContain('storage is full');
 
     fail = false;
-    await user.click(screen.getByRole('button', { name: /Submit/ }));
+    // The answer owed is locked and the button says so: what is saved is the answer first given.
+    expect([...document.querySelectorAll('[data-option]')].every((each) => (each as HTMLButtonElement).disabled)).toBe(true);
+    await user.click(screen.getByRole('button', { name: /Try again/ }));
     await settled();
     expect(await attempts()).toHaveLength(1); // not two
     expect((await stateOf())?.score).toBe(10);

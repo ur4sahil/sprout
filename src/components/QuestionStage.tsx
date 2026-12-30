@@ -21,6 +21,10 @@ interface Props {
   response: Response | null; // the answer so far
   lastResponse: Response | null; // the answer just submitted
   saveError: string | null;
+  // The answer was not saved and is owed another try: it stays as given (what is saved is that answer), and the button
+  // says so. Left out: the answer can be changed.
+  retrying?: boolean;
+  ignored?: number; // goes up when a tap was ignored whole: the answer area starts fresh
   run?: number; // right answers in a row, this one included
   onChange: (response: Response | null) => void;
   onSubmit: () => void;
@@ -44,7 +48,7 @@ function runParticles(run: number): ParticleKind | undefined {
 // One question from asking to feedback. A right answer pops and glows, sparkles, and sends a star to the score.
 // A miss is never a loss: the child's answer wobbles in a soft amber for a moment, then the steps show.
 // Practice and review both use it.
-export default function QuestionStage({ question, phase, response, lastResponse, saveError, run = 0, onChange, onSubmit, onGotIt, onSpeak, friend, grade }: Props) {
+export default function QuestionStage({ question, phase, response, lastResponse, saveError, retrying = false, ignored = 0, run = 0, onChange, onSubmit, onGotIt, onSpeak, friend, grade }: Props) {
   // After a miss the answer stays up for a moment before the explanation takes its place.
   const [looked, setLooked] = useState(false);
   const missed = phase === 'wrong';
@@ -72,7 +76,7 @@ export default function QuestionStage({ question, phase, response, lastResponse,
       </div>
     ) : (
       <div key={question.key} className={`${styles.question} ${phase === 'correct' ? styles.correct : ''} ${missed ? styles.missed : ''}`} data-phase={phase} data-run={run} data-arrive="">
-        <QuestionView question={question} disabled={phase !== 'asking'} onChange={onChange} onSpeak={onSpeak} right={phase === 'correct'} />
+        <QuestionView question={question} ignored={ignored} disabled={phase !== 'asking' || retrying} onChange={onChange} onSpeak={onSpeak} right={phase === 'correct'} />
         {phase === 'correct' && <ParticleBurst kind={runParticles(run)} seed={question.seed} at={{ x: 0.5, y: 0.7 }} />}
         {phase === 'correct' && <FlyStar />}
         {saveError && <Notice role="alert">{saveError}</Notice>}
@@ -83,7 +87,7 @@ export default function QuestionStage({ question, phase, response, lastResponse,
         ) : question.type === 'trace' && response === null ? null : (
           // A tracing has no Submit until the letter is done (plan section 22): there is nothing to hand in before.
           <BigButton size="kid" disabled={phase !== 'asking' || response === null} onClick={onSubmit}>
-            <Icon name="check" />Submit
+            <Icon name={retrying ? 'repeat' : 'check'} />{retrying ? 'Try again' : 'Submit'}
           </BigButton>
         )}
       </div>
