@@ -55,6 +55,11 @@ export function reviewForToday(due: readonly string[], reviewedToday: ReadonlySe
   });
 }
 
+// A skill that had its medal and lost it in a review, and has not earned it back.
+export function lostMedal(state: Pick<SkillState, 'masteredAt' | 'bestScore'>): boolean {
+  return state.masteredAt === null && state.bestScore >= 100;
+}
+
 export function reviewLevel(maxLevel: Level): Level {
   return Math.min(REVIEW_LEVEL, maxLevel) as Level;
 }

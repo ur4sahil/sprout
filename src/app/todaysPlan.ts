@@ -6,7 +6,7 @@ import type { Attempt, Child, DayPlan, PlannedSkill, PrintedSheet, Session, Skil
 import { isPlacedPast } from '../engine/fastTrack';
 import { offeredToChild, subjectOffered } from '../engine/grades';
 import { localDayOf } from '../lib/clock';
-import { REVIEW_QUESTIONS } from '../engine/review';
+import { REVIEW_QUESTIONS, lostMedal } from '../engine/review';
 import type { MixShare } from './hindiMix';
 import { HINDI_MIX_MOST, HINDI_MIX_QUESTIONS, byHindiOrder, hindiInProgress, isHindiSkill, mixShares, nextHindiSkill } from './hindiMix';
 import { inProgress, mixedBagOrder } from './mixedBag';
@@ -97,6 +97,12 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
     const skill = skillById(skillId);
     return !!skill && !skill.retired && offeredToChild(skill, child);
   };
+  // Skills whose medal went in a review before today, nearest to 100 first: each is practised next in its subject (the
+  // owner's choice, Dec 30, 2026; it used to wait behind every skill practised since). One lost today waits for tomorrow.
+  const toRegain = states
+    .filter((state) => lostMedal(state) && inProgress(state) && usable(state.skillId) && !todays.some((attempt) => attempt.skillId === state.skillId && attempt.kind === 'review'))
+    .sort((a, b) => b.score - a.score || a.skillId.localeCompare(b.skillId))
+    .map((state) => state.skillId);
   const parts: PlanPart[] = [];
 
   // Paper (the owner's choice, Nov 30, 2026): a sheet never repeats a question, so a skill with few different
@@ -164,7 +170,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   const taken = new Set(keptPractice.values());
 
   // 2, what is chosen for a subject with no kept skill: a skill practised today
-  // first, then a grown-up's plan, trouble spots and Sprout's "continue" picks, then the most recently practised skill
+  // first, then one whose medal went in a review, then a grown-up's plan, trouble spots and Sprout's "continue" picks, then the most recently practised skill
   // in progress, then Sprout's next pick. Today's new skill (`leaveOut`) is never also a Practice skill.
   const choosePractice = (subject: Skill['subject'], leaveOut: string | null): string | undefined => {
     const mine = (skillId: string): boolean => skillById(skillId)?.subject === subject && skillId !== leaveOut && usable(skillId) && !masteredBefore(skillId) && !isPlacedPast(stateOf(skillId));
@@ -176,7 +182,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
       .filter((state) => mine(state.skillId) && inProgress(state))
       .sort((a, b) => (b.lastPracticedAt ?? '').localeCompare(a.lastPracticedAt ?? '') || ladderPlace(a.skillId) - ladderPlace(b.skillId) || a.skillId.localeCompare(b.skillId))[0]?.skillId;
     const next = picks.find((pick) => pick.reason === 'next' && mine(pick.skillId))?.skillId;
-    return today ?? picked ?? going ?? next;
+    return today ?? toRegain.find(mine) ?? picked ?? going ?? next;
   };
   // The new skill takes the subjects in turn (the owner's choice, Dec 30, 2026): of each subject's next skill never
   // tried, the one whose subject last started a skill longest ago (the answer log holds 14 days; older counts as long
@@ -246,8 +252,8 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
     return !!state && state.attempts > 0 && answersToday > 0 && state.attempts <= answersToday;
   };
   const newToday = new Set(states.filter((state) => isHindiSkill(state.skillId) && firstToday(state.skillId)).map((state) => state.skillId));
-  // A grown-up's choice comes first: a skill plan's next skill, a trouble spot.
-  const wanted = picks.filter((pick) => (pick.reason === 'plan' || pick.reason === 'troubleSpot') && isHindiSkill(pick.skillId)).map((pick) => pick.skillId);
+  // First a skill whose medal went in a review, then a grown-up's choice: a skill plan's next skill, a trouble spot.
+  const wanted = [...toRegain.filter(isHindiSkill), ...picks.filter((pick) => (pick.reason === 'plan' || pick.reason === 'troubleSpot') && isHindiSkill(pick.skillId)).map((pick) => pick.skillId)];
   // The Hindi skills the Mixed bag may ask: the day's Hindi mix, or with no Hindi practice in the plan, the same
   // choice of skills in progress. Only for a child with Hindi on.
   let bagHindi: string[] = subjectOffered('hindi', child) ? hindiInProgress(states, child, newToday, wanted).slice(0, HINDI_MIX_MOST) : [];

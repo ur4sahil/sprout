@@ -9,6 +9,7 @@ import { partPath, partRunPath } from '../../src/app/todaysPlan';
 import { skillById } from '../../src/content/catalogue';
 import { LADDERS } from '../../src/content/ladders';
 import { mergeSkillState } from '../../src/engine/merge';
+import { applyReview } from '../../src/engine/review';
 import { evaluateAwards } from '../../src/engine/awards';
 import { awardSkills } from '../../src/app/awardsRun';
 import { restoredState } from '../../src/engine/undo';
@@ -22,6 +23,7 @@ const YESTERDAY = '2026-03-08T16:00:00.000Z';
 const child = (change: Partial<Child['settings']> = {}, grade: Child['grade'] = 'K'): Child => ({ id: 'kid-1', name: 'Robin', avatar: '🐢', grade, settings: { ...withHindi(defaultSettings(grade), false), planMixed: false, ...change }, resetAt: null, levelWeeks: [], storiesRead: [], stickersPlaced: [], hindiDefaulted: true, createdAt: NOW, updatedAt: NOW, deletedAt: null });
 const blank = (skillId: string): SkillState => newSkillState('kid-1', skillId, YESTERDAY);
 const going = (skillId: string, at = YESTERDAY, score = 30): SkillState => ({ ...blank(skillId), attempts: 4, correct: 2, recent: [true, false, true, false], score, bestScore: score, lastPracticedAt: at });
+const mastered = (skillId: string, change: Partial<SkillState> = {}): SkillState => ({ ...blank(skillId), attempts: 10, correct: 10, score: 100, bestScore: 100, masteredAt: YESTERDAY, lastPracticedAt: YESTERDAY, reviewDueAt: '2026-04-09T16:00:00.000Z', ...change });
 // As the old skip test left a skill, and as the check-in leaves one.
 const skipped = (skillId: string): SkillState => ({ ...blank(skillId), attempts: 5, correct: 5, recent: [true, true, true, true, true], score: 80, bestScore: 80, placedOut: true });
 const placed = (skillId: string): SkillState => ({ ...blank(skillId), score: 80, bestScore: 80, placedOut: true });
@@ -125,5 +127,29 @@ describe('"Lesson first, every subject"', () => {
     const day = dayOf([]);
     expect(day.plan.filter((part) => part.kind === 'keepGoing')).toHaveLength(3);
     expect(day.plan.filter((part) => part.kind === 'new')).toHaveLength(1);
+  });
+});
+
+describe('a skill that lost its medal in a review', () => {
+  const lost = (skillId: string, at: string): SkillState => ({ ...applyReview(mastered(skillId, { lastPracticedAt: '2026-01-05T16:00:00.000Z' }), 0, at).state });
+  const failed = (skillId: string, day: string): Attempt[] => [1, 2, 3].map(() => answer(skillId, { kind: 'review', correct: false, day, createdAt: `${day}T16:00:00.000Z` }));
+
+  it('is practised next in its subject from the next day, before a skill practised yesterday and a grown-up\'s plan', () => {
+    const states = [lost('M-K-A1', YESTERDAY), going('M-K-B1'), going('E-K-B1')];
+    const day = dayOf(states, { attempts: failed('M-K-A1', '2026-03-08'), plans: [plan(['M-K-C1'])] });
+    expect(practice(day.plan, 'math')?.skillId).toBe('M-K-A1');
+    expect(practice(day.plan, 'ela')?.skillId).toBe('E-K-B1');
+  });
+
+  it('waits for tomorrow on the day it was lost, and stops being first once the medal is back', () => {
+    expect(practice(dayOf([lost('M-K-A1', NOW), going('M-K-B1')], { attempts: failed('M-K-A1', TODAY) }).plan, 'math')?.skillId).toBe('M-K-B1');
+    expect(practice(dayOf([mastered('M-K-A1'), going('M-K-B1')]).plan, 'math')?.skillId).toBe('M-K-B1');
+  });
+
+  it('comes first in the Hindi mix too', () => {
+    const who = child({ planNew: false });
+    const hindi = { ...who, settings: { ...withHindi(who.settings, true), planMixed: false } };
+    const states = [going('H-1E1'), going('H-1E2'), going('H-1E3'), lost('H-1E4', YESTERDAY)];
+    expect(practice(dayOf(states, { who: hindi, attempts: failed('H-1E4', '2026-03-08') }).plan, 'hindi')?.mix?.map((each) => each.skillId)).toEqual(['H-1E4', 'H-1E1', 'H-1E2']);
   });
 });
