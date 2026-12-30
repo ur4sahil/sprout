@@ -142,12 +142,17 @@ export async function isMarker(deps: MarkDeps, request: Request): Promise<boolea
   return safeEqual(want, got);
 }
 
-// POST /api/marker/next: claims the oldest job and hands over its description and photos, or { job: null }.
+// POST /api/marker/next: claims a job and hands over its description and photos, or { job: null }. When a job is being
+// read, `retryInMs` says when it could be claimed again: the one computer is asking, so nobody is reading it (it slept
+// or restarted half way), and it asks once more then.
 export async function claimMarkJob(deps: MarkDeps): Promise<Response> {
   await sweepOld(deps);
   const at = deps.now();
   const row = await deps.markJobs.claim(at.toISOString(), new Date(at.getTime() - STUCK_MS).toISOString());
-  if (!row) return json(200, { job: null });
+  if (!row) {
+    const taken = await deps.markJobs.oldestReading();
+    return json(200, { job: null, ...(taken === null ? {} : { retryInMs: Math.max(0, new Date(taken).getTime() + STUCK_MS - at.getTime()) + 1000 }) });
+  }
   const photos: string[] = [];
   for (const key of photoKeys(row)) {
     const body = await deps.markPhotos.get(key);

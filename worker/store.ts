@@ -646,6 +646,8 @@ export interface MarkJobStore {
   // a family the oldest job, so one family's long sheet never holds up another's single page. Marks it reading,
   // claimed `at`. Two callers never get the same job.
   claim(at: string, staleBefore: string): Promise<MarkJobRow | null>;
+  // When the job being read the longest was taken, or null when none is (its photos still there).
+  oldestReading(): Promise<string | null>;
   // Saves the result of a job being read. False when it is not being read (finished already, or never claimed).
   finish(id: string, status: 'done' | 'failed', result: string): Promise<boolean>;
   // Jobs made before `before` whose photos are still in R2.
@@ -683,6 +685,9 @@ export function memoryMarkJobStore(): MemoryMarkJobStore {
       row.status = 'reading';
       row.claimedAt = at;
       return { ...row };
+    },
+    async oldestReading() {
+      return [...held.values()].filter((row) => row.status === 'reading' && !row.photosGone && row.claimedAt !== null).map((row) => row.claimedAt as string).sort()[0] ?? null;
     },
     async finish(id, status, result) {
       const row = held.get(id);
@@ -753,6 +758,10 @@ export function d1MarkJobStore(db: D1Database): MarkJobStore {
         .bind(at, staleBefore)
         .first<MarkJobRecord>();
       return r ? markJobRow(r) : null;
+    },
+    async oldestReading() {
+      const r = await db.prepare("select min(claimed_at) as at from mark_jobs where photos_gone = 0 and status = 'reading'").first<{ at: string | null }>();
+      return r?.at ?? null;
     },
     async finish(id, status, result) {
       const done = await db.prepare("update mark_jobs set status = ?2, result = ?3 where id = ?1 and status = 'reading'").bind(id, status, result).run();

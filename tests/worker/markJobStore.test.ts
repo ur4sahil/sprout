@@ -46,6 +46,9 @@ describe.each(stores)('photo jobs, %s', (_, make) => {
     await store.create(row('a0', 'a', 0), 80);
     expect((await store.claim(at(0), NEVER))?.id).toBe('a0');
     expect(await store.claim(at(4), NEVER)).toBeNull();
+    expect(await store.oldestReading()).toBe(at(0));
     expect((await store.claim(at(6), at(1)))?.id).toBe('a0');
+    await store.finish('a0', 'done', '{}');
+    expect(await store.oldestReading()).toBeNull();
   });
 });

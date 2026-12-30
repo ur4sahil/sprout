@@ -137,6 +137,21 @@ describe('the marking computer routes', () => {
     expect((await next()).job?.id).toBe(id);
   });
 
+  it('says when a job left half read can be claimed again, so the computer asks once more then', async () => {
+    const id = await idOf(await upload());
+    const ask = async (): Promise<{ job: { id: string } | null; retryInMs?: number }> => (await (await machine('POST', '/api/marker/next')).json()) as never;
+    expect((await ask()).job?.id).toBe(id);
+    h.advance(2 * 60_000);
+    const told = await ask();
+    expect(told.job).toBeNull();
+    expect(told.retryInMs).toBe(STUCK_MS - 2 * 60_000 + 1000);
+    h.advance(told.retryInMs ?? 0);
+    expect((await ask()).job?.id).toBe(id);
+    await machine('POST', `/api/marker/result/${id}`, { readings: { '1': '4' } });
+    // Nothing is being read: nothing to come back for.
+    expect(await ask()).toEqual({ job: null });
+  });
+
   it('stores the result and deletes the photos at once; the app then reads it', async () => {
     const id = await idOf(await upload());
     await next();
