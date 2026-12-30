@@ -71,12 +71,13 @@ export function rankCandidates(input: RecommendInput): TodayPick[] {
     .sort((a, b) => (a.reviewDueAt ?? '').localeCompare(b.reviewDueAt ?? '') || a.skillId.localeCompare(b.skillId));
   if (due[0]) add(due[0].skillId, 'review');
 
-  // 2. plan: the first unmastered skill of each plan assigned to this child.
+  // 2. plan: the first unmastered skill of each plan assigned to this child. One the child was placed past and has not
+  // practised is passed over: the day's plan never takes it, and the plan's later skills would never be reached.
   const plans = input.plans
     .filter((plan) => plan.deletedAt === null && plan.childIds.includes(input.childId))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
   for (const plan of plans) {
-    const first = plan.skillIds.find((skillId) => usable(skillId) && !mastered(skillId));
+    const first = plan.skillIds.find((skillId) => usable(skillId) && !mastered(skillId) && !isPlacedPast(stateById.get(skillId)));
     if (first) add(first, 'plan');
   }
 

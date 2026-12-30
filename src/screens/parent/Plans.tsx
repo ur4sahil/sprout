@@ -23,7 +23,7 @@ import { useChildren } from './useChildren';
 const groupLabel = (skill: Skill): string => `${SUBJECTS.find((subject) => subject.id === skill.subject)?.label ?? ''} ${GRADE_NAME[skill.grade] ?? skill.grade}`;
 const skillLabel = (skill: Skill): string => `${groupLabel(skill)}: ${skill.code} ${skill.name}`;
 
-// Name a plan, pick skills, order them, assign children. A plan's first unmastered skill joins a child's daily picks.
+// Name a plan, pick skills, order them, assign children. A plan's first unmastered skill joins a child's daily plan.
 export default function Plans() {
   const { children } = useChildren();
   const [plans, setPlans] = useState<Plan[] | null>(null);
@@ -124,7 +124,7 @@ export default function Plans() {
   return (
     <ParentArea page="plans" title="Plans">
       {message && <Notice role="status">{message}</Notice>}
-      {plans !== null && plans.length === 0 && <Notice role="status">No plans yet. A plan is a list of skills you choose. Its next skill joins a child's daily picks.</Notice>}
+      {plans !== null && plans.length === 0 && <Notice role="status">No plans yet. A plan is a list of skills you choose. Its next skill joins a child's daily plan.</Notice>}
       {plans?.map((plan) => (
         <section key={plan.id} className={styles.panel} aria-label={plan.name} data-plan={plan.id}>
           <h2>{plan.name}</h2>

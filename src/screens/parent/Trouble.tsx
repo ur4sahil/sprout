@@ -44,7 +44,7 @@ export default function Trouble() {
         await repo.savePlan(plan);
         await planChanged(repo, [child.id]);
       }
-      setMessage(plan ? `${spot.skill.name} is now on ${child.name}'s "${EXTRA_PRACTICE}" plan. It will come up in today's picks.` : `${spot.skill.name} is already on the "${EXTRA_PRACTICE}" plan.`);
+      setMessage(plan ? `${spot.skill.name} is now on ${child.name}'s "${EXTRA_PRACTICE}" plan. It will come up in today's plan.` : `${spot.skill.name} is already on the "${EXTRA_PRACTICE}" plan.`);
     } catch (error) {
       logError(error);
       setMessage('That could not be saved. Try again.');

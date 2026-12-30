@@ -285,3 +285,11 @@ describe('recommend: variety rules', () => {
     expect(recommend(input({ plans: [plan('p', ['M-2-B9'])] })).map((pick) => pick.skillId)).not.toContain('M-2-B9');
   });
 });
+
+describe("a grown-up's plan and a skill the child was placed past", () => {
+  it('goes on to its next skill, and never takes one placed past and not practised', () => {
+    const placed = st('M-K-A1', { score: 80, placedOut: true });
+    const picks = recommend(input({ plans: [plan('p', ['M-K-A1', 'M-K-A2'])], states: [placed] }));
+    expect(picks.filter((pick) => pick.reason === 'plan').map((pick) => pick.skillId)).toEqual(['M-K-A2']);
+  });
+});
