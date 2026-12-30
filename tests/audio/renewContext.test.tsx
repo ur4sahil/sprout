@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { audioContext, renewAudioContext, resetAudioContext } from '../../src/audio/context';
 import VideoPlayer from '../../src/components/VideoPlayer';
 import { allVideos } from '../../src/content/videos';
+import { recentErrors } from '../../src/lib/errorLog';
 
 // After a YouTube video the iPad left Sprout's sound silent until the app was opened again (Dec 29, 2026). When a
 // video goes, the old audio context is closed and a new one made and woken.
@@ -55,6 +56,26 @@ describe('renewAudioContext', () => {
   it('is safe with no context yet', () => {
     expect(() => renewAudioContext()).not.toThrow();
     expect(FakeContext.made).toHaveLength(1);
+  });
+});
+
+describe('a context that misbehaves', () => {
+  it('one that will not close, and one that cannot be made, are in the error list, the second once', async () => {
+    const first = audioContext() as unknown as FakeContext;
+    first.close = () => Promise.reject(new Error('will not close'));
+    renewAudioContext();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(recentErrors().map((error) => error.message)).toEqual(['will not close']);
+    resetAudioContext();
+    w.AudioContext = class {
+      constructor() {
+        throw new Error('too many contexts');
+      }
+    };
+    expect(audioContext()).toBeNull();
+    expect(audioContext()).toBeNull();
+    expect(recentErrors().map((error) => error.message)).toEqual(['will not close', 'too many contexts']);
   });
 });
 

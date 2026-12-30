@@ -1,8 +1,11 @@
+import { logError } from '../lib/errorLog';
+
 // The one WebAudio context every sound uses.
 
 type AudioContextClass = typeof AudioContext;
 
 let context: AudioContext | null = null;
+let failureLogged = false; // a device that cannot make one is asked at every sound: it is logged once
 
 function contextClass(): AudioContextClass | null {
   if (typeof window === 'undefined') return null;
@@ -17,8 +20,11 @@ export function audioContext(): AudioContext | null {
   if (!Class) return null;
   try {
     context = new Class();
-  } catch {
+    failureLogged = false;
+  } catch (error) {
     context = null;
+    if (!failureLogged) logError(error);
+    failureLogged = true;
   }
   return context;
 }
@@ -96,9 +102,10 @@ export function renewAudioContext(): void {
   context = null;
   if (old && old.state !== 'closed') {
     try {
-      void old.close().catch(() => undefined);
-    } catch {
-      // Already gone.
+      // Safari allows only a few contexts at once, so one that will not close is worth knowing about.
+      void old.close().catch(logError);
+    } catch (error) {
+      logError(error);
     }
   }
   playAsMedia();
@@ -108,5 +115,6 @@ export function renewAudioContext(): void {
 // For tests.
 export function resetAudioContext(): void {
   context = null;
+  failureLogged = false;
   speechPrimed = false;
 }
