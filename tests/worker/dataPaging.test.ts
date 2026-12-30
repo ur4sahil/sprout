@@ -1,4 +1,5 @@
 // @vitest-environment node
+import type { D1Database } from '@cloudflare/workers-types';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';

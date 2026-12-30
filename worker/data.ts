@@ -15,7 +15,7 @@ export const FAMILY = 'family';
 export const PAGE_ROWS = 1000; // rows in one reply. The app asks again until there are no more
 export const MAX_CHANGES = 250; // puts and removes in one request
 export const MAX_KEY_LENGTH = 200;
-export const MAX_VALUE_BYTES = 64 * 1024; // one record
+export const MAX_VALUE_BYTES = 128 * 1024; // one record (64 KB until Dec 30, 2026: a big plan sheet with its page layout came close to it)
 export const MAX_BODY_BYTES = 2 * 1024 * 1024; // one request
 
 const SAFE = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Strict-Transport-Security': 'max-age=31536000', 'X-Content-Type-Options': 'nosniff' };

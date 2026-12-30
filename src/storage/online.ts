@@ -12,6 +12,10 @@ import type { Backend, StoreName } from './backend';
 
 export const DEVICE_STORES: readonly StoreName[] = ['device', 'clips', 'outbox'];
 export const MAX_CHANGES = 250; // the most the server takes in one request
+// The server's own limits (worker/data.ts). A request is kept well under the second.
+export const MAX_RECORD_CHARS = 64 * 1024; // one record, as the oldest server still about takes it
+export const MAX_REQUEST_BYTES = 2 * 1024 * 1024;
+export const SEND_BYTES = 1_500_000;
 export const isFamilyStore = (store: StoreName): boolean => !DEVICE_STORES.includes(store);
 
 export interface ServerRow {
@@ -87,15 +91,17 @@ export interface OutboxEntry {
 export const outboxKey = (store: string, key: string): string => `${store}\n${key}`;
 
 export interface TrackedBackend extends Backend {
-  // While records fetched from the server are being merged in, a record that ends up the same as
-  // the server's copy is not noted: there is nothing to send back.
+  // While records fetched from the server are being merged in, a record that ends up the same as the server's copy is
+  // not noted: there is nothing to send back. Give the copies as this build READ them, not as they arrived: a build
+  // that does not know a new field reads the record without it, and must not send that back over the full one.
   mergingFrom(server: ReadonlyMap<string, unknown> | null): void;
   // The records waiting to be sent, oldest change first.
   waiting(): Promise<OutboxEntry[]>;
   // Clears entries that were sent, unless the record changed again while it was on its way.
   sent(entries: readonly OutboxEntry[]): Promise<void>;
-  // Notes every family record on the device as waiting. Used once, when a device first joins online storage.
-  noteEverything(): Promise<void>;
+  // Notes the family records on the device that the server does not already have the same (the copies just fetched, as
+  // this build read them). Used once, when a device first joins online storage.
+  noteEverything(server: ReadonlyMap<string, unknown>): Promise<void>;
   // Called after a change is noted.
   onChange(listener: (() => void) | null): void;
 }
@@ -111,6 +117,10 @@ export function trackedBackend(device: Backend): TrackedBackend {
     turn = next.catch(() => undefined);
     return next;
   }
+  const sameAs = (rows: ReadonlyMap<string, unknown>, store: string, key: string, value: unknown): boolean => {
+    const id = outboxKey(store, key);
+    return rows.has(id) && canonicalJson(rows.get(id)) === canonicalJson(value);
+  };
   const note = (store: StoreName, key: string, removed: boolean): { store: StoreName; key: string; value: OutboxEntry } => {
     mark += 1;
     return { store: 'outbox', key: outboxKey(store, key), value: { store, key, removed, mark } };
@@ -137,7 +147,7 @@ export function trackedBackend(device: Backend): TrackedBackend {
           ...puts
             .filter((put) => isFamilyStore(put.store))
             // Merged in from the server and identical to its copy: nothing to send back.
-            .filter((put) => !(server && server.has(outboxKey(put.store, put.key)) && canonicalJson(server.get(outboxKey(put.store, put.key))) === canonicalJson(put.value)))
+            .filter((put) => !(server && sameAs(server, put.store, put.key, put.value)))
             .map((put) => note(put.store, put.key, false)),
           ...removes.filter((remove) => isFamilyStore(remove.store)).map((remove) => note(remove.store, remove.key, true)),
         ];
@@ -159,11 +169,11 @@ export function trackedBackend(device: Backend): TrackedBackend {
         if (removes.length > 0) await device.write({ removes });
       });
     },
-    noteEverything() {
+    noteEverything(fetched) {
       return inTurn(async () => {
         const notes = [];
         for (const store of ['children', 'skillStates', 'attempts', 'sessions', 'awards', 'plans', 'diagnostics', 'flags', 'diagnosticProgress', 'factStates', 'printedSheets', 'dayPlans', 'family'] as StoreName[]) {
-          for (const key of await device.keys(store)) notes.push(note(store, key, false));
+          for (const row of await device.all(store)) if (!sameAs(fetched, store, row.key, row.value)) notes.push(note(store, row.key, false));
         }
         if (notes.length > 0) await device.write({ puts: notes });
         if (notes.length > 0) listener?.();
@@ -179,6 +189,7 @@ export interface FakeDataApi extends DataApi {
   offline: boolean; // while true, every call fails as it would with no internet
   loads: number;
   saves: number;
+  maxRecord: number; // the longest record it takes, as the real server's (JSON characters)
 }
 
 export function fakeDataApi(): FakeDataApi {
@@ -188,6 +199,7 @@ export function fakeDataApi(): FakeDataApi {
     offline: false,
     loads: 0,
     saves: 0,
+    maxRecord: MAX_RECORD_CHARS,
     rows: () => [...held.values()].map(copy),
     put(row) {
       held.set(outboxKey(row.store, row.key), copy(row));
@@ -199,7 +211,13 @@ export function fakeDataApi(): FakeDataApi {
     },
     async save(changes) {
       if (api.offline) throw new OfflineError();
+      // The real server's limits (worker/data.ts). One refused record refuses the whole request.
       if (changes.puts.length + changes.removes.length > MAX_CHANGES) throw new ServerError(413);
+      if (new TextEncoder().encode(JSON.stringify(changes)).length > MAX_REQUEST_BYTES) throw new ServerError(413);
+      for (const put of changes.puts) {
+        if (typeof put.value !== 'object' || put.value === null || Array.isArray(put.value)) throw new ServerError(400);
+        if (JSON.stringify(put.value).length > api.maxRecord) throw new ServerError(413);
+      }
       api.saves += 1;
       // Through JSON, as on the wire: what cannot be sent cannot be saved.
       for (const put of changes.puts) held.set(outboxKey(put.store, put.key), JSON.parse(JSON.stringify(put)) as ServerRow);
