@@ -145,10 +145,16 @@ describe('the grown-ups gate on screen', () => {
     advanceClock(LOCK_MS);
     await typePin(user, PIN);
     expect(await screen.findByRole('heading', { name: 'Home' })).toBeTruthy();
-    // "Done" goes back to the picker. Within ten minutes the gate does not ask again.
+    // "Done" goes back to the picker and closes the gate: whoever holds the iPad next is asked again, even at once
+    // (until Dec 30, 2026 the ten minutes ran on, and a child could walk straight in).
     await user.click(screen.getByRole('button', { name: 'Done' }));
-    await user.click(await screen.findByRole('button', { name: 'Grown-ups' }));
+    await screen.findByRole('button', { name: 'Grown-ups' });
+    expect(hasPass()).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Grown-ups' }));
+    expect(await screen.findByRole('heading', { name: 'Grown-ups only' })).toBeTruthy();
+    await typePin(user, PIN);
     expect(await screen.findByRole('heading', { name: 'Home' })).toBeTruthy();
+    // And a visit left open for over ten minutes is closed too.
     advanceClock(PASS_MS + 1);
     await user.click(screen.getByRole('button', { name: 'Done' }));
     await user.click(await screen.findByRole('button', { name: 'Grown-ups' }));

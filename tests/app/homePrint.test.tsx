@@ -2,8 +2,9 @@ import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { KEEP_GOING_QUESTIONS } from '../../src/app/todaysPlan';
+import { PASS_MS, hasPass, hasPrintPass } from '../../src/app/pin';
 import { setKidBandForTests } from '../../src/components/kidBand';
-import { localDay } from '../../src/lib/clock';
+import { advanceClock, localDay } from '../../src/lib/clock';
 import { recentErrors } from '../../src/lib/errorLog';
 import { openRepo } from '../../src/storage/index';
 import { newSkillState } from '../../src/storage/schema';
@@ -86,6 +87,15 @@ describe("Print today's plan on the child's home", () => {
     expect(pdf.sent).toHaveLength(2);
     expect(await (await repo()).listPrintedSheets(child.id)).toHaveLength(1);
     expect(recentErrors()).toEqual([]);
+    // Printing again is all that is left open: the child holding the iPad now is asked for the PIN everywhere else.
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    await screen.findByRole('list', { name: "Today's plan" });
+    expect(hasPass()).toBe(false);
+    expect(hasPrintPass()).toBe(true);
+    // And that ends when the ten minutes would have.
+    advanceClock(PASS_MS + 1);
+    await user.click(printButton());
+    expect(await screen.findByRole('heading', { name: 'Grown-ups only' })).toBeTruthy();
   });
 
   it('Cancel on the PIN goes back to the child’s home, and a PDF that fails can be tried again', async () => {

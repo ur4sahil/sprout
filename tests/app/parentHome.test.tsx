@@ -4,6 +4,7 @@ import { loadChildDay } from '../../src/app/childDay';
 import { VOICE_NEEDED } from '../../src/audio/recordingList';
 import { refreshRecordings, setRecordingsOn } from '../../src/audio/recordings';
 import { setRecordingsApiForTests } from '../../src/audio/recordingsApi';
+import { grantPass } from '../../src/app/pin';
 import { PLACES, placeOf, placesFor } from '../../src/app/parentPlaces';
 import { dayWords, homeTodo, sheetsToMark } from '../../src/app/parentSummary';
 import { throughHub, visitChild } from '../../src/app/parentVisit';
@@ -332,6 +333,8 @@ describe('Home on a phone', () => {
     await first.click(screen.getByRole('button', { name: 'Done' }));
     await (await repo()).saveChild({ ...child, settings: withHindi(child.settings, true) });
     useAppStore.getState().bumpData();
+    // Done closed the gate; the grown-up is let in again here, as by the PIN.
+    grantPass();
     await first.click(await screen.findByRole('button', { name: 'Grown-ups' }));
     const tile = await waitFor(() => job(/^Hindi voice/));
     expect(tile.textContent).toContain('2 words to record');

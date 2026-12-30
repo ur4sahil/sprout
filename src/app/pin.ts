@@ -38,7 +38,7 @@ export async function savePin(repo: Repo, pin: string): Promise<void> {
 }
 
 // The gate, in memory only: closing the app closes the gate.
-const gate = { passUntil: 0, wrong: 0, lockedUntil: 0 };
+const gate = { passUntil: 0, printUntil: 0, wrong: 0, lockedUntil: 0 };
 
 export function hasPass(): boolean {
   return now().getTime() < gate.passUntil;
@@ -50,8 +50,22 @@ export function grantPass(): void {
   gate.lockedUntil = 0;
 }
 
+// Ends the pass: a grown-up tapped Done, and the iPad may be in a child's hands next.
 export function endPass(): void {
   gate.passUntil = 0;
+  gate.printUntil = 0;
+}
+
+// Ends the pass for everything but printing today's plan again from the child's own home, which the grown-up was just
+// doing there (the owner's choice, Dec 5, 2026: no second PIN for it in the same visit). It lasts no longer than the
+// pass would have.
+export function endPassButPrint(): void {
+  gate.printUntil = Math.max(gate.passUntil, gate.printUntil);
+  gate.passUntil = 0;
+}
+
+export function hasPrintPass(): boolean {
+  return hasPass() || now().getTime() < gate.printUntil;
 }
 
 // How long the gate stays locked after five wrong tries, in milliseconds. 0 when it is not locked.
@@ -79,6 +93,7 @@ export async function tryPin(family: Family, pin: string): Promise<PinTry> {
 
 export function resetGateForTests(): void {
   gate.passUntil = 0;
+  gate.printUntil = 0;
   gate.wrong = 0;
   gate.lockedUntil = 0;
 }
