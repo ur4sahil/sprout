@@ -1,4 +1,5 @@
 import { json } from './auth';
+import { readText } from './body';
 import { sha256Hex } from './crypto';
 import type { RecordingStore } from './store';
 
@@ -61,9 +62,8 @@ export function looksLike(type: string, bytes: Uint8Array): boolean {
 }
 
 export async function putRecording(store: RecordingStore, family: string, key: string, request: Request): Promise<Response> {
-  if (Number(request.headers.get('Content-Length') ?? '0') > MAX_RECORDING_UPLOAD) return json(413, { error: 'too_big' });
-  const text = await request.text();
-  if (text.length > MAX_RECORDING_UPLOAD) return json(413, { error: 'too_big' });
+  const text = await readText(request, MAX_RECORDING_UPLOAD);
+  if (text === null) return json(413, { error: 'too_big' });
   let body: unknown;
   try {
     body = JSON.parse(text);

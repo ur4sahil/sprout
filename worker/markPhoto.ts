@@ -1,4 +1,5 @@
 import { json } from './auth';
+import { readText } from './body';
 import { randomToken, safeEqual, sha256Hex } from './crypto';
 import type { MarkJobRow, MarkJobStore, MarkerBell, PhotoStore } from './store';
 import { markPhotoKey } from './store';
@@ -69,10 +70,8 @@ const isJpeg = (bytes: Uint8Array): boolean => bytes.length > 3 && bytes[0] === 
 
 // POST /api/mark-photo { job, photos: [base64 JPEG, ...] }, signed in, for the parent's family. Gives { id }.
 export async function createMarkJob(deps: MarkDeps, family: string, request: Request): Promise<Response> {
-  const declared = Number(request.headers.get('Content-Length') ?? '0');
-  if (declared > MAX_UPLOAD_BYTES) return json(413, { error: 'too_big' });
-  const text = await request.text();
-  if (text.length > MAX_UPLOAD_BYTES) return json(413, { error: 'too_big' });
+  const text = await readText(request, MAX_UPLOAD_BYTES);
+  if (text === null) return json(413, { error: 'too_big' });
   let body: unknown;
   try {
     body = JSON.parse(text);
@@ -173,8 +172,8 @@ function cleanResult(body: unknown): { status: 'done' | 'failed'; text: string }
 
 // POST /api/marker/result/:id: saves what was read and deletes the job's photos straight away.
 export async function saveMarkResult(deps: MarkDeps, id: string, request: Request): Promise<Response> {
-  const text = await request.text();
-  if (text.length > MAX_RESULT_BYTES) return json(413, { error: 'too_big' });
+  const text = await readText(request, MAX_RESULT_BYTES);
+  if (text === null) return json(413, { error: 'too_big' });
   const result = cleanResult(parseJson(text));
   if (!result) return json(400, { error: 'bad_result' });
   const row = await deps.markJobs.get(id);

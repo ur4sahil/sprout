@@ -1,4 +1,5 @@
 import { json } from './auth';
+import { readText } from './body';
 import type { VoiceStore } from './store';
 
 export type { VoiceStore } from './store';
@@ -57,6 +58,7 @@ function voiceId(pace: Pace, who: Who): string {
   return who === 'sprout' ? PACES[pace].id : `kokoro-${WHO_VOICE[who]}-${PACES[pace].speed}`;
 }
 export const MAX_VOICE_TEXT = 300;
+export const MAX_VOICE_BYTES = 16 * 1024; // the request: 300 letters are under 2 KB, even in Hindi written as escapes
 // Plain words only: what the app's own sentences are made of.
 // The same characters the app sends (src/audio/voice.ts), quotation marks included.
 const SAFE_TEXT = /^[A-Za-z0-9 .,:;!?'’"“”-]+$/;
@@ -93,12 +95,14 @@ interface Ask {
 }
 
 async function readAsk(request: Request): Promise<Ask | Response> {
+  const sent = await readText(request, MAX_VOICE_BYTES);
+  if (sent === null) return json(413, { error: 'too_big' });
   let text: unknown;
   let asked: unknown;
   let speaker: unknown;
   let lang: unknown;
   try {
-    const body = (await request.json()) as { text?: unknown; pace?: unknown; who?: unknown; lang?: unknown };
+    const body = JSON.parse(sent) as { text?: unknown; pace?: unknown; who?: unknown; lang?: unknown };
     text = body.text;
     asked = body.pace ?? 'normal';
     lang = body.lang ?? 'en';

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { readText } from './body';
 import { hmacHex, randomCode, randomHex, randomToken, safeEqual, sha256Hex } from './crypto';
 import type { Mailer } from './mailer';
 import type { SessionRow, Store } from './store';
@@ -14,6 +15,7 @@ export const LOCK_TRIES = 5;
 export const LOCK_MINUTES = 15;
 export const INVITE_DAYS = 7;
 export const RESET_DAYS = 3;
+export const MAX_AUTH_BYTES = 8 * 1024; // a sign-in request: an address, a token and a key at most, well under 1 KB
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -116,7 +118,7 @@ function readCookie(request: Request): string | null {
 async function readBody<T>(request: Request, schema: z.ZodType<T>): Promise<T | null> {
   let raw: unknown;
   try {
-    raw = await request.json();
+    raw = JSON.parse((await readText(request, MAX_AUTH_BYTES)) ?? '');
   } catch {
     return null;
   }

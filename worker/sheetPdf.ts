@@ -1,6 +1,7 @@
 import type { BrowserRunPDFOptions } from '@cloudflare/workers-types';
 import { z } from 'zod';
 import { json } from './auth';
+import { readText } from './body';
 import { MAX_CODE_PAGE, layoutTag } from './pageCode';
 import type { PdfBox, PdfLayout } from './pdfLayout';
 import { openPdf, readPdfBoxes, readPdfLayout } from './pdfLayout';
@@ -280,9 +281,8 @@ function newId(): string {
 
 // POST /api/sheet-pdf (behind the session): { html, styles, title } → { id, url }, the PDF kept for PDF_LIFETIME_MS.
 export async function makeSheetPdf(deps: SheetPdfDeps, request: Request): Promise<Response> {
-  if (Number(request.headers.get('Content-Length') ?? '0') > MAX_SHEET_BYTES) return json(413, { error: 'too_big' });
-  const text = await request.text();
-  if (text.length > MAX_SHEET_BYTES) return json(413, { error: 'too_big' });
+  const text = await readText(request, MAX_SHEET_BYTES);
+  if (text === null) return json(413, { error: 'too_big' });
   let raw: unknown;
   try {
     raw = JSON.parse(text);
