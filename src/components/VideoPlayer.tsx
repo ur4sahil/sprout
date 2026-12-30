@@ -12,6 +12,9 @@ interface Props {
   onClose: () => void;
 }
 
+const LISTEN_EVERY_MS = 500;
+const LISTEN_TRIES = 40;
+
 // A concept video over the whole screen (plan section 10, Video safety).
 // The player is YouTube's own, with its own controls, and nothing is drawn over it. It sits in a
 // sandboxed frame that cannot open a window or leave the app. The one control drawn here is Close.
@@ -23,6 +26,7 @@ export default function VideoPlayer({ video, onClose }: Props) {
   useEffect(() => {
     function heard(event: MessageEvent): void {
       if (event.origin !== PLAYER_ORIGIN || event.source !== frame.current?.contentWindow) return;
+      stopAsking(); // the player has heard
       const time = playTime(event.data);
       if (time && shouldClose(video, time)) onClose();
     }
@@ -39,6 +43,25 @@ export default function VideoPlayer({ video, onClose }: Props) {
     },
     [],
   );
+
+  // The one asking when the frame loads can come before the player is listening, so it is asked again every half second
+  // until it answers, for a while (a frame that is not the player never will).
+  const asking = useRef<ReturnType<typeof setInterval> | null>(null);
+  function stopAsking(): void {
+    if (asking.current) clearInterval(asking.current);
+    asking.current = null;
+  }
+  useEffect(() => stopAsking, []);
+  function startAsking(): void {
+    stopAsking();
+    listen();
+    let left = LISTEN_TRIES;
+    asking.current = setInterval(() => {
+      listen();
+      left -= 1;
+      if (left <= 0) stopAsking();
+    }, LISTEN_EVERY_MS);
+  }
 
   // Asks the player to report its play time. It answers with a message every few moments.
   // The frame may have landed somewhere other than the player (a consent or error page, or no network):
@@ -62,7 +85,7 @@ export default function VideoPlayer({ video, onClose }: Props) {
         sandbox={FRAME_SANDBOX}
         allow="encrypted-media; picture-in-picture"
         referrerPolicy="strict-origin"
-        onLoad={listen}
+        onLoad={startAsking}
       />
       <BigButton size="kid" onClick={onClose}>
         <Icon name="close" />Close

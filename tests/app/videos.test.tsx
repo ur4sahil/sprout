@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAppStore } from '../../src/app/store';
 import { openRepo } from '../../src/storage/index';
@@ -100,6 +100,31 @@ describe('a video in a lesson', () => {
     expect(frame()).not.toBeNull();
     tell('https://www.youtube-nocookie.com', shown.contentWindow, 188);
     expect(frame()).toBeNull();
+  });
+
+  it('goes on asking the player for its play time until it answers', async () => {
+    const user = await openLesson(WITH_VIDEO);
+    await waitFor(() => expect(videoTab()).not.toBeNull());
+    await user.click(videoTab() as HTMLElement);
+    const shown = (await waitFor(() => {
+      const found = frame();
+      if (!found) throw new Error('no frame');
+      return found;
+    })) as HTMLIFrameElement;
+    const asked = vi.fn();
+    Object.assign(shown.contentWindow as Window, { postMessage: asked });
+    vi.useFakeTimers();
+    try {
+      fireEvent.load(shown);
+      expect(asked).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(1600);
+      expect(asked).toHaveBeenCalledTimes(4);
+      act(() => void window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source: shown.contentWindow, data: JSON.stringify({ event: 'infoDelivery', info: { currentTime: 1 } }) })));
+      vi.advanceTimersByTime(3000);
+      expect(asked).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('is not offered for a skill with no video, when videos are off for the child, or with no network', async () => {
