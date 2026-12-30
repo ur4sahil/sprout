@@ -217,7 +217,7 @@ test.describe('sign-in routes', () => {
       ['/api/auth/password', { email, code: '12345', passwordKey: KEY }],
       ['/api/auth/password', { email, code: '1234567', passwordKey: KEY }],
       ['/api/auth/password', { email, code: 'abcdef', passwordKey: KEY }],
-      ['/api/auth/password', { email, code: '123456' }],
+      ['/api/auth/password', { email, code: '12345678' }],
     ];
     for (const [path, data] of bodies) {
       const reply = await request.post(path, { headers: WRITE, data });
@@ -253,7 +253,7 @@ test.describe('sign-in routes', () => {
     await codeAfter(mark);
     await new Promise((resolve) => setTimeout(resolve, 1500));
     const text = logAfter(mark);
-    expect([...text.matchAll(/sign-in code: \d{6}/g)].length).toBeLessThanOrEqual(2);
+    expect([...text.matchAll(/sign-in code: \d{8}/g)].length).toBe(1);
   });
 
   test('guessing a code in parallel cannot get more than five tries', async ({ playwright, request }) => {
@@ -261,7 +261,7 @@ test.describe('sign-in routes', () => {
     const mark = logMark();
     await request.post('/api/auth/start', { headers: WRITE, data: { email } });
     const code = await codeAfter(mark);
-    const wrong = code === '000000' ? '000001' : '000000';
+    const wrong = code === '00000000' ? '00000001' : '00000000';
     const guesses = await Promise.all(
       Array.from({ length: 20 }, () =>
         request.post('/api/auth/password', { headers: WRITE, data: { email, code: wrong, passwordKey: KEY } }),

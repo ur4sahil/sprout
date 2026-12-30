@@ -48,6 +48,7 @@
 
 - Step 1, Phase 0 (scaffold), is built.
 - Step 2, Phase A (hosting and sign-in), is built: the scaffold gaps, `wrangler.jsonc`, `worker/`, `account.ts`, the SignIn and SetPassword screens and the sign-in guard. Until Phase 3 adds the device record, the app asks the server for the session at every launch, so it does not open offline yet.
+- Emailed codes (the owner's choice, Dec 30, 2026): eight digits (`CODE_DIGITS`), 5 tries a code, and over 24 hours at most 10 wrong guesses (`CODE_WRONG_A_DAY`) and 10 codes sent (`CODES_A_DAY`) for an address, counted in the D1 table `code_limits`; the one-a-minute check is part of the insert (`saveCode`). Only the first family's addresses get or use codes; an invited parent uses a reset link. Until `worker/schema.sql` has been run on a database the table is missing and codes work with no day's limit (`withTable` in `store.ts`, which logs it).
 - `APP_ORIGIN` is a plain setting next to `ENVIRONMENT`. The Worker compares the `Origin` header of every write against it.
 - Local run: copy `.dev.vars.example` to `.dev.vars`, run `npx wrangler d1 execute sprout --local --file worker/schema.sql` once, then `npm run dev:worker` and `npm run dev`. The sign-in code is printed in the Worker's terminal.
 - The app is live at `https://sprout.logstocks.com`. Workers Builds is connected to this repo: a push to `main` runs `npm run build`, then `npx wrangler deploy` (until Nov 18, 2026 it ran `npm run verify`; see the rule on GitHub Actions below).

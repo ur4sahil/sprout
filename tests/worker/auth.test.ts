@@ -8,7 +8,7 @@ const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 
 function wrongCode(right: string): string {
-  return right === '000000' ? '000001' : '000000';
+  return right === '00000000' ? '00000001' : '00000000';
 }
 
 let h: Harness;
@@ -30,10 +30,10 @@ describe('asking for a code', () => {
     expect(await h.store.getCode(STRANGER)).toBeNull();
   });
 
-  it('sends a six-digit code and stores only its hash', async () => {
+  it('sends an eight-digit code and stores only its hash', async () => {
     await h.call('POST', '/api/auth/start', { email: `  ${PARENT.toUpperCase()} ` });
     const code = h.lastCode();
-    expect(code).toMatch(/^\d{6}$/);
+    expect(code).toMatch(/^\d{8}$/);
     const row = await h.store.getCode(PARENT);
     expect(row).not.toBeNull();
     expect(JSON.stringify(row)).not.toContain(code);
@@ -169,7 +169,7 @@ describe('setting a password with a code', () => {
     });
     const unlisted = await h.call('POST', '/api/auth/password', {
       email: STRANGER,
-      code: '123456',
+      code: '12345678',
       passwordKey: KEY_A,
     });
     expect(unlisted.status).toBe(wrong.status);

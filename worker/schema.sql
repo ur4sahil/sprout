@@ -23,6 +23,16 @@ create table if not exists email_codes (
   tries      integer not null default 0
 );
 
+-- Emailed codes over a day (Dec 30, 2026): after 10 wrong guesses in 24 hours no code works for the address until the
+-- day is over, and at most 10 codes are sent in a day. Each count runs from its own first one ('' when there is none).
+create table if not exists code_limits (
+  email       text primary key,
+  wrong_since text not null default '',
+  wrong       integer not null default 0,
+  sent_since  text not null default '',
+  sent        integer not null default 0
+);
+
 create table if not exists login_attempts (
   email        text primary key,
   window_start text not null,

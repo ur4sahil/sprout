@@ -31,6 +31,12 @@ export interface LoginAttemptRow {
   count: number;
 }
 
+// How often an address's emailed codes were guessed wrong, and how many were sent, in the last day.
+export interface CodeUse {
+  wrong: number;
+  sent: number;
+}
+
 // A one-time link a parent of the first family made for another family (the owner's choice, Nov 21, 2026).
 export interface InviteRow {
   tokenHash: string; // SHA-256 of the token in the link
@@ -66,10 +72,19 @@ export interface Store {
   deleteSession(tokenHash: string): Promise<void>;
   deleteSessionsFor(email: string): Promise<void>;
   getCode(email: string): Promise<EmailCodeRow | null>;
-  saveCode(row: EmailCodeRow): Promise<void>;
+  // Keeps a new code in place of the address's old one, unless the old one was sent after `resendBefore`: then false,
+  // and nothing changes. One step, so many asks at once send one email.
+  saveCode(row: EmailCodeRow, resendBefore: string): Promise<boolean>;
   // Uses up one try if any are left. Returns false when all tries are gone.
   claimCodeTry(email: string, maxTries: number): Promise<boolean>;
   deleteCode(email: string): Promise<void>;
+  // The day's counts for an address: each runs from its first wrong guess, or first code sent, and starts afresh when
+  // that is at or before `dayBefore`.
+  codeUse(email: string, dayBefore: string): Promise<CodeUse>;
+  // Uses up one of the day's guesses at codes. False when `max` are gone, however many ask at once.
+  claimGuess(email: string, at: string, dayBefore: string, max: number): Promise<boolean>;
+  clearGuesses(email: string): Promise<void>;
+  countSent(email: string, at: string, dayBefore: string): Promise<void>;
   getAttempts(email: string): Promise<LoginAttemptRow | null>;
   saveAttempts(row: LoginAttemptRow): Promise<void>;
   clearAttempts(email: string): Promise<void>;
@@ -84,8 +99,8 @@ export interface Store {
   getReset(tokenHash: string): Promise<ResetRow | null>;
   claimReset(tokenHash: string, at: string): Promise<boolean>;
   // Deletes what can never be used again: sessions, invites and reset links past their end at `now`, and login
-  // tries whose window began at or before `triesBefore`.
-  sweepExpired(now: string, triesBefore: string): Promise<void>;
+  // tries whose window began at or before `triesBefore`, and the day's code counts from before `dayBefore`.
+  sweepExpired(now: string, triesBefore: string, dayBefore: string): Promise<void>;
 }
 
 export function memoryStore(): Store {
@@ -93,6 +108,14 @@ export function memoryStore(): Store {
   const sessions = new Map<string, SessionRow>();
   const codes = new Map<string, EmailCodeRow>();
   const attempts = new Map<string, LoginAttemptRow>();
+  const uses = new Map<string, { wrongSince: string; wrong: number; sentSince: string; sent: number }>();
+  const countsOf = (email: string, dayBefore: string) => {
+    const row = uses.get(email) ?? { wrongSince: '', wrong: 0, sentSince: '', sent: 0 };
+    if (row.wrongSince <= dayBefore) row.wrong = 0;
+    if (row.sentSince <= dayBefore) row.sent = 0;
+    uses.set(email, row);
+    return row;
+  };
   const invites = new Map<string, InviteRow>();
   const members = new Map<string, MemberRow>();
   const resets = new Map<string, ResetRow>();
@@ -158,8 +181,11 @@ export function memoryStore(): Store {
       const row = codes.get(email);
       return row ? { ...row } : null;
     },
-    async saveCode(row) {
+    async saveCode(row, resendBefore) {
+      const old = codes.get(row.email);
+      if (old && old.sentAt > resendBefore) return false;
       codes.set(row.email, { ...row });
+      return true;
     },
     async claimCodeTry(email, maxTries) {
       const row = codes.get(email);
@@ -169,6 +195,26 @@ export function memoryStore(): Store {
     },
     async deleteCode(email) {
       codes.delete(email);
+    },
+    async codeUse(email, dayBefore) {
+      const { wrong, sent } = countsOf(email, dayBefore);
+      return { wrong, sent };
+    },
+    async claimGuess(email, at, dayBefore, max) {
+      const row = countsOf(email, dayBefore);
+      if (row.wrong >= max) return false;
+      if (row.wrong === 0) row.wrongSince = at;
+      row.wrong += 1;
+      return true;
+    },
+    async clearGuesses(email) {
+      const row = uses.get(email);
+      if (row) row.wrong = 0;
+    },
+    async countSent(email, at, dayBefore) {
+      const row = countsOf(email, dayBefore);
+      if (row.sent === 0) row.sentSince = at;
+      row.sent += 1;
     },
     async getAttempts(email) {
       const row = attempts.get(email);
@@ -180,7 +226,8 @@ export function memoryStore(): Store {
     async clearAttempts(email) {
       attempts.delete(email);
     },
-    async sweepExpired(now, triesBefore) {
+    async sweepExpired(now, triesBefore, dayBefore) {
+      for (const [key, row] of uses) if (row.wrongSince <= dayBefore && row.sentSince <= dayBefore) uses.delete(key);
       for (const held of [sessions, invites, resets]) for (const [key, row] of held) if (row.expiresAt <= now) held.delete(key);
       for (const [key, row] of attempts) if (row.windowStart <= triesBefore) attempts.delete(key);
     },
@@ -231,6 +278,20 @@ interface AttemptRecord {
   email: string;
   window_start: string;
   count: number;
+}
+
+// The `code_limits` table came on Dec 30, 2026. Until worker/schema.sql has been run on a database that is older, the
+// Worker signs parents in as it did before, with no day's limit, instead of failing.
+async function withTable<T>(without: T, work: () => Promise<T>): Promise<T> {
+  try {
+    return await work();
+  } catch (error) {
+    if (error instanceof Error && /no such table/i.test(error.message)) {
+      console.error('run worker/schema.sql: the code_limits table is missing');
+      return without;
+    }
+    throw error;
+  }
 }
 
 export function d1Store(db: D1Database): Store {
@@ -314,16 +375,18 @@ export function d1Store(db: D1Database): Store {
       if (!r) return null;
       return { email: r.email, codeHash: r.code_hash, sentAt: r.sent_at, expiresAt: r.expires_at, tries: r.tries };
     },
-    async saveCode(row) {
-      await db
+    async saveCode(row, resendBefore) {
+      const saved = await db
         .prepare(
-          `insert into email_codes (email, code_hash, sent_at, expires_at, tries) values (?, ?, ?, ?, ?)
+          `insert into email_codes (email, code_hash, sent_at, expires_at, tries) values (?1, ?2, ?3, ?4, ?5)
            on conflict (email) do update set
              code_hash = excluded.code_hash, sent_at = excluded.sent_at,
-             expires_at = excluded.expires_at, tries = excluded.tries`,
+             expires_at = excluded.expires_at, tries = excluded.tries
+           where email_codes.sent_at <= ?6`,
         )
-        .bind(row.email, row.codeHash, row.sentAt, row.expiresAt, row.tries)
+        .bind(row.email, row.codeHash, row.sentAt, row.expiresAt, row.tries, resendBefore)
         .run();
+      return saved.meta.changes > 0;
     },
     async claimCodeTry(email, maxTries) {
       const result = await db
@@ -334,6 +397,48 @@ export function d1Store(db: D1Database): Store {
     },
     async deleteCode(email) {
       await db.prepare('delete from email_codes where email = ?').bind(email).run();
+    },
+    codeUse(email, dayBefore) {
+      return withTable({ wrong: 0, sent: 0 }, async () => {
+        const r = await db
+          .prepare('select case when wrong_since > ?2 then wrong else 0 end as wrong, case when sent_since > ?2 then sent else 0 end as sent from code_limits where email = ?1')
+          .bind(email, dayBefore)
+          .first<CodeUse>();
+        return { wrong: r?.wrong ?? 0, sent: r?.sent ?? 0 };
+      });
+    },
+    claimGuess(email, at, dayBefore, max) {
+      return withTable(true, async () => {
+        const claimed = await db
+          .prepare(
+            `insert into code_limits (email, wrong_since, wrong) values (?1, ?2, 1)
+             on conflict (email) do update set
+               wrong = case when wrong_since > ?3 then wrong + 1 else 1 end,
+               wrong_since = case when wrong_since > ?3 then wrong_since else excluded.wrong_since end
+             where wrong_since <= ?3 or wrong < ?4`,
+          )
+          .bind(email, at, dayBefore, max)
+          .run();
+        return claimed.meta.changes > 0;
+      });
+    },
+    clearGuesses(email) {
+      return withTable(undefined, async () => {
+        await db.prepare("update code_limits set wrong = 0, wrong_since = '' where email = ?").bind(email).run();
+      });
+    },
+    countSent(email, at, dayBefore) {
+      return withTable(undefined, async () => {
+        await db
+          .prepare(
+            `insert into code_limits (email, sent_since, sent) values (?1, ?2, 1)
+             on conflict (email) do update set
+               sent = case when sent_since > ?3 then sent + 1 else 1 end,
+               sent_since = case when sent_since > ?3 then sent_since else excluded.sent_since end`,
+          )
+          .bind(email, at, dayBefore)
+          .run();
+      });
     },
     async getAttempts(email) {
       const r = await db.prepare('select * from login_attempts where email = ?').bind(email).first<AttemptRecord>();
@@ -352,13 +457,16 @@ export function d1Store(db: D1Database): Store {
     async clearAttempts(email) {
       await db.prepare('delete from login_attempts where email = ?').bind(email).run();
     },
-    async sweepExpired(now, triesBefore) {
+    async sweepExpired(now, triesBefore, dayBefore) {
       await db.batch([
         db.prepare('delete from sessions where expires_at <= ?').bind(now),
         db.prepare('delete from invites where expires_at <= ?').bind(now),
         db.prepare('delete from reset_links where expires_at <= ?').bind(now),
         db.prepare('delete from login_attempts where window_start <= ?').bind(triesBefore),
       ]);
+      await withTable(undefined, async () => {
+        await db.prepare('delete from code_limits where wrong_since <= ?1 and sent_since <= ?1').bind(dayBefore).run();
+      });
     },
   };
 }

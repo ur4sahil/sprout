@@ -26,7 +26,7 @@ describe.each(stores)('old sign-in rows, %s', (_, make) => {
     }
     await store.saveAttempts({ email: 'old@example.com', windowStart: OLD, count: 5 });
     await store.saveAttempts({ email: 'live@example.com', windowStart: NOW, count: 5 });
-    await store.sweepExpired(NOW, '2026-01-10T11:45:00.000Z');
+    await store.sweepExpired(NOW, '2026-01-10T11:45:00.000Z', '2026-01-09T12:00:00.000Z');
     expect(await store.getSession('old')).toBeNull();
     expect(await store.getInvite('old')).toBeNull();
     expect(await store.getReset('old')).toBeNull();

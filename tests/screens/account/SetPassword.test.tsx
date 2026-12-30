@@ -69,10 +69,13 @@ describe('SetPassword', () => {
     const before = stub.calls.length;
 
     await fill(user, '12345', PASSWORD, PASSWORD);
-    expect(screen.getByRole('alert').textContent).toBe('The code is six digits.');
-    await fill(user, '123456', 'too short', 'too short');
+    expect(screen.getByRole('alert').textContent).toBe('The code is eight digits.');
+    // A code emailed just before it became eight digits.
+    await fill(user, '123456', PASSWORD, PASSWORD);
+    expect(screen.getByRole('alert').textContent).toBe('The code is eight digits now. Tap “Send a new code”.');
+    await fill(user, '12345678', 'too short', 'too short');
     expect(screen.getByRole('alert').textContent).toContain('at least 10 characters');
-    await fill(user, '123456', PASSWORD, `${PASSWORD}x`);
+    await fill(user, '12345678', PASSWORD, `${PASSWORD}x`);
     expect(screen.getByRole('alert').textContent).toBe('The two passwords do not match.');
 
     expect(stub.calls.length).toBe(before);
@@ -84,7 +87,7 @@ describe('SetPassword', () => {
     const { user, onDone } = open();
     await askForCode(user, PARENT);
     const right = stub.server.lastCode();
-    await fill(user, right === '000000' ? '000001' : '000000', PASSWORD, PASSWORD);
+    await fill(user, right === '00000000' ? '00000001' : '00000000', PASSWORD, PASSWORD);
     expect((await screen.findByRole('alert')).textContent).toContain('That code is not right');
     expect(screen.getByRole('button', { name: 'Save password and sign in' })).toHaveProperty('disabled', false);
     expect(onDone).not.toHaveBeenCalled();

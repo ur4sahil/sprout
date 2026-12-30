@@ -44,8 +44,9 @@ export default function SetPassword({ initialEmail, onBack, onDone }: Props) {
   async function savePassword(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
-    if (!/^\d{6}$/.test(code.trim())) {
-      setMessage('The code is six digits.');
+    if (!/^\d{8}$/.test(code.trim())) {
+      // A code emailed before Dec 30, 2026 had six.
+      setMessage(/^\d{6}$/.test(code.trim()) ? 'The code is eight digits now. Tap “Send a new code”.' : 'The code is eight digits.');
       return;
     }
     if (password.length < MIN_PASSWORD_LENGTH) {
@@ -71,7 +72,7 @@ export default function SetPassword({ initialEmail, onBack, onDone }: Props) {
 
   if (step === 'email') {
     return (
-      <FormCard title="Set a password" lead="We will email you a six-digit code." onSubmit={sendCode}>
+      <FormCard title="Set a password" lead="We will email you an eight-digit code." onSubmit={sendCode}>
         <TextField label="Email" type="email" name="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={email} onValue={setEmail} />
         {message && <Notice role="alert">{message}</Notice>}
         <BigButton type="submit" disabled={busy}>
@@ -83,10 +84,10 @@ export default function SetPassword({ initialEmail, onBack, onDone }: Props) {
   }
 
   return (
-    <FormCard title="Check your email" lead="If that email is on the family list, a six-digit code is on its way. It works for 10 minutes." onSubmit={savePassword}>
+    <FormCard title="Check your email" lead="If that email is on the family list, an eight-digit code is on its way. It works for 10 minutes. After ten wrong codes, or ten codes sent, no more are sent for a day." onSubmit={savePassword}>
       {/* Lets the password manager save the email with the new password. */}
       <input className={styles.hidden} type="email" name="email" autoComplete="username" value={email} readOnly tabIndex={-1} aria-hidden="true" />
-      <TextField label="Code from the email" type="text" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={code} onValue={setCode} />
+      <TextField label="Code from the email" type="text" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} required value={code} onValue={setCode} />
       <TextField label="New password" type="password" name="new-password" autoComplete="new-password" required value={password} onValue={setPassword} />
       <TextField label="New password again" type="password" name="new-password-again" autoComplete="new-password" required value={again} onValue={setAgain} />
       {message && <Notice role="alert">{message}</Notice>}

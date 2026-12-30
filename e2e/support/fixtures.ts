@@ -31,7 +31,7 @@ export function logAfter(mark: number): string {
 
 function codesAfter(mark: number): string[] {
   const text = logAfter(mark);
-  return [...text.matchAll(/sign-in code: (\d{6})/g)].map((match) => match[1] ?? '');
+  return [...text.matchAll(/sign-in code: (\d{8})/g)].map((match) => match[1] ?? '');
 }
 
 // The local Worker prints the code in its terminal instead of emailing it.
@@ -42,7 +42,7 @@ export async function codeAfter(mark: number): Promise<string> {
       code = codesAfter(mark).at(-1) ?? '';
       return code;
     })
-    .toMatch(/^\d{6}$/);
+    .toMatch(/^\d{8}$/);
   return code;
 }
 
@@ -51,7 +51,7 @@ export function codeCountAfter(mark: number): number {
 }
 
 export function wrongCode(right: string): string {
-  return right === '000000' ? '000001' : '000000';
+  return right === '00000000' ? '00000001' : '00000000';
 }
 
 export async function openSignedOut(page: Page, path = '/'): Promise<void> {
