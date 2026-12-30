@@ -233,6 +233,7 @@ export async function voiceAhead(options: { seeds?: number } = {}): Promise<Ahea
     for (const who of friends) {
       sends(1, 'practice', null, 'break', LINES.nextOne, 'normal', who);
       sends(1, 'practice', null, 'known already', LINES.knownAlready, 'normal', who);
+      sends(1, 'practice', null, 'mastered again', LINES.gotItAgain, 'normal', who);
       for (const words of Object.values(MILESTONE_WORDS)) sends(1, 'practice', null, 'milestone', [words.title, words.line], 'normal', who);
     }
     // Screens that name no speaker: the daily limit (DailyLimit.tsx), new stickers on home (Home.tsx), the check-in's

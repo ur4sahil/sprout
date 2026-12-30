@@ -12,6 +12,8 @@ export const LINES = {
   nextOne: ['Nice work! On to the next one?'],
   knownAlready: ['You know this one already. On to the next.'],
   mixedDone: ['Mixed bag done. Great work.'],
+  // A skill mastered again after a review took its medal (AGAIN_WORDS, below, on the card).
+  gotItAgain: ["You've got it again!"],
   // Home: Sprout over today's plan cards. "Next up!" is followed by the next card's own words.
   nextUp: ['Next up!'],
   planDone: ['Plan done! Great work.'],
@@ -28,6 +30,9 @@ export const LINES = {
 export function chooseLine(teacher: string, video: boolean): Say {
   return [video ? `Pick a video, a lesson with ${teacher}, or an example.` : `Pick a lesson with ${teacher}, or an example.`];
 }
+
+// A medal won back after a review took it (the owner's choice, Dec 30, 2026): a quieter card than the first time.
+export const AGAIN_WORDS = { emoji: '🌟', title: "You've got it again!" } as const;
 
 // The words and picture of each milestone card, shown and said.
 export const MILESTONE_WORDS: Record<number, { emoji: string; title: string; line: string }> = {

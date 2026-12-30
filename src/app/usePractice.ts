@@ -49,6 +49,7 @@ export interface Practice {
   response: Response | null; // the answer so far
   lastResponse: Response | null; // the answer just submitted
   milestone: number | null; // the one being celebrated
+  again: boolean; // the milestone is the medal, won back after a review took it
   saveError: string | null;
   startedAt: string | null;
   hints: HintAllowance | null; // null during the short test on a new skill, which takes no hints
@@ -133,6 +134,7 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
   const [response, setResponse] = useState<Response | null>(null);
   const [lastResponse, setLastResponse] = useState<Response | null>(null);
   const [milestone, setMilestone] = useState<number | null>(null);
+  const [again, setAgain] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
@@ -153,11 +155,12 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
     pending: AnswerOutcome | null; // an answer worked out but not yet saved, kept for a retry
     inFlight: Promise<Session | null> | null; // the answer being saved now, and the session it writes (null: it failed)
     crossed: number[];
+    regained: boolean; // this answer won back a medal a review had taken: no milestone is crossed a second time
     testLeft: number; // questions still to come in the short test on a new skill. 0 when there is no test
     right: number; // right answers in this sitting
     cheer: { index: number | null }; // the friend's last cheer, so it is not said twice running
     alive: boolean;
-  }>({ state: null, session: null, keys: [], heard: null, question: null, shownAt: now(), answered: 0, pending: null, inFlight: null, crossed: [], testLeft: 0, right: 0, cheer: { index: null }, alive: true });
+  }>({ state: null, session: null, keys: [], heard: null, question: null, shownAt: now(), answered: 0, pending: null, inFlight: null, crossed: [], regained: false, testLeft: 0, right: 0, cheer: { index: null }, alive: true });
 
   const show = useCallback(
     (next: SkillState, keys: string[]): void => {
@@ -234,6 +237,15 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
     const self = live.current;
     const top = self.crossed.length > 0 ? Math.max(...self.crossed) : null;
     self.crossed = [];
+    if (self.regained) {
+      // Mastered again: the sitting ends as it did the first time, on a quieter card.
+      self.regained = false;
+      setAgain(true);
+      setMilestone(100);
+      setPhase('celebrating');
+      void speak(LINES.gotItAgain, said.current, 'normal', voice);
+      return;
+    }
     if (top === null) {
       advance();
       return;
@@ -284,6 +296,7 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
         self.keys = [...self.keys, q.key].slice(-6);
         self.answered += 1;
         self.crossed = outcome.milestones;
+        self.regained = outcome.mastered && !outcome.milestones.includes(100);
         setState(outcome.state);
         setAnswered(self.answered);
 
@@ -357,5 +370,5 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
     show(self.state, self.keys);
   }, [phase, show]);
 
-  return { phase, question, state, answered, run, right, startStage, response, lastResponse, milestone, saveError, startedAt, hints: testing ? null : hintBook, setResponse, submit, tooSoon, gotIt, afterCelebration, keepGoing };
+  return { phase, question, state, answered, run, right, startStage, response, lastResponse, milestone, again, saveError, startedAt, hints: testing ? null : hintBook, setResponse, submit, tooSoon, gotIt, afterCelebration, keepGoing };
 }

@@ -1,4 +1,4 @@
-import { MILESTONE_WORDS } from '../audio/lines';
+import { AGAIN_WORDS, MILESTONE_WORDS } from '../audio/lines';
 import Art from '../visuals/Art';
 import Icon from './Icon';
 import BigButton from './BigButton';
@@ -20,16 +20,18 @@ interface Props {
   // At 100, the big button's words: "All done" when it ends the sitting, "Next one" when a run through today's plan goes
   // on to another part (the owner's choice, Nov 22, 2026).
   doneLabel?: string;
+  // At 100, won back after a review took the medal: the quieter card, with no growth show and no games.
+  again?: boolean;
 }
 
 
 // A short full-screen celebration, the first time a milestone is crossed.
-export default function Celebration({ milestone, skillName, onDone, games, onNextLesson, growth = null, doneLabel = 'All done' }: Props) {
-  const words = MILESTONE_WORDS[milestone] ?? (MILESTONE_WORDS[50] as { emoji: string; title: string; line: string });
+export default function Celebration({ milestone, skillName, onDone, games, onNextLesson, growth = null, doneLabel = 'All done', again = false }: Props) {
+  const words: { emoji: string; title: string; line?: string } = again ? AGAIN_WORDS : (MILESTONE_WORDS[milestone] ?? (MILESTONE_WORDS[50] as { emoji: string; title: string; line: string }));
   const head = (
     <>
       <h2 className={styles.title}>{words.title}</h2>
-      <p className={styles.line}>{words.line}</p>
+      {words.line && <p className={styles.line}>{words.line}</p>}
       <p className={styles.skill}>{skillName}</p>
     </>
   );
@@ -45,7 +47,7 @@ export default function Celebration({ milestone, skillName, onDone, games, onNex
           Lesson, part 2
         </BigButton>
       )}
-      {milestone === 100 && games && (
+      {milestone === 100 && games && !again && (
         <CenterRow>
           {games.onPop && (
             <BigButton size="kid" tone="quiet" onClick={games.onPop}>
@@ -60,8 +62,8 @@ export default function Celebration({ milestone, skillName, onDone, games, onNex
     </>
   );
   return (
-    <div className={styles.cover} role="dialog" aria-modal="true" aria-label={words.title} data-celebration={milestone}>
-      {milestone === 100 && growth ? (
+    <div className={styles.cover} role="dialog" aria-modal="true" aria-label={words.title} data-celebration={milestone} data-again={again ? '' : undefined}>
+      {milestone === 100 && growth && !again ? (
         <GrowthShow info={growth} bloom head={head}>
           {buttons}
         </GrowthShow>
