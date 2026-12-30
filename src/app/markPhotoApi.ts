@@ -86,6 +86,15 @@ export function httpMarkPhotoApi(): MarkPhotoApi {
   };
 }
 
+// How long to wait before asking again. Every few seconds while a grown-up is looking and photos are being read; less
+// and less often when nothing has changed for a while (the marking computer is asleep or has a long queue); and once a
+// minute while a child is on their own screens, so a photo that waits all day does not ask 30,000 times.
+const A_MINUTE = 60_000;
+export function nextPollMs(quietMs: number, watched: boolean): number {
+  if (!watched || quietMs >= 10 * A_MINUTE) return timing.pollMs * 20;
+  return quietMs >= A_MINUTE ? timing.pollMs * 5 : timing.pollMs;
+}
+
 let testApi: MarkPhotoApi | null = null;
 
 export function markPhotoApi(): MarkPhotoApi {

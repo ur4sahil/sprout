@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { followAll } from '../../app/sheetReading';
+import { followAll, watchReading } from '../../app/sheetReading';
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { GRADE_NAME } from '../../app/parentData';
@@ -91,6 +91,8 @@ export default function ParentArea({ page, title, children, done, columns = 'one
   useEffect(() => {
     if (passed && done === undefined) setThroughHub(true);
   }, [passed, done]);
+  // While a grown-ups page is open, photos being read are asked about often (app/sheetReading.ts).
+  useEffect(() => (passed ? watchReading() : undefined), [passed]);
   // The child whose worksheets are open stays the child on the pages opened next.
   useEffect(() => {
     if (passed && !alone && inAddress !== null) pick(inAddress);

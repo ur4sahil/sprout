@@ -4,7 +4,7 @@ import { logError } from '../lib/errorLog';
 import { openRepo } from '../storage/index';
 import { OfflineError, ServerError } from '../storage/online';
 import type { Child, PhotoPage, PrintedSheet } from '../storage/schema';
-import { markPhotoApi, photoTiming } from './markPhotoApi';
+import { markPhotoApi, nextPollMs, photoTiming } from './markPhotoApi';
 import type { Marking } from './paperMarking';
 import { markFromPhoto, photoResultSchema } from './photoMarking';
 import { autoMark, implausible, isPhoto, legacyEntry, mergedReadings, pendingEntries, readEnough } from './photoPages';
@@ -42,6 +42,8 @@ interface Followed {
   again: boolean; // something changed while a look was running: look again straight after
   waitKey: string | null; // the photos the countdown is for
   left: number; // milliseconds of it left
+  statuses: string; // what the server last said of the photos asked about
+  quietSince: number; // when that last changed, or a grown-up last came to look
 }
 
 const followed = new Map<string, Followed>();
@@ -63,6 +65,32 @@ export function subscribe(listener: () => void): () => void {
     listeners.delete(listener);
   };
 }
+// The grown-ups' pages open now. A child on their own screens is asked about far less often.
+let watchers = 0;
+function lookAgain(): void {
+  for (const entry of followed.values()) {
+    if (entry.state.record.markedAt !== null) continue;
+    entry.quietSince = now().getTime();
+    kick(entry);
+  }
+}
+
+// A grown-ups page is open until the function given back is called.
+export function watchReading(): () => void {
+  watchers += 1;
+  if (watchers === 1) lookAgain();
+  return () => {
+    watchers = Math.max(0, watchers - 1);
+  };
+}
+
+// Nothing is asked while the app is off the screen; back on it, everything is looked at again at once.
+const offScreen = (): boolean => typeof document !== 'undefined' && document.visibilityState === 'hidden';
+if (typeof document !== 'undefined')
+  document.addEventListener('visibilitychange', () => {
+    if (!offScreen()) lookAgain();
+  });
+
 export const readingOf = (sheetId: string): Reading | null => followed.get(sheetId)?.state ?? null;
 
 // Re-draws when any followed sheet changes. Read each sheet's state with `readingOf`.
@@ -91,10 +119,13 @@ export function follow(child: Child, record: PrintedSheet): void {
     known.child = child;
     const mine = known.state.record;
     if (record.round > mine.round || (record.round === mine.round && record.markedAt !== null && mine.markedAt === null)) adopt(record);
-    else kick(known);
+    else {
+      known.quietSince = now().getTime();
+      kick(known);
+    }
     return;
   }
-  const entry: Followed = { child, sheet: buildSheet(requestSkills(record.request), [], record.request), state: fresh(record), hold: false, turn: Promise.resolve(), timer: null, running: false, again: false, waitKey: null, left: 0 };
+  const entry: Followed = { child, sheet: buildSheet(requestSkills(record.request), [], record.request), state: fresh(record), hold: false, turn: Promise.resolve(), timer: null, running: false, again: false, waitKey: null, left: 0, statuses: '', quietSince: now().getTime() };
   followed.set(record.id, entry);
   // A job of the whole sheet sent before Dec 4, 2026 is followed like any photo.
   const old = legacyEntry(record);
@@ -204,12 +235,14 @@ async function look(entry: Followed, waited: number): Promise<void> {
   try {
     if (entry.state.record.markedAt !== null) return;
     let offline = false;
+    const said: string[] = [];
     for (const [place, photo] of pendingEntries(entry.state.record.photoPages).slice(0, 3).entries()) {
       let readings: Record<string, string> | null = null;
       let failed = false;
       try {
         const state = await markPhotoApi().check(photo.job);
         if (!mine()) return;
+        said.push(`${photo.job}:${state.status}`);
         if (state.status === 'done') {
           const read = photoResultSchema.safeParse(state.result);
           if (read.success) readings = read.data.readings;
@@ -243,6 +276,11 @@ async function look(entry: Followed, waited: number): Promise<void> {
       }
     }
     if (offline !== entry.state.offline) set(entry, { offline });
+    if (!offline && said.join() !== entry.statuses) {
+      entry.statuses = said.join();
+      entry.quietSince = now().getTime();
+    }
+    const nextLook = (): number => nextPollMs(now().getTime() - entry.quietSince, watchers > 0);
     const record = entry.state.record;
     if (record.markedAt !== null) return;
     const pending = pendingEntries(record.photoPages).length > 0;
@@ -250,7 +288,7 @@ async function look(entry: Followed, waited: number): Promise<void> {
     // marking page, and the grown-up checks them and saves.
     if (record.paperLayout === null) {
       if (entry.state.countdown !== null) set(entry, { countdown: null });
-      if (pending) wait = photoTiming().pollMs;
+      if (pending) wait = nextLook();
       return;
     }
     // Never while the marking page holds: a photo is on its way, or a grown-up is settling a "Check these" card.
@@ -273,12 +311,12 @@ async function look(entry: Followed, waited: number): Promise<void> {
     const countdown = auto === 'wait' ? Math.ceil(entry.left / 1000) : null;
     if (countdown !== entry.state.countdown) set(entry, { countdown });
     if (auto === 'wait') wait = Math.min(1000, entry.left);
-    else if (pending) wait = photoTiming().pollMs;
+    else if (pending) wait = nextLook();
   } finally {
     entry.running = false;
     if (mine()) {
       if (entry.again) kick(entry);
-      else if (wait !== null) {
+      else if (wait !== null && !offScreen()) {
         const ms = wait;
         entry.timer = setTimeout(() => {
           entry.timer = null;
@@ -313,5 +351,6 @@ export function readingLine(sheets: readonly PrintedSheet[]): string | null {
 export function resetSheetReading(): void {
   for (const entry of followed.values()) if (entry.timer) clearTimeout(entry.timer);
   followed.clear();
+  watchers = 0;
   version += 1;
 }
