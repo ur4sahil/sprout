@@ -8,7 +8,7 @@ import { setRecordingsApiForTests } from '../../src/audio/recordingsApi';
 import type { Mic } from '../../src/audio/recordingsMic';
 import { MicError, setMicForTests } from '../../src/audio/recordingsMic';
 import DailyPhrase from '../../src/components/DailyPhrase';
-import SayIt, { SAY_IT_MAX_MS } from '../../src/components/SayIt';
+import SayIt, { SAY_IT_MAX_MS, TAKE_LIMIT_MS } from '../../src/components/SayIt';
 import { CATALOGUE } from '../../src/content/catalogue';
 import { HINDI_PHRASES } from '../../src/content/data/hindi/phrases';
 import { HINDI_WORDS } from '../../src/content/data/hindi/words';
@@ -293,6 +293,31 @@ describe('SayIt', () => {
       });
       await waitFor(() => expect(phase()).toBe('compared'));
       expect(microphone.stops).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a microphone that never hands over its take is let go, and Done is never shut', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
+      let cancels = 0;
+      setMicForTests({ start: async () => ({ mimeType: 'audio/mp4', stop: () => new Promise(() => undefined), cancel: () => void (cancels += 1) }) });
+      let finished = 0;
+      render(<SayIt word={WORD} onDone={() => (finished += 1)} />);
+      await waitFor(() => expect(phase()).toBe('ready'));
+      await user.click(button('Say it'));
+      await waitFor(() => expect(phase()).toBe('recording'));
+      expect(button('Done').disabled).toBe(false);
+      await user.click(button('Stop'));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(TAKE_LIMIT_MS + 50);
+      });
+      expect(phase()).toBe('ready');
+      expect(cancels).toBe(1);
+      await user.click(button('Done'));
+      expect(finished).toBe(1);
     } finally {
       vi.useRealTimers();
     }

@@ -63,11 +63,14 @@ async function decode(blob: Blob): Promise<Pcm> {
   }
 }
 
+const WAKE_LIMIT_MS = 500;
+
 export function browserMic(): Mic {
   return {
     async start() {
       if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') throw new MicError('unsupported');
-      await unlockAudio();
+      // An iPad in the middle of a call or Siri may never answer: the take does not wait for it.
+      await Promise.race([unlockAudio(), new Promise<void>((resolve) => setTimeout(resolve, WAKE_LIMIT_MS))]);
       audioSession('play-and-record');
       let stream: MediaStream;
       try {

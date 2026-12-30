@@ -15,6 +15,9 @@ import styles from './SayIt.module.css';
 // The longest a child's take runs. No clock is shown: the microphone simply stops by itself.
 export const SAY_IT_MAX_MS = 4000;
 
+// The microphone has this long to hand over a take. A call or Siri in the middle of one can leave it unanswered.
+export const TAKE_LIMIT_MS = 3000;
+
 export interface SayItProps {
   // What to say: the Hindi (a word or a short phrase) and its picture, or null when no picture shows it.
   word: SayItWord;
@@ -47,6 +50,7 @@ export default function SayIt({ word, onDone, rate = DEFAULT_RATE, who = 'mithu'
   const take = useRef<ArrayBuffer | null>(null); // the child's own voice: memory only, dropped on Done, Again and unmount
   const limit = useRef<ReturnType<typeof setTimeout> | null>(null);
   const alive = useRef(true);
+  const ending = useRef<LiveTake | null>(null); // a take that has been stopped and is being handed over
   const text = word.hi;
 
   const sayModel = useCallback((): Promise<boolean> => speak([hi(text)], rate, 'normal', who), [text, rate, who]);
@@ -54,6 +58,8 @@ export default function SayIt({ word, onDone, rate = DEFAULT_RATE, who = 'mithu'
   const drop = useCallback((): void => {
     if (limit.current !== null) clearTimeout(limit.current);
     limit.current = null;
+    ending.current?.cancel();
+    ending.current = null;
     live.current?.cancel();
     live.current = null;
     take.current = null;
@@ -87,9 +93,24 @@ export default function SayIt({ word, onDone, rate = DEFAULT_RATE, who = 'mithu'
     const running = live.current;
     live.current = null;
     if (!running) return;
+    ending.current = running;
+    let late: ReturnType<typeof setTimeout> | undefined;
     try {
-      const cleaned = cleanTake(await running.stop());
-      if (!alive.current) return;
+      const taken = await Promise.race([
+        running.stop(),
+        new Promise<null>((resolve) => {
+          late = setTimeout(() => resolve(null), TAKE_LIMIT_MS);
+        }),
+      ]);
+      if (!alive.current || ending.current !== running) return; // Done was tapped meanwhile
+      ending.current = null;
+      // It never came: the microphone is let go, and waits for another try.
+      if (!taken) {
+        running.cancel();
+        setPhase('ready');
+        return;
+      }
+      const cleaned = cleanTake(taken);
       // A take with no sound in it is simply not a take: the microphone waits again, and nothing is said about it.
       if (!cleaned) {
         setPhase('ready');
@@ -99,6 +120,8 @@ export default function SayIt({ word, onDone, rate = DEFAULT_RATE, who = 'mithu'
       await compare();
     } catch {
       if (alive.current) setPhase('ready');
+    } finally {
+      clearTimeout(late);
     }
   }
 
@@ -168,7 +191,7 @@ export default function SayIt({ word, onDone, rate = DEFAULT_RATE, who = 'mithu'
             <Icon name="repeat" />
           </button>
         )}
-        <button type="button" className={`${styles.round} ${phase === 'compared' ? styles.go : ''}`} aria-label="Done" data-say-done="" disabled={phase === 'recording'} onClick={done}>
+        <button type="button" className={`${styles.round} ${phase === 'compared' ? styles.go : ''}`} aria-label="Done" data-say-done="" onClick={done}>
           <Icon name="check" />
         </button>
       </div>
