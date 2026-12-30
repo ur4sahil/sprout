@@ -327,7 +327,8 @@ describe('the grown-up pages', () => {
     await user.selectOptions(screen.getByLabelText('Grade'), '1');
     await waitFor(async () => expect((await (await repo()).listChildren())[0]?.grade).toBe('1'));
     await user.selectOptions(screen.getByLabelText('Daily time limit'), '20');
-    await user.selectOptions(screen.getByLabelText('Questions in a session'), '12');
+    // Nothing in the app read it, so it is no longer offered (Dec 30, 2026). The saved value is kept as it is.
+    expect(screen.queryByLabelText('Questions in a session')).toBeNull();
     await user.selectOptions(screen.getByLabelText('Voice speed'), '0.7');
     await user.click(screen.getByRole('switch', { name: /Pre-reader mode/ }));
     await user.click(screen.getByRole('switch', { name: /Gentle scoring/ }));
@@ -338,7 +339,7 @@ describe('the grown-up pages', () => {
     expect((screen.getByLabelText('Home shows') as HTMLSelectElement).value).toBe('garden');
     await user.selectOptions(screen.getByLabelText('Home shows'), 'list');
     await waitFor(async () =>
-      expect((await (await repo()).listChildren())[0]?.settings).toMatchObject({ dailyMinutes: 20, sessionLength: 12, speechRate: 0.7, preReader: false, gentleScoring: false, showTimer: true, allowVideos: false, autoSpeak: false, homeView: 'list' }),
+      expect((await (await repo()).listChildren())[0]?.settings).toMatchObject({ dailyMinutes: 20, sessionLength: 8, speechRate: 0.7, preReader: false, gentleScoring: false, showTimer: true, allowVideos: false, autoSpeak: false, homeView: 'list' }),
     );
     await user.selectOptions(screen.getByLabelText('Home shows'), 'garden');
     await waitFor(async () => expect((await (await repo()).listChildren())[0]?.settings.homeView).toBe('garden'));

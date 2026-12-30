@@ -36,7 +36,6 @@ const GRADES = [
   { value: '3', label: 'Grade 3' },
 ];
 const numbers = (values: number[], unit: (n: number) => string): { value: string; label: string }[] => values.map((n) => ({ value: String(n), label: unit(n) }));
-const SESSION = numbers([5, 6, 8, 10, 12, 15, 20], (n) => `${n} questions`);
 // The subjects that can have a Practice part in today's plan. Hindi's is offered only while Hindi is on for the child.
 const PRACTICE_SUBJECTS = [
   { id: 'math', label: 'Math' },
@@ -127,7 +126,6 @@ export default function Settings() {
             <Art emoji={child.avatar} /> {child.name}
           </h2>
           <SelectField label="Grade" value={child.grade} options={GRADES} onValue={(grade) => void save({ ...child, grade: grade as Grade })} />
-          <SelectField label="Questions in a session" value={String(child.settings.sessionLength)} options={withValue(SESSION, child.settings.sessionLength, 'questions')} onValue={(value) => set({ sessionLength: Number(value) })} />
           <SelectField label="Daily time limit" value={String(child.settings.dailyMinutes)} options={withValue(MINUTES, child.settings.dailyMinutes, 'minutes')} onValue={(value) => set({ dailyMinutes: Number(value) })} />
           <SelectField label="Voice speed" value={String(child.settings.speechRate)} options={withValue(RATE, child.settings.speechRate, '')} onValue={(value) => set({ speechRate: Number(value) })} />
           <ToggleField label="Read questions aloud" checked={child.settings.autoSpeak} onChange={(autoSpeak) => set({ autoSpeak })} />
