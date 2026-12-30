@@ -1,4 +1,4 @@
-import { audioContext, unlockAudio } from './context';
+import { audioContext, setMicInUse, unlockAudio } from './context';
 import type { Pcm } from './recordingsClean';
 import { toMono } from './recordingsClean';
 
@@ -40,6 +40,7 @@ export function pickMimeType(supports: (type: string) => boolean): string {
 // The iPad plays Sprout's sound as media ('playback', context.ts), and in that mode it hands the app no
 // microphone. While a take is made the session is 'play-and-record'; afterwards it goes back.
 function audioSession(type: 'playback' | 'play-and-record'): void {
+  setMicInUse(type === 'play-and-record');
   const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
   if (!session) return;
   try {

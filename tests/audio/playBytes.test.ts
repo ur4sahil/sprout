@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { playBytes, resetClips, stopClip } from '../../src/audio/clips';
-import { resetAudioContext } from '../../src/audio/context';
+import { renewAudioContext, resetAudioContext } from '../../src/audio/context';
 import { playingClip, playingRecording } from '../../src/audio/playing';
 import { audioContext } from '../../src/audio/sfx';
 import { recentErrors } from '../../src/lib/errorLog';
@@ -249,6 +249,15 @@ describe('playBytes at a speed', () => {
     expect(await playing).toBe(false);
     expect(sources[0]?.stops).toBe(1);
     expect(playingRecording()).toBeNull();
+  });
+
+  it('plays on the new context when the sound was started afresh while it was being decoded', async () => {
+    const playing = playBytes(new ArrayBuffer(8));
+    renewAudioContext();
+    const source = await started(1);
+    expect(decodes).toBe(2);
+    source.onended?.();
+    expect(await playing).toBe(true);
   });
 
   it('a sound that wakes within the half second plays on', async () => {

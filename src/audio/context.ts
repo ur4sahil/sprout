@@ -1,4 +1,5 @@
 import { logError } from '../lib/errorLog';
+import { playingRecording } from './playing';
 
 // The one WebAudio context every sound uses.
 
@@ -69,8 +70,32 @@ function playAsMedia(): void {
   }
 }
 
+// Leaving the app, a call, Siri or the microphone can leave the iPad's sound as a video does (renewAudioContext):
+// "running", and silent. Nothing says so, so after any of them the sound is started afresh at the next tap (the
+// owner's choice, Dec 30, 2026). Only ever inside a tap: a context made outside one stays asleep.
+let doubtful = false;
+let micOn = false;
+
+// recordingsMic.ts says when a take begins and ends.
+export function setMicInUse(value: boolean): void {
+  if (micOn && !value) doubtful = true;
+  micOn = value;
+}
+
+function leftTheApp(): void {
+  if (document.visibilityState === 'hidden' && context) doubtful = true;
+}
+
+// A finger's pointerdown is not yet a tap to Safari (its touchend is), so the new context waits for that. Never while
+// a recording is playing, which it would cut off (a later tap does it), or while the microphone is in use.
+function freshenIfDoubtful(event: Event): void {
+  const kind = (event as { pointerType?: string }).pointerType;
+  if (!doubtful || micOn || kind === 'touch' || kind === 'pen' || playingRecording() !== null) return;
+  renewAudioContext();
+}
+
 const TAP_EVENTS = ['pointerdown', 'touchend', 'keydown'] as const;
-let waking: (() => void) | null = null;
+let waking: ((event: Event) => void) | null = null;
 
 // Wakes the sound on every tap anywhere in the app, so sound comes back by itself after the iPad sleeps
 // or the app is left, without a trip to the start screen. Listens in the capture phase, so no screen can
@@ -79,16 +104,20 @@ export function wakeAudioOnTaps(): () => void {
   if (typeof document === 'undefined') return () => undefined;
   playAsMedia();
   if (!waking) {
-    waking = () => {
+    waking = (event) => {
       primeSpeech();
+      freshenIfDoubtful(event);
       void unlockAudio();
     };
     for (const name of TAP_EVENTS) document.addEventListener(name, waking, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', leftTheApp);
   }
   const listener = waking;
   return () => {
     for (const name of TAP_EVENTS) document.removeEventListener(name, listener, { capture: true });
-    if (waking === listener) waking = null;
+    if (waking !== listener) return;
+    waking = null;
+    document.removeEventListener('visibilitychange', leftTheApp);
   };
 }
 
@@ -100,6 +129,7 @@ export function wakeAudioOnTaps(): () => void {
 export function renewAudioContext(): void {
   const old = context;
   context = null;
+  doubtful = false;
   if (old && old.state !== 'closed') {
     try {
       // Safari allows only a few contexts at once, so one that will not close is worth knowing about.
@@ -116,5 +146,7 @@ export function renewAudioContext(): void {
 export function resetAudioContext(): void {
   context = null;
   failureLogged = false;
+  doubtful = false;
+  micOn = false;
   speechPrimed = false;
 }

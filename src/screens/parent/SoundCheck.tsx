@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { isMuted } from '../../audio/mute';
+import { renewAudioContext } from '../../audio/context';
 import type { SfxName } from '../../audio/sfx';
 import { playSfx, unlockAudio } from '../../audio/sfx';
 import { speak, stop } from '../../audio/speech';
@@ -63,6 +64,21 @@ export default function SoundCheck() {
             </BigButton>
           ))}
         </CenterRow>
+        <CenterRow>
+          <BigButton
+            tone="quiet"
+            onClick={() => {
+              // Inside the tap, or the iPad leaves the new sound asleep. The chime says whether it worked.
+              stop();
+              setPlaying(null);
+              renewAudioContext();
+              void unlockAudio().then(() => playSfx('chime'));
+            }}
+          >
+            Restart sound
+          </BigButton>
+        </CenterRow>
+        <p className={styles.soft}>If Sprout has gone silent, tap Restart sound. You should hear a chime.</p>
         <p className={styles.soft}>If the voice plays but the chime does not, turn off mute in Control Center on the iPad.</p>
       </section>
     </ParentArea>

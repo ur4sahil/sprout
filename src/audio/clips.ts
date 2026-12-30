@@ -45,6 +45,8 @@ export async function playBytes(bytes: ArrayBuffer, speed = 1): Promise<boolean>
   try {
     const decoded = await ctx.decodeAudioData(bytes.slice(0));
     if (wanted !== stops) return false;
+    // The sound was started afresh meanwhile (renewAudioContext): this one is played on the new context.
+    if (ctx !== audioContext()) return await playBytes(bytes, speed);
     // What plays, and the rate it plays at. If the stretch cannot be made, the old way still speaks: the recording
     // played faster or slower, its pitch moving with it. Never silence.
     let buffer = decoded;
