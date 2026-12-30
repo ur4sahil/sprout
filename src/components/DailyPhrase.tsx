@@ -1,5 +1,6 @@
+import { useEffect } from 'react';
 import { phraseOfDay, phraseWords } from '../app/hindiSpeaking';
-import { DEFAULT_RATE, speak } from '../audio/speech';
+import { DEFAULT_RATE, speak, stop } from '../audio/speech';
 import { hi } from '../engine/lang';
 import { localDay } from '../lib/clock';
 import HindiText from './HindiText';
@@ -24,6 +25,8 @@ interface Props {
 export default function DailyPhrase({ level, rate = DEFAULT_RATE, grownUp = false, girl = false }: Props) {
   const phrase = phraseOfDay(level, localDay());
   const words = phraseWords(phrase, girl);
+  // Leaving the page stops what it was saying, or it carries on over the next one.
+  useEffect(() => () => stop(), []);
   return (
     <section className={grownUp ? `${styles.phrase} ${styles.grownUp}` : styles.phrase} aria-label={grownUp ? "Today's Hindi phrase" : 'Say this to someone today'} data-daily-phrase={phrase.id}>
       {!grownUp && (

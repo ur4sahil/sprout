@@ -1,10 +1,10 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useChildDay } from '../../app/childDay';
 import { partPath } from '../../app/todaysPlan';
 import { useAppStore } from '../../app/store';
 import { gardenMood } from '../../audio/music';
-import { speak } from '../../audio/speech';
+import { speak, stop } from '../../audio/speech';
 import { useMusic } from '../../audio/useMusic';
 import IconButton from '../../components/IconButton';
 import KidScreen from '../../components/KidScreen';
@@ -29,6 +29,8 @@ const PLACE_PATH: Record<GardenPlace, string> = { 'subjects:math': '/subject/mat
 // and the signpost work as they did when the garden was home.
 export default function GardenVisit() {
   const navigate = useNavigate();
+  // Leaving the screen stops what it was saying, or it carries on over the next one.
+  useEffect(() => () => stop(), []);
   const child = useAppStore((s) => s.child);
   const { day, failed } = useChildDay(child);
   useMusic(child && day && !day.limitReached ? gardenMood(now()) : null);
