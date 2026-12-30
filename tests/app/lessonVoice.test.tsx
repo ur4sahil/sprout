@@ -2,7 +2,7 @@ import { act, render, renderHook, screen, waitFor } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TIMING, praiseLimitMs, setTimingForTests } from '../../src/app/timing';
+import { TIMING, praiseLimitMs, readingMs, setTimingForTests } from '../../src/app/timing';
 import { useTeach } from '../../src/app/useTeach';
 import { useAppStore } from '../../src/app/store';
 import { LINES } from '../../src/audio/lines';
@@ -20,11 +20,12 @@ import { openApp, setUp } from './practiceHelpers';
 // The voice in a lesson, a hint and on the way out of a screen (the audit of Dec 30, 2026). The stand-in voice says
 // each line until the test ends it.
 
-const voice = vi.hoisted(() => ({ said: [] as string[], ends: [] as (() => void)[], stops: 0 }));
+const voice = vi.hoisted(() => ({ said: [] as string[], ends: [] as (() => void)[], stops: 0, silent: false }));
 vi.mock('../../src/audio/speech', async (original) => ({
   ...(await original<typeof import('../../src/audio/speech')>()),
   speak: (say: unknown[]) => {
     voice.said.push(say.map((part) => (typeof part === 'string' ? part : JSON.stringify(part))).join(''));
+    if (voice.silent) return Promise.resolve(false);
     return new Promise<boolean>((resolve) => voice.ends.push(() => resolve(true)));
   },
   stop: () => {
@@ -55,6 +56,7 @@ beforeEach(() => {
   voice.said = [];
   voice.ends = [];
   voice.stops = 0;
+  voice.silent = false;
   fetched = [];
   setTimingForTests({ momentGapMs: 0 });
   resetVoice();
@@ -96,6 +98,16 @@ describe('a lesson', () => {
     expect(voice.said[2]).toBe('Second moment.');
   });
 
+  it('holds each picture for a reading time when nothing could say it, and moves on at once when it was said', async () => {
+    setTimingForTests({ readLeastMs: 400, readWordMs: 1 });
+    voice.silent = true;
+    render(teach());
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(voice.said).toEqual(['First moment.']);
+    await waitFor(() => expect(voice.said).toContain('Second moment.'));
+    setTimingForTests({ readLeastMs: 2000, readWordMs: 526 });
+  });
+
   it("keeps the teacher's mouth moving when a cut-off line ends after the next has begun", async () => {
     const { result } = renderHook(() => useTeach(lesson, 0.85, 'pip'));
     await waitFor(() => expect(result.current.talking).toBe(true));
@@ -125,6 +137,13 @@ it('praise is given longer at a slower voice, never less than usual at a faster 
   expect(praiseLimitMs(0.85)).toBe(TIMING.praiseMaxMs);
   expect(praiseLimitMs(0.6)).toBeCloseTo((TIMING.praiseMaxMs * 0.85) / 0.6, 6);
   expect(praiseLimitMs(1.15)).toBe(TIMING.praiseMaxMs);
+});
+
+it('a line nothing could say stays up for its words, longer at a slower voice, never a blink', () => {
+  const line = 'one two three four five six seven eight nine ten';
+  expect(readingMs(line, 0.85)).toBeCloseTo(5260, 0);
+  expect(readingMs(line, 0.6)).toBeGreaterThan(readingMs(line, 0.85));
+  expect(readingMs('Hi', 0.85)).toBe(2000);
 });
 
 it("a hint asks early for exactly what its example says: the opening line and the later steps, nothing else", async () => {

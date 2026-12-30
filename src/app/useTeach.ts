@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Who } from '../audio/voice';
 import { PRAISE } from '../audio/say';
 import { HINDI_PRAISE, isHindiQuestion } from '../audio/hindiLines';
-import { TIMING, praiseLimitMs } from './timing';
+import { TIMING, praiseLimitMs, readingMs } from './timing';
 import { playSfx } from '../audio/sfx';
 import { speak, stop } from '../audio/speech';
 import { dropEarlyAsks, warmAll } from '../audio/voice';
@@ -125,7 +125,8 @@ export function useTeach(lesson: Lesson, rate: number, who: Who, held = false): 
     if (paused || (phase !== 'showing' && phase !== 'why') || !current) return;
     let cancelled = false;
     void (async () => {
-      await sayNow(current.say, rate, 'lesson', who);
+      const said = await sayNow(current.say, rate, 'lesson', who);
+      if (!said && !cancelled) await new Promise((resolve) => setTimeout(resolve, readingMs(current.text, rate)));
       await new Promise((resolve) => setTimeout(resolve, TIMING.momentGapMs));
       if (cancelled || !alive.current) return;
       if (phase === 'showing') goTo(partIndex + 1);
