@@ -1078,6 +1078,8 @@ Effects:
 | 4 | `continue` | A skill scored 1 to 99 and practised in the last 14 days. Highest score first |
 | 5 | `next` | The placement skill of each ladder. For a ladder with no placement yet, its first unmastered skill at or above the child's grade |
 
+The owner's choices of Dec 30, 2026: rules 3 to 5 never pick a skill above the child's grade (a grown-up's plan may name one); in kindergarten the reading skills wait for the letter sounds; a skill that lost its medal in a review is practised first the next day; every skill never tried opens on its lesson, and the New skill takes the subjects in turn; five right from the start take a pre-K or kindergarten child to 70, not 90; and the check-in stops at the child's grade. CLAUDE.md has the details.
+
 Variety rules: the three picks cover at least two strands when possible, never repeat a skill, and never lead with the skill from the child's last session. A skill whose next question would be a `listen` question is left out while the device is muted or has no voice. Retired skills and catalogue rows with no generator yet are never picked.
 
 ### Trouble spots

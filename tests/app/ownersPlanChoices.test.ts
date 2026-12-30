@@ -12,12 +12,14 @@ import { LADDERS } from '../../src/content/ladders';
 import { mergeSkillState } from '../../src/engine/merge';
 import { rankCandidates } from '../../src/engine/recommend';
 import { applyReview } from '../../src/engine/review';
+import { newProgress, nextStep, placementsOf, recordAnswer, resumeProgress } from '../../src/engine/diagnostic';
+import { diagnosticLadders, settle } from '../../src/app/checkIn';
 import { evaluateAwards } from '../../src/engine/awards';
 import { awardSkills } from '../../src/app/awardsRun';
 import { fastScore } from '../../src/engine/fastTrack';
 import { applyPractice, stageLevel } from '../../src/engine/skillscore';
 import { replay, restoredState } from '../../src/engine/undo';
-import type { Attempt, Child, DayPlan, Plan, SkillState } from '../../src/storage/schema';
+import type { Attempt, Child, DayPlan, DiagnosticProgress, LadderWalk, Plan, SkillState } from '../../src/storage/schema';
 import { defaultSettings, newSkillState, withHindi } from '../../src/storage/schema';
 
 // The owner's choices of Dec 30, 2026, seen through the day a child is given.
@@ -239,5 +241,103 @@ describe('"After letter sounds"', () => {
   it('the Mixed bag does not bring one in either', () => {
     const states = CATALOGUE.filter((skill) => skill.subject === 'ela' && skill.grade === 'K' && !(skill.id in WAITS_FOR) && skill.id !== 'E-K-B3').map((skill) => mastered(skill.id));
     expect(mixedBagOrder([...states, going('M-K-B1')], LADDERS, 'K').some((id) => READING.includes(id))).toBe(false);
+  });
+});
+
+describe('"Limit both": nothing above the child\'s grade', () => {
+  const above = going('M-2-A1', NOW, 40);
+  const today = Array.from({ length: 3 }, () => answer('M-2-A1'));
+
+  it('a grade 2 skill opened from its tile is no plan part, today or later, and no Pop question', () => {
+    for (const day of [dayOf([above, going('M-K-B1')], { attempts: today }), dayOf([{ ...above, lastPracticedAt: YESTERDAY }, going('M-K-B1')])]) {
+      expect(practice(day.plan, 'math')?.skillId).toBe('M-K-B1');
+      expect(day.plan.some((part) => (part.kind === 'keepGoing' || part.kind === 'new') && part.skillId === 'M-2-A1')).toBe(false);
+      expect(day.picks.map((pick) => pick.skillId)).not.toContain('M-2-A1');
+    }
+    // The first skill of the day, never tried before: not today's new skill either.
+    const first = dayOf([{ ...above, attempts: 3 }], { attempts: today });
+    expect(first.plan.find((part) => part.kind === 'new')).not.toMatchObject({ skillId: 'M-2-A1' });
+    const choice = CATALOGUE.filter((skill) => skill.grade === '2').map((skill) => going(skill.id));
+    expect(popSkills(child(), choice)).toEqual([]);
+    expect(popSkills(child({}, '2'), choice).length).toBeGreaterThan(0);
+  });
+
+  it('practising it does not move the kept plan, which is not written again on every screen', () => {
+    const states = [above, going('M-K-B1')];
+    const made = dayOf(states).remember as DayPlan;
+    const later = dayOf(states, { attempts: today, kept: made });
+    expect(practice(later.plan, 'math')?.skillId).toBe('M-K-B1');
+    expect(later.remember).toBeNull();
+  });
+
+  it("a grown-up's own plan may still name one", () => {
+    expect(practice(dayOf([going('M-K-B1')], { plans: [plan(['M-2-A1'])] }).plan, 'math')?.skillId).toBe('M-2-A1');
+  });
+});
+
+describe('the check-in stops at the child\'s grade', () => {
+  // Walks a whole check-in, every answer `right(skillId)`, and gives the skills asked and the last progress.
+  const walk = (grade: Child['grade'], right: (skillId: string) => boolean, from?: DiagnosticProgress) => {
+    const ladders = diagnosticLadders('math', grade);
+    let progress = from ?? newProgress('kid-1', 'math', NOW);
+    const asked: string[] = [];
+    for (let n = 0; n < 500; n += 1) {
+      const next = nextStep(progress, ladders, grade, { asked: 0, elapsedMs: 0 });
+      if (next.kind !== 'ask') break;
+      asked.push(next.skillId);
+      progress = recordAnswer(progress, ladders, grade, next.ladderId, right(next.skillId), NOW);
+    }
+    return { asked, progress, ladders };
+  };
+  const rank = ['PK', 'K', '1', '2', '3'];
+
+  it('every ladder goes up through the grades, so the walk\'s end is one place on it', () => {
+    for (const ladder of LADDERS) {
+      const ranks = ladder.skillIds.map((id) => rank.indexOf(skillById(id)?.grade ?? '')).filter((n) => n >= 0);
+      expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+    }
+  });
+
+  for (const grade of ['PK', 'K', '1', '2', '3'] as const) {
+    it(`never asks a ${grade} child above the grade, and finishes`, () => {
+      for (const right of [() => true, () => false, (id: string) => id.length % 2 === 0]) {
+        const { asked, progress } = walk(grade, right);
+        expect(progress.done).toBe(true);
+        expect(asked.filter((id) => rank.indexOf(skillById(id)?.grade ?? '') > rank.indexOf(grade))).toEqual([]);
+      }
+    });
+  }
+
+  it('a child who passes it all is placed at the next grade\'s first skill, so the ladder goes on after the grade changes', () => {
+    const { progress, ladders } = walk('K', () => true);
+    const counting = placementsOf(progress, ladders, 'K').find((each) => each.ladderId === 'counting');
+    expect(skillById(counting?.placementSkillId ?? '')?.grade).toBe('1');
+    const settled = settle({ child: child(), subject: 'math', before: newProgress('kid-1', 'math', NOW), after: progress, ladders, states: [], nowIso: NOW });
+    expect(settled.states.every((state) => rank.indexOf(skillById(state.skillId)?.grade ?? '') <= 1)).toBe(true);
+    const older = summariseDay({ child: child({}, '1'), nowIso: NOW, states: settled.states, attempts: [], sessions: [], plans: [], diagnostics: settled.results, canListen: true });
+    expect(older.picks.some((pick) => pick.skillId.startsWith('M-1-'))).toBe(true);
+  });
+
+  it('one half done on the old rule, standing on a grade 2 skill, goes on inside the grade or is finished', () => {
+    const ladders = diagnosticLadders('math', 'K');
+    const skills = LADDERS.find((ladder) => ladder.id === 'counting')?.skillIds as string[];
+    const at = skills.find((id) => id.startsWith('M-2-')) as string;
+    const standing = (passed: string[], failed: string[]): DiagnosticProgress => ({ ...newProgress('kid-1', 'math', NOW), ladders: { counting: { currentSkillId: at, right: 1, wrong: 0, passed, failed, asked: 5, done: false } } });
+    // Passed grade 1 already: nothing is left to ask, and that pass still counts.
+    const beyond = skills.find((id) => id.startsWith('M-1-')) as string;
+    const finished = resumeProgress(standing(['M-K-A3', beyond], []), ladders, 'K');
+    expect(finished.ladders.counting?.done).toBe(true);
+    expect(placementsOf(finished, ladders, 'K').find((each) => each.ladderId === 'counting')?.placementSkillId).toBe(skills[skills.indexOf(beyond) + 1]);
+    // Passed only a kindergarten skill: it goes on with one, and the walk ends.
+    for (const from of [standing(['M-K-A3'], []), standing([], [])]) {
+      const resumed = resumeProgress(from, ladders, 'K');
+      expect(skillById(resumed.ladders.counting?.currentSkillId ?? '')?.grade).toBe('K');
+      const { asked, progress } = walk('K', () => true, resumed);
+      expect(progress.done).toBe(true);
+      expect(asked.every((id) => rank.indexOf(skillById(id)?.grade ?? '') <= 1)).toBe(true);
+    }
+    // One inside the grade is left exactly as it is.
+    const inside = { ...standing([], []), ladders: { counting: { ...(standing([], []).ladders.counting as LadderWalk), currentSkillId: 'M-K-A3' } } };
+    expect(resumeProgress(inside, ladders, 'K')).toBe(inside);
   });
 });

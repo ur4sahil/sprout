@@ -5,7 +5,7 @@ import { stillWaits } from '../content/waits';
 import { daysBetween } from '../lib/clock';
 import type { Grade, Plan, SkillState } from '../storage/schema';
 import { isPlacedPast } from './fastTrack';
-import { gradeRank, offeredToChild } from './grades';
+import { gradeRank, offeredToChild, withinGrade } from './grades';
 import { isReviewDue } from './review';
 
 // Today's picks and trouble spots (plan section 7). Pure functions.
@@ -57,6 +57,11 @@ export function rankCandidates(input: RecommendInput): TodayPick[] {
     if (!input.hasGenerator(skillId)) return false;
     return input.canListen || !input.isListenNext(skillId);
   };
+  // Only a grown-up's plan (rule 2) and a review go above the child's grade.
+  const inGrade = (skillId: string): boolean => {
+    const skill = skillById.get(skillId);
+    return skill !== undefined && withinGrade(skill, input.grade);
+  };
   const mastered = (skillId: string): boolean => (stateById.get(skillId)?.masteredAt ?? null) !== null;
   const scoreOf = (skillId: string): number => stateById.get(skillId)?.score ?? 0;
 
@@ -85,7 +90,7 @@ export function rankCandidates(input: RecommendInput): TodayPick[] {
   // 3. troubleSpot: a flagged skill, or its weak prerequisite instead.
   for (const skill of input.skills) {
     const state = stateById.get(skill.id);
-    if (!state || mastered(skill.id)) continue;
+    if (!state || mastered(skill.id) || !inGrade(skill.id)) continue;
     if (!isTroubleSpot(state, input.attemptsLast14Days[skill.id] ?? 0)) continue;
     const ladderPrereq = ladderPrerequisite(skill.id);
     const prereqs = [...(ladderPrereq ? [ladderPrereq] : []), ...skill.prereqs];
@@ -98,6 +103,7 @@ export function rankCandidates(input: RecommendInput): TodayPick[] {
     .filter(
       (state) =>
         state.masteredAt === null &&
+        inGrade(state.skillId) &&
         state.score >= 1 &&
         state.score <= 99 &&
         state.lastPracticedAt !== null &&
@@ -127,10 +133,6 @@ export function rankCandidates(input: RecommendInput): TodayPick[] {
     // A skill the child was placed past by a test is not offered again: the next one is. A skill above the child's
     // grade is never offered as new (the owner's choice, Dec 10, 2026: a kindergarten child who had mastered the
     // kindergarten counting skills was offered grade 1's Count to 120). The ladder then simply ends at the grade.
-    const inGrade = (skillId: string): boolean => {
-      const skill = skillById.get(skillId);
-      return skill !== undefined && gradeRank(skill.grade, input.grade) <= childRank;
-    };
     const open = ladder.skillIds.slice(from).filter((skillId) => inGrade(skillId) && usable(skillId) && !mastered(skillId) && !isPlacedPast(stateById.get(skillId)));
     const waits = (skillId: string): boolean => stillWaits(skillId, input.grade, (id) => stateById.get(id));
     const next = open.find((skillId) => !waits(skillId));

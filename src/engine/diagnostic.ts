@@ -17,6 +17,10 @@ export interface DiagnosticLadder {
   skills: readonly LadderSkill[]; // in ladder order
   // The fewest skills that make the ladder worth walking. Left out: 4. Hindi's ladders name 2 (plan section 22).
   walkFrom?: number;
+  // How many of its skills, from the first, a walk may ask: the ones up to the child's grade (the owner's choice, Dec
+  // 30, 2026: a kindergartner was asked grade 1 to 3 questions). Left out: all. The skills above stay on the ladder, so
+  // a child who passes everything asked is placed at the first of them, never "passed the whole ladder".
+  askTo?: number;
 }
 
 export const DIAGNOSTIC_LEVEL: Level = 2;
@@ -57,13 +61,16 @@ function indexOf(ladder: DiagnosticLadder, skillId: string | null): number {
 }
 
 // Where a walk starts: the last placement, else the first skill of the child's grade,
-// else the first skill of the next grade up that has one, else the top skill.
+// else the first skill of the next grade up that has one, else the top skill. Never above what the walk may ask: the
+// highest skill it may, then.
 export function startSkill(ladder: DiagnosticLadder, grade: Grade, lastPlacement?: string | null): string | null {
   if (ladder.skills.length === 0) return null;
-  if (lastPlacement && indexOf(ladder, lastPlacement) !== -1) return lastPlacement;
+  const highest = ladder.skills[Math.max(askTo(ladder) - 1, 0)] as LadderSkill;
+  const capped = (id: string): string => (indexOf(ladder, id) < askTo(ladder) ? id : highest.id);
+  if (lastPlacement && indexOf(ladder, lastPlacement) !== -1) return capped(lastPlacement);
   const rank = gradeRank(grade);
   const atOrAbove = ladder.skills.find((skill) => gradeRank(skill.grade, grade) >= rank);
-  return (atOrAbove ?? (ladder.skills[ladder.skills.length - 1] as LadderSkill)).id;
+  return capped((atOrAbove ?? (ladder.skills[ladder.skills.length - 1] as LadderSkill)).id);
 }
 
 export function newWalk(ladder: DiagnosticLadder, grade: Grade, lastPlacement?: string | null): LadderWalk {
@@ -71,12 +78,16 @@ export function newWalk(ladder: DiagnosticLadder, grade: Grade, lastPlacement?: 
   return { currentSkillId: start, right: 0, wrong: 0, passed: [], failed: [], asked: 0, done: start === null };
 }
 
+const askTo = (ladder: DiagnosticLadder): number => Math.min(ladder.askTo ?? ladder.skills.length, ladder.skills.length);
+
+// The skills a walk may still ask lie between the highest pass and the lowest fail; the first skill above the child's
+// grade stands for a fail.
 function bounds(walk: LadderWalk, ladder: DiagnosticLadder): { highestPass: number; lowestFail: number } {
   const passes = walk.passed.map((id) => indexOf(ladder, id)).filter((i) => i >= 0);
   const fails = walk.failed.map((id) => indexOf(ladder, id)).filter((i) => i >= 0);
   return {
     highestPass: passes.length > 0 ? Math.max(...passes) : -1,
-    lowestFail: fails.length > 0 ? Math.min(...fails) : ladder.skills.length,
+    lowestFail: Math.min(askTo(ladder), ...fails),
   };
 }
 
@@ -112,17 +123,23 @@ export function answerWalk(walk: LadderWalk, ladder: DiagnosticLadder, correct: 
   }
   failed = [...new Set(failed)];
 
-  const next: LadderWalk = { currentSkillId: null, right: 0, wrong: 0, passed, failed, asked, done: false };
+  return goOn({ currentSkillId: null, right: 0, wrong: 0, passed, failed, asked, done: false }, ladder, cap);
+}
+
+// The next skill to ask on a walk whose skill so far is decided, or the walk finished.
+function goOn(next: LadderWalk, ladder: DiagnosticLadder, cap: number): LadderWalk {
+  const { passed, failed, asked } = next;
   const { highestPass, lowestFail } = bounds(next, ladder);
-  const top = ladder.skills.length - 1;
+  const top = askTo(ladder) - 1;
 
   // Stop: the lowest fail sits directly above the highest pass. That also covers
   // "the top skill is passed" and "the bottom skill is failed".
-  if (lowestFail === highestPass + 1 || asked >= cap) return { ...next, done: true };
+  if (lowestFail <= highestPass + 1 || asked >= cap) return { ...next, done: true };
 
   const tested = new Set([...passed, ...failed]);
   let target: number;
-  if (lowestFail > top) target = Math.min(top, highestPass + jump(passed.length)); // climbing
+  if (lowestFail > top && highestPass < 0) target = top; // nothing settled yet inside the grade (resumeProgress)
+  else if (lowestFail > top) target = Math.min(top, highestPass + jump(passed.length)); // climbing
   else if (highestPass < 0) target = Math.max(0, lowestFail - jump(failed.length)); // going down
   else target = Math.floor((highestPass + lowestFail) / 2); // the middle of what is left
 
@@ -134,6 +151,22 @@ export function answerWalk(walk: LadderWalk, ladder: DiagnosticLadder, correct: 
     target = others.reduce((best, index) => (Math.abs(index - target) < Math.abs(best - target) ? index : best), others[0] as number);
   }
   return { ...next, currentSkillId: (ladder.skills[target] as LadderSkill).id };
+}
+
+// A check-in begun before it stopped at the child's grade may stand on a skill above it. That skill is left, with its
+// half-given answers, and the walk goes on inside the grade; what was passed or failed still counts. The same progress
+// comes back when nothing stood above the grade.
+export function resumeProgress(progress: DiagnosticProgress, ladders: readonly DiagnosticLadder[], grade: Grade): DiagnosticProgress {
+  let moved = false;
+  const walks = { ...progress.ladders };
+  for (const ladder of ladders) {
+    const walk = walks[ladder.id];
+    if (!walk || walk.done || indexOf(ladder, walk.currentSkillId) < askTo(ladder)) continue;
+    walks[ladder.id] = goOn({ ...walk, currentSkillId: null, right: 0, wrong: 0 }, ladder, ladderCap(grade));
+    moved = true;
+  }
+  if (!moved) return progress;
+  return { ...progress, ladders: walks, done: progress.done || ladders.every((ladder) => !shouldWalk(ladder, grade) || walks[ladder.id]?.done === true) };
 }
 
 // The skill to start on: directly above the highest pass, the first skill if nothing passed,

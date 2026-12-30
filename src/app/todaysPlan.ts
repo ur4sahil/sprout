@@ -4,7 +4,7 @@ import type { Skill } from '../content/catalogue';
 import type { TodayPick } from '../engine/recommend';
 import type { Attempt, Child, DayPlan, PlannedSkill, PrintedSheet, Session, SkillState } from '../storage/schema';
 import { isPlacedPast } from '../engine/fastTrack';
-import { offeredToChild, subjectOffered } from '../engine/grades';
+import { offeredToChild, subjectOffered, withinGrade } from '../engine/grades';
 import { localDayOf } from '../lib/clock';
 import { REVIEW_QUESTIONS, lostMedal } from '../engine/review';
 import type { MixShare } from './hindiMix';
@@ -91,6 +91,12 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
     const practiceToday = todays.filter((attempt) => attempt.skillId === skillId && attempt.kind === 'practice').length;
     return state.attempts <= practiceToday;
   };
+  // A skill the plan may choose: at or below the child's grade, or the one a grown-up's plan names. One above it that
+  // the child opened from its tile stays theirs to practise, but is never made a part (Dec 30, 2026).
+  const plannable = (skillId: string): boolean => {
+    const skill = skillById(skillId);
+    return usable(skillId) && !!skill && (withinGrade(skill, child.grade) || picks.some((pick) => pick.reason === 'plan' && pick.skillId === skillId));
+  };
   // Never answered at all, on any day: a skill practised before, or brought back from the old skip test, is not unseen.
   const unseen = (skillId: string): { unseen?: true } => ((stateOf(skillId)?.attempts ?? 0) === 0 && !input.attempts.some((attempt) => attempt.skillId === skillId && attempt.kind === 'practice') ? { unseen: true } : {});
   const usable = (skillId: string): boolean => {
@@ -100,7 +106,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   // Skills whose medal went in a review before today, nearest to 100 first: each is practised next in its subject (the
   // owner's choice, Dec 30, 2026; it used to wait behind every skill practised since). One lost today waits for tomorrow.
   const toRegain = states
-    .filter((state) => lostMedal(state) && inProgress(state) && usable(state.skillId) && !todays.some((attempt) => attempt.skillId === state.skillId && attempt.kind === 'review'))
+    .filter((state) => lostMedal(state) && inProgress(state) && plannable(state.skillId) && !todays.some((attempt) => attempt.skillId === state.skillId && attempt.kind === 'review'))
     .sort((a, b) => b.score - a.score || a.skillId.localeCompare(b.skillId))
     .map((state) => state.skillId);
   const parts: PlanPart[] = [];
@@ -127,6 +133,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   const stands = (choice: PlannedSkill | null | undefined): choice is PlannedSkill => {
     if (!choice || !usable(choice.skillId)) return false;
     if (started(choice.skillId)) return true;
+    if (!plannable(choice.skillId)) return false;
     if (isPlacedPast(stateOf(choice.skillId))) return false; // placed past since, by the check-in
     return changedAt === null || choice.at >= changedAt;
   };
@@ -155,7 +162,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   const keptNew = kept?.newSkill;
   const keptNewId = settings.planNew && stands(keptNew) && ownLane(keptNew.skillId) && newToChild(keptNew.skillId) ? keptNew.skillId : null;
   const practisedInstead = (subject: Skill['subject'], skillId: string): boolean =>
-    states.some((state) => state.skillId !== skillId && state.skillId !== keptNewId && skillById(state.skillId)?.subject === subject && usable(state.skillId) && practisedToday(state.skillId) > 0 && (inProgress(state) || masteredToday(state.skillId)));
+    states.some((state) => state.skillId !== skillId && state.skillId !== keptNewId && skillById(state.skillId)?.subject === subject && plannable(state.skillId) && practisedToday(state.skillId) > 0 && (inProgress(state) || masteredToday(state.skillId)));
   const keptPractice = new Map<Skill['subject'], string>();
   for (const subject of subjects) {
     const choice = kept?.practice[subject];
@@ -173,7 +180,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   // first, then one whose medal went in a review, then a grown-up's plan, trouble spots and Sprout's "continue" picks, then the most recently practised skill
   // in progress, then Sprout's next pick. Today's new skill (`leaveOut`) is never also a Practice skill.
   const choosePractice = (subject: Skill['subject'], leaveOut: string | null): string | undefined => {
-    const mine = (skillId: string): boolean => skillById(skillId)?.subject === subject && skillId !== leaveOut && usable(skillId) && !masteredBefore(skillId) && !isPlacedPast(stateOf(skillId));
+    const mine = (skillId: string): boolean => skillById(skillId)?.subject === subject && skillId !== leaveOut && plannable(skillId) && !masteredBefore(skillId) && !isPlacedPast(stateOf(skillId));
     const today = states
       .filter((state) => mine(state.skillId) && practisedToday(state.skillId) > 0 && (inProgress(state) || masteredToday(state.skillId)))
       .sort((a, b) => practisedToday(b.skillId) - practisedToday(a.skillId) || a.skillId.localeCompare(b.skillId))[0]?.skillId;
@@ -194,7 +201,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
     for (const pick of picks) {
       const subject = skillById(pick.skillId)?.subject;
       if (!subject || firsts.has(subject)) continue;
-      if (pick.reason === 'next' && (stateOf(pick.skillId)?.attempts ?? 0) === 0 && newToChild(pick.skillId) && usable(pick.skillId) && ownLane(pick.skillId) && !taken.has(pick.skillId)) firsts.set(subject, pick.skillId);
+      if (pick.reason === 'next' && (stateOf(pick.skillId)?.attempts ?? 0) === 0 && newToChild(pick.skillId) && plannable(pick.skillId) && ownLane(pick.skillId) && !taken.has(pick.skillId)) firsts.set(subject, pick.skillId);
     }
     const practiceLeft = (subject: Skill['subject'], skillId: string): boolean => !subjects.some((each) => each === subject) || keptPractice.has(subject) || choosePractice(subject, skillId) !== undefined;
     const startedBefore = (subject: Skill['subject']): { last: string; count: number } => {
@@ -222,7 +229,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   if (settings.planNew) {
     if (keptNewId) fresh = keptNewId;
     else {
-      const startedToday = states.find((state) => state.attempts > 0 && usable(state.skillId) && ownLane(state.skillId) && !taken.has(state.skillId) && newToChild(state.skillId) && practisedToday(state.skillId) > 0);
+      const startedToday = states.find((state) => state.attempts > 0 && plannable(state.skillId) && ownLane(state.skillId) && !taken.has(state.skillId) && newToChild(state.skillId) && practisedToday(state.skillId) > 0);
       fresh = startedToday?.skillId ?? newInTurn();
       if (fresh) {
         remember.newSkill = { skillId: fresh, at: choiceAt(keptNew) };
