@@ -3,6 +3,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { memoryBackend } from '../../src/storage/backend';
 import { DB_VERSION, idbBackend, idbRepo, openSproutDb } from '../../src/storage/idbRepo';
+import { makeRepo } from '../../src/storage/repoCore';
 import { memoryRepo } from '../../src/storage/memoryRepo';
 import { trackedBackend } from '../../src/storage/online';
 import { T, attempt, child, state } from './fixtures';
@@ -113,5 +114,25 @@ describe('idbRepo', () => {
     // And it can be written to.
     await repo.addAttempt(attempt('new', 'v1-kid', 'M-K-C4', false, T(4)));
     expect((await repo.listAttempts('v1-kid', {})).map((a) => a.id)).toEqual(['v1-att', 'new']);
+  });
+});
+
+describe("reading a few of a child's answers", () => {
+  it('never reads the whole log for one skill or a few days', async () => {
+    const backend = idbBackend(await openSproutDb(freshName()));
+    const repo = makeRepo(backend);
+    await repo.saveChild(child('a'));
+    for (let i = 0; i < 30; i += 1) await repo.addAttempt(attempt(`att-${i}`, 'a', i < 3 ? 'M-K-C4' : 'M-K-A1', true, T(3, i)));
+    const whole: string[] = [];
+    const byChild = backend.byChild;
+    backend.byChild = (store, childId) => {
+      whole.push(store);
+      return byChild(store, childId);
+    };
+    expect(await repo.listAttempts('a', { skillId: 'M-K-C4' })).toHaveLength(3);
+    expect(await repo.listAttempts('a', { since: T(3, 25) })).toHaveLength(5);
+    expect(await backend.attempts('a', { skillIds: ['M-K-C4'] })).toHaveLength(3);
+    expect(await backend.attempts('a', { since: T(3, 25) })).toHaveLength(5);
+    expect(whole).toEqual([]);
   });
 });

@@ -4,7 +4,7 @@ import { isDead, laterWins, mergeChild, mergeDayPlan, mergeFlag, mergePrintedShe
 import { attemptUndone, awardUndone, restoredState, sessionUndone } from '../engine/undo';
 import { nowIso } from '../lib/clock';
 import { logError } from '../lib/errorLog';
-import type { Backend, StoreName } from './backend';
+import type { Backend, Row, StoreName } from './backend';
 import { CHILD_STORES } from './backend';
 import { EXPORT_FORMAT, EXPORT_VERSION, parseExportFile } from './exportFile';
 import type { ExportFile, ImportReport, Repo } from './repo';
@@ -73,8 +73,8 @@ export function makeRepo(backend: Backend): Repo {
     return null;
   }
 
-  async function readAll<S extends z.ZodType>(store: StoreName, schema: S, childId?: string): Promise<z.infer<S>[]> {
-    const rows = childId === undefined ? await backend.all(store) : await backend.byChild(store, childId);
+  async function readAll<S extends z.ZodType>(store: StoreName, schema: S, childId?: string, found?: Row[]): Promise<z.infer<S>[]> {
+    const rows = found ?? (childId === undefined ? await backend.all(store) : await backend.byChild(store, childId));
     const out: z.infer<S>[] = [];
     for (const row of rows) {
       const value = await parse(store, row.key, row.value, schema);
@@ -92,9 +92,9 @@ export function makeRepo(backend: Backend): Repo {
   }
 
   // Rows of one child that are still alive after any reset.
-  async function alive<S extends z.ZodType<{ childId: string }>>(store: StoreName, schema: S, childId?: string): Promise<z.infer<S>[]> {
+  async function alive<S extends z.ZodType<{ childId: string }>>(store: StoreName, schema: S, childId?: string, found?: Row[]): Promise<z.infer<S>[]> {
     const resets = await resetTimes();
-    const rows = await readAll(store, schema, childId);
+    const rows = await readAll(store, schema, childId, found);
     return rows.filter((row) => !isDead(timeOf(store, row), resets.get(row.childId) ?? null));
   }
 
@@ -149,8 +149,10 @@ export function makeRepo(backend: Backend): Repo {
       await save([{ store: 'attempts', key: a.id, value: attemptSchema.parse(a) }]);
     },
     async listAttempts(childId, opts) {
-      const rows = (await alive('attempts', attemptSchema, childId))
-        .filter((a) => (opts.skillId === undefined || a.skillId === opts.skillId) && (opts.since === undefined || a.createdAt >= opts.since) && (opts.until === undefined || a.createdAt <= opts.until))
+      const skillIds = opts.skillId !== undefined ? [opts.skillId] : opts.skillIds;
+      const found = await backend.attempts(childId, { ...(skillIds ? { skillIds: [...new Set(skillIds)] } : {}), ...(opts.since === undefined ? {} : { since: opts.since }) });
+      const rows = (await alive('attempts', attemptSchema, childId, found))
+        .filter((a) => (skillIds === undefined || skillIds.includes(a.skillId)) && (opts.since === undefined || a.createdAt >= opts.since) && (opts.until === undefined || a.createdAt <= opts.until))
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
       return opts.limit === undefined ? rows : rows.slice(Math.max(0, rows.length - Math.max(0, opts.limit)));
     },

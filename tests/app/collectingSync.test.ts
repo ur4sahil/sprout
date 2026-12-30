@@ -3,7 +3,7 @@ import { saveStickerPlaced, saveStoryFinished } from '../../src/app/collecting';
 import { summarise } from '../../src/app/parentSummary';
 import { freezeClock } from '../../src/lib/clock';
 import { memoryBackend } from '../../src/storage/backend';
-import { openRepo, setDataApiForTests, syncFamily } from '../../src/storage/index';
+import { SEND_AFTER_MS, openRepo, setDataApiForTests, syncFamily } from '../../src/storage/index';
 import type { FakeDataApi } from '../../src/storage/online';
 import { fakeDataApi, trackedBackend } from '../../src/storage/online';
 import type { Repo } from '../../src/storage/repo';
@@ -65,7 +65,7 @@ describe('what a child collects never undoes a setting', () => {
     const ipad = (await (await openRepo()).repo.listChildren())[0] as Child;
     await settingOnPhone();
     await saveStickerPlaced(ipad, 'first');
-    await syncFamily();
+    await new Promise((resolve) => setTimeout(resolve, SEND_AFTER_MS + 100)); // past the send that follows every change
     const server = api.rows().find((row) => row.store === 'children')?.value as Child;
     expect(server).toMatchObject({ settings: { dailyMinutes: 30 }, stickersPlaced: ['first'] });
   });

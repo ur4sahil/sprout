@@ -129,6 +129,7 @@ export function trackedBackend(device: Backend): TrackedBackend {
   return {
     all: (store) => device.all(store),
     byChild: (store, childId) => device.byChild(store, childId),
+    attempts: (childId, wanted) => device.attempts(childId, wanted),
     get: (store, key) => device.get(store, key),
     keys: (store) => device.keys(store),
     quarantine: (item) => device.quarantine(item),
