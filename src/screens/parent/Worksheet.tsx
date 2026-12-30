@@ -144,17 +144,17 @@ export default function Worksheet() {
     if (found === null || found === 'missing') return;
     autoUsed.current = true;
     setSaveError(false);
-    if (record) return { sheet: paperCodeOf(record.id) };
-    const made = printedSheetFor(found.child, found.request, found.states, 'Worksheet');
+    if (record && !saveError) return { sheet: paperCodeOf(record.id) };
+    // A sheet that could not be kept is tried again as the very same one: its number is already in the page code of
+    // any PDF made, and where its questions are is already in it.
+    const made = recordNow.current ?? printedSheetFor(found.child, found.request, found.states, 'Worksheet');
     setRecord(made);
-    recordNow.current = made;
     void (async () => {
       try {
         const { repo } = await openRepo();
         await repo.savePrintedSheet(made);
       } catch (error) {
         logError(error);
-        setRecord(null);
         setSaveError(true);
       }
     })();
@@ -175,6 +175,8 @@ export default function Worksheet() {
       try {
         const { repo } = await openRepo();
         await repo.savePrintedSheet(next);
+        // This keeps the sheet itself too, if it could not be kept when Print was tapped.
+        setSaveError(false);
       } catch (error) {
         // Not kept: the sheet can still be marked from photos, without page numbers.
         logError(error);

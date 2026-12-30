@@ -72,6 +72,8 @@ export default function Dashboard() {
   }, [child]);
 
   const today = summary?.bars.at(-1);
+  const total = (summary?.bars ?? []).reduce((sum, bar) => sum + bar.questions, 0);
+  const onPaper = (summary?.bars ?? []).reduce((sum, bar) => sum + bar.paper, 0);
   return (
     <ParentArea page="dashboard" title="Dashboard">
       <SignInBanner />
@@ -87,9 +89,14 @@ export default function Dashboard() {
               <div className={styles.chart}>
                 <h3>Questions a day</h3>
                 <Bars bars={summary.bars} value={(bar) => bar.questions} unit="Questions" />
+                {onPaper > 0 && (
+                  <p className={styles.soft} data-on-paper={onPaper}>
+                    {total - onPaper} on screen, {onPaper} on paper.
+                  </p>
+                )}
               </div>
               <div className={styles.chart}>
-                <h3>Minutes a day</h3>
+                <h3>Minutes on screen</h3>
                 <Bars bars={summary.bars} value={(bar) => bar.minutes} unit="Minutes" />
               </div>
             </div>

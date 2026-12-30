@@ -47,8 +47,9 @@ export const STAGE_NAME: Record<Stage, string> = {
 
 export interface DayBar {
   day: string; // local date, YYYY-MM-DD
-  questions: number;
-  minutes: number; // whole minutes, rounded
+  questions: number; // answered that day, in the app and on paper
+  paper: number; // of those, the ones on paper
+  minutes: number; // whole minutes on screen, rounded: a paper answer has no time
 }
 
 // Questions and minutes for each of the last `days` local days, oldest first. Days with no practice are there with zeros.
@@ -57,7 +58,7 @@ export function dayBars(attempts: readonly Attempt[], nowIso: string, days = 14)
   for (let back = days - 1; back >= 0; back -= 1) {
     const day = localDayOf(addDays(nowIso, -back));
     const todays = attempts.filter((attempt) => attempt.day === day);
-    out.push({ day, questions: todays.length, minutes: Math.round(todays.reduce((sum, attempt) => sum + attempt.ms, 0) / 60_000) });
+    out.push({ day, questions: todays.length, paper: todays.filter((attempt) => attempt.source === 'paper').length, minutes: Math.round(todays.reduce((sum, attempt) => sum + attempt.ms, 0) / 60_000) });
   }
   return out;
 }
@@ -71,10 +72,14 @@ export function ladderLevel(result: DiagnosticResult, ladder: DiagnosticLadder |
   return `Working on ${skillName(result.placementSkillId)}`;
 }
 
+// "Proficient" and 80 would read as practised: a skill the check-in placed the child past, never answered since.
+export const PLACED_PAST = 'Placed past (check-in)';
+
 export interface ScoreRow {
   skill: Skill;
   score: number;
   stage: Stage;
+  placedPast: boolean; // by the check-in, with no answer ever given
   attempts: number;
   accuracy: number | null; // 0 to 100, null before any answer
   minutes: number;
@@ -91,6 +96,7 @@ export function scoreRows(skills: readonly Skill[], states: readonly SkillState[
       skill,
       score: state?.score ?? 0,
       stage: stageOf(state?.score ?? 0, state?.attempts ?? 0, state?.placedOut ?? false),
+      placedPast: state !== undefined && state.placedOut && state.attempts === 0,
       attempts: state?.attempts ?? 0,
       accuracy: state && state.attempts > 0 ? Math.round((state.correct / state.attempts) * 100) : null,
       minutes: Math.round((ms.get(skill.id) ?? 0) / 60_000),

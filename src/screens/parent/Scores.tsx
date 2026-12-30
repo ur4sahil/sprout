@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { listSkills } from '../../app/awardsRun';
 import type { ScoreRow, ScoreSort } from '../../app/parentData';
-import { categoryComplete, GRADE_NAME, STAGE_NAME, scoreRows, sortRows } from '../../app/parentData';
+import { categoryComplete, GRADE_NAME, PLACED_PAST, STAGE_NAME, scoreRows, sortRows } from '../../app/parentData';
 import LinkButton from '../../components/LinkButton';
 import Notice from '../../components/Notice';
 import Tabs from '../../components/Tabs';
@@ -21,7 +21,7 @@ const COLUMNS: { id: ScoreSort; label: string }[] = [
   { id: 'score', label: 'Score' },
   { id: 'attempts', label: 'Answers' },
   { id: 'accuracy', label: 'Right' },
-  { id: 'minutes', label: 'Minutes' },
+  { id: 'minutes', label: 'Minutes on screen' },
   { id: 'last', label: 'Last practised' },
 ];
 
@@ -33,6 +33,7 @@ export default function Scores() {
   const [sort, setSort] = useState<ScoreSort>('skill');
   // Videos a parent has taken away.
   const [removed, setRemoved] = useState<string[]>([]);
+  const [videoError, setVideoError] = useState(false);
   useEffect(() => {
     let alive = true;
     void (async () => {
@@ -45,12 +46,21 @@ export default function Scores() {
     };
   }, []);
 
-  async function removeVideo(skillId: string): Promise<void> {
-    const next = [...new Set([...removed, skillId])];
-    setRemoved(next);
-    const { repo } = await openRepo();
-    // Saved with the family, so the video is gone on every device.
-    await repo.saveFamily({ ...(await repo.getFamily()), removedVideos: next, updatedAt: now().toISOString() });
+  // Takes a skill's video away, or puts it back. Saved with the family, so it is so on every device; worked out from
+  // the family's list as it is now, which another device may have changed since this page opened.
+  async function setVideo(skillId: string, shown: boolean): Promise<void> {
+    setVideoError(false);
+    try {
+      const { repo } = await openRepo();
+      const family = await repo.getFamily();
+      const others = family.removedVideos.filter((id) => id !== skillId);
+      const next = shown ? others : [...others, skillId];
+      await repo.saveFamily({ ...family, removedVideos: next, updatedAt: now().toISOString() });
+      setRemoved(next);
+    } catch (error) {
+      logError(error);
+      setVideoError(true);
+    }
   }
 
   useEffect(() => {
@@ -77,6 +87,7 @@ export default function Scores() {
     <ParentArea page="scores" title="Scores">
       {children !== null && children.length === 0 && <Notice role="status">No children yet. Add one from Settings.</Notice>}
       {children !== null && children.length > 1 && child && <Tabs label="Child" tabs={children.map((each) => ({ id: each.id, label: each.name }))} current={child.id} onPick={pick} />}
+      {videoError && <Notice role="alert">The video could not be changed. Try again.</Notice>}
       {child && rows && (
         <div className={styles.panel}>
           <div className={styles.scroll}>
@@ -94,7 +105,7 @@ export default function Scores() {
               </thead>
               <tbody>
                 {shown.map((row, index) => (
-                  <ScoreLine key={row.skill.id} row={row} onCertificate={offered && categoryComplete(offered, row.skill) ? () => void navigate(`/parent/certificate/${child.id}/${row.skill.id}`, { replace: true }) : null} videos={VIDEOS_ENABLED} video={videoFor(row.skill.id, removed)?.title ?? null} onRemoveVideo={() => void removeVideo(row.skill.id).catch(logError)} group={sort === 'skill' && (index === 0 || groupOf(shown[index - 1] as ScoreRow) !== groupOf(row)) ? groupOf(row) : null} />
+                  <ScoreLine key={row.skill.id} row={row} onCertificate={offered && categoryComplete(offered, row.skill) ? () => void navigate(`/parent/certificate/${child.id}/${row.skill.id}`, { replace: true }) : null} videos={VIDEOS_ENABLED} video={videoFor(row.skill.id, [])?.title ?? null} videoRemoved={removed.includes(row.skill.id)} onVideo={(shown) => void setVideo(row.skill.id, shown)} group={sort === 'skill' && (index === 0 || groupOf(shown[index - 1] as ScoreRow) !== groupOf(row)) ? groupOf(row) : null} />
                 ))}
               </tbody>
             </table>
@@ -105,7 +116,7 @@ export default function Scores() {
   );
 }
 
-function ScoreLine({ row, group, videos, video, onRemoveVideo, onCertificate }: { row: ScoreRow; group: string | null; videos: boolean; video: string | null; onRemoveVideo: () => void; onCertificate: (() => void) | null }) {
+function ScoreLine({ row, group, videos, video, videoRemoved, onVideo, onCertificate }: { row: ScoreRow; group: string | null; videos: boolean; video: string | null; videoRemoved: boolean; onVideo: (shown: boolean) => void; onCertificate: (() => void) | null }) {
   return (
     <>
       {group && (
@@ -134,13 +145,18 @@ function ScoreLine({ row, group, videos, video, onRemoveVideo, onCertificate }: 
         <td>{row.lastPracticedAt ? localDayOf(row.lastPracticedAt) : ''}</td>
         <td>
           <span className={styles.chip} data-stage={row.stage}>
-            {STAGE_NAME[row.stage]}
+            {row.placedPast ? PLACED_PAST : STAGE_NAME[row.stage]}
           </span>
         </td>
         {videos && (
           <td data-cell="video">
-            {video && (
-              <LinkButton onClick={onRemoveVideo} aria-label={`Remove the video from ${row.skill.name}`} data-remove-video={row.skill.id} title={video}>
+            {video && videoRemoved && (
+              <LinkButton onClick={() => onVideo(true)} aria-label={`Put the video back on ${row.skill.name}`} data-put-back-video={row.skill.id} title={video}>
+                Put back
+              </LinkButton>
+            )}
+            {video && !videoRemoved && (
+              <LinkButton onClick={() => onVideo(false)} aria-label={`Remove the video from ${row.skill.name}`} data-remove-video={row.skill.id} title={video}>
                 Remove
               </LinkButton>
             )}

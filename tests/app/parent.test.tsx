@@ -208,8 +208,8 @@ describe('what the dashboard and scores are made from', () => {
     const bars = dayBars([attempt('a', 'M-K-C4', today, 50_000), attempt('b', 'M-K-C4', today, 45_000), attempt('c', 'M-K-A1', '2026-03-07', 120_000), attempt('old', 'M-K-A1', '2026-02-01', 60_000)], NOW.toISOString());
     expect(bars).toHaveLength(14);
     expect(bars[0]?.day).toBe('2026-02-24');
-    expect(bars.at(-1)).toEqual({ day: today, questions: 2, minutes: 2 });
-    expect(bars.find((bar) => bar.day === '2026-03-07')).toEqual({ day: '2026-03-07', questions: 1, minutes: 2 });
+    expect(bars.at(-1)).toEqual({ day: today, questions: 2, paper: 0, minutes: 2 });
+    expect(bars.find((bar) => bar.day === '2026-03-07')).toEqual({ day: '2026-03-07', questions: 1, paper: 0, minutes: 2 });
     expect(bars.reduce((sum, bar) => sum + bar.questions, 0)).toBe(3);
   });
 
