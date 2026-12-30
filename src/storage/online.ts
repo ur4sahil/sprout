@@ -1,6 +1,7 @@
 import { canonicalJson } from '../engine/canonical';
 import { now } from '../lib/clock';
 import type { Backend, StoreName } from './backend';
+import type { ErrorReport } from './errorReport';
 
 // The server and the device (decided Nov 16, 2026). The server holds the main copy of the family's
 // records: children, scores, answers, stickers, plans and check-in results. Each device keeps its
@@ -45,6 +46,7 @@ export class ServerError extends Error {
 export interface DataApi {
   load(): Promise<ServerRow[]>; // every record
   save(changes: { puts: ServerRow[]; removes: { store: string; key: string }[] }): Promise<void>;
+  report(build: string, errors: readonly ErrorReport[]): Promise<void>; // this device's latest errors
 }
 
 async function ask(path: string, init?: RequestInit): Promise<Response> {
@@ -75,6 +77,9 @@ export function httpDataApi(): DataApi {
     },
     async save(changes) {
       await ask('/api/data', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes) });
+    },
+    async report(build, errors) {
+      await ask('/api/errors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ build, errors }) });
     },
   };
 }
@@ -190,6 +195,7 @@ export interface FakeDataApi extends DataApi {
   offline: boolean; // while true, every call fails as it would with no internet
   loads: number;
   saves: number;
+  reported: ErrorReport[];
   maxRecord: number; // the longest record it takes, as the real server's (JSON characters)
 }
 
@@ -200,10 +206,15 @@ export function fakeDataApi(): FakeDataApi {
     offline: false,
     loads: 0,
     saves: 0,
+    reported: [],
     maxRecord: MAX_RECORD_CHARS,
     rows: () => [...held.values()].map(copy),
     put(row) {
       held.set(outboxKey(row.store, row.key), copy(row));
+    },
+    async report(_build, errors) {
+      if (api.offline) throw new OfflineError();
+      api.reported.push(...errors);
     },
     async load() {
       if (api.offline) throw new OfflineError();

@@ -1,4 +1,5 @@
 import { json } from './auth';
+import { ERRORS_STORE } from './errors';
 import type { DataStore, RecordRow } from './store';
 
 // The family's records (children, scores, answers, stickers, plans, check-in results).
@@ -33,6 +34,7 @@ function decodeCursor(text: string): { store: string; key: string } | null {
 }
 
 // GET /api/data. Every record, a page at a time: `?after=<cursor>` continues from the last page.
+// The devices' errors (errors.ts) are the server's own and are left out.
 // The reply is put together from the stored text, so the Worker never parses a record.
 export async function getData(store: DataStore, family: string, request: Request): Promise<Response> {
   const named = new URL(request.url).searchParams.get('after');
@@ -41,7 +43,7 @@ export async function getData(store: DataStore, family: string, request: Request
   const rows = await store.page(family, after, PAGE_ROWS);
   const last = rows[rows.length - 1];
   const next = rows.length === PAGE_ROWS && last ? encodeCursor(last) : null;
-  const body = `{"rows":[${rows.map((row) => `{"store":${JSON.stringify(row.store)},"key":${JSON.stringify(row.key)},"value":${row.value}}`).join(',')}],"next":${JSON.stringify(next)}}`;
+  const body = `{"rows":[${rows.filter((row) => row.store !== ERRORS_STORE).map((row) => `{"store":${JSON.stringify(row.store)},"key":${JSON.stringify(row.key)},"value":${row.value}}`).join(',')}],"next":${JSON.stringify(next)}}`;
   return new Response(body, { status: 200, headers: SAFE });
 }
 

@@ -113,6 +113,7 @@ export function repoContract(name: string, open: () => Promise<Backend>): void {
           movedOnline: false,
           printAnswerKey: true,
           printWorkedExamples: true,
+          errorsSentAt: null,
           errors: [],
         });
       });

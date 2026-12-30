@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../../src/app/App';
+import App, { TELL_AFTER_MS } from '../../src/app/App';
 import { grantPass, resetGateForTests, savePin } from '../../src/app/pin';
 import { useAppStore } from '../../src/app/store';
 import { setTimingForTests } from '../../src/app/timing';
@@ -10,13 +10,13 @@ import { CATALOGUE_VERSION } from '../../src/content/catalogue';
 import { freezeClock } from '../../src/lib/clock';
 import type { Backend } from '../../src/storage/backend';
 import { memoryBackend } from '../../src/storage/backend';
-import { SEND_AFTER_MS, setDataApiForTests } from '../../src/storage/index';
+import { SEND_AFTER_MS, openRepo, setDataApiForTests } from '../../src/storage/index';
 import type { FakeDataApi } from '../../src/storage/online';
-import { fakeDataApi, trackedBackend } from '../../src/storage/online';
+import { MAX_RECORD_CHARS, ServerError, fakeDataApi, trackedBackend } from '../../src/storage/online';
 import type { Repo } from '../../src/storage/repo';
 import { makeRepo } from '../../src/storage/repoCore';
-import type { Child } from '../../src/storage/schema';
-import { defaultSettings, newSkillState } from '../../src/storage/schema';
+import type { Child, PrintedSheet } from '../../src/storage/schema';
+import { defaultSettings, newSkillState, printedSheetSchema } from '../../src/storage/schema';
 import type { Syncer } from '../../src/storage/sync';
 import { makeSyncer } from '../../src/storage/sync';
 import { NOW, answer, openSkill, sumOnScreen } from './practiceHelpers';
@@ -206,5 +206,67 @@ describe("a device that kept its own records before", () => {
       window.dispatchEvent(new Event('online'));
     });
     await waitFor(() => expect(api.rows().some((row) => row.store === 'children' && row.key === 'kid-1')).toBe(true));
+  });
+});
+
+describe('a device that cannot save everything online', () => {
+  const banner = (): boolean => [...document.querySelectorAll('[role="alert"]')].some((el) => (el.textContent ?? '').startsWith('Some progress could not be saved online'));
+  const bigSheet = (): PrintedSheet => printedSheetSchema.parse({ id: 's-1', childId: 'kid-1', day: '2026-01-05', title: "Today's plan", request: { skillIds: ['x'.repeat(MAX_RECORD_CHARS)], count: 1, shift: 0, seed: 1, grade: 'K' }, createdAt: NOW.toISOString(), updatedAt: NOW.toISOString() });
+
+  it('names the record the server would not take, to a grown-up and never to a child', async () => {
+    await other.repo.saveChild(kid('kid-1', 'Robin'));
+    await other.sync.run();
+    launch('/parent/data');
+    await screen.findByRole('button', { name: 'Send and fetch now' });
+    expect(banner()).toBe(false);
+    await act(async () => (await openRepo()).repo.savePrintedSheet(bigSheet()));
+    await settle();
+    await waitFor(() => expect(banner()).toBe(true));
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Send and fetch now' }));
+    await waitFor(() => expect(document.querySelector('[data-fact="refused"]')?.textContent).toBe("Kept on this device only, because the server would not take it: a printed worksheet (Today's plan, 2026-01-05)."));
+    expect(document.querySelector('[data-fact="waiting"]')?.textContent).toBe('1 change is waiting to be sent.');
+  });
+
+  it('says nothing about it on the profile picker', async () => {
+    await other.repo.saveChild(kid('kid-1', 'Robin'));
+    await other.sync.run();
+    launch();
+    await screen.findByRole('button', { name: 'Robin' });
+    await act(async () => (await openRepo()).repo.savePrintedSheet(bigSheet()));
+    await settle();
+    expect(banner()).toBe(false);
+  });
+
+  it('tells a grown-up after ten minutes of a server that answers and refuses, and stops once it is saved', async () => {
+    await other.repo.saveChild(kid('kid-1', 'Robin'));
+    await other.sync.run();
+    launch('/parent/data');
+    await screen.findByRole('button', { name: 'Send and fetch now' });
+    const load = api.load.bind(api);
+    api.load = async () => {
+      throw new ServerError(403);
+    };
+    const user = userEvent.setup();
+    const tryNow = async (): Promise<void> => {
+      await user.click(await screen.findByRole('button', { name: 'Send and fetch now' }));
+      await settle(20);
+    };
+    await tryNow();
+    expect(banner()).toBe(false);
+    freezeClock(new Date(NOW.getTime() + TELL_AFTER_MS));
+    grantPass(); // the grown-up is still there: a pass lasts ten minutes
+    await tryNow();
+    expect(banner()).toBe(true);
+    await waitFor(() => expect(document.querySelector('[data-fact="behind"]')).toBeTruthy());
+    api.load = load;
+    await tryNow();
+    expect(banner()).toBe(false);
+    await waitFor(() => expect(document.querySelector('[data-fact="behind"]')).toBeNull());
+  });
+
+  it('lists what could not be read, and why', async () => {
+    await device.quarantine({ store: 'attempts', key: 'att-7', raw: {}, error: 'childId: Required', at: NOW.toISOString() });
+    launch('/parent/data');
+    await waitFor(() => expect(document.querySelector('[data-unreadable="att-7"]')?.textContent).toContain('childId: Required'));
   });
 });

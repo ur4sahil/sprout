@@ -108,6 +108,7 @@ export interface Repo {
   // Changes only the fields given, on the record as it is at that moment. Safe when several jobs run at once.
   updateDeviceState(change: Partial<Omit<DeviceState, 'id'>>): Promise<DeviceState>;
   countQuarantined(): Promise<number>;
+  listQuarantined(): Promise<Omit<QuarantinedItem, 'raw'>[]>; // what could not be read and why, newest first
   exportAll(): Promise<ExportFile>; // the ten backed-up record types
   importAll(file: ExportFile): Promise<ImportReport>; // validates with zod first
 }

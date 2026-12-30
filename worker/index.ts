@@ -21,6 +21,7 @@ import {
 } from './auth';
 import { getBackup, putBackup } from './backup';
 import { FAMILY, getData, postData } from './data';
+import { postErrors } from './errors';
 import { cloudflareMailer, consoleMailer } from './mailer';
 import type { MarkDeps } from './markPhoto';
 import { JOB_ROUTE, createMarkJob, markJobStatus, markerRoute } from './markPhoto';
@@ -161,6 +162,11 @@ export async function handleApi(request: Request, deps: ApiDeps): Promise<Respon
         const family = await deps.familyOf(session.email);
         if (family === null) return json(403, { error: 'forbidden' });
         return route === 'GET /api/data' ? await getData(deps.data, family, request) : await postData(deps.data, family, request, deps.now());
+      }
+      case 'POST /api/errors': {
+        const family = await deps.familyOf(session.email);
+        if (family === null) return json(403, { error: 'forbidden' });
+        return await postErrors(deps.data, family, request, deps.now());
       }
       case 'POST /api/mark-photo': {
         const family = await deps.familyOf(session.email);

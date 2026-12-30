@@ -309,6 +309,9 @@ export function makeRepo(backend: Backend): Repo {
     async countQuarantined() {
       return (await backend.quarantined()).length;
     },
+    async listQuarantined() {
+      return (await backend.quarantined()).map(({ store, key, error, at }) => ({ store, key, error, at })).sort((a, b) => b.at.localeCompare(a.at) || a.key.localeCompare(b.key));
+    },
     async exportAll() {
       const file: ExportFile = {
         format: EXPORT_FORMAT,

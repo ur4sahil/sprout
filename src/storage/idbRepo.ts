@@ -1,5 +1,6 @@
 import type { IDBPDatabase, IDBPTransaction } from 'idb';
 import { openDB } from 'idb';
+import { logError } from '../lib/errorLog';
 import type { Backend, Row, StoreName } from './backend';
 import { CHILD_STORES, STORES } from './backend';
 import type { QuarantinedItem, Repo } from './repo';
@@ -48,8 +49,18 @@ const UPGRADES: ((db: IDBPDatabase, tx: UpgradeTx) => void)[] = [
 
 export const DB_VERSION = UPGRADES.length;
 
-export async function openSproutDb(name = DB_NAME): Promise<IDBPDatabase> {
+// What to do when two copies of the app are open and one of them brings a newer database.
+export interface DbWatch {
+  blocked?: () => void; // this copy cannot open the newer database until the other copy lets go
+  wanted?: () => void; // another copy waits for this one to let go
+}
+
+export async function openSproutDb(name = DB_NAME, watch: DbWatch = {}): Promise<IDBPDatabase> {
   return openDB(name, DB_VERSION, {
+    blocked: () => watch.blocked?.(),
+    blocking: () => watch.wanted?.(),
+    // The browser dropped the connection by itself. The next read or write opens it again (idbBackend).
+    terminated: () => logError(new Error('The database connection was closed by the browser')),
     upgrade(db, oldVersion, _newVersion, tx) {
       for (let version = oldVersion; version < DB_VERSION; version += 1) {
         (UPGRADES[version] as (db: IDBPDatabase, tx: UpgradeTx) => void)(db, tx as unknown as UpgradeTx);
