@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import { canonicalJson } from '../engine/canonical';
+import { fastScore } from '../engine/fastTrack';
 import { isDead, laterWins, mergeChild, mergeDayPlan, mergeFlag, mergePrintedSheet, mergeSession, mergeSkillState, recount } from '../engine/merge';
 import { attemptUndone, awardUndone, restoredState, sessionUndone } from '../engine/undo';
 import { nowIso } from '../lib/clock';
@@ -361,6 +362,7 @@ export function makeRepo(backend: Backend): Repo {
         const localChildren = new Map((await allChildren()).map((child) => [child.id, child]));
         const resets = new Map<string, string | null>([...localChildren].map(([id, child]) => [id, child.resetAt]));
         const gentle = new Map<string, boolean>([...localChildren].map(([id, child]) => [id, child.settings.gentleScoring]));
+        const fastTo = new Map<string, number>([...localChildren].map(([id, child]) => [id, fastScore(child.grade)]));
         for (const incoming of file.children) {
           const local = localChildren.get(incoming.id);
           const merged = local ? mergeChild(local, incoming) : incoming;
@@ -370,6 +372,7 @@ export function makeRepo(backend: Backend): Repo {
           if (!local || !same(local, merged)) puts.push({ store: 'children', key: merged.id, value: merged });
           resets.set(merged.id, merged.resetAt);
           gentle.set(merged.id, merged.settings.gentleScoring);
+          fastTo.set(merged.id, fastScore(merged.grade));
         }
         const dead = (store: StoreName, row: { childId: string }): boolean => isDead(timeOf(store, row), resets.get(row.childId) ?? null);
 
@@ -499,7 +502,7 @@ export function makeRepo(backend: Backend): Repo {
             const since = [local, incoming].filter((state): state is SkillState => state !== undefined && state.updatedAt >= back.at);
             if (since.length === 2) merged = mergeSkillState(since[0] as SkillState, since[1] as SkillState);
             else if (since.length === 1) merged = since[0];
-            else merged = restoredState(back.before, back.markedAt, back.at, log, gentle.get(back.before.childId) ?? false, merged);
+            else merged = restoredState(back.before, back.markedAt, back.at, log, gentle.get(back.before.childId) ?? false, merged, fastTo.get(back.before.childId));
           }
           if (!merged) continue;
           if (touched.has(key)) merged = recount(merged, log);

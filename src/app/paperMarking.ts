@@ -1,4 +1,5 @@
 import type { Skill } from '../content/catalogue';
+import { fastScore } from '../engine/fastTrack';
 import { describeAnswer, describePrompt } from '../engine/describe';
 import { applyReview, reviewRight } from '../engine/review';
 import { applyPractice } from '../engine/skillscore';
@@ -153,7 +154,7 @@ export function markSheet(input: {
       const state = stateOf(skill.id);
       const createdAt = stamp();
       const correct = !wrong.has(item.number);
-      const result = applyPractice(state, correct, child.settings.gentleScoring, createdAt, false, item.question.type === 'trace');
+      const result = applyPractice(state, correct, child.settings.gentleScoring, createdAt, false, item.question.type === 'trace', fastScore(child.grade));
       attempts.push(answer(skill, item, 'practice', session, state, result.state.score, createdAt));
       current.set(skill.id, result.state);
       changed.add(skill.id);

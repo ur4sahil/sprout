@@ -12,7 +12,9 @@ import { mergeSkillState } from '../../src/engine/merge';
 import { applyReview } from '../../src/engine/review';
 import { evaluateAwards } from '../../src/engine/awards';
 import { awardSkills } from '../../src/app/awardsRun';
-import { restoredState } from '../../src/engine/undo';
+import { fastScore } from '../../src/engine/fastTrack';
+import { applyPractice, stageLevel } from '../../src/engine/skillscore';
+import { replay, restoredState } from '../../src/engine/undo';
 import type { Attempt, Child, DayPlan, Plan, SkillState } from '../../src/storage/schema';
 import { defaultSettings, newSkillState, withHindi } from '../../src/storage/schema';
 
@@ -151,5 +153,40 @@ describe('a skill that lost its medal in a review', () => {
     const hindi = { ...who, settings: { ...withHindi(who.settings, true), planMixed: false } };
     const states = [going('H-1E1'), going('H-1E2'), going('H-1E3'), lost('H-1E4', YESTERDAY)];
     expect(practice(dayOf(states, { who: hindi, attempts: failed('H-1E4', '2026-03-08') }).plan, 'hindi')?.mix?.map((each) => each.skillId)).toEqual(['H-1E4', 'H-1E1', 'H-1E2']);
+  });
+});
+
+describe('five right from the start', () => {
+  const five = (grade: Child['grade']): Attempt[] => {
+    let state = newSkillState('kid-1', 'M-K-C4', NOW);
+    return [1, 2, 3, 4, 5].map((n) => {
+      const at = `2026-03-09T17:0${n}:00.000Z`;
+      const next = applyPractice(state, true, true, at, false, false, fastScore(grade)).state;
+      const row = answer('M-K-C4', { scoreBefore: state.score, scoreAfter: next.score, createdAt: at });
+      state = next;
+      return row;
+    });
+  };
+
+  it('takes a pre-K or kindergarten child to 70, a level below the hardest, and an older one to 90', () => {
+    expect((['PK', 'K', '1', '2', '3'] as const).map(fastScore)).toEqual([70, 70, 90, 90, 90]);
+    expect(five('K').map((row) => row.scoreAfter)).toEqual([10, 20, 31, 41, 70]);
+    expect(five('1').map((row) => row.scoreAfter)).toEqual([10, 20, 31, 41, 90]);
+    expect(stageLevel(70)).toBe(3);
+    // Never down: a score already past 70 stays.
+    expect(applyPractice({ ...going('M-K-C4', YESTERDAY, 75), attempts: 4, correct: 4 }, true, true, NOW, false, false, fastScore('K')).state.score).toBeGreaterThan(75);
+  });
+
+  it('a replay after an undo keeps the jump each answer recorded, whatever the rule or the grade is by then', () => {
+    const start = newSkillState('kid-1', 'M-K-C4', NOW);
+    // Answered in kindergarten under the old rule (to 90), and under the new one, replayed in either grade.
+    for (const grade of ['K', '1'] as const) {
+      expect(replay(start, five('1'), true, fastScore(grade)).score).toBe(90);
+      expect(replay(start, five('K'), true, fastScore(grade)).score).toBe(70);
+    }
+    expect(restoredState(start, NOW, '2026-03-09T18:00:00.000Z', five('1'), true, undefined, fastScore('K')).score).toBe(90);
+    // A jump that first happens in the replay (the marking undone had stood in its way) is this child's.
+    const flat = five('K').map((row) => ({ ...row, scoreAfter: row.scoreBefore + 5 }));
+    expect(replay(start, flat, true, fastScore('K')).score).toBe(70);
   });
 });

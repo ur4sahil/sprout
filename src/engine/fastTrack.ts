@@ -1,13 +1,21 @@
-import type { SkillState } from '../storage/schema';
+import type { Grade, SkillState } from '../storage/schema';
 
 // The fast track (the owner's choice, Nov 17, 2026), for a child who already knows a skill.
-// 1. The first five answers on a skill all right: the score goes straight to 90, the challenge zone.
+// 1. The first five answers on a skill all right: the score goes straight to 90, the challenge zone (70 for a young child).
 // 2. A skill mastered without one miss earns a short test on the next skill of its ladder:
 //    five questions at that skill's hardest level (two until Dec 12, 2026, when the owner found two right too few to
 //    skip a skill). All right and the skill is passed without practising it.
 // Pure functions.
 
 export const FAST_RUN = 5;
+// Where those five take the score. A pre-K or kindergarten child goes to 70, not 90 (the owner's choice, Dec 30, 2026:
+// from "4, 5, 6, ?" with three choices to "64, 65, 66, ?" typed was too far), so the next questions are a level lower
+// and there is more practice before the hardest ones.
+export const FAST_SCORE = 90;
+export const YOUNG_FAST_SCORE = 70;
+export function fastScore(grade: Grade): number {
+  return grade === 'PK' || grade === 'K' ? YOUNG_FAST_SCORE : FAST_SCORE;
+}
 export const SKIP_TEST_QUESTIONS = 5;
 // The test is off (the owner's choice, Dec 29, 2026: "No skipping at all", so a child practises every new skill the
 // usual way). `earnsSkipTest` keeps the rule for the day it is turned back on.

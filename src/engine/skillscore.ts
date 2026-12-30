@@ -1,5 +1,5 @@
 import type { SkillState } from '../storage/schema';
-import { FAST_RUN } from './fastTrack';
+import { FAST_RUN, FAST_SCORE } from './fastTrack';
 import { scheduleFirstReview } from './review';
 import type { Level } from './types';
 
@@ -112,13 +112,13 @@ export interface PracticeResult {
 }
 
 // The whole skill state after one practice answer. `hinted`: the child opened a hint on this question. `traced`: the
-// answer was a finished tracing.
-export function applyPractice(state: SkillState, correct: boolean, gentle: boolean, nowIso: string, hinted = false, traced = false): PracticeResult {
+// answer was a finished tracing. `fastTo`: where the fast track takes this child (`fastScore` of the grade).
+export function applyPractice(state: SkillState, correct: boolean, gentle: boolean, nowIso: string, hinted = false, traced = false, fastTo: number = FAST_SCORE): PracticeResult {
   const guided = correct && traced;
   const helped = (correct && hinted) || guided;
   const result = applyAnswer(state, correct, gentle, hinted, traced);
-  // The fast track: the first five answers on a skill, all right without a hint, take the score straight to the challenge zone.
-  if (correct && !helped && state.attempts === FAST_RUN - 1 && state.correct === FAST_RUN - 1 && state.hintedRight === 0 && result.score < CHALLENGE) result.score = CHALLENGE;
+  // The fast track: the first five answers on a skill, all right without a hint, take the score straight to `fastTo`.
+  if (correct && !helped && state.attempts === FAST_RUN - 1 && state.correct === FAST_RUN - 1 && state.hintedRight === 0 && result.score < fastTo) result.score = fastTo;
   const milestones = MILESTONES.filter((mark) => result.score >= mark && state.bestScore < mark);
   const next: SkillState = {
     ...state,
