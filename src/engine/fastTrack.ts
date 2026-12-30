@@ -32,7 +32,11 @@ export function passedByTest(state: SkillState, nowIso: string): SkillState {
   return { ...state, score: SKIPPED_SCORE, bestScore: Math.max(state.bestScore, SKIPPED_SCORE), streak: 0, placedOut: true, lastPracticedAt: null, updatedAt: nowIso };
 }
 
-// A skill the child was placed past and has not practised since: there is nothing to pick up again.
-export function isPlacedPast(state: Pick<SkillState, 'placedOut' | 'score' | 'lastPracticedAt' | 'masteredAt'> | undefined): boolean {
-  return state !== undefined && state.placedOut && state.masteredAt === null && state.lastPracticedAt === null && state.score >= SKIPPED_SCORE;
+// A skill the check-in placed the child past, never practised since: there is nothing to pick up again.
+// One the old skip test passed is NOT (the owner's choice, Dec 30, 2026: "Bring them all back"): it is an ordinary skill
+// in progress, at the 80 it was given. The two are told apart by the answers: the test's own answers are practice
+// answers (`attempts`), and a check-in's are not. Nothing stored is changed for it: `placedOut` stays as it was, so no
+// merge, undo or device on an older build can take the choice back, and there is nothing to run once.
+export function isPlacedPast(state: Pick<SkillState, 'placedOut' | 'score' | 'lastPracticedAt' | 'masteredAt' | 'attempts'> | undefined): boolean {
+  return state !== undefined && state.placedOut && state.masteredAt === null && state.lastPracticedAt === null && state.score >= SKIPPED_SCORE && (SKIP_TEST_ON || state.attempts === 0);
 }

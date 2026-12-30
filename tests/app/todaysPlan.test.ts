@@ -448,7 +448,7 @@ describe('a kept skill with nothing left to practise', () => {
 
   it('a Hindi mix under way whose skills can all no longer be asked is done, short of its 10', () => {
     const hindi: Child = { ...child(), settings: { ...withHindi(defaultSettings('K'), true), planPractice: ['hindi'], planNew: false, planMixed: false } };
-    const states = [mastered('H-1E1', LATER), { ...going('H-1E2'), placedOut: true, score: 80 }];
+    const states = [mastered('H-1E1', LATER), { ...newSkillState('kid-1', 'H-1E2', NOW), placedOut: true, score: 80 }];
     const remembered: DayPlan = { ...keptFor('M-K-B1'), practice: {}, hindiMix: { skillIds: ['H-1E1', 'H-1E2'], at: NOW } };
     const made = planToday({ ...day, child: hindi, picks: [], states, attempts: answers('H-1E1', 3), remembered });
     expect(practiceOf(made.plan, 'hindi')).toMatchObject({ answered: 3, done: true });

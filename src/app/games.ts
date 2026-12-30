@@ -3,6 +3,7 @@ import { skillById } from '../content/catalogue';
 import { ALPHABET } from '../content/data/letters';
 import { allGenerators, nextQuestion } from '../content/registry';
 import { keptApart, maxLevelFor, offeredToChild } from '../engine/grades';
+import { isPlacedPast } from '../engine/fastTrack';
 import type { Rng } from '../engine/rng';
 import { seedFor } from '../engine/seed';
 import { lastWasMiss, levelToAsk } from '../engine/skillscore';
@@ -28,7 +29,7 @@ export function popTurn(child: Child, state: SkillState, recentKeys: readonly st
   // Never a skill the child is not offered, nor one of a subject kept apart from the others (Hindi, plan section 22).
   if (!skill || skill.retired || !offeredToChild(skill, child) || keptApart(skill) || !allGenerators().some((generator) => generator.skillId === skill.id)) return null;
   // In progress: started, and not yet mastered or placed out.
-  if (state.attempts === 0 || state.score >= 100 || state.placedOut) return null;
+  if (state.attempts === 0 || state.score >= 100 || isPlacedPast(state)) return null;
   const level = levelToAsk(state.score, lastWasMiss(state), maxLevelFor(skill, child.grade));
   const question = nextQuestion(skill.id, level, seedFor(child.id, skill.id, 'practice', state.attempts), recentKeys);
   return question.type === 'choice' ? { skill, state, question } : null;

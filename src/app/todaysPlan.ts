@@ -1,8 +1,9 @@
 import { skillById } from '../content/catalogue';
-import { LADDERS } from '../content/ladders';
+import { LADDERS, ladderOf } from '../content/ladders';
 import type { Skill } from '../content/catalogue';
 import type { TodayPick } from '../engine/recommend';
 import type { Attempt, Child, DayPlan, PlannedSkill, PrintedSheet, Session, SkillState } from '../storage/schema';
+import { isPlacedPast } from '../engine/fastTrack';
 import { offeredToChild, subjectOffered } from '../engine/grades';
 import { localDayOf } from '../lib/clock';
 import { REVIEW_QUESTIONS } from '../engine/review';
@@ -71,7 +72,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   // Nothing left to ask in practice: mastered, or placed past.
   const spent = (skillId: string): boolean => {
     const state = stateOf(skillId);
-    return !!state && (state.masteredAt !== null || state.placedOut || state.score >= 100);
+    return !!state && (state.masteredAt !== null || isPlacedPast(state) || state.score >= 100);
   };
   // Mastered on a day before today (a review may still be due; the skill is no Practice or new skill today).
   const masteredBefore = (skillId: string): boolean => {
@@ -117,7 +118,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   const stands = (choice: PlannedSkill | null | undefined): choice is PlannedSkill => {
     if (!choice || !usable(choice.skillId)) return false;
     if (started(choice.skillId)) return true;
-    if (stateOf(choice.skillId)?.placedOut) return false; // placed past since (a skip test, the check-in)
+    if (isPlacedPast(stateOf(choice.skillId))) return false; // placed past since, by the check-in
     return changedAt === null || choice.at >= changedAt;
   };
   // A choice made now is kept with a time after the one it replaces and after the grown-up's change, whatever this
@@ -179,7 +180,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   // in progress, then Sprout's next pick. Today's new skill is never also a Practice skill.
   const chosen = new Set<string>();
   for (const subject of subjects) {
-    const mine = (skillId: string): boolean => skillById(skillId)?.subject === subject && skillId !== fresh && !chosen.has(skillId) && usable(skillId) && !masteredBefore(skillId) && !stateOf(skillId)?.placedOut;
+    const mine = (skillId: string): boolean => skillById(skillId)?.subject === subject && skillId !== fresh && !chosen.has(skillId) && usable(skillId) && !masteredBefore(skillId) && !isPlacedPast(stateOf(skillId));
     const choose = (): string | undefined => {
       const today = states
         .filter((state) => mine(state.skillId) && practisedToday(state.skillId) > 0 && (inProgress(state) || masteredToday(state.skillId)))
@@ -187,7 +188,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
       const picked = picks.find((pick) => pick.reason !== 'review' && pick.reason !== 'next' && mine(pick.skillId) && (stateOf(pick.skillId)?.masteredAt ?? null) === null)?.skillId;
       const going = states
         .filter((state) => mine(state.skillId) && inProgress(state))
-        .sort((a, b) => (b.lastPracticedAt ?? '').localeCompare(a.lastPracticedAt ?? ''))[0]?.skillId;
+        .sort((a, b) => (b.lastPracticedAt ?? '').localeCompare(a.lastPracticedAt ?? '') || ladderPlace(a.skillId) - ladderPlace(b.skillId) || a.skillId.localeCompare(b.skillId))[0]?.skillId;
       const next = picks.find((pick) => pick.reason === 'next' && mine(pick.skillId))?.skillId;
       return today ?? picked ?? going ?? next;
     };
@@ -239,7 +240,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
     const mixStands =
       !!keptMix &&
       keptMix.skillIds.every((skillId) => usable(skillId) && isHindiSkill(skillId) && skillId !== hindiNewId) &&
-      (mixUnderWay || keptMix.skillIds.every((skillId) => !stateOf(skillId)?.placedOut && (stateOf(skillId)?.score ?? 0) < 100 && (changedAt === null || keptMix.at >= changedAt)));
+      (mixUnderWay || keptMix.skillIds.every((skillId) => !isPlacedPast(stateOf(skillId)) && (stateOf(skillId)?.score ?? 0) < 100 && (changedAt === null || keptMix.at >= changedAt)));
     let mix: string[] = mixStands && keptMix ? [...keptMix.skillIds] : before.filter((skillId) => !notYet.has(skillId)).slice(0, HINDI_MIX_MOST);
     // Nothing in progress and nothing new (new skills are off, or a lesson is not due): the next skill straight into
     // practice, as Hindi practice always was. On a lesson day with nothing in progress, the lesson is Hindi's part.
@@ -293,6 +294,9 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
 export function todaysPlan(input: PlanInput): PlanPart[] {
   return planToday(input).plan;
 }
+
+// A skill's place on its ladder, so skills the old skip test passed (no "last practised" date) come back in order.
+const ladderPlace = (skillId: string): number => ladderOf(skillId)?.skillIds.indexOf(skillId) ?? 0;
 
 const EPOCH = '1970-01-01T00:00:00.000Z';
 // One millisecond after a saved time, or the start of time for none.

@@ -3,6 +3,7 @@ import { HINDI_LADDERS, hindiPlace } from '../content/hindiLevels';
 import { ladderById } from '../content/ladders';
 import { allGenerators } from '../content/registry';
 import type { Offered } from '../engine/grades';
+import { isPlacedPast } from '../engine/fastTrack';
 import { offeredToChild } from '../engine/grades';
 import type { SkillState } from '../storage/schema';
 
@@ -41,7 +42,7 @@ export function askableHindi(skillId: string, who: Offered): boolean {
 }
 
 // In progress: started, not mastered (a score under 100) and not placed past.
-const going = (state: SkillState | undefined): boolean => !!state && state.attempts > 0 && state.score < 100 && !state.placedOut;
+const going = (state: SkillState | undefined): boolean => !!state && state.attempts > 0 && state.score < 100 && !isPlacedPast(state);
 
 // The Hindi skills in progress, in Hindi order, leaving out `notYet` (today's new Hindi skill: it joins tomorrow).
 // `first` puts a grown-up's choice first (a skill plan, a trouble spot), in the order given.

@@ -43,7 +43,7 @@ describe('the Mixed bag order', () => {
   });
 
   it('leaves out mastered and placed-past skills, and takes a mastered topic\'s next skill up to the child\'s grade', () => {
-    const states = [going('M-K-C1'), going('M-K-B1'), { ...going('M-K-A1'), score: 100 }, { ...going('M-K-D1'), placedOut: true }, { ...newSkillState('kid-1', 'M-PK-C1', NOW) }];
+    const states = [going('M-K-C1'), going('M-K-B1'), { ...going('M-K-A1'), score: 100 }, { ...newSkillState('kid-1', 'M-K-D1', NOW), score: 80, placedOut: true }, { ...newSkillState('kid-1', 'M-PK-C1', NOW) }];
     const order = mixedBagOrder(states, LADDERS, 'K');
     // Counting's next skill after M-K-A1 is M-K-A2; place value's next (M-1-A3) is Grade 1, past this Kindergartener.
     expect(new Set(order)).toEqual(new Set(['M-K-C1', 'M-K-B1', 'M-K-A2']));
