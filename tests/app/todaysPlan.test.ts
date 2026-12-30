@@ -423,3 +423,34 @@ describe('a new skill is new, and a Practice skill is not mastered', () => {
     expect(made.remember).toBeNull();
   });
 });
+
+// The audit of Dec 30, 2026: a part never points at a skill with nothing left to practise.
+describe('a kept skill with nothing left to practise', () => {
+  const YESTERDAY = '2026-03-08T16:30:00.000Z';
+  const keptFor = (skillId: string): DayPlan => ({ childId: 'kid-1', day: TODAY, newSkill: null, practice: { math: { skillId, at: NOW } }, hindiMix: null, hindiNew: null, changedAt: null, updatedAt: NOW });
+  const mastered = (skillId: string, at: string): SkillState => ({ ...going(skillId, YESTERDAY), attempts: 20, score: 100, bestScore: 100, masteredAt: at });
+  const day = { ...base, child: child({ planPractice: ['math'], planNew: false, planMixed: false }), nowIso: LATER };
+
+  it("one mastered this morning by marking yesterday's sheet gives way; on a plan sheet printed today it stays", () => {
+    const states = [mastered('M-K-B1', LATER), going('M-K-C1', YESTERDAY)];
+    const input = { ...day, picks: [next('M-K-A1')], states, attempts: [answer('M-K-B1', 's0', '2026-03-08')], remembered: keptFor('M-K-B1') };
+    expect(practiceOf(planToday(input).plan, 'math')).toMatchObject({ skillId: 'M-K-C1', done: false });
+    const printed = sheet('p1', [{ skillId: 'M-K-B1', count: 10, kind: 'practice', part: 'Math practice' }]);
+    expect(practiceOf(planToday({ ...input, sheets: [printed] }).plan, 'math')).toMatchObject({ skillId: 'M-K-B1' });
+  });
+
+  it('practising a skill mastered weeks ago moves nothing, so the plan is not written again at every screen', () => {
+    const states = [mastered('M-K-B1', '2026-02-01T12:00:00.000Z'), going('M-K-C1', YESTERDAY)];
+    const made = planToday({ ...day, picks: [], states, attempts: [answer('M-K-B1')], remembered: keptFor('M-K-C1') });
+    expect(practiceOf(made.plan, 'math')).toMatchObject({ skillId: 'M-K-C1' });
+    expect(made.remember).toBeNull();
+  });
+
+  it('a Hindi mix under way whose skills can all no longer be asked is done, short of its 10', () => {
+    const hindi: Child = { ...child(), settings: { ...withHindi(defaultSettings('K'), true), planPractice: ['hindi'], planNew: false, planMixed: false } };
+    const states = [mastered('H-1E1', LATER), { ...going('H-1E2'), placedOut: true, score: 80 }];
+    const remembered: DayPlan = { ...keptFor('M-K-B1'), practice: {}, hindiMix: { skillIds: ['H-1E1', 'H-1E2'], at: NOW } };
+    const made = planToday({ ...day, child: hindi, picks: [], states, attempts: answers('H-1E1', 3), remembered });
+    expect(practiceOf(made.plan, 'hindi')).toMatchObject({ answered: 3, done: true });
+  });
+});

@@ -63,7 +63,16 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
   const todays = input.attempts.filter((attempt) => attempt.day === today);
   const practisedToday = (skillId: string): number => todays.filter((attempt) => attempt.skillId === skillId && attempt.kind === 'practice' && !mixedSessions.has(attempt.sessionId)).length;
   const stateOf = (skillId: string): SkillState | undefined => states.find((state) => state.skillId === skillId);
-  const masteredToday = (skillId: string): boolean => (stateOf(skillId)?.masteredAt ?? '').length > 0 && todays.some((attempt) => attempt.skillId === skillId);
+  // Mastered today, and answered today: its part is done. A medal of weeks ago is not today's, whatever was answered since.
+  const masteredToday = (skillId: string): boolean => {
+    const at = stateOf(skillId)?.masteredAt ?? null;
+    return at !== null && localDayOf(at) === today && todays.some((attempt) => attempt.skillId === skillId);
+  };
+  // Nothing left to ask in practice: mastered, or placed past.
+  const spent = (skillId: string): boolean => {
+    const state = stateOf(skillId);
+    return !!state && (state.masteredAt !== null || state.placedOut || state.score >= 100);
+  };
   // Mastered on a day before today (a review may still be due; the skill is no Practice or new skill today).
   const masteredBefore = (skillId: string): boolean => {
     const at = stateOf(skillId)?.masteredAt ?? null;
@@ -142,6 +151,9 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
     const choice = kept?.practice[subject];
     // A Practice skill mastered before today gives way too, started or not: it is reviewed, not practised.
     if (!stands(choice) || skillById(choice.skillId)?.subject !== subject || choice.skillId === keptNewId || masteredBefore(choice.skillId)) continue;
+    // So does one mastered today without an answer dated today (yesterday's sheet marked this morning): nothing is left
+    // to practise on it. One on a plan sheet printed today stays, so the plan still matches the paper.
+    if ((stateOf(choice.skillId)?.masteredAt ?? null) !== null && !started(choice.skillId)) continue;
     if (!started(choice.skillId) && practisedInstead(subject, choice.skillId)) continue;
     keptPractice.set(subject, choice.skillId);
   }
@@ -243,7 +255,7 @@ export function planToday(input: PlanInput): { plan: PlanPart[]; remember: DayPl
       const shares = mixShares(mix.length);
       const share: MixShare[] = mix.map((skillId, i) => ({ skillId, share: shares[i] ?? 0, answered: practisedToday(skillId) }));
       const answered = share.reduce((sum, each) => sum + each.answered, 0);
-      const done = answered >= HINDI_MIX_QUESTIONS || mix.every(masteredToday) || mix.some((skillId) => markedOnPaper(skillId, 'practice'));
+      const done = answered >= HINDI_MIX_QUESTIONS || mix.every(spent) || mix.some((skillId) => markedOnPaper(skillId, 'practice'));
       parts.push({ kind: 'keepGoing', subject: 'hindi', skillId: mix[0] as string, answered, done, mix: share });
     }
     bagHindi = mix.filter((skillId) => !notYet.has(skillId));
