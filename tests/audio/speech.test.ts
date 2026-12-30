@@ -3,7 +3,7 @@ import { removeOldClips, resetClips } from '../../src/audio/clips';
 import { setMuted } from '../../src/audio/mute';
 import { audioContext, wakeAudioOnTaps } from '../../src/audio/context';
 import { SFX, playSfx, resetAudioContext, unlockAudio } from '../../src/audio/sfx';
-import { LESSON_PAUSE_MS, ONE_PACE_PAUSE_MS, isSpeechAvailable, lessonPauseMs, pickVoice, resetSpeech, speak, stop } from '../../src/audio/speech';
+import { LESSON_PAUSE_MS, ONE_PACE_PAUSE_MS, SOUND_WAIT_MS, isSpeechAvailable, lessonPauseMs, pickVoice, resetSpeech, speak, stop } from '../../src/audio/speech';
 import { setVoiceEngine } from '../../src/audio/engine';
 import { serverSoundClips, setSoundClips } from '../../src/audio/soundClips';
 import { openRepo } from '../../src/storage/index';
@@ -179,6 +179,21 @@ describe('speak', () => {
     setSoundClips({ has: () => true, get: async () => null });
     await speak(['Bat starts with', { sound: 'b' }, '.']);
     expect(events).toEqual(['cancel', 'say:Bat starts with', 'say:the sound of bee']);
+  });
+
+  it('does not wait for ever for a letter sound that never arrives: it is said by its letters', async () => {
+    vi.useFakeTimers();
+    try {
+      installSpeech();
+      installAudio();
+      setSoundClips({ has: (key) => key === 'sound:b:three', get: () => new Promise(() => undefined) });
+      const speaking = speak([{ sound: 'b' }]);
+      await vi.advanceTimersByTimeAsync(SOUND_WAIT_MS + 500);
+      expect(await speaking).toBe(true);
+      expect(events).toContain('say:the sound of bee');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('in a lesson, a recorded sound is said with no pause around it, and a new sentence after it still gets one', async () => {

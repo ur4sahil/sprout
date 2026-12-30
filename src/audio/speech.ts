@@ -10,6 +10,7 @@ import { familyRecording } from './recordings';
 import { soundClipBytes } from './soundClips';
 import { setDeviceTalking } from './playing';
 import { setSpeaking } from './speaking';
+import { withinTime } from './timeLimit';
 
 // The only way the app speaks.
 // speak() cancels anything playing, waits 60 ms, then plays each Say part in turn.
@@ -21,6 +22,8 @@ const VOICE_WAIT_MS = 1000;
 // The recorded voice is waited for, even while the voice machine makes a new sentence (the owner's choice,
 // Nov 17, 2026). This is only a safety limit, so a child is never left in silence if the machine hangs.
 export const RECORDED_WAIT_MS = 20_000;
+// A recorded letter sound is waited for this long; then it is said by its letters, as where it has no recording.
+export const SOUND_WAIT_MS = 4000;
 // In a lesson, the pause between one sentence and the next: a second, as before the switch to the new voices, and
 // 0.7 s, the owner's one slow pace, once the server speaks with them (plan section 20, src/audio/engine.ts).
 export const LESSON_PAUSE_MS = 1000;
@@ -160,7 +163,7 @@ export async function speak(say: Say, rate: number = DEFAULT_RATE, pace: Pace = 
       }
       afterSound = sound !== null;
       if (sound !== null) {
-        const bytes = await soundClipBytes(sound);
+        const bytes = await withinTime(SOUND_WAIT_MS, () => soundClipBytes(sound));
         if (mine !== generation) return false;
         if (bytes && (await playBytes(bytes))) {
           spoke = true;

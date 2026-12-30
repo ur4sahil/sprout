@@ -115,11 +115,19 @@ export function recordingKeyFor(piece: Say): string | null {
   return known.has(line) ? line : null;
 }
 
+// A fetch that stalls is given up (as a failure), so a later hearing asks afresh instead of waiting on a dead request.
+const FETCH_LIMIT_MS = 8000;
+function withinReason<T>(work: Promise<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('The recording did not arrive in time.')), FETCH_LIMIT_MS);
+    work.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
 function fetchBytes(key: string, etag: string): Promise<ArrayBuffer | null> {
   const kept = held.get(key);
   if (kept && kept.etag === etag) return kept.bytes;
-  const bytes = recordingsApi()
-    .fetch(key, etag)
+  const bytes = withinReason(recordingsApi().fetch(key, etag))
     .catch((error: unknown) => {
       // One that could not be fetched is asked for again next time. One the server no longer has is forgotten.
       if (held.get(key)?.bytes === bytes) held.delete(key);
