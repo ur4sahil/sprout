@@ -110,7 +110,7 @@ function kWordExplanation(n: number, ask: 'numeral' | 'words'): Explanation {
     speak: ['This word says', { number: n }, '. It goes with the number', { number: n }, '.'],
     steps,
     visual: { kind: 'row', children: [{ kind: 'text', value: numberWord(n), size: 'l' }, numeral(n)] },
-    hint: { text: ask === 'numeral' ? 'Look at the first letter of the word. What sound does it make?' : 'Say the number. Then look at the first letter of each word.' },
+    hint: { text: ask === 'numeral' ? 'Look at the first letter of the word. Then look at the last letter.' : 'Say the number. Then look at the first letter and the last letter of each word.' },
   };
 }
 
@@ -195,7 +195,8 @@ function ordinal(level: Level, rng: Rng): QuestionDraft {
       facts: { line, ask: 'place', target: animal.name, options: words },
       prompt: { text: prompt, speak: [prompt] },
       stimulus: lineOf(animals),
-      options: words.map((word): Visual => ({ kind: 'text', value: word, size: 'l', speak: [word] })),
+      // Each place word with its number, for a child who cannot read it (Dec 30, 2026).
+      options: words.map((word): Visual => ({ kind: 'row', children: [silentNumeral(ORDINALS.indexOf(word) + 1), { kind: 'text', value: word, size: 'm' }], speak: [word] })),
       answerIndex: words.indexOf(ORDINALS[place - 1] as string),
       explanation: ordinalExplanation(animals, place),
     };

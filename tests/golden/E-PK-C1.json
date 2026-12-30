@@ -1,6 +1,6 @@
 {
  "skillId": "E-PK-C1",
- "version": 2,
+ "version": 3,
  "example": {
   "type": "choice",
   "mode": "look",
@@ -84,7 +84,7 @@
      "answer": "car",
      "options": [
       "car",
-      "cookie"
+      "bread"
      ]
     },
     "prompt": {
@@ -107,12 +107,12 @@
      },
      {
       "kind": "emojiGroup",
-      "emoji": "🍪",
+      "emoji": "🍞",
       "count": 1,
       "layout": "row",
       "speak": [
        {
-        "word": "cookie"
+        "word": "bread"
        }
       ]
      }
@@ -153,10 +153,10 @@
     "facts": {
      "target": "vehicles",
      "relation": "category",
-     "answer": "bike",
+     "answer": "plane",
      "options": [
-      "bike",
-      "elephant"
+      "plane",
+      "monkey"
      ]
     },
     "prompt": {
@@ -168,23 +168,23 @@
     "options": [
      {
       "kind": "emojiGroup",
-      "emoji": "🚲",
+      "emoji": "✈️",
       "count": 1,
       "layout": "row",
       "speak": [
        {
-        "word": "bike"
+        "word": "plane"
        }
       ]
      },
      {
       "kind": "emojiGroup",
-      "emoji": "🐘",
+      "emoji": "🐵",
       "count": 1,
       "layout": "row",
       "speak": [
        {
-        "word": "elephant"
+        "word": "monkey"
        }
       ]
      }
@@ -192,21 +192,21 @@
     "answerIndex": 0,
     "explanation": {
      "speak": [
-      "You ride on a bike.",
-      "A bike is a vehicle."
+      "You ride in a plane.",
+      "A plane is a vehicle."
      ],
      "steps": [
-      "You ride on a bike.",
-      "A bike is a vehicle."
+      "You ride in a plane.",
+      "A plane is a vehicle."
      ],
      "visual": {
       "kind": "emojiGroup",
-      "emoji": "🚲",
+      "emoji": "✈️",
       "count": 1,
       "layout": "row",
       "speak": [
        {
-        "word": "bike"
+        "word": "plane"
        }
       ]
      },
@@ -217,7 +217,7 @@
     "skillId": "E-PK-C1",
     "level": 1,
     "seed": 2,
-    "key": "E-PK-C1|1|{\"answer\":\"bike\",\"relation\":\"category\",\"target\":\"vehicles\"}"
+    "key": "E-PK-C1|1|{\"answer\":\"plane\",\"relation\":\"category\",\"target\":\"vehicles\"}"
    },
    {
     "type": "choice",
@@ -227,7 +227,7 @@
      "relation": "category",
      "answer": "car",
      "options": [
-      "banana",
+      "pizza",
       "car"
      ]
     },
@@ -240,12 +240,12 @@
     "options": [
      {
       "kind": "emojiGroup",
-      "emoji": "🍌",
+      "emoji": "🍕",
       "count": 1,
       "layout": "row",
       "speak": [
        {
-        "word": "banana"
+        "word": "pizza"
        }
       ]
      },
@@ -726,7 +726,7 @@
      "answer": "tractor",
      "options": [
       "tractor",
-      "grapes"
+      "shirt"
      ]
     },
     "prompt": {
@@ -749,12 +749,12 @@
      },
      {
       "kind": "emojiGroup",
-      "emoji": "🍇",
+      "emoji": "👕",
       "count": 1,
       "layout": "row",
       "speak": [
        {
-        "word": "grapes"
+        "word": "shirt"
        }
       ]
      }
@@ -881,11 +881,11 @@
     "facts": {
      "target": "vehicles",
      "relation": "category",
-     "answer": "bike",
+     "answer": "plane",
      "options": [
-      "bike",
-      "duck",
-      "dog"
+      "pig",
+      "lion",
+      "plane"
      ]
     },
     "prompt": {
@@ -897,56 +897,56 @@
     "options": [
      {
       "kind": "emojiGroup",
-      "emoji": "🚲",
+      "emoji": "🐷",
       "count": 1,
       "layout": "row",
       "speak": [
        {
-        "word": "bike"
+        "word": "pig"
        }
       ]
      },
      {
       "kind": "emojiGroup",
-      "emoji": "🦆",
+      "emoji": "🦁",
       "count": 1,
       "layout": "row",
       "speak": [
        {
-        "word": "duck"
+        "word": "lion"
        }
       ]
      },
      {
       "kind": "emojiGroup",
-      "emoji": "🐶",
+      "emoji": "✈️",
       "count": 1,
       "layout": "row",
       "speak": [
        {
-        "word": "dog"
+        "word": "plane"
        }
       ]
      }
     ],
-    "answerIndex": 0,
+    "answerIndex": 2,
     "explanation": {
      "speak": [
-      "You ride on a bike.",
-      "A bike is a vehicle."
+      "You ride in a plane.",
+      "A plane is a vehicle."
      ],
      "steps": [
-      "You ride on a bike.",
-      "A bike is a vehicle."
+      "You ride in a plane.",
+      "A plane is a vehicle."
      ],
      "visual": {
       "kind": "emojiGroup",
-      "emoji": "🚲",
+      "emoji": "✈️",
       "count": 1,
       "layout": "row",
       "speak": [
        {
-        "word": "bike"
+        "word": "plane"
        }
       ]
      },
@@ -957,7 +957,7 @@
     "skillId": "E-PK-C1",
     "level": 2,
     "seed": 2,
-    "key": "E-PK-C1|2|{\"answer\":\"bike\",\"relation\":\"category\",\"target\":\"vehicles\"}"
+    "key": "E-PK-C1|2|{\"answer\":\"plane\",\"relation\":\"category\",\"target\":\"vehicles\"}"
    },
    {
     "type": "choice",
@@ -1135,9 +1135,9 @@
      "relation": "category",
      "answer": "rocket",
      "options": [
-      "dog",
       "rocket",
-      "frog"
+      "rabbit",
+      "dog"
      ]
     },
     "prompt": {
@@ -1147,17 +1147,6 @@
      ]
     },
     "options": [
-     {
-      "kind": "emojiGroup",
-      "emoji": "🐶",
-      "count": 1,
-      "layout": "row",
-      "speak": [
-       {
-        "word": "dog"
-       }
-      ]
-     },
      {
       "kind": "emojiGroup",
       "emoji": "🚀",
@@ -1171,17 +1160,28 @@
      },
      {
       "kind": "emojiGroup",
-      "emoji": "🐸",
+      "emoji": "🐰",
       "count": 1,
       "layout": "row",
       "speak": [
        {
-        "word": "frog"
+        "word": "rabbit"
+       }
+      ]
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐶",
+      "count": 1,
+      "layout": "row",
+      "speak": [
+       {
+        "word": "dog"
        }
       ]
      }
     ],
-    "answerIndex": 1,
+    "answerIndex": 0,
     "explanation": {
      "speak": [
       "You ride in a rocket.",

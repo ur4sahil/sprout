@@ -35,6 +35,14 @@ function rulesOf(groups: Item[][]): Rule[] {
 
 const box = (group: Item[]): Visual => ({ kind: 'matrix', cells: group.map(([form, color, size]) => shape(form, color, size)) });
 
+// Each answer with a picture of what it means, for a child who cannot read it (Dec 30, 2026): three colours of one
+// shape, three shapes of one colour, or one shape small and big.
+const RULE_PICTURE: Record<Rule, Visual[]> = {
+  colour: [shape('circle', 'red', 's'), shape('circle', 'yellow', 's'), shape('circle', 'blue', 's')],
+  shape: [shape('circle', 'black', 's'), shape('square', 'black', 's'), shape('triangle', 'black', 's')],
+  size: [shape('circle', 'black', 's'), shape('circle', 'black', 'l')],
+};
+
 function sortRule(level: Level, rng: Rng): QuestionDraft {
   const rules: Rule[] = level === 1 ? ['colour', 'shape'] : ['colour', 'shape', 'size'];
   const rule = rng.pick(rules);
@@ -66,7 +74,7 @@ function sortRule(level: Level, rng: Rng): QuestionDraft {
       facts: { groups, options },
       prompt: { text: prompt, speak: [prompt] },
       stimulus: { kind: 'row', children: groups.map(box) },
-      options: options.map((each): Visual => ({ kind: 'text', value: each, size: 'l', speak: [each] })),
+      options: rules.map((each): Visual => ({ kind: 'row', children: [...RULE_PICTURE[each], { kind: 'text', value: `by ${SAID[each]}`, size: 'm' }], speak: [`by ${SAID[each]}`] })),
       answerIndex: rules.indexOf(rule),
       explanation,
     };

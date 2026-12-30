@@ -2,7 +2,7 @@ import type { Rng } from '../../../../engine/rng';
 import { makeRng } from '../../../../engine/rng';
 import type { Level, QuestionDraft, Visual } from '../../../../engine/types';
 import type { RealSentence, Sequence, WhoSentence } from '../../../data/h3-stories';
-import { REAL_SENTENCES, SEQUENCES, WHO_CHARACTERS, WHO_SENTENCES } from '../../../data/h3-stories';
+import { REAL_SENTENCES, SEQUENCES, WHO_SENTENCES, otherCharacters } from '../../../data/h3-stories';
 import type { Pic } from '../../../data/h3-words';
 import type { SentencePicture } from '../../../data/sentencePictures';
 import { SENTENCE_PICTURES } from '../../../data/sentencePictures';
@@ -27,6 +27,10 @@ const ORDER = line('Put the pictures in order: first, next, last.');
 const FIRST_HINT = line('Think: which one do we need before the others?');
 const ORDER_HINT = line('Find the one that has to come first. Then ask: what comes next?');
 
+// What the story is about comes first, so one order is right (Dec 30, 2026): a hen and an egg, or snow and water, could
+// each come first with nothing said.
+const about = (sequence: Sequence, ask: Line): Line => ({ text: `This story is about ${sequence.about}. ${ask.text}`, speak: [`This story is about ${sequence.about}.`, ...ask.speak] });
+
 function orderExplanation(sequence: Sequence, hint: Line): Told {
   return working(sequence.lines.map(line), row(...sequence.steps.map(shown)), hint);
 }
@@ -39,7 +43,7 @@ function storyOrder(level: Level, rng: Rng): QuestionDraft {
       type: 'choice',
       mode: 'look',
       facts: { relation: 'storyFirst', target: sequence.id, options: items.map((each) => each.word) },
-      prompt: FIRST,
+      prompt: about(sequence, FIRST),
       options: items.map(shown),
       answerIndex: items.indexOf(sequence.steps[0] as Pic),
       explanation: orderExplanation(sequence, FIRST_HINT),
@@ -49,7 +53,7 @@ function storyOrder(level: Level, rng: Rng): QuestionDraft {
     type: 'order',
     mode: 'look',
     facts: { relation: 'storyOrder', target: sequence.id, items: items.map((each) => each.word) },
-    prompt: ORDER,
+    prompt: about(sequence, ORDER),
     items: items.map(shown),
     answerOrder: sequence.steps.map((step) => items.indexOf(step)),
     explanation: orderExplanation(sequence, ORDER_HINT),
@@ -86,8 +90,9 @@ export const storyOrderGenerator: SkillGenerator = {
 
 const KINDS = ['real', 'make-believe'];
 const KIND_VISUALS: Visual[] = [
-  { kind: 'text', value: 'Real', size: 'l', speak: ['Real'] },
-  { kind: 'text', value: 'Make-believe', size: 'l', speak: [{ word: 'make-believe' }] },
+  // Each word with a picture, for a child who cannot read it (Dec 30, 2026).
+  { ...picture('real', '🐴'), caption: 'Real', speak: ['Real'] } as Visual,
+  { ...picture('make-believe', '🦄'), caption: 'Make-believe', speak: [{ word: 'make-believe' }] } as Visual,
 ];
 // About what happens, never "it": beside a picture of a real dog, "Is it real?" could mean the dog.
 const REAL_ASK = 'Could this really happen? Real or make-believe?';
@@ -208,7 +213,7 @@ function readExplanation(entry: WhoSentence): Told {
 function readAnswer(level: Level, rng: Rng): QuestionDraft {
   const entry = rng.pick(WHO_SENTENCES.filter((each) => (level === 1 ? each.others.length === 0 : each.others.length > 0)));
   const inSentence = [entry.answer, ...entry.others].map((each) => each.word);
-  const extra = rng.sample(WHO_CHARACTERS.filter((each) => !inSentence.includes(each.word)), 1);
+  const extra = rng.sample(otherCharacters(inSentence), 1);
   const options = rng.shuffle([entry.answer, ...entry.others, ...extra]);
   return {
     type: 'choice',

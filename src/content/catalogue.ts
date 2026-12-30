@@ -168,7 +168,7 @@ const BASE: readonly Skill[] = [
     ladder: 'counting',
     icon: { kind: 'emojiGroup', emoji: '⚫', count: 5, layout: 'dice' },
     speakName: ['Dot cards'],
-    version: 2,
+    version: 3,
     itemTypes: ['choice'],
     maxLevel: 3,
     prereqs: [],
@@ -315,6 +315,7 @@ const BASE: readonly Skill[] = [
     version: 2,
     itemTypes: ['choice', 'numberPad'],
     maxLevel: 4,
+    youngMaxLevel: 3, // level 4 scatters up to 20 (the owner, Dec 30, 2026)
     prereqs: [],
     ccss: 'K.CC.B.5',
   },
@@ -468,6 +469,7 @@ const BASE: readonly Skill[] = [
     version: 2,
     itemTypes: ['order'],
     maxLevel: 3,
+    youngMaxLevel: 2, // level 3 is four numbers to 20 (the owner, Dec 30, 2026)
     prereqs: [],
     ccss: 'K.CC.C.7',
   },
@@ -754,7 +756,7 @@ const BASE: readonly Skill[] = [
     ladder: 'shapes',
     icon: { kind: 'shape', shape: 'hexagon', color: 'orange', size: 'm', rotation: 0 },
     speakName: ['Shapes made from shapes'],
-    version: 3,
+    version: 4,
     itemTypes: ['choice'],
     maxLevel: 3,
     prereqs: [],
@@ -805,7 +807,7 @@ const BASE: readonly Skill[] = [
     ladder: 'length',
     icon: { kind: 'emojiGroup', emoji: '📏', count: 1, layout: 'row' },
     speakName: ['What can be measured'],
-    version: 3,
+    version: 4,
     itemTypes: ['choice'],
     maxLevel: 3,
     prereqs: [],
@@ -2427,7 +2429,7 @@ const BASE: readonly Skill[] = [
     ladder: 'vocabulary',
     icon: { kind: 'row', children: [{ kind: 'emojiGroup', emoji: '🐶', count: 1, layout: 'row' }, { kind: 'emojiGroup', emoji: '🐱', count: 1, layout: 'row' }] },
     speakName: ['Word groups'],
-    version: 2,
+    version: 3,
     itemTypes: ['choice'],
     maxLevel: 3,
     prereqs: [],
@@ -2510,7 +2512,7 @@ const BASE: readonly Skill[] = [
     ladder: 'sounds',
     icon: { kind: 'row', children: [{ kind: 'emojiGroup', emoji: '🐱', count: 1, layout: 'row' }, { kind: 'text', value: 't', size: 'l' }] },
     speakName: ['Last letter of a word'],
-    version: 3,
+    version: 4,
     itemTypes: ['choice'],
     maxLevel: 2,
     prereqs: [],
@@ -2649,6 +2651,7 @@ const BASE: readonly Skill[] = [
     version: 2,
     itemTypes: ['choice', 'tiles'],
     maxLevel: 4,
+    youngMaxLevel: 3, // level 4 spells the words from memory (the owner, Dec 30, 2026)
     prereqs: [],
     ccss: 'RF.K.3.c',
   },
@@ -3484,6 +3487,8 @@ const BASE: readonly Skill[] = [
     id: 'R-A10',
     subject: 'reasoning',
     grade: 'all',
+    // Number work beyond pre-K, so from kindergarten (the owner's choice, Dec 30, 2026).
+    fromGrade: 'K',
     category: 'A. Thinking puzzles',
     code: 'A.10',
     name: 'Number series',
@@ -3491,10 +3496,11 @@ const BASE: readonly Skill[] = [
     ladder: 'words-numbers',
     icon: { kind: 'row', children: [{ kind: 'text', value: '2', size: 'l' }, { kind: 'text', value: '4', size: 'l' }, { kind: 'text', value: '6', size: 'l' }] },
     speakName: ['Number series'],
-    version: 3,
+    // 4: level 1 counts up by ones only, and up by twos moved to level 2 (the owner, Dec 30, 2026).
+    version: 4,
     itemTypes: ['choice', 'numberPad'],
     maxLevel: 4,
-    // Pre-K and K stop at level 1, counting up by ones or twos: level 2 counts by fives and down (the owner, Dec 12, 2026).
+    // Kindergarten stops at level 1: level 2 counts by twos, fives and down (the owner, Dec 12, 2026).
     youngMaxLevel: 1,
     prereqs: [],
   },
@@ -3502,6 +3508,8 @@ const BASE: readonly Skill[] = [
     id: 'R-A11',
     subject: 'reasoning',
     grade: 'all',
+    // Number work beyond pre-K, so from kindergarten (the owner's choice, Dec 30, 2026).
+    fromGrade: 'K',
     category: 'A. Thinking puzzles',
     code: 'A.11',
     name: 'Number puzzles',
@@ -3512,6 +3520,8 @@ const BASE: readonly Skill[] = [
     version: 3,
     itemTypes: ['choice', 'numberPad'],
     maxLevel: 4,
+    // Kindergarten stops at one number on the right: level 2 is two steps (the owner, Dec 30, 2026).
+    youngMaxLevel: 1,
     prereqs: [],
   },
   {
@@ -3525,7 +3535,7 @@ const BASE: readonly Skill[] = [
     ladder: 'figures',
     icon: { kind: 'foldPunch', fold: 'vertical', state: 'folded', holes: [{ col: 0, row: 0 }] },
     speakName: ['Paper folding'],
-    version: 3,
+    version: 4,
     itemTypes: ['choice'],
     maxLevel: 4,
     prereqs: [],
@@ -3602,6 +3612,8 @@ const BASE: readonly Skill[] = [
     id: 'R-A17',
     subject: 'reasoning',
     grade: 'all',
+    // Number work beyond pre-K, so from kindergarten (the owner's choice, Dec 30, 2026).
+    fromGrade: 'K',
     category: 'A. Thinking puzzles',
     code: 'A.17',
     name: 'Number grids',
@@ -3612,6 +3624,8 @@ const BASE: readonly Skill[] = [
     version: 2,
     itemTypes: ['choice'],
     maxLevel: 3,
+    // Kindergarten stops at rows that go up by one (the owner, Dec 30, 2026).
+    youngMaxLevel: 1,
     prereqs: [],
   },
 ];

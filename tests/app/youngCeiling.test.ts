@@ -10,7 +10,7 @@ import { CATALOGUE, skillById } from '../../src/content/catalogue';
 import type { Skill } from '../../src/content/catalogue';
 import { maxLevelFor, YOUNG_REASONING_MAX_LEVEL } from '../../src/engine/grades';
 import { REVIEW_LEVEL } from '../../src/engine/review';
-import { teachingPart2For } from '../../src/lessons';
+import { LESSONS_YOUNG, teachingFor, teachingPart2For } from '../../src/lessons';
 import type { Child, Grade, SkillState } from '../../src/storage/schema';
 import { defaultSettings, newSkillState } from '../../src/storage/schema';
 
@@ -46,8 +46,13 @@ const analogies = (): Skill => {
 };
 
 describe('the young-grade ceiling', () => {
-  it('number analogies and number series have one, and it is level 1', () => {
-    expect(CATALOGUE.filter((skill) => skill.youngMaxLevel !== undefined).map((skill) => [skill.id, skill.youngMaxLevel])).toEqual([['R-A8', 1], ['R-A10', 1]]);
+  it('is named by the skills whose top levels are past pre-K or kindergarten (the owner, "Cap all of them", Dec 30, 2026)', () => {
+    expect(Object.fromEntries(CATALOGUE.filter((skill) => skill.youngMaxLevel !== undefined).map((skill) => [skill.id, skill.youngMaxLevel]))).toEqual({
+      'M-PK-D5': 1,
+      'M-K-A1': 3, 'M-K-A8': 2, 'M-K-A12': 2, 'M-K-A13': 2, 'M-K-B3': 2, 'M-K-B4': 2, 'M-K-E7': 2, 'M-K-G2': 2,
+      'E-K-B10': 1, 'E-K-C3': 3,
+      'R-A8': 1, 'R-A10': 1, 'R-A11': 1, 'R-A17': 1,
+    });
   });
 
   it('caps a pre-K or kindergarten child at level 1 and leaves every other grade the whole skill', () => {
@@ -66,8 +71,8 @@ describe('the young-grade ceiling', () => {
     const series = skillById('R-A10') as Skill;
     for (const grade of YOUNG) expect(maxLevelFor(series, grade), grade).toBe(1);
     for (const grade of OLDER) expect(maxLevelFor(series, grade), grade).toBe(series.maxLevel);
-    // Math, Language Arts and Hindi are not touched.
-    for (const skill of CATALOGUE.filter((each) => each.subject !== 'reasoning')) {
+    // Math, Language Arts and Hindi are not touched, unless the row names a ceiling of its own.
+    for (const skill of CATALOGUE.filter((each) => each.subject !== 'reasoning' && each.youngMaxLevel === undefined)) {
       for (const grade of YOUNG) expect(maxLevelFor(skill, grade), `${skill.id} ${grade}`).toBe(skill.maxLevel);
     }
   });
@@ -154,5 +159,17 @@ describe('every place that chooses a level for a child reads the ceiling', () =>
     // Number series stops at level 2 below grade 1, so its second lesson waits for grade 1 too.
     for (const grade of YOUNG) expect(teachingPart2For('R-A10', grade), grade).toBeNull();
     for (const grade of OLDER) expect(teachingPart2For('R-A10', grade), grade).not.toBeNull();
+  });
+
+  it('the first lesson never asks a young child a level past their ceiling, and an older child gets the whole lesson', () => {
+    for (const skill of CATALOGUE.filter((each) => each.youngMaxLevel !== undefined)) {
+      for (const grade of YOUNG) {
+        const lesson = teachingFor(skill.id, grade);
+        const levels = (lesson?.parts ?? []).flatMap((part) => (part.kind === 'turn' ? [part.turn.question.level] : []));
+        for (const level of levels) expect(level, `${skill.id} ${grade}`).toBeLessThanOrEqual(maxLevelFor(skill, grade));
+      }
+      for (const grade of OLDER) expect(teachingFor(skill.id, grade), `${skill.id} ${grade}`).toBe(teachingFor(skill.id));
+    }
+    expect(Object.keys(LESSONS_YOUNG).sort()).toEqual(['E-K-B10', 'R-A10', 'R-A11', 'R-A17', 'R-A8']);
   });
 });

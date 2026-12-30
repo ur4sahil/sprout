@@ -1,6 +1,6 @@
 {
  "skillId": "M-PK-A8",
- "version": 2,
+ "version": 3,
  "example": {
   "type": "choice",
   "mode": "look",
@@ -10,7 +10,8 @@
     1,
     2,
     3
-   ]
+   ],
+   "dot": "blue"
   },
   "prompt": {
    "text": "How many dots are there?",
@@ -20,7 +21,7 @@
   },
   "stimulus": {
    "kind": "emojiGroup",
-   "emoji": "⚫",
+   "emoji": "🔵",
    "count": 1,
    "layout": "dice"
   },
@@ -75,7 +76,7 @@
    ],
    "visual": {
     "kind": "emojiGroup",
-    "emoji": "⚫",
+    "emoji": "🔵",
     "count": 1,
     "layout": "dice",
     "numbered": true
@@ -87,7 +88,7 @@
   "skillId": "M-PK-A8",
   "level": 1,
   "seed": 9,
-  "key": "M-PK-A8|1|{\"n\":1}"
+  "key": "M-PK-A8|1|{\"dot\":\"blue\",\"n\":1}"
  },
  "levels": {
   "1": [
@@ -97,10 +98,11 @@
     "facts": {
      "n": 3,
      "options": [
-      1,
       2,
-      3
-     ]
+      3,
+      4
+     ],
+     "dot": "black"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -115,16 +117,6 @@
      "layout": "dice"
     },
     "options": [
-     {
-      "kind": "text",
-      "value": "1",
-      "size": "xl",
-      "speak": [
-       {
-        "number": 1
-       }
-      ]
-     },
      {
       "kind": "text",
       "value": "2",
@@ -144,9 +136,19 @@
         "number": 3
        }
       ]
+     },
+     {
+      "kind": "text",
+      "value": "4",
+      "size": "xl",
+      "speak": [
+       {
+        "number": 4
+       }
+      ]
      }
     ],
-    "answerIndex": 2,
+    "answerIndex": 1,
     "explanation": {
      "speak": [
       "Let's count.",
@@ -183,7 +185,7 @@
     "skillId": "M-PK-A8",
     "level": 1,
     "seed": 1,
-    "key": "M-PK-A8|1|{\"n\":3}"
+    "key": "M-PK-A8|1|{\"dot\":\"black\",\"n\":3}"
    },
    {
     "type": "choice",
@@ -194,7 +196,8 @@
       1,
       2,
       3
-     ]
+     ],
+     "dot": "black"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -277,7 +280,7 @@
     "skillId": "M-PK-A8",
     "level": 1,
     "seed": 2,
-    "key": "M-PK-A8|1|{\"n\":3}"
+    "key": "M-PK-A8|1|{\"dot\":\"black\",\"n\":3}"
    },
    {
     "type": "choice",
@@ -288,7 +291,8 @@
       1,
       2,
       3
-     ]
+     ],
+     "dot": "black"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -371,7 +375,7 @@
     "skillId": "M-PK-A8",
     "level": 1,
     "seed": 3,
-    "key": "M-PK-A8|1|{\"n\":3}"
+    "key": "M-PK-A8|1|{\"dot\":\"black\",\"n\":3}"
    },
    {
     "type": "choice",
@@ -382,7 +386,8 @@
       2,
       3,
       4
-     ]
+     ],
+     "dot": "black"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -468,7 +473,102 @@
     "skillId": "M-PK-A8",
     "level": 1,
     "seed": 4,
-    "key": "M-PK-A8|1|{\"n\":4}"
+    "key": "M-PK-A8|1|{\"dot\":\"black\",\"n\":4}"
+   },
+   {
+    "type": "choice",
+    "mode": "look",
+    "facts": {
+     "n": 3,
+     "options": [
+      1,
+      2,
+      3
+     ],
+     "dot": "blue"
+    },
+    "prompt": {
+     "text": "How many dots are there?",
+     "speak": [
+      "How many dots are there?"
+     ]
+    },
+    "stimulus": {
+     "kind": "emojiGroup",
+     "emoji": "🔵",
+     "count": 3,
+     "layout": "dice"
+    },
+    "options": [
+     {
+      "kind": "text",
+      "value": "1",
+      "size": "xl",
+      "speak": [
+       {
+        "number": 1
+       }
+      ]
+     },
+     {
+      "kind": "text",
+      "value": "2",
+      "size": "xl",
+      "speak": [
+       {
+        "number": 2
+       }
+      ]
+     },
+     {
+      "kind": "text",
+      "value": "3",
+      "size": "xl",
+      "speak": [
+       {
+        "number": 3
+       }
+      ]
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      "Let's count.",
+      {
+       "number": 1
+      },
+      {
+       "number": 2
+      },
+      {
+       "number": 3
+      },
+      "There are",
+      {
+       "number": 3
+      },
+      "dots."
+     ],
+     "steps": [
+      "Let's count: 1, 2, 3.",
+      "There are 3 dots."
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🔵",
+      "count": 3,
+      "layout": "dice",
+      "numbered": true
+     },
+     "hint": {
+      "text": "Touch each dot as you count. Say a number for each."
+     }
+    },
+    "skillId": "M-PK-A8",
+    "level": 1,
+    "seed": 5,
+    "key": "M-PK-A8|1|{\"dot\":\"blue\",\"n\":3}"
    },
    {
     "type": "choice",
@@ -479,7 +579,8 @@
       2,
       3,
       4
-     ]
+     ],
+     "dot": "black"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -561,102 +662,8 @@
     },
     "skillId": "M-PK-A8",
     "level": 1,
-    "seed": 5,
-    "key": "M-PK-A8|1|{\"n\":3}"
-   },
-   {
-    "type": "choice",
-    "mode": "look",
-    "facts": {
-     "n": 3,
-     "options": [
-      1,
-      2,
-      3
-     ]
-    },
-    "prompt": {
-     "text": "How many dots are there?",
-     "speak": [
-      "How many dots are there?"
-     ]
-    },
-    "stimulus": {
-     "kind": "emojiGroup",
-     "emoji": "⚫",
-     "count": 3,
-     "layout": "dice"
-    },
-    "options": [
-     {
-      "kind": "text",
-      "value": "1",
-      "size": "xl",
-      "speak": [
-       {
-        "number": 1
-       }
-      ]
-     },
-     {
-      "kind": "text",
-      "value": "2",
-      "size": "xl",
-      "speak": [
-       {
-        "number": 2
-       }
-      ]
-     },
-     {
-      "kind": "text",
-      "value": "3",
-      "size": "xl",
-      "speak": [
-       {
-        "number": 3
-       }
-      ]
-     }
-    ],
-    "answerIndex": 2,
-    "explanation": {
-     "speak": [
-      "Let's count.",
-      {
-       "number": 1
-      },
-      {
-       "number": 2
-      },
-      {
-       "number": 3
-      },
-      "There are",
-      {
-       "number": 3
-      },
-      "dots."
-     ],
-     "steps": [
-      "Let's count: 1, 2, 3.",
-      "There are 3 dots."
-     ],
-     "visual": {
-      "kind": "emojiGroup",
-      "emoji": "⚫",
-      "count": 3,
-      "layout": "dice",
-      "numbered": true
-     },
-     "hint": {
-      "text": "Touch each dot as you count. Say a number for each."
-     }
-    },
-    "skillId": "M-PK-A8",
-    "level": 1,
     "seed": 6,
-    "key": "M-PK-A8|1|{\"n\":3}"
+    "key": "M-PK-A8|1|{\"dot\":\"black\",\"n\":3}"
    },
    {
     "type": "choice",
@@ -667,7 +674,8 @@
       1,
       2,
       3
-     ]
+     ],
+     "dot": "black"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -744,7 +752,7 @@
     "skillId": "M-PK-A8",
     "level": 1,
     "seed": 7,
-    "key": "M-PK-A8|1|{\"n\":1}"
+    "key": "M-PK-A8|1|{\"dot\":\"black\",\"n\":1}"
    },
    {
     "type": "choice",
@@ -755,7 +763,8 @@
       1,
       2,
       3
-     ]
+     ],
+     "dot": "red"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -765,7 +774,7 @@
     },
     "stimulus": {
      "kind": "emojiGroup",
-     "emoji": "⚫",
+     "emoji": "🔴",
      "count": 1,
      "layout": "dice"
     },
@@ -820,7 +829,7 @@
      ],
      "visual": {
       "kind": "emojiGroup",
-      "emoji": "⚫",
+      "emoji": "🔴",
       "count": 1,
       "layout": "dice",
       "numbered": true
@@ -832,7 +841,7 @@
     "skillId": "M-PK-A8",
     "level": 1,
     "seed": 8,
-    "key": "M-PK-A8|1|{\"n\":1}"
+    "key": "M-PK-A8|1|{\"dot\":\"red\",\"n\":1}"
    },
    {
     "type": "choice",
@@ -843,7 +852,8 @@
       1,
       2,
       3
-     ]
+     ],
+     "dot": "blue"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -853,7 +863,7 @@
     },
     "stimulus": {
      "kind": "emojiGroup",
-     "emoji": "⚫",
+     "emoji": "🔵",
      "count": 1,
      "layout": "dice"
     },
@@ -908,7 +918,7 @@
      ],
      "visual": {
       "kind": "emojiGroup",
-      "emoji": "⚫",
+      "emoji": "🔵",
       "count": 1,
       "layout": "dice",
       "numbered": true
@@ -920,7 +930,7 @@
     "skillId": "M-PK-A8",
     "level": 1,
     "seed": 9,
-    "key": "M-PK-A8|1|{\"n\":1}"
+    "key": "M-PK-A8|1|{\"dot\":\"blue\",\"n\":1}"
    },
    {
     "type": "choice",
@@ -931,7 +941,8 @@
       2,
       3,
       4
-     ]
+     ],
+     "dot": "blue"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -941,7 +952,7 @@
     },
     "stimulus": {
      "kind": "emojiGroup",
-     "emoji": "⚫",
+     "emoji": "🔵",
      "count": 3,
      "layout": "dice"
     },
@@ -1002,7 +1013,7 @@
      ],
      "visual": {
       "kind": "emojiGroup",
-      "emoji": "⚫",
+      "emoji": "🔵",
       "count": 3,
       "layout": "dice",
       "numbered": true
@@ -1014,7 +1025,7 @@
     "skillId": "M-PK-A8",
     "level": 1,
     "seed": 10,
-    "key": "M-PK-A8|1|{\"n\":3}"
+    "key": "M-PK-A8|1|{\"dot\":\"blue\",\"n\":3}"
    }
   ],
   "2": [
@@ -1024,10 +1035,11 @@
     "facts": {
      "n": 4,
      "options": [
-      2,
       3,
-      4
-     ]
+      4,
+      5
+     ],
+     "dot": "black"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -1042,16 +1054,6 @@
      "layout": "dice"
     },
     "options": [
-     {
-      "kind": "text",
-      "value": "2",
-      "size": "xl",
-      "speak": [
-       {
-        "number": 2
-       }
-      ]
-     },
      {
       "kind": "text",
       "value": "3",
@@ -1071,9 +1073,19 @@
         "number": 4
        }
       ]
+     },
+     {
+      "kind": "text",
+      "value": "5",
+      "size": "xl",
+      "speak": [
+       {
+        "number": 5
+       }
+      ]
      }
     ],
-    "answerIndex": 2,
+    "answerIndex": 1,
     "explanation": {
      "speak": [
       "Let's count.",
@@ -1113,7 +1125,7 @@
     "skillId": "M-PK-A8",
     "level": 2,
     "seed": 1,
-    "key": "M-PK-A8|2|{\"n\":4}"
+    "key": "M-PK-A8|2|{\"dot\":\"black\",\"n\":4}"
    },
    {
     "type": "choice",
@@ -1124,7 +1136,8 @@
       3,
       4,
       5
-     ]
+     ],
+     "dot": "black"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -1213,7 +1226,7 @@
     "skillId": "M-PK-A8",
     "level": 2,
     "seed": 2,
-    "key": "M-PK-A8|2|{\"n\":5}"
+    "key": "M-PK-A8|2|{\"dot\":\"black\",\"n\":5}"
    },
    {
     "type": "choice",
@@ -1224,7 +1237,8 @@
       3,
       4,
       5
-     ]
+     ],
+     "dot": "black"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -1313,7 +1327,7 @@
     "skillId": "M-PK-A8",
     "level": 2,
     "seed": 3,
-    "key": "M-PK-A8|2|{\"n\":5}"
+    "key": "M-PK-A8|2|{\"dot\":\"black\",\"n\":5}"
    },
    {
     "type": "choice",
@@ -1324,7 +1338,8 @@
       4,
       5,
       6
-     ]
+     ],
+     "dot": "black"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -1416,7 +1431,7 @@
     "skillId": "M-PK-A8",
     "level": 2,
     "seed": 4,
-    "key": "M-PK-A8|2|{\"n\":6}"
+    "key": "M-PK-A8|2|{\"dot\":\"black\",\"n\":6}"
    },
    {
     "type": "choice",
@@ -1424,10 +1439,11 @@
     "facts": {
      "n": 5,
      "options": [
+      3,
       4,
-      5,
-      6
-     ]
+      5
+     ],
+     "dot": "blue"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -1437,11 +1453,21 @@
     },
     "stimulus": {
      "kind": "emojiGroup",
-     "emoji": "⚫",
+     "emoji": "🔵",
      "count": 5,
      "layout": "dice"
     },
     "options": [
+     {
+      "kind": "text",
+      "value": "3",
+      "size": "xl",
+      "speak": [
+       {
+        "number": 3
+       }
+      ]
+     },
      {
       "kind": "text",
       "value": "4",
@@ -1461,19 +1487,9 @@
         "number": 5
        }
       ]
-     },
-     {
-      "kind": "text",
-      "value": "6",
-      "size": "xl",
-      "speak": [
-       {
-        "number": 6
-       }
-      ]
      }
     ],
-    "answerIndex": 1,
+    "answerIndex": 2,
     "explanation": {
      "speak": [
       "Let's count.",
@@ -1504,7 +1520,7 @@
      ],
      "visual": {
       "kind": "emojiGroup",
-      "emoji": "⚫",
+      "emoji": "🔵",
       "count": 5,
       "layout": "dice",
       "numbered": true
@@ -1516,7 +1532,7 @@
     "skillId": "M-PK-A8",
     "level": 2,
     "seed": 5,
-    "key": "M-PK-A8|2|{\"n\":5}"
+    "key": "M-PK-A8|2|{\"dot\":\"blue\",\"n\":5}"
    },
    {
     "type": "choice",
@@ -1524,10 +1540,11 @@
     "facts": {
      "n": 4,
      "options": [
-      2,
       3,
-      4
-     ]
+      4,
+      5
+     ],
+     "dot": "black"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -1542,16 +1559,6 @@
      "layout": "dice"
     },
     "options": [
-     {
-      "kind": "text",
-      "value": "2",
-      "size": "xl",
-      "speak": [
-       {
-        "number": 2
-       }
-      ]
-     },
      {
       "kind": "text",
       "value": "3",
@@ -1571,9 +1578,19 @@
         "number": 4
        }
       ]
+     },
+     {
+      "kind": "text",
+      "value": "5",
+      "size": "xl",
+      "speak": [
+       {
+        "number": 5
+       }
+      ]
      }
     ],
-    "answerIndex": 2,
+    "answerIndex": 1,
     "explanation": {
      "speak": [
       "Let's count.",
@@ -1613,7 +1630,7 @@
     "skillId": "M-PK-A8",
     "level": 2,
     "seed": 6,
-    "key": "M-PK-A8|2|{\"n\":4}"
+    "key": "M-PK-A8|2|{\"dot\":\"black\",\"n\":4}"
    },
    {
     "type": "choice",
@@ -1624,7 +1641,8 @@
       1,
       2,
       3
-     ]
+     ],
+     "dot": "black"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -1701,7 +1719,7 @@
     "skillId": "M-PK-A8",
     "level": 2,
     "seed": 7,
-    "key": "M-PK-A8|2|{\"n\":1}"
+    "key": "M-PK-A8|2|{\"dot\":\"black\",\"n\":1}"
    },
    {
     "type": "choice",
@@ -1712,7 +1730,8 @@
       1,
       2,
       3
-     ]
+     ],
+     "dot": "red"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -1722,7 +1741,7 @@
     },
     "stimulus": {
      "kind": "emojiGroup",
-     "emoji": "⚫",
+     "emoji": "🔴",
      "count": 1,
      "layout": "dice"
     },
@@ -1777,7 +1796,7 @@
      ],
      "visual": {
       "kind": "emojiGroup",
-      "emoji": "⚫",
+      "emoji": "🔴",
       "count": 1,
       "layout": "dice",
       "numbered": true
@@ -1789,7 +1808,7 @@
     "skillId": "M-PK-A8",
     "level": 2,
     "seed": 8,
-    "key": "M-PK-A8|2|{\"n\":1}"
+    "key": "M-PK-A8|2|{\"dot\":\"red\",\"n\":1}"
    },
    {
     "type": "choice",
@@ -1797,10 +1816,11 @@
     "facts": {
      "n": 2,
      "options": [
+      1,
       2,
-      3,
-      4
-     ]
+      3
+     ],
+     "dot": "blue"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -1810,11 +1830,21 @@
     },
     "stimulus": {
      "kind": "emojiGroup",
-     "emoji": "⚫",
+     "emoji": "🔵",
      "count": 2,
      "layout": "dice"
     },
     "options": [
+     {
+      "kind": "text",
+      "value": "1",
+      "size": "xl",
+      "speak": [
+       {
+        "number": 1
+       }
+      ]
+     },
      {
       "kind": "text",
       "value": "2",
@@ -1834,19 +1864,9 @@
         "number": 3
        }
       ]
-     },
-     {
-      "kind": "text",
-      "value": "4",
-      "size": "xl",
-      "speak": [
-       {
-        "number": 4
-       }
-      ]
      }
     ],
-    "answerIndex": 0,
+    "answerIndex": 1,
     "explanation": {
      "speak": [
       "Let's count.",
@@ -1868,7 +1888,7 @@
      ],
      "visual": {
       "kind": "emojiGroup",
-      "emoji": "⚫",
+      "emoji": "🔵",
       "count": 2,
       "layout": "dice",
       "numbered": true
@@ -1880,7 +1900,7 @@
     "skillId": "M-PK-A8",
     "level": 2,
     "seed": 9,
-    "key": "M-PK-A8|2|{\"n\":2}"
+    "key": "M-PK-A8|2|{\"dot\":\"blue\",\"n\":2}"
    },
    {
     "type": "choice",
@@ -1891,7 +1911,8 @@
       4,
       5,
       6
-     ]
+     ],
+     "dot": "blue"
     },
     "prompt": {
      "text": "How many dots are there?",
@@ -1901,7 +1922,7 @@
     },
     "stimulus": {
      "kind": "emojiGroup",
-     "emoji": "⚫",
+     "emoji": "🔵",
      "count": 4,
      "layout": "dice"
     },
@@ -1965,7 +1986,7 @@
      ],
      "visual": {
       "kind": "emojiGroup",
-      "emoji": "⚫",
+      "emoji": "🔵",
       "count": 4,
       "layout": "dice",
       "numbered": true
@@ -1977,7 +1998,7 @@
     "skillId": "M-PK-A8",
     "level": 2,
     "seed": 10,
-    "key": "M-PK-A8|2|{\"n\":4}"
+    "key": "M-PK-A8|2|{\"dot\":\"blue\",\"n\":4}"
    }
   ],
   "3": [

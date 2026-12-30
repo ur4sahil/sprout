@@ -252,7 +252,7 @@ export const mirrorImagesGenerator: SkillGenerator = {
 };
 
 // ---- A.12 Paper folding ----
-// Levels: one fold, one hole at an outer corner / one hole next to the fold / two holes / three holes.
+// Levels: one fold, one hole at the outer edge (an outer corner until Dec 30, 2026) / one hole next to the fold / two holes / three holes.
 // The paper is a 4 by 4 grid. A vertical fold shows columns 0 and 1; a horizontal fold shows rows 0 and 1.
 // The words are a child's: "We fold the paper and make a hole", the two halves of the paper, opened up.
 
@@ -292,7 +292,7 @@ function folding(level: Level, rng: Rng): QuestionDraft {
   for (;;) {
     const fold = rng.pick<Fold>(['vertical', 'horizontal']);
     let holes: Hole[];
-    if (level === 1) holes = [holeAt(fold, 0, rng.pick([0, 3]))];
+    if (level === 1) holes = [holeAt(fold, 0, rng.int(0, 3))];
     else if (level === 2) holes = [holeAt(fold, 1, rng.int(0, 3))];
     else {
       const places = rng.sample([0, 1, 2, 3, 4, 5, 6, 7], level === 3 ? 2 : 3).sort((x, y) => x - y);
@@ -345,7 +345,6 @@ export const paperFoldingGenerator: SkillGenerator = {
   maxLevel: 4,
   itemTypes: ['choice'],
   lists: [],
-  pool: { 1: 4 }, // two folds, two outer corners each
   generate: folding,
   exampleSeed: 92,
   example: () => folding(1, makeRng(92)),

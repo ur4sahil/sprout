@@ -149,6 +149,24 @@ export function numberAnalogyLesson(): Lesson {
   };
 }
 
+function youngAnalogyLesson(): Lesson {
+  const byOne = pairMoments('x', [[2, 3], [5, 6]], 7, { kind: 'plus', n: 1 });
+  const start = byOne[0]?.scene ?? scene([]);
+  const end = calm(byOne.at(-1)?.scene ?? start);
+  const first = turnQuestion('R-A8', 1, (f) => num(f, 'base') !== 7);
+  const second = turnQuestion('R-A8', 1, (f) => ![7, num(first.facts, 'base')].includes(num(f, 'base')));
+  return {
+    parts: [
+      show(moment(['Each number changes the same way. Find the rule that fits every pair.'], 'Each pair follows one rule.', calm(withoutHand(start)))),
+      ...byOne.map(show),
+      show(moment(['Find a rule that works for every pair. Then use it on the last number.'], 'Find the rule. Use it on the last number.', end)),
+      turn(first, pairWhy(first)),
+      turn(second, pairWhy(second)),
+      show(moment(['Find the rule, check it on every pair, and then use it.'], 'Find it, check it, use it.', end)),
+    ],
+  };
+}
+
 // ---- R-A10 Number series ----
 
 const seriesX = (i: number): number => 0.4 + i * 1.95;
@@ -195,11 +213,11 @@ function seriesWhy(question: Question): Moment[] {
 }
 
 export function numberSeriesLesson(): Lesson {
-  const up = seriesMoments('x', [2, 4, 6, 8], 2);
+  const up = seriesMoments('x', [3, 4, 5, 6], 1);
   const down = seriesMoments('y', [15, 14, 13, 12], -1);
-  const first = turnQuestion('R-A10', 1, (f) => numbers(f, 'steps')[0] === 1);
+  const first = turnQuestion('R-A10', 1, (f) => num(f, 'start') !== 3);
   const second = turnQuestion('R-A10', 2, (f) => numbers(f, 'steps')[0] === -1);
-  const upStart = seriesScene('x', [2, 4, 6, 8], 2);
+  const upStart = seriesScene('x', [3, 4, 5, 6], 1);
   const downStart = seriesScene('y', [15, 14, 13, 12], -1);
   return {
     parts: [
@@ -211,6 +229,25 @@ export function numberSeriesLesson(): Lesson {
       ...down.map(show),
       turn(second, seriesWhy(second)),
       show(moment(['Look at the jumps, up or down, and keep the pattern going.'], 'Keep the pattern going.', calm(down.at(-1)?.scene ?? downStart))),
+    ],
+  };
+}
+
+// Number analogies and the three number puzzles for a child who is never asked past level 1 (`youngMaxLevel`): the first
+// half of the lesson, and a second turn like the first. `teachingFor` in lessons/index.ts chooses.
+function youngSeriesLesson(): Lesson {
+  const up = seriesMoments('x', [3, 4, 5, 6], 1);
+  const start = seriesScene('x', [3, 4, 5, 6], 1);
+  const first = turnQuestion('R-A10', 1, (f) => num(f, 'start') !== 3);
+  const second = turnQuestion('R-A10', 1, (f) => num(f, 'start') !== 3 && num(f, 'start') !== num(first.facts, 'start'));
+  return {
+    parts: [
+      show(moment(['Numbers in a row can follow a pattern of jumps. Let us find the next one.'], 'Find the next number.', set(start, ['x4'], { lit: true }))),
+      ...up.map(show),
+      show(moment(['Find the jump between the numbers. Then make the same jump again.'], 'Find the jump. Jump again.', calm(up.at(-1)?.scene ?? start))),
+      turn(first, seriesWhy(first)),
+      turn(second, seriesWhy(second)),
+      show(moment(['Look at the jumps, and keep the pattern going.'], 'Keep the pattern going.', calm(up.at(-1)?.scene ?? start))),
     ],
   };
 }
@@ -286,6 +323,23 @@ export function numberPuzzleLesson(): Lesson {
       ...two.map(show),
       turn(second, balanceWhy(second)),
       show(moment(['Find how much the other side makes, then count on to fill the box.'], 'Find the total, then count on.', calm(two.at(-1)?.scene ?? twoStart))),
+    ],
+  };
+}
+
+function youngPuzzleLesson(): Lesson {
+  const one = balanceMoments('x', 3, [5]);
+  const start = balanceScene('x', 3, [5]);
+  const first = turnQuestion('R-A11', 1, (f) => num(f, 'total') <= 8 && num(f, 'b') >= 2 && num(f, 'b') <= 4 && num(f, 'a') !== 3);
+  const second = turnQuestion('R-A11', 1, (f) => num(f, 'b') >= 2 && num(f, 'b') <= 4 && num(f, 'a') !== 3 && num(f, 'a') !== num(first.facts, 'a'));
+  return {
+    parts: [
+      show(moment(['A scale balances when both sides are the same amount.'], 'Both sides the same.', set(start, ['xscale'], { lit: true }))),
+      ...one.map(show),
+      show(moment(['The box holds just what is missing, so both sides match.'], 'The box holds what is missing.', calm(one.at(-1)?.scene ?? start))),
+      turn(first, balanceWhy(first)),
+      turn(second, balanceWhy(second)),
+      show(moment(['Look at the full side, then count on to fill the box.'], 'Count on to fill the box.', calm(one.at(-1)?.scene ?? start))),
     ],
   };
 }
@@ -565,6 +619,24 @@ export function numberGridLesson(): Lesson {
       ...byTwo.map(show),
       turn(second, gridWhy(second)),
       show(moment(['Find the jump in a full row, and make the same jump.'], 'Same jump in every row.', calm(byTwo.at(-1)?.scene ?? gridScene('y', twos)))),
+    ],
+  };
+}
+
+function youngGridLesson(): Lesson {
+  const ones: number[][] = [[2, 3, 4], [7, 8, 9], [4, 5, -1]];
+  const byOne = gridMoments('x', ones, 1);
+  const end = calm(byOne.at(-1)?.scene ?? gridScene('x', ones));
+  const first = turnQuestion('R-A17', 1);
+  const second = turnQuestion('R-A17', 1, (f) => JSON.stringify(f.rows) !== JSON.stringify(first.facts.rows) && (numberRows(f, 'rows')[2] ?? [])[1] === -1);
+  return {
+    parts: [
+      show(moment(['In a number grid, every row follows the same rule.'], 'Every row follows one rule.', gridScene('x', ones))),
+      ...byOne.map(show),
+      show(moment(['Find the rule in a full row. Then use it in the row with the box.'], 'Find the rule. Use it on the box.', end)),
+      turn(first, gridWhy(first)),
+      turn(second, gridWhy(second)),
+      show(moment(['Find the jump in a full row, and make the same jump.'], 'Same jump in every row.', end)),
     ],
   };
 }
@@ -849,3 +921,6 @@ export const LESSONS: Readonly<Record<string, () => Lesson>> = {
   'R-A16': oddWordLesson,
   'R-A17': numberGridLesson,
 };
+
+// The lessons for a child whose levels stop at 1.
+export const YOUNG_LESSONS: Record<string, () => Lesson> = { 'R-A8': youngAnalogyLesson, 'R-A10': youngSeriesLesson, 'R-A11': youngPuzzleLesson, 'R-A17': youngGridLesson };

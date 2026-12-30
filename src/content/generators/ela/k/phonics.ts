@@ -2,7 +2,7 @@ import type { Rng } from '../../../../engine/rng';
 import { makeRng } from '../../../../engine/rng';
 import type { LessonStep, Level, QuestionDraft, Say, SortBin, Visual } from '../../../../engine/types';
 import type { CvcWord, ShortVowel } from '../../../data/cvc';
-import { CLOSEST_VOWEL, CVC_WORDS, SHORT_VOWELS } from '../../../data/cvc';
+import { CLOSEST_VOWEL, CVC_WORDS, LAST_LETTER_WORDS, SHORT_VOWELS } from '../../../data/cvc';
 import type { WordFamily } from '../../../data/families';
 import { WORD_FAMILIES } from '../../../data/families';
 import { FIRST_SOUNDS } from '../../../data/firstSounds';
@@ -52,9 +52,16 @@ function endLetter(which: 'first' | 'last'): (level: Level, rng: Rng) => Questio
   const pool: readonly { word: string; emoji: string }[] = first ? FIRST_SOUNDS : CVC_WORDS;
   const letterOf = (value: string): string => (first ? value.charAt(0) : value.slice(-1));
   const verb = first ? 'start' : 'end';
+  // At level 2 the letter is one a child mixes up with others, such as b, d and p.
+  const confusing = [...pool, ...(first ? [] : LAST_LETTER_WORDS)].filter((each) => lookAlikes(letterOf(each.word)).length > 0);
+  const endings = [...new Set(confusing.map((each) => letterOf(each.word)))];
+  // The last letter is picked first, then a word for it, so no one letter is the answer most of the time (Dec 30, 2026).
+  const lastOf = (rng: Rng): { word: string; emoji: string } => {
+    const wanted = rng.pick(endings);
+    return rng.pick(confusing.filter((each) => letterOf(each.word) === wanted));
+  };
   return (level, rng) => {
-    // At level 2 the letter is one a child mixes up with others, such as b, d and p.
-    const entry = rng.pick(level === 1 ? pool : pool.filter((each) => lookAlikes(letterOf(each.word)).length > 0));
+    const entry = level === 1 ? rng.pick(pool) : first ? rng.pick(confusing) : lastOf(rng);
     const letter = letterOf(entry.word);
     const values = letterOptions(letter, level === 2, rng);
     return {

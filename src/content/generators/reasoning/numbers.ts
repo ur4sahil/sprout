@@ -168,7 +168,7 @@ export const numberAnalogiesGenerator: SkillGenerator = {
 };
 
 // ---- A.10 Number series ----
-// Levels: plus 1 or plus 2 / plus 5, plus 10 or minus 1 / steps that alternate, typed /
+// Levels: plus 1 (plus 1 or plus 2 until Dec 30, 2026) / plus 2, plus 5, plus 10 or minus 1 / steps that alternate, typed /
 // typed, with jumps that grow by the same amount each time, or each number 2 or 3 times the one before.
 // Times 3 starts at 1, so the last number to work out is 27 times 3; four numbers are shown, because three
 // (1, 3, 9) also fit jumps that grow.
@@ -199,13 +199,13 @@ function numberSeries(level: Level, rng: Rng): QuestionDraft {
   let steps: number[];
   let shown = 4;
   if (level === 1) {
-    steps = [rng.int(1, 2)];
-    start = rng.int(1, 10);
+    steps = [1];
+    start = rng.int(1, 12);
   } else if (level === 2) {
-    const step = rng.pick([5, 10, -1]);
+    const step = rng.pick([2, 5, 10, -1]);
     steps = [step];
     // Counting by fives or tens starts on a five or a ten. Counting back starts high enough to stay above zero.
-    start = step === -1 ? rng.int(6, 20) : step * rng.int(1, 5);
+    start = step === -1 ? rng.int(6, 20) : step === 2 ? rng.int(1, 10) : step * rng.int(1, 5);
   } else {
     steps = rng.pick([[1, 2], [2, 1], [1, 3], [3, 1], [2, 3]]);
     start = rng.int(1, 9);

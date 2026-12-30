@@ -264,6 +264,7 @@ const MADE: readonly { piece: string; count: number; makes: string }[] = [
   { piece: 'trapezoid', count: 2, makes: 'hexagon' },
   { piece: 'triangle', count: 6, makes: 'hexagon' },
   { piece: 'square', count: 4, makes: 'square' },
+  { piece: 'triangle', count: 4, makes: 'triangle' },
 ];
 
 // A set of pieces as the questions draw it: pulled a little apart.
@@ -708,8 +709,8 @@ function chooseToolLesson(): Lesson {
   const end = at(worked, worked.length - 1).scene;
   const all = alter(end, (piece) => (piece.id === 'aword' || piece.id === 'athing' ? { ...piece, gone: true } : { ...piece, dim: undefined, lit: true }));
 
-  const first = turnQuestion('M-K-F3', 3, (f) => f.want === 'how heavy');
-  const second = turnQuestion('M-K-F3', 3, (f) => f.want === 'how much it holds');
+  const first = turnQuestion('M-K-F3', 3, (f) => f.want === 'how heavy' && f.thing === 'apple');
+  const second = turnQuestion('M-K-F3', 3, (f) => f.want === 'how much it holds' && f.thing === 'pot');
   return {
     parts: [
       show(moment(['You know what a ruler, a scale, and a measuring cup tell us. Now you will choose the tool for the job.'], 'Choose the tool.', opening)),

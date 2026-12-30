@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { GROUP_WORDS } from '../../src/content/data/categories';
 import { COUNTABLES } from '../../src/content/data/countables';
-import { CLOSEST_VOWEL, CVC_WORDS } from '../../src/content/data/cvc';
+import { CLOSEST_VOWEL, CVC_WORDS, LAST_LETTER_WORDS } from '../../src/content/data/cvc';
 import { WORD_FAMILIES } from '../../src/content/data/families';
 import { FIRST_SOUNDS } from '../../src/content/data/firstSounds';
 import { LOOK_ALIKE_LOWER } from '../../src/content/data/letters';
@@ -119,7 +119,7 @@ describe('A.1 ABC order and A.2 Uppercase and lowercase', () => {
 
 describe('B.1 to B.3: the letters of a word', () => {
   it('B.1 and B.2: the word is heard, never shown, and nothing on screen says it', () => {
-    for (const [skill, list] of [['E-K-B1', FIRST_SOUNDS], ['E-K-B2', CVC_WORDS]] as const) {
+    for (const [skill, list] of [['E-K-B1', FIRST_SOUNDS], ['E-K-B2', [...CVC_WORDS, ...LAST_LETTER_WORDS]]] as const) {
       for (const level of [1, 2] as Level[]) {
         for (const question of all(skill, level).map(choice)) {
           const target = s(question, 'target');

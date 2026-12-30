@@ -108,6 +108,8 @@ function heavyLight(level: Level, rng: Rng): QuestionDraft {
   let things: (typeof WEIGHED)[number][];
   for (;;) {
     things = rng.sample(WEIGHED, count);
+    // A car beside an elephant is a fair argument for a 4-year-old, so the two never meet (Dec 30, 2026).
+    if (['car', 'elephant'].every((name) => things.some((thing) => thing.name === name))) continue;
     const steps = things.map((thing) => thing.step).sort();
     const gaps = steps.slice(1).map((step, i) => step - (steps[i] as number));
     if (gaps.every((gap) => gap >= (level === 1 ? 2 : 1))) break;

@@ -1,13 +1,13 @@
 {
  "skillId": "M-K-E7",
- "version": 2,
+ "version": 3,
  "example": {
   "type": "choice",
   "mode": "look",
   "fixedOrder": true,
   "facts": {
    "ask": "roll",
-   "solid": "cube",
+   "solid": "sphere",
    "options": [
     "Yes",
     "No"
@@ -21,9 +21,9 @@
   },
   "stimulus": {
    "kind": "solid",
-   "solid": "cube",
+   "solid": "sphere",
    "speak": [
-    "cube"
+    "sphere"
    ]
   },
   "options": [
@@ -44,19 +44,19 @@
     ]
    }
   ],
-  "answerIndex": 1,
+  "answerIndex": 0,
   "explanation": {
    "speak": [
-    "This is a cube. It has only flat faces, so it cannot roll. It has a flat top, so another shape can sit on it."
+    "This is a sphere. It is round all over, so it can roll. It has no flat top, so another shape would roll off it."
    ],
    "steps": [
-    "This is a cube.",
-    "It has only flat faces, so it cannot roll.",
-    "It has a flat top, so another shape can sit on it."
+    "This is a sphere.",
+    "It is round all over, so it can roll.",
+    "It has no flat top, so another shape would roll off it."
    ],
    "visual": {
     "kind": "solid",
-    "solid": "cube"
+    "solid": "sphere"
    },
    "hint": {
     "text": "Look for flat parts and curved parts."
@@ -65,7 +65,7 @@
   "skillId": "M-K-E7",
   "level": 1,
   "seed": 853,
-  "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cube\"}"
+  "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"sphere\"}"
  },
  "levels": {
   "1": [
@@ -75,23 +75,26 @@
     "fixedOrder": true,
     "facts": {
      "ask": "roll",
-     "solid": "cone",
+     "solid": "cylinder",
+     "thing": "can",
      "options": [
       "Yes",
       "No"
      ]
     },
     "prompt": {
-     "text": "Can this shape roll?",
+     "text": "Can the can roll?",
      "speak": [
-      "Can this shape roll?"
+      "Can the can roll?"
      ]
     },
     "stimulus": {
-     "kind": "solid",
-     "solid": "cone",
+     "kind": "emojiGroup",
+     "emoji": "🥫",
+     "count": 1,
+     "layout": "row",
      "speak": [
-      "cone"
+      "can"
      ]
     },
     "options": [
@@ -115,16 +118,18 @@
     "answerIndex": 0,
     "explanation": {
      "speak": [
-      "This is a cone. It has a curved side, so it can roll. Its top is a point, so another shape cannot sit on it."
+      "The can is shaped like a cylinder. It has a curved side, so it can roll. It has a flat top, so another shape can sit on it."
      ],
      "steps": [
-      "This is a cone.",
+      "The can is shaped like a cylinder.",
       "It has a curved side, so it can roll.",
-      "Its top is a point, so another shape cannot sit on it."
+      "It has a flat top, so another shape can sit on it."
      ],
      "visual": {
-      "kind": "solid",
-      "solid": "cone"
+      "kind": "emojiGroup",
+      "emoji": "🥫",
+      "count": 1,
+      "layout": "row"
      },
      "hint": {
       "text": "Look for flat parts and curved parts."
@@ -133,7 +138,7 @@
     "skillId": "M-K-E7",
     "level": 1,
     "seed": 1,
-    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cone\"}"
+    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cylinder\",\"thing\":\"can\"}"
    },
    {
     "type": "choice",
@@ -141,23 +146,26 @@
     "fixedOrder": true,
     "facts": {
      "ask": "roll",
-     "solid": "cone",
+     "solid": "cylinder",
+     "thing": "candle",
      "options": [
       "Yes",
       "No"
      ]
     },
     "prompt": {
-     "text": "Can this shape roll?",
+     "text": "Can the candle roll?",
      "speak": [
-      "Can this shape roll?"
+      "Can the candle roll?"
      ]
     },
     "stimulus": {
-     "kind": "solid",
-     "solid": "cone",
+     "kind": "emojiGroup",
+     "emoji": "🕯️",
+     "count": 1,
+     "layout": "row",
      "speak": [
-      "cone"
+      "candle"
      ]
     },
     "options": [
@@ -181,16 +189,18 @@
     "answerIndex": 0,
     "explanation": {
      "speak": [
-      "This is a cone. It has a curved side, so it can roll. Its top is a point, so another shape cannot sit on it."
+      "The candle is shaped like a cylinder. It has a curved side, so it can roll. It has a flat top, so another shape can sit on it."
      ],
      "steps": [
-      "This is a cone.",
+      "The candle is shaped like a cylinder.",
       "It has a curved side, so it can roll.",
-      "Its top is a point, so another shape cannot sit on it."
+      "It has a flat top, so another shape can sit on it."
      ],
      "visual": {
-      "kind": "solid",
-      "solid": "cone"
+      "kind": "emojiGroup",
+      "emoji": "🕯️",
+      "count": 1,
+      "layout": "row"
      },
      "hint": {
       "text": "Look for flat parts and curved parts."
@@ -199,7 +209,7 @@
     "skillId": "M-K-E7",
     "level": 1,
     "seed": 2,
-    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cone\"}"
+    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cylinder\",\"thing\":\"candle\"}"
    },
    {
     "type": "choice",
@@ -207,23 +217,26 @@
     "fixedOrder": true,
     "facts": {
      "ask": "roll",
-     "solid": "cone",
+     "solid": "cylinder",
+     "thing": "candle",
      "options": [
       "Yes",
       "No"
      ]
     },
     "prompt": {
-     "text": "Can this shape roll?",
+     "text": "Can the candle roll?",
      "speak": [
-      "Can this shape roll?"
+      "Can the candle roll?"
      ]
     },
     "stimulus": {
-     "kind": "solid",
-     "solid": "cone",
+     "kind": "emojiGroup",
+     "emoji": "🕯️",
+     "count": 1,
+     "layout": "row",
      "speak": [
-      "cone"
+      "candle"
      ]
     },
     "options": [
@@ -247,16 +260,18 @@
     "answerIndex": 0,
     "explanation": {
      "speak": [
-      "This is a cone. It has a curved side, so it can roll. Its top is a point, so another shape cannot sit on it."
+      "The candle is shaped like a cylinder. It has a curved side, so it can roll. It has a flat top, so another shape can sit on it."
      ],
      "steps": [
-      "This is a cone.",
+      "The candle is shaped like a cylinder.",
       "It has a curved side, so it can roll.",
-      "Its top is a point, so another shape cannot sit on it."
+      "It has a flat top, so another shape can sit on it."
      ],
      "visual": {
-      "kind": "solid",
-      "solid": "cone"
+      "kind": "emojiGroup",
+      "emoji": "🕯️",
+      "count": 1,
+      "layout": "row"
      },
      "hint": {
       "text": "Look for flat parts and curved parts."
@@ -265,7 +280,7 @@
     "skillId": "M-K-E7",
     "level": 1,
     "seed": 3,
-    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cone\"}"
+    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cylinder\",\"thing\":\"candle\"}"
    },
    {
     "type": "choice",
@@ -273,23 +288,26 @@
     "fixedOrder": true,
     "facts": {
      "ask": "roll",
-     "solid": "cylinder",
+     "solid": "cube",
+     "thing": "present",
      "options": [
       "Yes",
       "No"
      ]
     },
     "prompt": {
-     "text": "Can this shape roll?",
+     "text": "Can the present roll?",
      "speak": [
-      "Can this shape roll?"
+      "Can the present roll?"
      ]
     },
     "stimulus": {
-     "kind": "solid",
-     "solid": "cylinder",
+     "kind": "emojiGroup",
+     "emoji": "🎁",
+     "count": 1,
+     "layout": "row",
      "speak": [
-      "cylinder"
+      "present"
      ]
     },
     "options": [
@@ -310,19 +328,21 @@
       ]
      }
     ],
-    "answerIndex": 0,
+    "answerIndex": 1,
     "explanation": {
      "speak": [
-      "This is a cylinder. It has a curved side, so it can roll. It has a flat top, so another shape can sit on it."
+      "The present is shaped like a cube. It has only flat faces, so it cannot roll. It has a flat top, so another shape can sit on it."
      ],
      "steps": [
-      "This is a cylinder.",
-      "It has a curved side, so it can roll.",
+      "The present is shaped like a cube.",
+      "It has only flat faces, so it cannot roll.",
       "It has a flat top, so another shape can sit on it."
      ],
      "visual": {
-      "kind": "solid",
-      "solid": "cylinder"
+      "kind": "emojiGroup",
+      "emoji": "🎁",
+      "count": 1,
+      "layout": "row"
      },
      "hint": {
       "text": "Look for flat parts and curved parts."
@@ -331,7 +351,7 @@
     "skillId": "M-K-E7",
     "level": 1,
     "seed": 4,
-    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cylinder\"}"
+    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cube\",\"thing\":\"present\"}"
    },
    {
     "type": "choice",
@@ -339,23 +359,26 @@
     "fixedOrder": true,
     "facts": {
      "ask": "roll",
-     "solid": "cone",
+     "solid": "cylinder",
+     "thing": "can",
      "options": [
       "Yes",
       "No"
      ]
     },
     "prompt": {
-     "text": "Can this shape roll?",
+     "text": "Can the can roll?",
      "speak": [
-      "Can this shape roll?"
+      "Can the can roll?"
      ]
     },
     "stimulus": {
-     "kind": "solid",
-     "solid": "cone",
+     "kind": "emojiGroup",
+     "emoji": "🥫",
+     "count": 1,
+     "layout": "row",
      "speak": [
-      "cone"
+      "can"
      ]
     },
     "options": [
@@ -379,16 +402,18 @@
     "answerIndex": 0,
     "explanation": {
      "speak": [
-      "This is a cone. It has a curved side, so it can roll. Its top is a point, so another shape cannot sit on it."
+      "The can is shaped like a cylinder. It has a curved side, so it can roll. It has a flat top, so another shape can sit on it."
      ],
      "steps": [
-      "This is a cone.",
+      "The can is shaped like a cylinder.",
       "It has a curved side, so it can roll.",
-      "Its top is a point, so another shape cannot sit on it."
+      "It has a flat top, so another shape can sit on it."
      ],
      "visual": {
-      "kind": "solid",
-      "solid": "cone"
+      "kind": "emojiGroup",
+      "emoji": "🥫",
+      "count": 1,
+      "layout": "row"
      },
      "hint": {
       "text": "Look for flat parts and curved parts."
@@ -397,7 +422,7 @@
     "skillId": "M-K-E7",
     "level": 1,
     "seed": 5,
-    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cone\"}"
+    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cylinder\",\"thing\":\"can\"}"
    },
    {
     "type": "choice",
@@ -405,23 +430,26 @@
     "fixedOrder": true,
     "facts": {
      "ask": "roll",
-     "solid": "cone",
+     "solid": "sphere",
+     "thing": "basketball",
      "options": [
       "Yes",
       "No"
      ]
     },
     "prompt": {
-     "text": "Can this shape roll?",
+     "text": "Can the basketball roll?",
      "speak": [
-      "Can this shape roll?"
+      "Can the basketball roll?"
      ]
     },
     "stimulus": {
-     "kind": "solid",
-     "solid": "cone",
+     "kind": "emojiGroup",
+     "emoji": "🏀",
+     "count": 1,
+     "layout": "row",
      "speak": [
-      "cone"
+      "basketball"
      ]
     },
     "options": [
@@ -445,16 +473,18 @@
     "answerIndex": 0,
     "explanation": {
      "speak": [
-      "This is a cone. It has a curved side, so it can roll. Its top is a point, so another shape cannot sit on it."
+      "The basketball is shaped like a sphere. It is round all over, so it can roll. It has no flat top, so another shape would roll off it."
      ],
      "steps": [
-      "This is a cone.",
-      "It has a curved side, so it can roll.",
-      "Its top is a point, so another shape cannot sit on it."
+      "The basketball is shaped like a sphere.",
+      "It is round all over, so it can roll.",
+      "It has no flat top, so another shape would roll off it."
      ],
      "visual": {
-      "kind": "solid",
-      "solid": "cone"
+      "kind": "emojiGroup",
+      "emoji": "🏀",
+      "count": 1,
+      "layout": "row"
      },
      "hint": {
       "text": "Look for flat parts and curved parts."
@@ -463,7 +493,7 @@
     "skillId": "M-K-E7",
     "level": 1,
     "seed": 6,
-    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cone\"}"
+    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"sphere\",\"thing\":\"basketball\"}"
    },
    {
     "type": "choice",
@@ -537,7 +567,7 @@
     "fixedOrder": true,
     "facts": {
      "ask": "roll",
-     "solid": "cube",
+     "solid": "sphere",
      "options": [
       "Yes",
       "No"
@@ -551,141 +581,9 @@
     },
     "stimulus": {
      "kind": "solid",
-     "solid": "cube",
+     "solid": "sphere",
      "speak": [
-      "cube"
-     ]
-    },
-    "options": [
-     {
-      "kind": "text",
-      "value": "Yes",
-      "size": "l",
-      "speak": [
-       "Yes"
-      ]
-     },
-     {
-      "kind": "text",
-      "value": "No",
-      "size": "l",
-      "speak": [
-       "No"
-      ]
-     }
-    ],
-    "answerIndex": 1,
-    "explanation": {
-     "speak": [
-      "This is a cube. It has only flat faces, so it cannot roll. It has a flat top, so another shape can sit on it."
-     ],
-     "steps": [
-      "This is a cube.",
-      "It has only flat faces, so it cannot roll.",
-      "It has a flat top, so another shape can sit on it."
-     ],
-     "visual": {
-      "kind": "solid",
-      "solid": "cube"
-     },
-     "hint": {
-      "text": "Look for flat parts and curved parts."
-     }
-    },
-    "skillId": "M-K-E7",
-    "level": 1,
-    "seed": 8,
-    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cube\"}"
-   },
-   {
-    "type": "choice",
-    "mode": "look",
-    "fixedOrder": true,
-    "facts": {
-     "ask": "roll",
-     "solid": "cube",
-     "options": [
-      "Yes",
-      "No"
-     ]
-    },
-    "prompt": {
-     "text": "Can this shape roll?",
-     "speak": [
-      "Can this shape roll?"
-     ]
-    },
-    "stimulus": {
-     "kind": "solid",
-     "solid": "cube",
-     "speak": [
-      "cube"
-     ]
-    },
-    "options": [
-     {
-      "kind": "text",
-      "value": "Yes",
-      "size": "l",
-      "speak": [
-       "Yes"
-      ]
-     },
-     {
-      "kind": "text",
-      "value": "No",
-      "size": "l",
-      "speak": [
-       "No"
-      ]
-     }
-    ],
-    "answerIndex": 1,
-    "explanation": {
-     "speak": [
-      "This is a cube. It has only flat faces, so it cannot roll. It has a flat top, so another shape can sit on it."
-     ],
-     "steps": [
-      "This is a cube.",
-      "It has only flat faces, so it cannot roll.",
-      "It has a flat top, so another shape can sit on it."
-     ],
-     "visual": {
-      "kind": "solid",
-      "solid": "cube"
-     },
-     "hint": {
-      "text": "Look for flat parts and curved parts."
-     }
-    },
-    "skillId": "M-K-E7",
-    "level": 1,
-    "seed": 9,
-    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cube\"}"
-   },
-   {
-    "type": "choice",
-    "mode": "look",
-    "fixedOrder": true,
-    "facts": {
-     "ask": "roll",
-     "solid": "cone",
-     "options": [
-      "Yes",
-      "No"
-     ]
-    },
-    "prompt": {
-     "text": "Can this shape roll?",
-     "speak": [
-      "Can this shape roll?"
-     ]
-    },
-    "stimulus": {
-     "kind": "solid",
-     "solid": "cone",
-     "speak": [
-      "cone"
+      "sphere"
      ]
     },
     "options": [
@@ -709,16 +607,153 @@
     "answerIndex": 0,
     "explanation": {
      "speak": [
-      "This is a cone. It has a curved side, so it can roll. Its top is a point, so another shape cannot sit on it."
+      "This is a sphere. It is round all over, so it can roll. It has no flat top, so another shape would roll off it."
      ],
      "steps": [
-      "This is a cone.",
-      "It has a curved side, so it can roll.",
-      "Its top is a point, so another shape cannot sit on it."
+      "This is a sphere.",
+      "It is round all over, so it can roll.",
+      "It has no flat top, so another shape would roll off it."
      ],
      "visual": {
       "kind": "solid",
-      "solid": "cone"
+      "solid": "sphere"
+     },
+     "hint": {
+      "text": "Look for flat parts and curved parts."
+     }
+    },
+    "skillId": "M-K-E7",
+    "level": 1,
+    "seed": 8,
+    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"sphere\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "look",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "roll",
+     "solid": "sphere",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    "prompt": {
+     "text": "Can this shape roll?",
+     "speak": [
+      "Can this shape roll?"
+     ]
+    },
+    "stimulus": {
+     "kind": "solid",
+     "solid": "sphere",
+     "speak": [
+      "sphere"
+     ]
+    },
+    "options": [
+     {
+      "kind": "text",
+      "value": "Yes",
+      "size": "l",
+      "speak": [
+       "Yes"
+      ]
+     },
+     {
+      "kind": "text",
+      "value": "No",
+      "size": "l",
+      "speak": [
+       "No"
+      ]
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      "This is a sphere. It is round all over, so it can roll. It has no flat top, so another shape would roll off it."
+     ],
+     "steps": [
+      "This is a sphere.",
+      "It is round all over, so it can roll.",
+      "It has no flat top, so another shape would roll off it."
+     ],
+     "visual": {
+      "kind": "solid",
+      "solid": "sphere"
+     },
+     "hint": {
+      "text": "Look for flat parts and curved parts."
+     }
+    },
+    "skillId": "M-K-E7",
+    "level": 1,
+    "seed": 9,
+    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"sphere\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "look",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "roll",
+     "solid": "sphere",
+     "thing": "basketball",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    "prompt": {
+     "text": "Can the basketball roll?",
+     "speak": [
+      "Can the basketball roll?"
+     ]
+    },
+    "stimulus": {
+     "kind": "emojiGroup",
+     "emoji": "🏀",
+     "count": 1,
+     "layout": "row",
+     "speak": [
+      "basketball"
+     ]
+    },
+    "options": [
+     {
+      "kind": "text",
+      "value": "Yes",
+      "size": "l",
+      "speak": [
+       "Yes"
+      ]
+     },
+     {
+      "kind": "text",
+      "value": "No",
+      "size": "l",
+      "speak": [
+       "No"
+      ]
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      "The basketball is shaped like a sphere. It is round all over, so it can roll. It has no flat top, so another shape would roll off it."
+     ],
+     "steps": [
+      "The basketball is shaped like a sphere.",
+      "It is round all over, so it can roll.",
+      "It has no flat top, so another shape would roll off it."
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "🏀",
+      "count": 1,
+      "layout": "row"
      },
      "hint": {
       "text": "Look for flat parts and curved parts."
@@ -727,7 +762,7 @@
     "skillId": "M-K-E7",
     "level": 1,
     "seed": 10,
-    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"cone\"}"
+    "key": "M-K-E7|1|{\"ask\":\"roll\",\"solid\":\"sphere\",\"thing\":\"basketball\"}"
    }
   ],
   "2": [
@@ -737,23 +772,26 @@
     "fixedOrder": true,
     "facts": {
      "ask": "stack",
-     "solid": "cone",
+     "solid": "sphere",
+     "thing": "basketball",
      "options": [
       "Yes",
       "No"
      ]
     },
     "prompt": {
-     "text": "Can this shape hold another shape on top?",
+     "text": "Can you stack a block on the basketball?",
      "speak": [
-      "Can this shape hold another shape on top?"
+      "Can you stack a block on the basketball?"
      ]
     },
     "stimulus": {
-     "kind": "solid",
-     "solid": "cone",
+     "kind": "emojiGroup",
+     "emoji": "🏀",
+     "count": 1,
+     "layout": "row",
      "speak": [
-      "cone"
+      "basketball"
      ]
     },
     "options": [
@@ -777,16 +815,18 @@
     "answerIndex": 1,
     "explanation": {
      "speak": [
-      "This is a cone. It has a curved side, so it can roll. Its top is a point, so another shape cannot sit on it."
+      "The basketball is shaped like a sphere. It is round all over, so it can roll. It has no flat top, so another shape would roll off it."
      ],
      "steps": [
-      "This is a cone.",
-      "It has a curved side, so it can roll.",
-      "Its top is a point, so another shape cannot sit on it."
+      "The basketball is shaped like a sphere.",
+      "It is round all over, so it can roll.",
+      "It has no flat top, so another shape would roll off it."
      ],
      "visual": {
-      "kind": "solid",
-      "solid": "cone"
+      "kind": "emojiGroup",
+      "emoji": "🏀",
+      "count": 1,
+      "layout": "row"
      },
      "hint": {
       "text": "Look for flat parts and curved parts."
@@ -795,7 +835,7 @@
     "skillId": "M-K-E7",
     "level": 2,
     "seed": 1,
-    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"cone\"}"
+    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"sphere\",\"thing\":\"basketball\"}"
    },
    {
     "type": "choice",
@@ -803,23 +843,26 @@
     "fixedOrder": true,
     "facts": {
      "ask": "stack",
-     "solid": "cone",
+     "solid": "sphere",
+     "thing": "basketball",
      "options": [
       "Yes",
       "No"
      ]
     },
     "prompt": {
-     "text": "Can this shape hold another shape on top?",
+     "text": "Can you stack a block on the basketball?",
      "speak": [
-      "Can this shape hold another shape on top?"
+      "Can you stack a block on the basketball?"
      ]
     },
     "stimulus": {
-     "kind": "solid",
-     "solid": "cone",
+     "kind": "emojiGroup",
+     "emoji": "🏀",
+     "count": 1,
+     "layout": "row",
      "speak": [
-      "cone"
+      "basketball"
      ]
     },
     "options": [
@@ -843,16 +886,18 @@
     "answerIndex": 1,
     "explanation": {
      "speak": [
-      "This is a cone. It has a curved side, so it can roll. Its top is a point, so another shape cannot sit on it."
+      "The basketball is shaped like a sphere. It is round all over, so it can roll. It has no flat top, so another shape would roll off it."
      ],
      "steps": [
-      "This is a cone.",
-      "It has a curved side, so it can roll.",
-      "Its top is a point, so another shape cannot sit on it."
+      "The basketball is shaped like a sphere.",
+      "It is round all over, so it can roll.",
+      "It has no flat top, so another shape would roll off it."
      ],
      "visual": {
-      "kind": "solid",
-      "solid": "cone"
+      "kind": "emojiGroup",
+      "emoji": "🏀",
+      "count": 1,
+      "layout": "row"
      },
      "hint": {
       "text": "Look for flat parts and curved parts."
@@ -861,7 +906,7 @@
     "skillId": "M-K-E7",
     "level": 2,
     "seed": 2,
-    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"cone\"}"
+    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"sphere\",\"thing\":\"basketball\"}"
    },
    {
     "type": "choice",
@@ -869,23 +914,26 @@
     "fixedOrder": true,
     "facts": {
      "ask": "stack",
-     "solid": "cone",
+     "solid": "sphere",
+     "thing": "basketball",
      "options": [
       "Yes",
       "No"
      ]
     },
     "prompt": {
-     "text": "Can this shape hold another shape on top?",
+     "text": "Can you stack a block on the basketball?",
      "speak": [
-      "Can this shape hold another shape on top?"
+      "Can you stack a block on the basketball?"
      ]
     },
     "stimulus": {
-     "kind": "solid",
-     "solid": "cone",
+     "kind": "emojiGroup",
+     "emoji": "🏀",
+     "count": 1,
+     "layout": "row",
      "speak": [
-      "cone"
+      "basketball"
      ]
     },
     "options": [
@@ -909,16 +957,18 @@
     "answerIndex": 1,
     "explanation": {
      "speak": [
-      "This is a cone. It has a curved side, so it can roll. Its top is a point, so another shape cannot sit on it."
+      "The basketball is shaped like a sphere. It is round all over, so it can roll. It has no flat top, so another shape would roll off it."
      ],
      "steps": [
-      "This is a cone.",
-      "It has a curved side, so it can roll.",
-      "Its top is a point, so another shape cannot sit on it."
+      "The basketball is shaped like a sphere.",
+      "It is round all over, so it can roll.",
+      "It has no flat top, so another shape would roll off it."
      ],
      "visual": {
-      "kind": "solid",
-      "solid": "cone"
+      "kind": "emojiGroup",
+      "emoji": "🏀",
+      "count": 1,
+      "layout": "row"
      },
      "hint": {
       "text": "Look for flat parts and curved parts."
@@ -927,7 +977,7 @@
     "skillId": "M-K-E7",
     "level": 2,
     "seed": 3,
-    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"cone\"}"
+    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"sphere\",\"thing\":\"basketball\"}"
    },
    {
     "type": "choice",
@@ -935,23 +985,26 @@
     "fixedOrder": true,
     "facts": {
      "ask": "stack",
-     "solid": "cylinder",
+     "solid": "cube",
+     "thing": "box",
      "options": [
       "Yes",
       "No"
      ]
     },
     "prompt": {
-     "text": "Can this shape hold another shape on top?",
+     "text": "Can you stack a block on the box?",
      "speak": [
-      "Can this shape hold another shape on top?"
+      "Can you stack a block on the box?"
      ]
     },
     "stimulus": {
-     "kind": "solid",
-     "solid": "cylinder",
+     "kind": "emojiGroup",
+     "emoji": "📦",
+     "count": 1,
+     "layout": "row",
      "speak": [
-      "cylinder"
+      "box"
      ]
     },
     "options": [
@@ -975,16 +1028,18 @@
     "answerIndex": 0,
     "explanation": {
      "speak": [
-      "This is a cylinder. It has a curved side, so it can roll. It has a flat top, so another shape can sit on it."
+      "The box is shaped like a cube. It has only flat faces, so it cannot roll. It has a flat top, so another shape can sit on it."
      ],
      "steps": [
-      "This is a cylinder.",
-      "It has a curved side, so it can roll.",
+      "The box is shaped like a cube.",
+      "It has only flat faces, so it cannot roll.",
       "It has a flat top, so another shape can sit on it."
      ],
      "visual": {
-      "kind": "solid",
-      "solid": "cylinder"
+      "kind": "emojiGroup",
+      "emoji": "📦",
+      "count": 1,
+      "layout": "row"
      },
      "hint": {
       "text": "Look for flat parts and curved parts."
@@ -993,7 +1048,7 @@
     "skillId": "M-K-E7",
     "level": 2,
     "seed": 4,
-    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"cylinder\"}"
+    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"cube\",\"thing\":\"box\"}"
    },
    {
     "type": "choice",
@@ -1001,23 +1056,26 @@
     "fixedOrder": true,
     "facts": {
      "ask": "stack",
-     "solid": "cone",
+     "solid": "sphere",
+     "thing": "basketball",
      "options": [
       "Yes",
       "No"
      ]
     },
     "prompt": {
-     "text": "Can this shape hold another shape on top?",
+     "text": "Can you stack a block on the basketball?",
      "speak": [
-      "Can this shape hold another shape on top?"
+      "Can you stack a block on the basketball?"
      ]
     },
     "stimulus": {
-     "kind": "solid",
-     "solid": "cone",
+     "kind": "emojiGroup",
+     "emoji": "🏀",
+     "count": 1,
+     "layout": "row",
      "speak": [
-      "cone"
+      "basketball"
      ]
     },
     "options": [
@@ -1041,16 +1099,18 @@
     "answerIndex": 1,
     "explanation": {
      "speak": [
-      "This is a cone. It has a curved side, so it can roll. Its top is a point, so another shape cannot sit on it."
+      "The basketball is shaped like a sphere. It is round all over, so it can roll. It has no flat top, so another shape would roll off it."
      ],
      "steps": [
-      "This is a cone.",
-      "It has a curved side, so it can roll.",
-      "Its top is a point, so another shape cannot sit on it."
+      "The basketball is shaped like a sphere.",
+      "It is round all over, so it can roll.",
+      "It has no flat top, so another shape would roll off it."
      ],
      "visual": {
-      "kind": "solid",
-      "solid": "cone"
+      "kind": "emojiGroup",
+      "emoji": "🏀",
+      "count": 1,
+      "layout": "row"
      },
      "hint": {
       "text": "Look for flat parts and curved parts."
@@ -1059,7 +1119,7 @@
     "skillId": "M-K-E7",
     "level": 2,
     "seed": 5,
-    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"cone\"}"
+    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"sphere\",\"thing\":\"basketball\"}"
    },
    {
     "type": "choice",
@@ -1067,23 +1127,26 @@
     "fixedOrder": true,
     "facts": {
      "ask": "stack",
-     "solid": "cone",
+     "solid": "sphere",
+     "thing": "ball",
      "options": [
       "Yes",
       "No"
      ]
     },
     "prompt": {
-     "text": "Can this shape hold another shape on top?",
+     "text": "Can you stack a block on the ball?",
      "speak": [
-      "Can this shape hold another shape on top?"
+      "Can you stack a block on the ball?"
      ]
     },
     "stimulus": {
-     "kind": "solid",
-     "solid": "cone",
+     "kind": "emojiGroup",
+     "emoji": "⚽",
+     "count": 1,
+     "layout": "row",
      "speak": [
-      "cone"
+      "ball"
      ]
     },
     "options": [
@@ -1107,16 +1170,18 @@
     "answerIndex": 1,
     "explanation": {
      "speak": [
-      "This is a cone. It has a curved side, so it can roll. Its top is a point, so another shape cannot sit on it."
+      "The ball is shaped like a sphere. It is round all over, so it can roll. It has no flat top, so another shape would roll off it."
      ],
      "steps": [
-      "This is a cone.",
-      "It has a curved side, so it can roll.",
-      "Its top is a point, so another shape cannot sit on it."
+      "The ball is shaped like a sphere.",
+      "It is round all over, so it can roll.",
+      "It has no flat top, so another shape would roll off it."
      ],
      "visual": {
-      "kind": "solid",
-      "solid": "cone"
+      "kind": "emojiGroup",
+      "emoji": "⚽",
+      "count": 1,
+      "layout": "row"
      },
      "hint": {
       "text": "Look for flat parts and curved parts."
@@ -1125,7 +1190,7 @@
     "skillId": "M-K-E7",
     "level": 2,
     "seed": 6,
-    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"cone\"}"
+    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"sphere\",\"thing\":\"ball\"}"
    },
    {
     "type": "choice",
@@ -1140,9 +1205,9 @@
      ]
     },
     "prompt": {
-     "text": "Can this shape hold another shape on top?",
+     "text": "Can you stack a block on this shape?",
      "speak": [
-      "Can this shape hold another shape on top?"
+      "Can you stack a block on this shape?"
      ]
     },
     "stimulus": {
@@ -1199,155 +1264,23 @@
     "fixedOrder": true,
     "facts": {
      "ask": "stack",
-     "solid": "cube",
+     "solid": "sphere",
      "options": [
       "Yes",
       "No"
      ]
     },
     "prompt": {
-     "text": "Can this shape hold another shape on top?",
+     "text": "Can you stack a block on this shape?",
      "speak": [
-      "Can this shape hold another shape on top?"
+      "Can you stack a block on this shape?"
      ]
     },
     "stimulus": {
      "kind": "solid",
-     "solid": "cube",
+     "solid": "sphere",
      "speak": [
-      "cube"
-     ]
-    },
-    "options": [
-     {
-      "kind": "text",
-      "value": "Yes",
-      "size": "l",
-      "speak": [
-       "Yes"
-      ]
-     },
-     {
-      "kind": "text",
-      "value": "No",
-      "size": "l",
-      "speak": [
-       "No"
-      ]
-     }
-    ],
-    "answerIndex": 0,
-    "explanation": {
-     "speak": [
-      "This is a cube. It has only flat faces, so it cannot roll. It has a flat top, so another shape can sit on it."
-     ],
-     "steps": [
-      "This is a cube.",
-      "It has only flat faces, so it cannot roll.",
-      "It has a flat top, so another shape can sit on it."
-     ],
-     "visual": {
-      "kind": "solid",
-      "solid": "cube"
-     },
-     "hint": {
-      "text": "Look for flat parts and curved parts."
-     }
-    },
-    "skillId": "M-K-E7",
-    "level": 2,
-    "seed": 8,
-    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"cube\"}"
-   },
-   {
-    "type": "choice",
-    "mode": "look",
-    "fixedOrder": true,
-    "facts": {
-     "ask": "stack",
-     "solid": "cube",
-     "options": [
-      "Yes",
-      "No"
-     ]
-    },
-    "prompt": {
-     "text": "Can this shape hold another shape on top?",
-     "speak": [
-      "Can this shape hold another shape on top?"
-     ]
-    },
-    "stimulus": {
-     "kind": "solid",
-     "solid": "cube",
-     "speak": [
-      "cube"
-     ]
-    },
-    "options": [
-     {
-      "kind": "text",
-      "value": "Yes",
-      "size": "l",
-      "speak": [
-       "Yes"
-      ]
-     },
-     {
-      "kind": "text",
-      "value": "No",
-      "size": "l",
-      "speak": [
-       "No"
-      ]
-     }
-    ],
-    "answerIndex": 0,
-    "explanation": {
-     "speak": [
-      "This is a cube. It has only flat faces, so it cannot roll. It has a flat top, so another shape can sit on it."
-     ],
-     "steps": [
-      "This is a cube.",
-      "It has only flat faces, so it cannot roll.",
-      "It has a flat top, so another shape can sit on it."
-     ],
-     "visual": {
-      "kind": "solid",
-      "solid": "cube"
-     },
-     "hint": {
-      "text": "Look for flat parts and curved parts."
-     }
-    },
-    "skillId": "M-K-E7",
-    "level": 2,
-    "seed": 9,
-    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"cube\"}"
-   },
-   {
-    "type": "choice",
-    "mode": "look",
-    "fixedOrder": true,
-    "facts": {
-     "ask": "stack",
-     "solid": "cone",
-     "options": [
-      "Yes",
-      "No"
-     ]
-    },
-    "prompt": {
-     "text": "Can this shape hold another shape on top?",
-     "speak": [
-      "Can this shape hold another shape on top?"
-     ]
-    },
-    "stimulus": {
-     "kind": "solid",
-     "solid": "cone",
-     "speak": [
-      "cone"
+      "sphere"
      ]
     },
     "options": [
@@ -1371,16 +1304,153 @@
     "answerIndex": 1,
     "explanation": {
      "speak": [
-      "This is a cone. It has a curved side, so it can roll. Its top is a point, so another shape cannot sit on it."
+      "This is a sphere. It is round all over, so it can roll. It has no flat top, so another shape would roll off it."
      ],
      "steps": [
-      "This is a cone.",
-      "It has a curved side, so it can roll.",
-      "Its top is a point, so another shape cannot sit on it."
+      "This is a sphere.",
+      "It is round all over, so it can roll.",
+      "It has no flat top, so another shape would roll off it."
      ],
      "visual": {
       "kind": "solid",
-      "solid": "cone"
+      "solid": "sphere"
+     },
+     "hint": {
+      "text": "Look for flat parts and curved parts."
+     }
+    },
+    "skillId": "M-K-E7",
+    "level": 2,
+    "seed": 8,
+    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"sphere\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "look",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "stack",
+     "solid": "sphere",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    "prompt": {
+     "text": "Can you stack a block on this shape?",
+     "speak": [
+      "Can you stack a block on this shape?"
+     ]
+    },
+    "stimulus": {
+     "kind": "solid",
+     "solid": "sphere",
+     "speak": [
+      "sphere"
+     ]
+    },
+    "options": [
+     {
+      "kind": "text",
+      "value": "Yes",
+      "size": "l",
+      "speak": [
+       "Yes"
+      ]
+     },
+     {
+      "kind": "text",
+      "value": "No",
+      "size": "l",
+      "speak": [
+       "No"
+      ]
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      "This is a sphere. It is round all over, so it can roll. It has no flat top, so another shape would roll off it."
+     ],
+     "steps": [
+      "This is a sphere.",
+      "It is round all over, so it can roll.",
+      "It has no flat top, so another shape would roll off it."
+     ],
+     "visual": {
+      "kind": "solid",
+      "solid": "sphere"
+     },
+     "hint": {
+      "text": "Look for flat parts and curved parts."
+     }
+    },
+    "skillId": "M-K-E7",
+    "level": 2,
+    "seed": 9,
+    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"sphere\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "look",
+    "fixedOrder": true,
+    "facts": {
+     "ask": "stack",
+     "solid": "sphere",
+     "thing": "ball",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    "prompt": {
+     "text": "Can you stack a block on the ball?",
+     "speak": [
+      "Can you stack a block on the ball?"
+     ]
+    },
+    "stimulus": {
+     "kind": "emojiGroup",
+     "emoji": "⚽",
+     "count": 1,
+     "layout": "row",
+     "speak": [
+      "ball"
+     ]
+    },
+    "options": [
+     {
+      "kind": "text",
+      "value": "Yes",
+      "size": "l",
+      "speak": [
+       "Yes"
+      ]
+     },
+     {
+      "kind": "text",
+      "value": "No",
+      "size": "l",
+      "speak": [
+       "No"
+      ]
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      "The ball is shaped like a sphere. It is round all over, so it can roll. It has no flat top, so another shape would roll off it."
+     ],
+     "steps": [
+      "The ball is shaped like a sphere.",
+      "It is round all over, so it can roll.",
+      "It has no flat top, so another shape would roll off it."
+     ],
+     "visual": {
+      "kind": "emojiGroup",
+      "emoji": "⚽",
+      "count": 1,
+      "layout": "row"
      },
      "hint": {
       "text": "Look for flat parts and curved parts."
@@ -1389,7 +1459,7 @@
     "skillId": "M-K-E7",
     "level": 2,
     "seed": 10,
-    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"cone\"}"
+    "key": "M-K-E7|2|{\"ask\":\"stack\",\"solid\":\"sphere\",\"thing\":\"ball\"}"
    }
   ],
   "3": [

@@ -1,6 +1,6 @@
 {
  "skillId": "E-K-B2",
- "version": 3,
+ "version": 4,
  "example": {
   "type": "choice",
   "mode": "listen",
@@ -1508,8 +1508,8 @@
      "target": "web",
      "relation": "lastLetter",
      "options": [
+      "d",
       "b",
-      "p",
       "q"
      ]
     },
@@ -1532,12 +1532,12 @@
     "options": [
      {
       "kind": "text",
-      "value": "b",
+      "value": "d",
       "size": "xl"
      },
      {
       "kind": "text",
-      "value": "p",
+      "value": "b",
       "size": "xl"
      },
      {
@@ -1546,7 +1546,7 @@
       "size": "xl"
      }
     ],
-    "answerIndex": 0,
+    "answerIndex": 1,
     "explanation": {
      "speak": [
       {
@@ -1641,283 +1641,11 @@
     "type": "choice",
     "mode": "listen",
     "facts": {
-     "target": "bin",
-     "relation": "lastLetter",
-     "options": [
-      "m",
-      "h",
-      "n"
-     ]
-    },
-    "prompt": {
-     "text": "Listen. Which letter does it end with?",
-     "speak": [
-      "Which letter does",
-      {
-       "word": "bin"
-      },
-      "end with?"
-     ]
-    },
-    "stimulus": {
-     "kind": "emojiGroup",
-     "emoji": "🗑️",
-     "count": 1,
-     "layout": "row"
-    },
-    "options": [
-     {
-      "kind": "text",
-      "value": "m",
-      "size": "xl"
-     },
-     {
-      "kind": "text",
-      "value": "h",
-      "size": "xl"
-     },
-     {
-      "kind": "text",
-      "value": "n",
-      "size": "xl"
-     }
-    ],
-    "answerIndex": 2,
-    "explanation": {
-     "speak": [
-      {
-       "word": "Bin"
-      },
-      "ends with",
-      {
-       "sound": "n"
-      },
-      ".",
-      "The letter",
-      {
-       "letter": "n"
-      },
-      "says",
-      {
-       "sound": "n"
-      },
-      "."
-     ],
-     "steps": [
-      "Bin ends with /n/.",
-      "The letter n says /n/."
-     ],
-     "visual": {
-      "kind": "row",
-      "children": [
-       {
-        "kind": "emojiGroup",
-        "emoji": "🗑️",
-        "count": 1,
-        "layout": "row",
-        "speak": [
-         {
-          "word": "bin"
-         }
-        ]
-       },
-       {
-        "kind": "text",
-        "value": "bin",
-        "size": "l",
-        "speak": [
-         {
-          "word": "bin"
-         }
-        ]
-       }
-      ]
-     },
-     "stepsSay": [
-      [
-       {
-        "word": "Bin"
-       },
-       "ends with",
-       {
-        "sound": "n"
-       },
-       "."
-      ],
-      [
-       "The letter",
-       {
-        "letter": "n"
-       },
-       "says",
-       {
-        "sound": "n"
-       },
-       "."
-      ]
-     ],
-     "hint": {
-      "text": "Say the word slowly. Listen to the very last sound.",
-      "say": [
-       "Say",
-       {
-        "word": "bin"
-       },
-       "slowly.",
-       "Listen to the very last sound."
-      ]
-     }
-    },
-    "skillId": "E-K-B2",
-    "level": 2,
-    "seed": 2,
-    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"bin\"}"
-   },
-   {
-    "type": "choice",
-    "mode": "listen",
-    "facts": {
-     "target": "pin",
-     "relation": "lastLetter",
-     "options": [
-      "h",
-      "n",
-      "m"
-     ]
-    },
-    "prompt": {
-     "text": "Listen. Which letter does it end with?",
-     "speak": [
-      "Which letter does",
-      {
-       "word": "pin"
-      },
-      "end with?"
-     ]
-    },
-    "stimulus": {
-     "kind": "emojiGroup",
-     "emoji": "📌",
-     "count": 1,
-     "layout": "row"
-    },
-    "options": [
-     {
-      "kind": "text",
-      "value": "h",
-      "size": "xl"
-     },
-     {
-      "kind": "text",
-      "value": "n",
-      "size": "xl"
-     },
-     {
-      "kind": "text",
-      "value": "m",
-      "size": "xl"
-     }
-    ],
-    "answerIndex": 1,
-    "explanation": {
-     "speak": [
-      {
-       "word": "Pin"
-      },
-      "ends with",
-      {
-       "sound": "n"
-      },
-      ".",
-      "The letter",
-      {
-       "letter": "n"
-      },
-      "says",
-      {
-       "sound": "n"
-      },
-      "."
-     ],
-     "steps": [
-      "Pin ends with /n/.",
-      "The letter n says /n/."
-     ],
-     "visual": {
-      "kind": "row",
-      "children": [
-       {
-        "kind": "emojiGroup",
-        "emoji": "📌",
-        "count": 1,
-        "layout": "row",
-        "speak": [
-         {
-          "word": "pin"
-         }
-        ]
-       },
-       {
-        "kind": "text",
-        "value": "pin",
-        "size": "l",
-        "speak": [
-         {
-          "word": "pin"
-         }
-        ]
-       }
-      ]
-     },
-     "stepsSay": [
-      [
-       {
-        "word": "Pin"
-       },
-       "ends with",
-       {
-        "sound": "n"
-       },
-       "."
-      ],
-      [
-       "The letter",
-       {
-        "letter": "n"
-       },
-       "says",
-       {
-        "sound": "n"
-       },
-       "."
-      ]
-     ],
-     "hint": {
-      "text": "Say the word slowly. Listen to the very last sound.",
-      "say": [
-       "Say",
-       {
-        "word": "pin"
-       },
-       "slowly.",
-       "Listen to the very last sound."
-      ]
-     }
-    },
-    "skillId": "E-K-B2",
-    "level": 2,
-    "seed": 3,
-    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"pin\"}"
-   },
-   {
-    "type": "choice",
-    "mode": "listen",
-    "facts": {
-     "target": "cup",
+     "target": "web",
      "relation": "lastLetter",
      "options": [
       "q",
-      "d",
+      "b",
       "p"
      ]
     },
@@ -1926,14 +1654,14 @@
      "speak": [
       "Which letter does",
       {
-       "word": "cup"
+       "word": "web"
       },
       "end with?"
      ]
     },
     "stimulus": {
      "kind": "emojiGroup",
-     "emoji": "🥤",
+     "emoji": "🕸️",
      "count": 1,
      "layout": "row"
     },
@@ -1945,7 +1673,7 @@
      },
      {
       "kind": "text",
-      "value": "d",
+      "value": "b",
       "size": "xl"
      },
      {
@@ -1954,52 +1682,52 @@
       "size": "xl"
      }
     ],
-    "answerIndex": 2,
+    "answerIndex": 1,
     "explanation": {
      "speak": [
       {
-       "word": "Cup"
+       "word": "Web"
       },
       "ends with",
       {
-       "sound": "p"
+       "sound": "b"
       },
       ".",
       "The letter",
       {
-       "letter": "p"
+       "letter": "b"
       },
       "says",
       {
-       "sound": "p"
+       "sound": "b"
       },
       "."
      ],
      "steps": [
-      "Cup ends with /p/.",
-      "The letter p says /p/."
+      "Web ends with /b/.",
+      "The letter b says /b/."
      ],
      "visual": {
       "kind": "row",
       "children": [
        {
         "kind": "emojiGroup",
-        "emoji": "🥤",
+        "emoji": "🕸️",
         "count": 1,
         "layout": "row",
         "speak": [
          {
-          "word": "cup"
+          "word": "web"
          }
         ]
        },
        {
         "kind": "text",
-        "value": "cup",
+        "value": "web",
         "size": "l",
         "speak": [
          {
-          "word": "cup"
+          "word": "web"
          }
         ]
        }
@@ -2008,22 +1736,22 @@
      "stepsSay": [
       [
        {
-        "word": "Cup"
+        "word": "Web"
        },
        "ends with",
        {
-        "sound": "p"
+        "sound": "b"
        },
        "."
       ],
       [
        "The letter",
        {
-        "letter": "p"
+        "letter": "b"
        },
        "says",
        {
-        "sound": "p"
+        "sound": "b"
        },
        "."
       ]
@@ -2033,7 +1761,279 @@
       "say": [
        "Say",
        {
-        "word": "cup"
+        "word": "web"
+       },
+       "slowly.",
+       "Listen to the very last sound."
+      ]
+     }
+    },
+    "skillId": "E-K-B2",
+    "level": 2,
+    "seed": 2,
+    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"web\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "target": "web",
+     "relation": "lastLetter",
+     "options": [
+      "d",
+      "q",
+      "b"
+     ]
+    },
+    "prompt": {
+     "text": "Listen. Which letter does it end with?",
+     "speak": [
+      "Which letter does",
+      {
+       "word": "web"
+      },
+      "end with?"
+     ]
+    },
+    "stimulus": {
+     "kind": "emojiGroup",
+     "emoji": "🕸️",
+     "count": 1,
+     "layout": "row"
+    },
+    "options": [
+     {
+      "kind": "text",
+      "value": "d",
+      "size": "xl"
+     },
+     {
+      "kind": "text",
+      "value": "q",
+      "size": "xl"
+     },
+     {
+      "kind": "text",
+      "value": "b",
+      "size": "xl"
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "word": "Web"
+      },
+      "ends with",
+      {
+       "sound": "b"
+      },
+      ".",
+      "The letter",
+      {
+       "letter": "b"
+      },
+      "says",
+      {
+       "sound": "b"
+      },
+      "."
+     ],
+     "steps": [
+      "Web ends with /b/.",
+      "The letter b says /b/."
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "emojiGroup",
+        "emoji": "🕸️",
+        "count": 1,
+        "layout": "row",
+        "speak": [
+         {
+          "word": "web"
+         }
+        ]
+       },
+       {
+        "kind": "text",
+        "value": "web",
+        "size": "l",
+        "speak": [
+         {
+          "word": "web"
+         }
+        ]
+       }
+      ]
+     },
+     "stepsSay": [
+      [
+       {
+        "word": "Web"
+       },
+       "ends with",
+       {
+        "sound": "b"
+       },
+       "."
+      ],
+      [
+       "The letter",
+       {
+        "letter": "b"
+       },
+       "says",
+       {
+        "sound": "b"
+       },
+       "."
+      ]
+     ],
+     "hint": {
+      "text": "Say the word slowly. Listen to the very last sound.",
+      "say": [
+       "Say",
+       {
+        "word": "web"
+       },
+       "slowly.",
+       "Listen to the very last sound."
+      ]
+     }
+    },
+    "skillId": "E-K-B2",
+    "level": 2,
+    "seed": 3,
+    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"web\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "target": "drum",
+     "relation": "lastLetter",
+     "options": [
+      "m",
+      "n",
+      "d"
+     ]
+    },
+    "prompt": {
+     "text": "Listen. Which letter does it end with?",
+     "speak": [
+      "Which letter does",
+      {
+       "word": "drum"
+      },
+      "end with?"
+     ]
+    },
+    "stimulus": {
+     "kind": "emojiGroup",
+     "emoji": "🥁",
+     "count": 1,
+     "layout": "row"
+    },
+    "options": [
+     {
+      "kind": "text",
+      "value": "m",
+      "size": "xl"
+     },
+     {
+      "kind": "text",
+      "value": "n",
+      "size": "xl"
+     },
+     {
+      "kind": "text",
+      "value": "d",
+      "size": "xl"
+     }
+    ],
+    "answerIndex": 0,
+    "explanation": {
+     "speak": [
+      {
+       "word": "Drum"
+      },
+      "ends with",
+      {
+       "sound": "m"
+      },
+      ".",
+      "The letter",
+      {
+       "letter": "m"
+      },
+      "says",
+      {
+       "sound": "m"
+      },
+      "."
+     ],
+     "steps": [
+      "Drum ends with /m/.",
+      "The letter m says /m/."
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "emojiGroup",
+        "emoji": "🥁",
+        "count": 1,
+        "layout": "row",
+        "speak": [
+         {
+          "word": "drum"
+         }
+        ]
+       },
+       {
+        "kind": "text",
+        "value": "drum",
+        "size": "l",
+        "speak": [
+         {
+          "word": "drum"
+         }
+        ]
+       }
+      ]
+     },
+     "stepsSay": [
+      [
+       {
+        "word": "Drum"
+       },
+       "ends with",
+       {
+        "sound": "m"
+       },
+       "."
+      ],
+      [
+       "The letter",
+       {
+        "letter": "m"
+       },
+       "says",
+       {
+        "sound": "m"
+       },
+       "."
+      ]
+     ],
+     "hint": {
+      "text": "Say the word slowly. Listen to the very last sound.",
+      "say": [
+       "Say",
+       {
+        "word": "drum"
        },
        "slowly.",
        "Listen to the very last sound."
@@ -2043,18 +2043,18 @@
     "skillId": "E-K-B2",
     "level": 2,
     "seed": 4,
-    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"cup\"}"
+    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"drum\"}"
    },
    {
     "type": "choice",
     "mode": "listen",
     "facts": {
-     "target": "pin",
+     "target": "crab",
      "relation": "lastLetter",
      "options": [
-      "m",
-      "h",
-      "n"
+      "q",
+      "p",
+      "b"
      ]
     },
     "prompt": {
@@ -2062,31 +2062,31 @@
      "speak": [
       "Which letter does",
       {
-       "word": "pin"
+       "word": "crab"
       },
       "end with?"
      ]
     },
     "stimulus": {
      "kind": "emojiGroup",
-     "emoji": "📌",
+     "emoji": "🦀",
      "count": 1,
      "layout": "row"
     },
     "options": [
      {
       "kind": "text",
-      "value": "m",
+      "value": "q",
       "size": "xl"
      },
      {
       "kind": "text",
-      "value": "h",
+      "value": "p",
       "size": "xl"
      },
      {
       "kind": "text",
-      "value": "n",
+      "value": "b",
       "size": "xl"
      }
     ],
@@ -2094,48 +2094,48 @@
     "explanation": {
      "speak": [
       {
-       "word": "Pin"
+       "word": "Crab"
       },
       "ends with",
       {
-       "sound": "n"
+       "sound": "b"
       },
       ".",
       "The letter",
       {
-       "letter": "n"
+       "letter": "b"
       },
       "says",
       {
-       "sound": "n"
+       "sound": "b"
       },
       "."
      ],
      "steps": [
-      "Pin ends with /n/.",
-      "The letter n says /n/."
+      "Crab ends with /b/.",
+      "The letter b says /b/."
      ],
      "visual": {
       "kind": "row",
       "children": [
        {
         "kind": "emojiGroup",
-        "emoji": "📌",
+        "emoji": "🦀",
         "count": 1,
         "layout": "row",
         "speak": [
          {
-          "word": "pin"
+          "word": "crab"
          }
         ]
        },
        {
         "kind": "text",
-        "value": "pin",
+        "value": "crab",
         "size": "l",
         "speak": [
          {
-          "word": "pin"
+          "word": "crab"
          }
         ]
        }
@@ -2144,22 +2144,22 @@
      "stepsSay": [
       [
        {
-        "word": "Pin"
+        "word": "Crab"
        },
        "ends with",
        {
-        "sound": "n"
+        "sound": "b"
        },
        "."
       ],
       [
        "The letter",
        {
-        "letter": "n"
+        "letter": "b"
        },
        "says",
        {
-        "sound": "n"
+        "sound": "b"
        },
        "."
       ]
@@ -2169,7 +2169,7 @@
       "say": [
        "Say",
        {
-        "word": "pin"
+        "word": "crab"
        },
        "slowly.",
        "Listen to the very last sound."
@@ -2179,18 +2179,18 @@
     "skillId": "E-K-B2",
     "level": 2,
     "seed": 5,
-    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"pin\"}"
+    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"crab\"}"
    },
    {
     "type": "choice",
     "mode": "listen",
     "facts": {
-     "target": "pen",
+     "target": "bed",
      "relation": "lastLetter",
      "options": [
-      "n",
-      "h",
-      "m"
+      "d",
+      "q",
+      "b"
      ]
     },
     "prompt": {
@@ -2198,31 +2198,31 @@
      "speak": [
       "Which letter does",
       {
-       "word": "pen"
+       "word": "bed"
       },
       "end with?"
      ]
     },
     "stimulus": {
      "kind": "emojiGroup",
-     "emoji": "🖊️",
+     "emoji": "🛏️",
      "count": 1,
      "layout": "row"
     },
     "options": [
      {
       "kind": "text",
-      "value": "n",
+      "value": "d",
       "size": "xl"
      },
      {
       "kind": "text",
-      "value": "h",
+      "value": "q",
       "size": "xl"
      },
      {
       "kind": "text",
-      "value": "m",
+      "value": "b",
       "size": "xl"
      }
     ],
@@ -2230,48 +2230,48 @@
     "explanation": {
      "speak": [
       {
-       "word": "Pen"
+       "word": "Bed"
       },
       "ends with",
       {
-       "sound": "n"
+       "sound": "d"
       },
       ".",
       "The letter",
       {
-       "letter": "n"
+       "letter": "d"
       },
       "says",
       {
-       "sound": "n"
+       "sound": "d"
       },
       "."
      ],
      "steps": [
-      "Pen ends with /n/.",
-      "The letter n says /n/."
+      "Bed ends with /d/.",
+      "The letter d says /d/."
      ],
      "visual": {
       "kind": "row",
       "children": [
        {
         "kind": "emojiGroup",
-        "emoji": "🖊️",
+        "emoji": "🛏️",
         "count": 1,
         "layout": "row",
         "speak": [
          {
-          "word": "pen"
+          "word": "bed"
          }
         ]
        },
        {
         "kind": "text",
-        "value": "pen",
+        "value": "bed",
         "size": "l",
         "speak": [
          {
-          "word": "pen"
+          "word": "bed"
          }
         ]
        }
@@ -2280,22 +2280,22 @@
      "stepsSay": [
       [
        {
-        "word": "Pen"
+        "word": "Bed"
        },
        "ends with",
        {
-        "sound": "n"
+        "sound": "d"
        },
        "."
       ],
       [
        "The letter",
        {
-        "letter": "n"
+        "letter": "d"
        },
        "says",
        {
-        "sound": "n"
+        "sound": "d"
        },
        "."
       ]
@@ -2305,7 +2305,7 @@
       "say": [
        "Say",
        {
-        "word": "pen"
+        "word": "bed"
        },
        "slowly.",
        "Listen to the very last sound."
@@ -2315,7 +2315,7 @@
     "skillId": "E-K-B2",
     "level": 2,
     "seed": 6,
-    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"pen\"}"
+    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"bed\"}"
    },
    {
     "type": "choice",
@@ -2457,12 +2457,12 @@
     "type": "choice",
     "mode": "listen",
     "facts": {
-     "target": "pan",
+     "target": "pin",
      "relation": "lastLetter",
      "options": [
       "m",
-      "h",
-      "n"
+      "n",
+      "h"
      ]
     },
     "prompt": {
@@ -2470,14 +2470,14 @@
      "speak": [
       "Which letter does",
       {
-       "word": "pan"
+       "word": "pin"
       },
       "end with?"
      ]
     },
     "stimulus": {
      "kind": "emojiGroup",
-     "emoji": "🍳",
+     "emoji": "📌",
      "count": 1,
      "layout": "row"
     },
@@ -2489,20 +2489,20 @@
      },
      {
       "kind": "text",
-      "value": "h",
+      "value": "n",
       "size": "xl"
      },
      {
       "kind": "text",
-      "value": "n",
+      "value": "h",
       "size": "xl"
      }
     ],
-    "answerIndex": 2,
+    "answerIndex": 1,
     "explanation": {
      "speak": [
       {
-       "word": "Pan"
+       "word": "Pin"
       },
       "ends with",
       {
@@ -2520,7 +2520,7 @@
       "."
      ],
      "steps": [
-      "Pan ends with /n/.",
+      "Pin ends with /n/.",
       "The letter n says /n/."
      ],
      "visual": {
@@ -2528,22 +2528,22 @@
       "children": [
        {
         "kind": "emojiGroup",
-        "emoji": "🍳",
+        "emoji": "📌",
         "count": 1,
         "layout": "row",
         "speak": [
          {
-          "word": "pan"
+          "word": "pin"
          }
         ]
        },
        {
         "kind": "text",
-        "value": "pan",
+        "value": "pin",
         "size": "l",
         "speak": [
          {
-          "word": "pan"
+          "word": "pin"
          }
         ]
        }
@@ -2552,7 +2552,7 @@
      "stepsSay": [
       [
        {
-        "word": "Pan"
+        "word": "Pin"
        },
        "ends with",
        {
@@ -2577,7 +2577,7 @@
       "say": [
        "Say",
        {
-        "word": "pan"
+        "word": "pin"
        },
        "slowly.",
        "Listen to the very last sound."
@@ -2587,17 +2587,153 @@
     "skillId": "E-K-B2",
     "level": 2,
     "seed": 8,
-    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"pan\"}"
+    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"pin\"}"
    },
    {
     "type": "choice",
     "mode": "listen",
     "facts": {
-     "target": "map",
+     "target": "bin",
      "relation": "lastLetter",
      "options": [
-      "d",
+      "m",
+      "n",
+      "h"
+     ]
+    },
+    "prompt": {
+     "text": "Listen. Which letter does it end with?",
+     "speak": [
+      "Which letter does",
+      {
+       "word": "bin"
+      },
+      "end with?"
+     ]
+    },
+    "stimulus": {
+     "kind": "emojiGroup",
+     "emoji": "🗑️",
+     "count": 1,
+     "layout": "row"
+    },
+    "options": [
+     {
+      "kind": "text",
+      "value": "m",
+      "size": "xl"
+     },
+     {
+      "kind": "text",
+      "value": "n",
+      "size": "xl"
+     },
+     {
+      "kind": "text",
+      "value": "h",
+      "size": "xl"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "word": "Bin"
+      },
+      "ends with",
+      {
+       "sound": "n"
+      },
+      ".",
+      "The letter",
+      {
+       "letter": "n"
+      },
+      "says",
+      {
+       "sound": "n"
+      },
+      "."
+     ],
+     "steps": [
+      "Bin ends with /n/.",
+      "The letter n says /n/."
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "emojiGroup",
+        "emoji": "🗑️",
+        "count": 1,
+        "layout": "row",
+        "speak": [
+         {
+          "word": "bin"
+         }
+        ]
+       },
+       {
+        "kind": "text",
+        "value": "bin",
+        "size": "l",
+        "speak": [
+         {
+          "word": "bin"
+         }
+        ]
+       }
+      ]
+     },
+     "stepsSay": [
+      [
+       {
+        "word": "Bin"
+       },
+       "ends with",
+       {
+        "sound": "n"
+       },
+       "."
+      ],
+      [
+       "The letter",
+       {
+        "letter": "n"
+       },
+       "says",
+       {
+        "sound": "n"
+       },
+       "."
+      ]
+     ],
+     "hint": {
+      "text": "Say the word slowly. Listen to the very last sound.",
+      "say": [
+       "Say",
+       {
+        "word": "bin"
+       },
+       "slowly.",
+       "Listen to the very last sound."
+      ]
+     }
+    },
+    "skillId": "E-K-B2",
+    "level": 2,
+    "seed": 9,
+    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"bin\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "listen",
+    "facts": {
+     "target": "hand",
+     "relation": "lastLetter",
+     "options": [
       "p",
+      "d",
       "b"
      ]
     },
@@ -2606,26 +2742,26 @@
      "speak": [
       "Which letter does",
       {
-       "word": "map"
+       "word": "hand"
       },
       "end with?"
      ]
     },
     "stimulus": {
      "kind": "emojiGroup",
-     "emoji": "🗺️",
+     "emoji": "✋",
      "count": 1,
      "layout": "row"
     },
     "options": [
      {
       "kind": "text",
-      "value": "d",
+      "value": "p",
       "size": "xl"
      },
      {
       "kind": "text",
-      "value": "p",
+      "value": "d",
       "size": "xl"
      },
      {
@@ -2638,48 +2774,48 @@
     "explanation": {
      "speak": [
       {
-       "word": "Map"
+       "word": "Hand"
       },
       "ends with",
       {
-       "sound": "p"
+       "sound": "d"
       },
       ".",
       "The letter",
       {
-       "letter": "p"
+       "letter": "d"
       },
       "says",
       {
-       "sound": "p"
+       "sound": "d"
       },
       "."
      ],
      "steps": [
-      "Map ends with /p/.",
-      "The letter p says /p/."
+      "Hand ends with /d/.",
+      "The letter d says /d/."
      ],
      "visual": {
       "kind": "row",
       "children": [
        {
         "kind": "emojiGroup",
-        "emoji": "🗺️",
+        "emoji": "✋",
         "count": 1,
         "layout": "row",
         "speak": [
          {
-          "word": "map"
+          "word": "hand"
          }
         ]
        },
        {
         "kind": "text",
-        "value": "map",
+        "value": "hand",
         "size": "l",
         "speak": [
          {
-          "word": "map"
+          "word": "hand"
          }
         ]
        }
@@ -2688,22 +2824,22 @@
      "stepsSay": [
       [
        {
-        "word": "Map"
+        "word": "Hand"
        },
        "ends with",
        {
-        "sound": "p"
+        "sound": "d"
        },
        "."
       ],
       [
        "The letter",
        {
-        "letter": "p"
+        "letter": "d"
        },
        "says",
        {
-        "sound": "p"
+        "sound": "d"
        },
        "."
       ]
@@ -2713,143 +2849,7 @@
       "say": [
        "Say",
        {
-        "word": "map"
-       },
-       "slowly.",
-       "Listen to the very last sound."
-      ]
-     }
-    },
-    "skillId": "E-K-B2",
-    "level": 2,
-    "seed": 9,
-    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"map\"}"
-   },
-   {
-    "type": "choice",
-    "mode": "listen",
-    "facts": {
-     "target": "pen",
-     "relation": "lastLetter",
-     "options": [
-      "m",
-      "h",
-      "n"
-     ]
-    },
-    "prompt": {
-     "text": "Listen. Which letter does it end with?",
-     "speak": [
-      "Which letter does",
-      {
-       "word": "pen"
-      },
-      "end with?"
-     ]
-    },
-    "stimulus": {
-     "kind": "emojiGroup",
-     "emoji": "🖊️",
-     "count": 1,
-     "layout": "row"
-    },
-    "options": [
-     {
-      "kind": "text",
-      "value": "m",
-      "size": "xl"
-     },
-     {
-      "kind": "text",
-      "value": "h",
-      "size": "xl"
-     },
-     {
-      "kind": "text",
-      "value": "n",
-      "size": "xl"
-     }
-    ],
-    "answerIndex": 2,
-    "explanation": {
-     "speak": [
-      {
-       "word": "Pen"
-      },
-      "ends with",
-      {
-       "sound": "n"
-      },
-      ".",
-      "The letter",
-      {
-       "letter": "n"
-      },
-      "says",
-      {
-       "sound": "n"
-      },
-      "."
-     ],
-     "steps": [
-      "Pen ends with /n/.",
-      "The letter n says /n/."
-     ],
-     "visual": {
-      "kind": "row",
-      "children": [
-       {
-        "kind": "emojiGroup",
-        "emoji": "🖊️",
-        "count": 1,
-        "layout": "row",
-        "speak": [
-         {
-          "word": "pen"
-         }
-        ]
-       },
-       {
-        "kind": "text",
-        "value": "pen",
-        "size": "l",
-        "speak": [
-         {
-          "word": "pen"
-         }
-        ]
-       }
-      ]
-     },
-     "stepsSay": [
-      [
-       {
-        "word": "Pen"
-       },
-       "ends with",
-       {
-        "sound": "n"
-       },
-       "."
-      ],
-      [
-       "The letter",
-       {
-        "letter": "n"
-       },
-       "says",
-       {
-        "sound": "n"
-       },
-       "."
-      ]
-     ],
-     "hint": {
-      "text": "Say the word slowly. Listen to the very last sound.",
-      "say": [
-       "Say",
-       {
-        "word": "pen"
+        "word": "hand"
        },
        "slowly.",
        "Listen to the very last sound."
@@ -2859,7 +2859,7 @@
     "skillId": "E-K-B2",
     "level": 2,
     "seed": 10,
-    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"pen\"}"
+    "key": "E-K-B2|2|{\"relation\":\"lastLetter\",\"target\":\"hand\"}"
    }
   ]
  }

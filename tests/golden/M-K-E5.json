@@ -1,43 +1,43 @@
 {
  "skillId": "M-K-E5",
- "version": 3,
+ "version": 4,
  "example": {
   "type": "choice",
   "mode": "look",
   "facts": {
    "ask": "makes",
-   "piece": "triangle",
+   "piece": "trapezoid",
    "count": 2,
    "options": [
-    "square",
+    "hexagon",
     "heart",
     "circle"
    ]
   },
   "prompt": {
-   "text": "These 2 triangles fit together. Which shape do they make?",
+   "text": "These 2 pieces fit together. Which shape do they make?",
    "speak": [
     "These ",
     {
      "number": 2
     },
-    " triangles fit together. Which shape do they make?"
+    " pieces fit together. Which shape do they make?"
    ]
   },
   "stimulus": {
    "kind": "figure",
-   "figure": "square-2tri",
+   "figure": "hex-2trap",
    "show": "pieces"
   },
   "options": [
    {
     "kind": "shape",
-    "shape": "square",
+    "shape": "hexagon",
     "color": "orange",
     "size": "m",
     "rotation": 0,
     "speak": [
-     "square"
+     "hexagon"
     ]
    },
    {
@@ -67,14 +67,14 @@
     {
      "number": 2
     },
-    " triangles put together make a square."
+    " trapezoids put together make a hexagon."
    ],
    "steps": [
-    "2 triangles put together make a square."
+    "2 trapezoids put together make a hexagon."
    ],
    "visual": {
     "kind": "figure",
-    "figure": "square-2tri",
+    "figure": "hex-2trap",
     "show": "cut"
    },
    "hint": {
@@ -84,7 +84,7 @@
   "skillId": "M-K-E5",
   "level": 1,
   "seed": 642,
-  "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":2,\"piece\":\"triangle\"}"
+  "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":2,\"piece\":\"trapezoid\"}"
  },
  "levels": {
   "1": [
@@ -93,8 +93,8 @@
     "mode": "look",
     "facts": {
      "ask": "makes",
-     "piece": "triangle",
-     "count": 2,
+     "piece": "square",
+     "count": 4,
      "options": [
       "star",
       "square",
@@ -102,18 +102,18 @@
      ]
     },
     "prompt": {
-     "text": "These 2 triangles fit together. Which shape do they make?",
+     "text": "These 4 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
-       "number": 2
+       "number": 4
       },
-      " triangles fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
      "kind": "figure",
-     "figure": "square-2tri",
+     "figure": "square-4sq",
      "show": "pieces"
     },
     "options": [
@@ -152,16 +152,16 @@
     "explanation": {
      "speak": [
       {
-       "number": 2
+       "number": 4
       },
-      " triangles put together make a square."
+      " squares put together make a bigger square."
      ],
      "steps": [
-      "2 triangles put together make a square."
+      "4 squares put together make a bigger square."
      ],
      "visual": {
       "kind": "figure",
-      "figure": "square-2tri",
+      "figure": "square-4sq",
       "show": "cut"
      },
      "hint": {
@@ -171,45 +171,45 @@
     "skillId": "M-K-E5",
     "level": 1,
     "seed": 1,
-    "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":2,\"piece\":\"triangle\"}"
+    "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":4,\"piece\":\"square\"}"
    },
    {
     "type": "choice",
     "mode": "look",
     "facts": {
      "ask": "makes",
-     "piece": "trapezoid",
-     "count": 2,
+     "piece": "square",
+     "count": 4,
      "options": [
-      "hexagon",
+      "square",
       "oval",
       "star"
      ]
     },
     "prompt": {
-     "text": "These 2 trapezoids fit together. Which shape do they make?",
+     "text": "These 4 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
-       "number": 2
+       "number": 4
       },
-      " trapezoids fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
      "kind": "figure",
-     "figure": "hex-2trap",
+     "figure": "square-4sq",
      "show": "pieces"
     },
     "options": [
      {
       "kind": "shape",
-      "shape": "hexagon",
+      "shape": "square",
       "color": "orange",
       "size": "m",
       "rotation": 0,
       "speak": [
-       "hexagon"
+       "square"
       ]
      },
      {
@@ -237,16 +237,16 @@
     "explanation": {
      "speak": [
       {
-       "number": 2
+       "number": 4
       },
-      " trapezoids put together make a hexagon."
+      " squares put together make a bigger square."
      ],
      "steps": [
-      "2 trapezoids put together make a hexagon."
+      "4 squares put together make a bigger square."
      ],
      "visual": {
       "kind": "figure",
-      "figure": "hex-2trap",
+      "figure": "square-4sq",
       "show": "cut"
      },
      "hint": {
@@ -256,34 +256,34 @@
     "skillId": "M-K-E5",
     "level": 1,
     "seed": 2,
-    "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":2,\"piece\":\"trapezoid\"}"
+    "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":4,\"piece\":\"square\"}"
    },
    {
     "type": "choice",
     "mode": "look",
     "facts": {
      "ask": "makes",
-     "piece": "trapezoid",
-     "count": 2,
+     "piece": "square",
+     "count": 4,
      "options": [
       "oval",
-      "hexagon",
+      "square",
       "star"
      ]
     },
     "prompt": {
-     "text": "These 2 trapezoids fit together. Which shape do they make?",
+     "text": "These 4 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
-       "number": 2
+       "number": 4
       },
-      " trapezoids fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
      "kind": "figure",
-     "figure": "hex-2trap",
+     "figure": "square-4sq",
      "show": "pieces"
     },
     "options": [
@@ -299,12 +299,12 @@
      },
      {
       "kind": "shape",
-      "shape": "hexagon",
+      "shape": "square",
       "color": "orange",
       "size": "m",
       "rotation": 0,
       "speak": [
-       "hexagon"
+       "square"
       ]
      },
      {
@@ -322,16 +322,16 @@
     "explanation": {
      "speak": [
       {
-       "number": 2
+       "number": 4
       },
-      " trapezoids put together make a hexagon."
+      " squares put together make a bigger square."
      ],
      "steps": [
-      "2 trapezoids put together make a hexagon."
+      "4 squares put together make a bigger square."
      ],
      "visual": {
       "kind": "figure",
-      "figure": "hex-2trap",
+      "figure": "square-4sq",
       "show": "cut"
      },
      "hint": {
@@ -341,34 +341,34 @@
     "skillId": "M-K-E5",
     "level": 1,
     "seed": 3,
-    "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":2,\"piece\":\"trapezoid\"}"
+    "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":4,\"piece\":\"square\"}"
    },
    {
     "type": "choice",
     "mode": "look",
     "facts": {
      "ask": "makes",
-     "piece": "trapezoid",
-     "count": 2,
+     "piece": "triangle",
+     "count": 4,
      "options": [
       "oval",
       "star",
-      "hexagon"
+      "triangle"
      ]
     },
     "prompt": {
-     "text": "These 2 trapezoids fit together. Which shape do they make?",
+     "text": "These 4 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
-       "number": 2
+       "number": 4
       },
-      " trapezoids fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
      "kind": "figure",
-     "figure": "hex-2trap",
+     "figure": "tri-4tri",
      "show": "pieces"
     },
     "options": [
@@ -394,12 +394,12 @@
      },
      {
       "kind": "shape",
-      "shape": "hexagon",
+      "shape": "triangle",
       "color": "orange",
       "size": "m",
       "rotation": 0,
       "speak": [
-       "hexagon"
+       "triangle"
       ]
      }
     ],
@@ -407,16 +407,16 @@
     "explanation": {
      "speak": [
       {
-       "number": 2
+       "number": 4
       },
-      " trapezoids put together make a hexagon."
+      " triangles put together make a bigger triangle."
      ],
      "steps": [
-      "2 trapezoids put together make a hexagon."
+      "4 triangles put together make a bigger triangle."
      ],
      "visual": {
       "kind": "figure",
-      "figure": "hex-2trap",
+      "figure": "tri-4tri",
       "show": "cut"
      },
      "hint": {
@@ -426,34 +426,34 @@
     "skillId": "M-K-E5",
     "level": 1,
     "seed": 4,
-    "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":2,\"piece\":\"trapezoid\"}"
+    "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":4,\"piece\":\"triangle\"}"
    },
    {
     "type": "choice",
     "mode": "look",
     "facts": {
      "ask": "makes",
-     "piece": "trapezoid",
-     "count": 2,
+     "piece": "square",
+     "count": 4,
      "options": [
       "heart",
       "oval",
-      "hexagon"
+      "square"
      ]
     },
     "prompt": {
-     "text": "These 2 trapezoids fit together. Which shape do they make?",
+     "text": "These 4 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
-       "number": 2
+       "number": 4
       },
-      " trapezoids fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
      "kind": "figure",
-     "figure": "hex-2trap",
+     "figure": "square-4sq",
      "show": "pieces"
     },
     "options": [
@@ -479,6 +479,81 @@
      },
      {
       "kind": "shape",
+      "shape": "square",
+      "color": "orange",
+      "size": "m",
+      "rotation": 0,
+      "speak": [
+       "square"
+      ]
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "number": 4
+      },
+      " squares put together make a bigger square."
+     ],
+     "steps": [
+      "4 squares put together make a bigger square."
+     ],
+     "visual": {
+      "kind": "figure",
+      "figure": "square-4sq",
+      "show": "cut"
+     },
+     "hint": {
+      "text": "Picture the pieces pushed together. Look at the outside edge."
+     }
+    },
+    "skillId": "M-K-E5",
+    "level": 1,
+    "seed": 5,
+    "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":4,\"piece\":\"square\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "look",
+    "facts": {
+     "ask": "makes",
+     "piece": "trapezoid",
+     "count": 2,
+     "options": [
+      "star",
+      "hexagon",
+      "oval"
+     ]
+    },
+    "prompt": {
+     "text": "These 2 pieces fit together. Which shape do they make?",
+     "speak": [
+      "These ",
+      {
+       "number": 2
+      },
+      " pieces fit together. Which shape do they make?"
+     ]
+    },
+    "stimulus": {
+     "kind": "figure",
+     "figure": "hex-2trap",
+     "show": "pieces"
+    },
+    "options": [
+     {
+      "kind": "shape",
+      "shape": "star",
+      "color": "orange",
+      "size": "m",
+      "rotation": 0,
+      "speak": [
+       "star"
+      ]
+     },
+     {
+      "kind": "shape",
       "shape": "hexagon",
       "color": "orange",
       "size": "m",
@@ -486,9 +561,19 @@
       "speak": [
        "hexagon"
       ]
+     },
+     {
+      "kind": "shape",
+      "shape": "oval",
+      "color": "orange",
+      "size": "m",
+      "rotation": 0,
+      "speak": [
+       "oval"
+      ]
      }
     ],
-    "answerIndex": 2,
+    "answerIndex": 1,
     "explanation": {
      "speak": [
       {
@@ -510,93 +595,8 @@
     },
     "skillId": "M-K-E5",
     "level": 1,
-    "seed": 5,
-    "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":2,\"piece\":\"trapezoid\"}"
-   },
-   {
-    "type": "choice",
-    "mode": "look",
-    "facts": {
-     "ask": "makes",
-     "piece": "triangle",
-     "count": 2,
-     "options": [
-      "star",
-      "square",
-      "oval"
-     ]
-    },
-    "prompt": {
-     "text": "These 2 triangles fit together. Which shape do they make?",
-     "speak": [
-      "These ",
-      {
-       "number": 2
-      },
-      " triangles fit together. Which shape do they make?"
-     ]
-    },
-    "stimulus": {
-     "kind": "figure",
-     "figure": "square-2tri",
-     "show": "pieces"
-    },
-    "options": [
-     {
-      "kind": "shape",
-      "shape": "star",
-      "color": "orange",
-      "size": "m",
-      "rotation": 0,
-      "speak": [
-       "star"
-      ]
-     },
-     {
-      "kind": "shape",
-      "shape": "square",
-      "color": "orange",
-      "size": "m",
-      "rotation": 0,
-      "speak": [
-       "square"
-      ]
-     },
-     {
-      "kind": "shape",
-      "shape": "oval",
-      "color": "orange",
-      "size": "m",
-      "rotation": 0,
-      "speak": [
-       "oval"
-      ]
-     }
-    ],
-    "answerIndex": 1,
-    "explanation": {
-     "speak": [
-      {
-       "number": 2
-      },
-      " triangles put together make a square."
-     ],
-     "steps": [
-      "2 triangles put together make a square."
-     ],
-     "visual": {
-      "kind": "figure",
-      "figure": "square-2tri",
-      "show": "cut"
-     },
-     "hint": {
-      "text": "Picture the pieces pushed together. Look at the outside edge."
-     }
-    },
-    "skillId": "M-K-E5",
-    "level": 1,
     "seed": 6,
-    "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":2,\"piece\":\"triangle\"}"
+    "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":2,\"piece\":\"trapezoid\"}"
    },
    {
     "type": "choice",
@@ -612,13 +612,13 @@
      ]
     },
     "prompt": {
-     "text": "These 2 squares fit together. Which shape do they make?",
+     "text": "These 2 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
        "number": 2
       },
-      " squares fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
@@ -697,13 +697,13 @@
      ]
     },
     "prompt": {
-     "text": "These 2 squares fit together. Which shape do they make?",
+     "text": "These 2 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
        "number": 2
       },
-      " squares fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
@@ -782,13 +782,13 @@
      ]
     },
     "prompt": {
-     "text": "These 2 squares fit together. Which shape do they make?",
+     "text": "These 2 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
        "number": 2
       },
-      " squares fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
@@ -858,27 +858,27 @@
     "mode": "look",
     "facts": {
      "ask": "makes",
-     "piece": "triangle",
+     "piece": "trapezoid",
      "count": 2,
      "options": [
       "heart",
-      "square",
+      "hexagon",
       "circle"
      ]
     },
     "prompt": {
-     "text": "These 2 triangles fit together. Which shape do they make?",
+     "text": "These 2 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
        "number": 2
       },
-      " triangles fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
      "kind": "figure",
-     "figure": "square-2tri",
+     "figure": "hex-2trap",
      "show": "pieces"
     },
     "options": [
@@ -894,12 +894,12 @@
      },
      {
       "kind": "shape",
-      "shape": "square",
+      "shape": "hexagon",
       "color": "orange",
       "size": "m",
       "rotation": 0,
       "speak": [
-       "square"
+       "hexagon"
       ]
      },
      {
@@ -919,14 +919,14 @@
       {
        "number": 2
       },
-      " triangles put together make a square."
+      " trapezoids put together make a hexagon."
      ],
      "steps": [
-      "2 triangles put together make a square."
+      "2 trapezoids put together make a hexagon."
      ],
      "visual": {
       "kind": "figure",
-      "figure": "square-2tri",
+      "figure": "hex-2trap",
       "show": "cut"
      },
      "hint": {
@@ -936,7 +936,7 @@
     "skillId": "M-K-E5",
     "level": 1,
     "seed": 10,
-    "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":2,\"piece\":\"triangle\"}"
+    "key": "M-K-E5|1|{\"ask\":\"makes\",\"count\":2,\"piece\":\"trapezoid\"}"
    }
   ],
   "2": [
@@ -954,13 +954,13 @@
      ]
     },
     "prompt": {
-     "text": "These 6 triangles fit together. Which shape do they make?",
+     "text": "These 6 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
        "number": 6
       },
-      " triangles fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
@@ -1030,38 +1030,38 @@
     "mode": "look",
     "facts": {
      "ask": "makes",
-     "piece": "triangle",
-     "count": 6,
+     "piece": "square",
+     "count": 4,
      "options": [
-      "hexagon",
+      "square",
       "oval",
       "star"
      ]
     },
     "prompt": {
-     "text": "These 6 triangles fit together. Which shape do they make?",
+     "text": "These 4 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
-       "number": 6
+       "number": 4
       },
-      " triangles fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
      "kind": "figure",
-     "figure": "hex-6tri",
+     "figure": "square-4sq",
      "show": "pieces"
     },
     "options": [
      {
       "kind": "shape",
-      "shape": "hexagon",
+      "shape": "square",
       "color": "orange",
       "size": "m",
       "rotation": 0,
       "speak": [
-       "hexagon"
+       "square"
       ]
      },
      {
@@ -1089,16 +1089,16 @@
     "explanation": {
      "speak": [
       {
-       "number": 6
+       "number": 4
       },
-      " triangles put together make a hexagon."
+      " squares put together make a bigger square."
      ],
      "steps": [
-      "6 triangles put together make a hexagon."
+      "4 squares put together make a bigger square."
      ],
      "visual": {
       "kind": "figure",
-      "figure": "hex-6tri",
+      "figure": "square-4sq",
       "show": "cut"
      },
      "hint": {
@@ -1108,92 +1108,7 @@
     "skillId": "M-K-E5",
     "level": 2,
     "seed": 2,
-    "key": "M-K-E5|2|{\"ask\":\"makes\",\"count\":6,\"piece\":\"triangle\"}"
-   },
-   {
-    "type": "choice",
-    "mode": "look",
-    "facts": {
-     "ask": "makes",
-     "piece": "triangle",
-     "count": 6,
-     "options": [
-      "oval",
-      "hexagon",
-      "star"
-     ]
-    },
-    "prompt": {
-     "text": "These 6 triangles fit together. Which shape do they make?",
-     "speak": [
-      "These ",
-      {
-       "number": 6
-      },
-      " triangles fit together. Which shape do they make?"
-     ]
-    },
-    "stimulus": {
-     "kind": "figure",
-     "figure": "hex-6tri",
-     "show": "pieces"
-    },
-    "options": [
-     {
-      "kind": "shape",
-      "shape": "oval",
-      "color": "orange",
-      "size": "m",
-      "rotation": 0,
-      "speak": [
-       "oval"
-      ]
-     },
-     {
-      "kind": "shape",
-      "shape": "hexagon",
-      "color": "orange",
-      "size": "m",
-      "rotation": 0,
-      "speak": [
-       "hexagon"
-      ]
-     },
-     {
-      "kind": "shape",
-      "shape": "star",
-      "color": "orange",
-      "size": "m",
-      "rotation": 0,
-      "speak": [
-       "star"
-      ]
-     }
-    ],
-    "answerIndex": 1,
-    "explanation": {
-     "speak": [
-      {
-       "number": 6
-      },
-      " triangles put together make a hexagon."
-     ],
-     "steps": [
-      "6 triangles put together make a hexagon."
-     ],
-     "visual": {
-      "kind": "figure",
-      "figure": "hex-6tri",
-      "show": "cut"
-     },
-     "hint": {
-      "text": "Picture the pieces pushed together. Look at the outside edge."
-     }
-    },
-    "skillId": "M-K-E5",
-    "level": 2,
-    "seed": 3,
-    "key": "M-K-E5|2|{\"ask\":\"makes\",\"count\":6,\"piece\":\"triangle\"}"
+    "key": "M-K-E5|2|{\"ask\":\"makes\",\"count\":4,\"piece\":\"square\"}"
    },
    {
     "type": "choice",
@@ -1204,18 +1119,18 @@
      "count": 4,
      "options": [
       "oval",
-      "star",
-      "square"
+      "square",
+      "star"
      ]
     },
     "prompt": {
-     "text": "These 4 squares fit together. Which shape do they make?",
+     "text": "These 4 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
        "number": 4
       },
-      " squares fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
@@ -1236,12 +1151,182 @@
      },
      {
       "kind": "shape",
+      "shape": "square",
+      "color": "orange",
+      "size": "m",
+      "rotation": 0,
+      "speak": [
+       "square"
+      ]
+     },
+     {
+      "kind": "shape",
       "shape": "star",
       "color": "orange",
       "size": "m",
       "rotation": 0,
       "speak": [
        "star"
+      ]
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "number": 4
+      },
+      " squares put together make a bigger square."
+     ],
+     "steps": [
+      "4 squares put together make a bigger square."
+     ],
+     "visual": {
+      "kind": "figure",
+      "figure": "square-4sq",
+      "show": "cut"
+     },
+     "hint": {
+      "text": "Picture the pieces pushed together. Look at the outside edge."
+     }
+    },
+    "skillId": "M-K-E5",
+    "level": 2,
+    "seed": 3,
+    "key": "M-K-E5|2|{\"ask\":\"makes\",\"count\":4,\"piece\":\"square\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "look",
+    "facts": {
+     "ask": "makes",
+     "piece": "triangle",
+     "count": 4,
+     "options": [
+      "oval",
+      "star",
+      "triangle"
+     ]
+    },
+    "prompt": {
+     "text": "These 4 pieces fit together. Which shape do they make?",
+     "speak": [
+      "These ",
+      {
+       "number": 4
+      },
+      " pieces fit together. Which shape do they make?"
+     ]
+    },
+    "stimulus": {
+     "kind": "figure",
+     "figure": "tri-4tri",
+     "show": "pieces"
+    },
+    "options": [
+     {
+      "kind": "shape",
+      "shape": "oval",
+      "color": "orange",
+      "size": "m",
+      "rotation": 0,
+      "speak": [
+       "oval"
+      ]
+     },
+     {
+      "kind": "shape",
+      "shape": "star",
+      "color": "orange",
+      "size": "m",
+      "rotation": 0,
+      "speak": [
+       "star"
+      ]
+     },
+     {
+      "kind": "shape",
+      "shape": "triangle",
+      "color": "orange",
+      "size": "m",
+      "rotation": 0,
+      "speak": [
+       "triangle"
+      ]
+     }
+    ],
+    "answerIndex": 2,
+    "explanation": {
+     "speak": [
+      {
+       "number": 4
+      },
+      " triangles put together make a bigger triangle."
+     ],
+     "steps": [
+      "4 triangles put together make a bigger triangle."
+     ],
+     "visual": {
+      "kind": "figure",
+      "figure": "tri-4tri",
+      "show": "cut"
+     },
+     "hint": {
+      "text": "Picture the pieces pushed together. Look at the outside edge."
+     }
+    },
+    "skillId": "M-K-E5",
+    "level": 2,
+    "seed": 4,
+    "key": "M-K-E5|2|{\"ask\":\"makes\",\"count\":4,\"piece\":\"triangle\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "look",
+    "facts": {
+     "ask": "makes",
+     "piece": "square",
+     "count": 4,
+     "options": [
+      "heart",
+      "oval",
+      "square"
+     ]
+    },
+    "prompt": {
+     "text": "These 4 pieces fit together. Which shape do they make?",
+     "speak": [
+      "These ",
+      {
+       "number": 4
+      },
+      " pieces fit together. Which shape do they make?"
+     ]
+    },
+    "stimulus": {
+     "kind": "figure",
+     "figure": "square-4sq",
+     "show": "pieces"
+    },
+    "options": [
+     {
+      "kind": "shape",
+      "shape": "heart",
+      "color": "orange",
+      "size": "m",
+      "rotation": 0,
+      "speak": [
+       "heart"
+      ]
+     },
+     {
+      "kind": "shape",
+      "shape": "oval",
+      "color": "orange",
+      "size": "m",
+      "rotation": 0,
+      "speak": [
+       "oval"
       ]
      },
      {
@@ -1277,7 +1362,7 @@
     },
     "skillId": "M-K-E5",
     "level": 2,
-    "seed": 4,
+    "seed": 5,
     "key": "M-K-E5|2|{\"ask\":\"makes\",\"count\":4,\"piece\":\"square\"}"
    },
    {
@@ -1288,109 +1373,24 @@
      "piece": "triangle",
      "count": 6,
      "options": [
-      "heart",
-      "oval",
-      "hexagon"
-     ]
-    },
-    "prompt": {
-     "text": "These 6 triangles fit together. Which shape do they make?",
-     "speak": [
-      "These ",
-      {
-       "number": 6
-      },
-      " triangles fit together. Which shape do they make?"
-     ]
-    },
-    "stimulus": {
-     "kind": "figure",
-     "figure": "hex-6tri",
-     "show": "pieces"
-    },
-    "options": [
-     {
-      "kind": "shape",
-      "shape": "heart",
-      "color": "orange",
-      "size": "m",
-      "rotation": 0,
-      "speak": [
-       "heart"
-      ]
-     },
-     {
-      "kind": "shape",
-      "shape": "oval",
-      "color": "orange",
-      "size": "m",
-      "rotation": 0,
-      "speak": [
-       "oval"
-      ]
-     },
-     {
-      "kind": "shape",
-      "shape": "hexagon",
-      "color": "orange",
-      "size": "m",
-      "rotation": 0,
-      "speak": [
-       "hexagon"
-      ]
-     }
-    ],
-    "answerIndex": 2,
-    "explanation": {
-     "speak": [
-      {
-       "number": 6
-      },
-      " triangles put together make a hexagon."
-     ],
-     "steps": [
-      "6 triangles put together make a hexagon."
-     ],
-     "visual": {
-      "kind": "figure",
-      "figure": "hex-6tri",
-      "show": "cut"
-     },
-     "hint": {
-      "text": "Picture the pieces pushed together. Look at the outside edge."
-     }
-    },
-    "skillId": "M-K-E5",
-    "level": 2,
-    "seed": 5,
-    "key": "M-K-E5|2|{\"ask\":\"makes\",\"count\":6,\"piece\":\"triangle\"}"
-   },
-   {
-    "type": "choice",
-    "mode": "look",
-    "facts": {
-     "ask": "makes",
-     "piece": "trapezoid",
-     "count": 2,
-     "options": [
       "star",
       "hexagon",
       "oval"
      ]
     },
     "prompt": {
-     "text": "These 2 trapezoids fit together. Which shape do they make?",
+     "text": "These 6 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
-       "number": 2
+       "number": 6
       },
-      " trapezoids fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
      "kind": "figure",
-     "figure": "hex-2trap",
+     "figure": "hex-6tri",
      "show": "pieces"
     },
     "options": [
@@ -1429,16 +1429,16 @@
     "explanation": {
      "speak": [
       {
-       "number": 2
+       "number": 6
       },
-      " trapezoids put together make a hexagon."
+      " triangles put together make a hexagon."
      ],
      "steps": [
-      "2 trapezoids put together make a hexagon."
+      "6 triangles put together make a hexagon."
      ],
      "visual": {
       "kind": "figure",
-      "figure": "hex-2trap",
+      "figure": "hex-6tri",
       "show": "cut"
      },
      "hint": {
@@ -1448,7 +1448,7 @@
     "skillId": "M-K-E5",
     "level": 2,
     "seed": 6,
-    "key": "M-K-E5|2|{\"ask\":\"makes\",\"count\":2,\"piece\":\"trapezoid\"}"
+    "key": "M-K-E5|2|{\"ask\":\"makes\",\"count\":6,\"piece\":\"triangle\"}"
    },
    {
     "type": "choice",
@@ -1464,13 +1464,13 @@
      ]
     },
     "prompt": {
-     "text": "These 2 squares fit together. Which shape do they make?",
+     "text": "These 2 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
        "number": 2
       },
-      " squares fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
@@ -1549,13 +1549,13 @@
      ]
     },
     "prompt": {
-     "text": "These 2 squares fit together. Which shape do they make?",
+     "text": "These 2 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
        "number": 2
       },
-      " squares fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
@@ -1625,38 +1625,38 @@
     "mode": "look",
     "facts": {
      "ask": "makes",
-     "piece": "square",
+     "piece": "triangle",
      "count": 2,
      "options": [
-      "rectangle",
+      "square",
       "oval",
       "heart"
      ]
     },
     "prompt": {
-     "text": "These 2 squares fit together. Which shape do they make?",
+     "text": "These 2 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
        "number": 2
       },
-      " squares fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
      "kind": "figure",
-     "figure": "rect-2sq",
+     "figure": "square-2tri",
      "show": "pieces"
     },
     "options": [
      {
       "kind": "shape",
-      "shape": "rectangle",
+      "shape": "square",
       "color": "orange",
       "size": "m",
       "rotation": 0,
       "speak": [
-       "rectangle"
+       "square"
       ]
      },
      {
@@ -1686,14 +1686,14 @@
       {
        "number": 2
       },
-      " squares put together make a rectangle."
+      " triangles put together make a square."
      ],
      "steps": [
-      "2 squares put together make a rectangle."
+      "2 triangles put together make a square."
      ],
      "visual": {
       "kind": "figure",
-      "figure": "rect-2sq",
+      "figure": "square-2tri",
       "show": "cut"
      },
      "hint": {
@@ -1703,15 +1703,15 @@
     "skillId": "M-K-E5",
     "level": 2,
     "seed": 9,
-    "key": "M-K-E5|2|{\"ask\":\"makes\",\"count\":2,\"piece\":\"square\"}"
+    "key": "M-K-E5|2|{\"ask\":\"makes\",\"count\":2,\"piece\":\"triangle\"}"
    },
    {
     "type": "choice",
     "mode": "look",
     "facts": {
      "ask": "makes",
-     "piece": "trapezoid",
-     "count": 2,
+     "piece": "triangle",
+     "count": 6,
      "options": [
       "heart",
       "hexagon",
@@ -1719,18 +1719,18 @@
      ]
     },
     "prompt": {
-     "text": "These 2 trapezoids fit together. Which shape do they make?",
+     "text": "These 6 pieces fit together. Which shape do they make?",
      "speak": [
       "These ",
       {
-       "number": 2
+       "number": 6
       },
-      " trapezoids fit together. Which shape do they make?"
+      " pieces fit together. Which shape do they make?"
      ]
     },
     "stimulus": {
      "kind": "figure",
-     "figure": "hex-2trap",
+     "figure": "hex-6tri",
      "show": "pieces"
     },
     "options": [
@@ -1769,16 +1769,16 @@
     "explanation": {
      "speak": [
       {
-       "number": 2
+       "number": 6
       },
-      " trapezoids put together make a hexagon."
+      " triangles put together make a hexagon."
      ],
      "steps": [
-      "2 trapezoids put together make a hexagon."
+      "6 triangles put together make a hexagon."
      ],
      "visual": {
       "kind": "figure",
-      "figure": "hex-2trap",
+      "figure": "hex-6tri",
       "show": "cut"
      },
      "hint": {
@@ -1788,7 +1788,7 @@
     "skillId": "M-K-E5",
     "level": 2,
     "seed": 10,
-    "key": "M-K-E5|2|{\"ask\":\"makes\",\"count\":2,\"piece\":\"trapezoid\"}"
+    "key": "M-K-E5|2|{\"ask\":\"makes\",\"count\":6,\"piece\":\"triangle\"}"
    }
   ],
   "3": [
@@ -1799,9 +1799,9 @@
      "ask": "pieces",
      "makes": "hexagon",
      "options": [
+      "4 triangle",
       "6 triangle",
-      "4 square",
-      "2 triangle"
+      "4 square"
      ]
     },
     "prompt": {
@@ -1820,6 +1820,11 @@
     "options": [
      {
       "kind": "figure",
+      "figure": "tri-4tri",
+      "show": "pieces"
+     },
+     {
+      "kind": "figure",
       "figure": "hex-6tri",
       "show": "pieces"
      },
@@ -1827,14 +1832,9 @@
       "kind": "figure",
       "figure": "square-4sq",
       "show": "pieces"
-     },
-     {
-      "kind": "figure",
-      "figure": "square-2tri",
-      "show": "pieces"
      }
     ],
-    "answerIndex": 0,
+    "answerIndex": 1,
     "explanation": {
      "speak": [
       {
@@ -1864,22 +1864,22 @@
     "mode": "look",
     "facts": {
      "ask": "pieces",
-     "makes": "hexagon",
+     "makes": "square",
      "options": [
-      "6 triangle",
       "4 square",
-      "2 triangle"
+      "6 triangle",
+      "4 triangle"
      ]
     },
     "prompt": {
-     "text": "Which pieces make this hexagon?",
+     "text": "Which pieces make this square?",
      "speak": [
-      "Which pieces make this hexagon?"
+      "Which pieces make this square?"
      ]
     },
     "stimulus": {
      "kind": "shape",
-     "shape": "hexagon",
+     "shape": "square",
      "color": "orange",
      "size": "l",
      "rotation": 0
@@ -1887,17 +1887,17 @@
     "options": [
      {
       "kind": "figure",
-      "figure": "hex-6tri",
-      "show": "pieces"
-     },
-     {
-      "kind": "figure",
       "figure": "square-4sq",
       "show": "pieces"
      },
      {
       "kind": "figure",
-      "figure": "square-2tri",
+      "figure": "hex-6tri",
+      "show": "pieces"
+     },
+     {
+      "kind": "figure",
+      "figure": "tri-4tri",
       "show": "pieces"
      }
     ],
@@ -1905,16 +1905,16 @@
     "explanation": {
      "speak": [
       {
-       "number": 6
+       "number": 4
       },
-      " triangles put together make a hexagon."
+      " squares put together make a bigger square."
      ],
      "steps": [
-      "6 triangles put together make a hexagon."
+      "4 squares put together make a bigger square."
      ],
      "visual": {
       "kind": "figure",
-      "figure": "hex-6tri",
+      "figure": "square-4sq",
       "show": "cut"
      },
      "hint": {
@@ -1924,29 +1924,29 @@
     "skillId": "M-K-E5",
     "level": 3,
     "seed": 2,
-    "key": "M-K-E5|3|{\"ask\":\"pieces\",\"makes\":\"hexagon\"}"
+    "key": "M-K-E5|3|{\"ask\":\"pieces\",\"makes\":\"square\"}"
    },
    {
     "type": "choice",
     "mode": "look",
     "facts": {
      "ask": "pieces",
-     "makes": "hexagon",
+     "makes": "square",
      "options": [
+      "6 triangle",
       "4 square",
-      "2 triangle",
-      "6 triangle"
+      "4 triangle"
      ]
     },
     "prompt": {
-     "text": "Which pieces make this hexagon?",
+     "text": "Which pieces make this square?",
      "speak": [
-      "Which pieces make this hexagon?"
+      "Which pieces make this square?"
      ]
     },
     "stimulus": {
      "kind": "shape",
-     "shape": "hexagon",
+     "shape": "square",
      "color": "orange",
      "size": "l",
      "rotation": 0
@@ -1954,34 +1954,34 @@
     "options": [
      {
       "kind": "figure",
+      "figure": "hex-6tri",
+      "show": "pieces"
+     },
+     {
+      "kind": "figure",
       "figure": "square-4sq",
       "show": "pieces"
      },
      {
       "kind": "figure",
-      "figure": "square-2tri",
-      "show": "pieces"
-     },
-     {
-      "kind": "figure",
-      "figure": "hex-6tri",
+      "figure": "tri-4tri",
       "show": "pieces"
      }
     ],
-    "answerIndex": 2,
+    "answerIndex": 1,
     "explanation": {
      "speak": [
       {
-       "number": 6
+       "number": 4
       },
-      " triangles put together make a hexagon."
+      " squares put together make a bigger square."
      ],
      "steps": [
-      "6 triangles put together make a hexagon."
+      "4 squares put together make a bigger square."
      ],
      "visual": {
       "kind": "figure",
-      "figure": "hex-6tri",
+      "figure": "square-4sq",
       "show": "cut"
      },
      "hint": {
@@ -1991,7 +1991,74 @@
     "skillId": "M-K-E5",
     "level": 3,
     "seed": 3,
-    "key": "M-K-E5|3|{\"ask\":\"pieces\",\"makes\":\"hexagon\"}"
+    "key": "M-K-E5|3|{\"ask\":\"pieces\",\"makes\":\"square\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "look",
+    "facts": {
+     "ask": "pieces",
+     "makes": "triangle",
+     "options": [
+      "2 trapezoid",
+      "4 triangle",
+      "4 square"
+     ]
+    },
+    "prompt": {
+     "text": "Which pieces make this triangle?",
+     "speak": [
+      "Which pieces make this triangle?"
+     ]
+    },
+    "stimulus": {
+     "kind": "shape",
+     "shape": "triangle",
+     "color": "orange",
+     "size": "l",
+     "rotation": 0
+    },
+    "options": [
+     {
+      "kind": "figure",
+      "figure": "hex-2trap",
+      "show": "pieces"
+     },
+     {
+      "kind": "figure",
+      "figure": "tri-4tri",
+      "show": "pieces"
+     },
+     {
+      "kind": "figure",
+      "figure": "square-4sq",
+      "show": "pieces"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      {
+       "number": 4
+      },
+      " triangles put together make a bigger triangle."
+     ],
+     "steps": [
+      "4 triangles put together make a bigger triangle."
+     ],
+     "visual": {
+      "kind": "figure",
+      "figure": "tri-4tri",
+      "show": "cut"
+     },
+     "hint": {
+      "text": "Picture each set of pieces pushed together. Which set makes this shape?"
+     }
+    },
+    "skillId": "M-K-E5",
+    "level": 3,
+    "seed": 4,
+    "key": "M-K-E5|3|{\"ask\":\"pieces\",\"makes\":\"triangle\"}"
    },
    {
     "type": "choice",
@@ -2057,7 +2124,7 @@
     },
     "skillId": "M-K-E5",
     "level": 3,
-    "seed": 4,
+    "seed": 5,
     "key": "M-K-E5|3|{\"ask\":\"pieces\",\"makes\":\"square\"}"
    },
    {
@@ -2067,9 +2134,9 @@
      "ask": "pieces",
      "makes": "hexagon",
      "options": [
-      "2 square",
+      "4 triangle",
       "6 triangle",
-      "2 triangle"
+      "4 square"
      ]
     },
     "prompt": {
@@ -2088,7 +2155,7 @@
     "options": [
      {
       "kind": "figure",
-      "figure": "rect-2sq",
+      "figure": "tri-4tri",
       "show": "pieces"
      },
      {
@@ -2098,7 +2165,7 @@
      },
      {
       "kind": "figure",
-      "figure": "square-2tri",
+      "figure": "square-4sq",
       "show": "pieces"
      }
     ],
@@ -2124,73 +2191,6 @@
     },
     "skillId": "M-K-E5",
     "level": 3,
-    "seed": 5,
-    "key": "M-K-E5|3|{\"ask\":\"pieces\",\"makes\":\"hexagon\"}"
-   },
-   {
-    "type": "choice",
-    "mode": "look",
-    "facts": {
-     "ask": "pieces",
-     "makes": "hexagon",
-     "options": [
-      "2 triangle",
-      "4 square",
-      "2 trapezoid"
-     ]
-    },
-    "prompt": {
-     "text": "Which pieces make this hexagon?",
-     "speak": [
-      "Which pieces make this hexagon?"
-     ]
-    },
-    "stimulus": {
-     "kind": "shape",
-     "shape": "hexagon",
-     "color": "orange",
-     "size": "l",
-     "rotation": 0
-    },
-    "options": [
-     {
-      "kind": "figure",
-      "figure": "square-2tri",
-      "show": "pieces"
-     },
-     {
-      "kind": "figure",
-      "figure": "square-4sq",
-      "show": "pieces"
-     },
-     {
-      "kind": "figure",
-      "figure": "hex-2trap",
-      "show": "pieces"
-     }
-    ],
-    "answerIndex": 2,
-    "explanation": {
-     "speak": [
-      {
-       "number": 2
-      },
-      " trapezoids put together make a hexagon."
-     ],
-     "steps": [
-      "2 trapezoids put together make a hexagon."
-     ],
-     "visual": {
-      "kind": "figure",
-      "figure": "hex-2trap",
-      "show": "cut"
-     },
-     "hint": {
-      "text": "Picture each set of pieces pushed together. Which set makes this shape?"
-     }
-    },
-    "skillId": "M-K-E5",
-    "level": 3,
     "seed": 6,
     "key": "M-K-E5|3|{\"ask\":\"pieces\",\"makes\":\"hexagon\"}"
    },
@@ -2203,7 +2203,7 @@
      "options": [
       "2 trapezoid",
       "2 square",
-      "4 square"
+      "4 triangle"
      ]
     },
     "prompt": {
@@ -2232,7 +2232,7 @@
      },
      {
       "kind": "figure",
-      "figure": "square-4sq",
+      "figure": "tri-4tri",
       "show": "pieces"
      }
     ],
@@ -2268,9 +2268,9 @@
      "ask": "pieces",
      "makes": "rectangle",
      "options": [
-      "2 trapezoid",
       "2 square",
-      "4 square"
+      "4 triangle",
+      "2 triangle"
      ]
     },
     "prompt": {
@@ -2289,21 +2289,21 @@
     "options": [
      {
       "kind": "figure",
-      "figure": "hex-2trap",
-      "show": "pieces"
-     },
-     {
-      "kind": "figure",
       "figure": "rect-2sq",
       "show": "pieces"
      },
      {
       "kind": "figure",
-      "figure": "square-4sq",
+      "figure": "tri-4tri",
+      "show": "pieces"
+     },
+     {
+      "kind": "figure",
+      "figure": "square-2tri",
       "show": "pieces"
      }
     ],
-    "answerIndex": 1,
+    "answerIndex": 0,
     "explanation": {
      "speak": [
       {
@@ -2333,22 +2333,22 @@
     "mode": "look",
     "facts": {
      "ask": "pieces",
-     "makes": "rectangle",
+     "makes": "square",
      "options": [
-      "2 square",
+      "2 triangle",
       "6 triangle",
       "2 trapezoid"
      ]
     },
     "prompt": {
-     "text": "Which pieces make this rectangle?",
+     "text": "Which pieces make this square?",
      "speak": [
-      "Which pieces make this rectangle?"
+      "Which pieces make this square?"
      ]
     },
     "stimulus": {
      "kind": "shape",
-     "shape": "rectangle",
+     "shape": "square",
      "color": "orange",
      "size": "l",
      "rotation": 0
@@ -2356,7 +2356,7 @@
     "options": [
      {
       "kind": "figure",
-      "figure": "rect-2sq",
+      "figure": "square-2tri",
       "show": "pieces"
      },
      {
@@ -2376,14 +2376,14 @@
       {
        "number": 2
       },
-      " squares put together make a rectangle."
+      " triangles put together make a square."
      ],
      "steps": [
-      "2 squares put together make a rectangle."
+      "2 triangles put together make a square."
      ],
      "visual": {
       "kind": "figure",
-      "figure": "rect-2sq",
+      "figure": "square-2tri",
       "show": "cut"
      },
      "hint": {
@@ -2393,7 +2393,7 @@
     "skillId": "M-K-E5",
     "level": 3,
     "seed": 9,
-    "key": "M-K-E5|3|{\"ask\":\"pieces\",\"makes\":\"rectangle\"}"
+    "key": "M-K-E5|3|{\"ask\":\"pieces\",\"makes\":\"square\"}"
    },
    {
     "type": "choice",
@@ -2402,9 +2402,9 @@
      "ask": "pieces",
      "makes": "hexagon",
      "options": [
-      "2 square",
-      "2 trapezoid",
-      "2 triangle"
+      "2 triangle",
+      "6 triangle",
+      "2 square"
      ]
     },
     "prompt": {
@@ -2423,17 +2423,17 @@
     "options": [
      {
       "kind": "figure",
-      "figure": "rect-2sq",
-      "show": "pieces"
-     },
-     {
-      "kind": "figure",
-      "figure": "hex-2trap",
-      "show": "pieces"
-     },
-     {
-      "kind": "figure",
       "figure": "square-2tri",
+      "show": "pieces"
+     },
+     {
+      "kind": "figure",
+      "figure": "hex-6tri",
+      "show": "pieces"
+     },
+     {
+      "kind": "figure",
+      "figure": "rect-2sq",
       "show": "pieces"
      }
     ],
@@ -2441,16 +2441,16 @@
     "explanation": {
      "speak": [
       {
-       "number": 2
+       "number": 6
       },
-      " trapezoids put together make a hexagon."
+      " triangles put together make a hexagon."
      ],
      "steps": [
-      "2 trapezoids put together make a hexagon."
+      "6 triangles put together make a hexagon."
      ],
      "visual": {
       "kind": "figure",
-      "figure": "hex-2trap",
+      "figure": "hex-6tri",
       "show": "cut"
      },
      "hint": {

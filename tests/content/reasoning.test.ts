@@ -336,10 +336,10 @@ describe('A.8, A.10 and A.11: numbers', () => {
       }
     }
   });
-  it('A.10: plus 1 or 2, then plus 5, plus 10 or minus 1, then two steps that take turns', () => {
+  it('A.10: plus 1 (plus 1 or 2 until Dec 30, 2026), then plus 2, plus 5, plus 10 or minus 1, then two steps that take turns', () => {
     const stepsAt = (level: Level): Set<string> => new Set(all('R-A10', level).map((question) => (question.facts.steps as number[]).join(',')));
-    expect(stepsAt(1)).toEqual(new Set(['1', '2']));
-    expect(stepsAt(2)).toEqual(new Set(['5', '10', '-1']));
+    expect(stepsAt(1)).toEqual(new Set(['1']));
+    expect(stepsAt(2)).toEqual(new Set(['2', '5', '10', '-1']));
     for (const steps of stepsAt(3)) expect(steps.split(',')).toHaveLength(2);
     for (const level of [1, 2, 3] as Level[]) {
       for (const question of all('R-A10', level)) {
@@ -433,7 +433,7 @@ describe('A.9 Picture analogies and A.14 Picture riddles', () => {
 
 describe('A.12 Paper folding', () => {
   type Hole = { col: number; row: number };
-  it('one hole at an outer corner, then one beside the fold, then two holes, then three', () => {
+  it('one hole at the outer edge, then one beside the fold, then two holes, then three', () => {
     for (const level of [1, 2, 3, 4] as Level[]) {
       const folds = new Set<string>();
       for (const question of choices('R-A12', level)) {
@@ -446,7 +446,7 @@ describe('A.12 Paper folding', () => {
           const away = fold === 'vertical' ? hole.col : hole.row; // 0 at the outer edge, 1 beside the fold
           const along = fold === 'vertical' ? hole.row : hole.col;
           expect([0, 1]).toContain(away);
-          if (level === 1) expect([away, [0, 3].includes(along)]).toEqual([0, true]);
+          if (level === 1) expect([away, along >= 0 && along <= 3]).toEqual([0, true]);
           if (level === 2) expect(away).toBe(1);
         }
         // The answer has each hole and its copy the same distance from the fold, on the other side.

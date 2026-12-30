@@ -136,11 +136,14 @@ export const namesGenerator: SkillGenerator = {
 // a picture, which question word does it answer: who, what, where in fixed places.
 
 const answerPicture = (each: Answer): Visual => picture(each.word, each.emoji);
-// Never ending on the question word: "Which one answers the question where?" sounds as if the voice asks the child
-// where.
-const questionPrompt = (word: QuestionWord): Line => ({ text: `Find the one that answers a ${word} question.`, speak: ['Find the one that answers a', { word }, 'question.'] });
-const QUESTION_FOR = line('Which question does this picture answer: who, what or where?');
-const wordVisual = (word: QuestionWord): Visual => ({ kind: 'text', value: cap(word), size: 'l', speak: [{ word }] });
+// A real question, then what to tap (Dec 30, 2026): "Find the one that answers a where question" is talk about
+// questions, which a 5-year-old does not follow. Never ending on the question word.
+const ASKED: Record<QuestionWord, string> = { who: 'Who can it be? Tap the person.', what: 'What can you hold? Tap the thing.', where: 'Where can you go? Tap the place.' };
+const questionPrompt = (word: QuestionWord): Line => line(ASKED[word]);
+const QUESTION_FOR = line('Look at the picture. Is it a who, a what or a where?');
+// Each word with a picture of its kind, for a child who cannot read it. None of the three is ever the picture asked about.
+const KIND_PICTURE: Record<QuestionWord, string> = { who: '🧑‍🌾', what: '🧸', where: '🗺️' };
+const wordVisual = (word: QuestionWord): Visual => ({ ...picture(word, KIND_PICTURE[word]), caption: cap(word), speak: [{ word }] }) as Visual;
 const WORDS_HINT = line('Who asks about a person. What asks about a thing. Where asks about a place.');
 // When the options are the question words, the hint names none of them.
 const PICTURE_HINT = line('Is the picture a person, a thing or a place?');

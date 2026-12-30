@@ -6,24 +6,29 @@ import { countAloud, listText, numeral } from '../../../generator';
 import { nearbyNumbers } from './parts';
 
 // Math pre-K A.8, Dot cards. Family: Count objects.
-// Levels: dice patterns 1 to 4 / 1 to 6 / dots in two colours, to 6.
+// Levels: dice patterns 1 to 4, black, red or blue / 1 to 6 / dots in two colours, to 6.
 
 const DOT = '⚫';
 const RED = '🔴';
 const BLUE = '🔵';
 
-function card(n: number, red?: number): Visual {
-  if (red === undefined) return { kind: 'emojiGroup', emoji: DOT, count: n, layout: 'dice' };
+// The dots of a one-colour card: three colours, so a child cannot learn the four cards of level 1 by heart (Dec 30, 2026).
+const DOTS = { black: DOT, red: RED, blue: BLUE } as const;
+type DotColour = keyof typeof DOTS;
+const DOT_COLOURS = Object.keys(DOTS) as DotColour[];
+
+function card(n: number, red?: number, dot: DotColour = 'black'): Visual {
+  if (red === undefined) return { kind: 'emojiGroup', emoji: DOTS[dot], count: n, layout: 'dice' };
   return { kind: 'emojiGroup', emoji: RED, count: red, layout: 'dice', emoji2: BLUE, count2: n - red };
 }
 
-function explain(n: number, red?: number): { speak: Say; steps: string[]; visual: Visual; hint: Hint } {
+function explain(n: number, red?: number, dot: DotColour = 'black'): { speak: Say; steps: string[]; visual: Visual; hint: Hint } {
   const there = n === 1 ? 'There is' : 'There are';
   const dots = n === 1 ? 'dot' : 'dots';
   return {
     speak: ["Let's count.", ...countAloud(n), there, { number: n }, `${dots}.`],
     steps: [`Let's count: ${listText(Array.from({ length: n }, (_, i) => i + 1))}.`, `${there} ${n} ${dots}.`],
-    visual: red === undefined ? { kind: 'emojiGroup', emoji: DOT, count: n, layout: 'dice', numbered: true } : { kind: 'emojiGroup', emoji: RED, count: red, layout: 'dice', emoji2: BLUE, count2: n - red, numbered: true },
+    visual: red === undefined ? { kind: 'emojiGroup', emoji: DOTS[dot], count: n, layout: 'dice', numbered: true } : { kind: 'emojiGroup', emoji: RED, count: red, layout: 'dice', emoji2: BLUE, count2: n - red, numbered: true },
     hint: { text: red === undefined ? 'Touch each dot as you count. Say a number for each.' : 'Touch every dot as you count, the red and the blue. Say a number for each.' },
   };
 }
@@ -33,19 +38,21 @@ const ONE_COLOUR = 'How many dots are there?';
 const TWO_COLOURS = 'How many dots are there in all? Count the red and the blue.';
 
 function build(n: number, max: number, rng: Rng, red?: number): QuestionDraft {
+  const dot = red === undefined ? rng.pick(DOT_COLOURS) : 'black';
   const values = nearbyNumbers(n, 1, max, rng);
   const facts: QuestionDraft['facts'] = { n, options: values };
   if (red !== undefined) facts.red = red;
+  else facts.dot = dot;
   const prompt = red === undefined ? ONE_COLOUR : TWO_COLOURS;
   return {
     type: 'choice',
     mode: 'look',
     facts,
     prompt: { text: prompt, speak: [prompt] },
-    stimulus: card(n, red),
+    stimulus: card(n, red, dot),
     options: values.map((value) => numeral(value)),
     answerIndex: values.indexOf(n),
-    explanation: explain(n, red),
+    explanation: explain(n, red, dot),
   };
 }
 
@@ -84,13 +91,11 @@ function lesson(): LessonStep[] {
 
 const EXAMPLE_SEED = 9;
 
-// A card is its number of dots and nothing else, so level 1 has 4 different questions and level 2 has 6.
 export const generator: SkillGenerator = {
   skillId: 'M-PK-A8',
   maxLevel: 3,
   itemTypes: ['choice'],
   lists: [],
-  pool: { 1: 4, 2: 6 },
   generate,
   exampleSeed: EXAMPLE_SEED,
   example: () => generate(1, makeRng(EXAMPLE_SEED)),

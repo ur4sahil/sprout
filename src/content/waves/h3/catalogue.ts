@@ -16,10 +16,14 @@ const CATEGORIES: Record<string, Record<string, string>> = {
 // Skills whose questions have changed since the wave shipped, and the version each is on now. Every skill went up
 // one with the wording audit, round 2 (hints, letter sounds in the steps, clearer prompts).
 const VERSIONS: Record<string, number> = {
-  'E-PK-A6': 2, 'E-PK-A7': 2, 'E-PK-B4': 2, 'E-PK-B5': 2, 'E-PK-B6': 2, 'E-PK-C3': 2, 'E-PK-C4': 2, 'E-PK-C5': 2, 'E-PK-C6': 3, 'E-PK-C7': 2, 'E-PK-D1': 2, 'E-PK-D2': 2,
+  'E-PK-A6': 2, 'E-PK-A7': 2, 'E-PK-B4': 2, 'E-PK-B5': 2, 'E-PK-B6': 2, 'E-PK-C3': 2, 'E-PK-C4': 2, 'E-PK-C5': 2, 'E-PK-C6': 3, 'E-PK-C7': 2, 'E-PK-D1': 3, 'E-PK-D2': 3,
   'E-K-A3': 4, 'E-K-A4': 2, 'E-K-A5': 3, 'E-K-B8': 3, 'E-K-B9': 3, 'E-K-B10': 3, 'E-K-B11': 3, 'E-K-B12': 3, 'E-K-B13': 4,
-  'E-K-C4': 2, 'E-K-D4': 2, 'E-K-D5': 2, 'E-K-D6': 2, 'E-K-D7': 3, 'E-K-E4': 2, 'E-K-E5': 2, 'E-K-E6': 2, 'E-K-E7': 2,
+  'E-K-C4': 2, 'E-K-D4': 2, 'E-K-D5': 3, 'E-K-D6': 2, 'E-K-D7': 3, 'E-K-E4': 3, 'E-K-E5': 3, 'E-K-E6': 2, 'E-K-E7': 3,
 };
+
+// The highest level a pre-K or kindergarten child is asked, where the wave's top level is past that age (the owner's
+// choice, Dec 30, 2026, "Cap all of them"; `maxLevelFor` in engine/grades.ts reads it).
+const YOUNG_MAX: Record<string, Level> = { 'E-K-B10': 1 };
 
 function row(grade: 'PK' | 'K', code: string, name: string, strand: string, ladder: string, icon: Visual, maxLevel: Level, itemTypes: ItemType[], ccss?: string): Skill {
   const letter = code.charAt(0);
@@ -38,6 +42,7 @@ function row(grade: 'PK' | 'K', code: string, name: string, strand: string, ladd
     version: VERSIONS[id] ?? 1,
     itemTypes,
     maxLevel,
+    ...(YOUNG_MAX[id] === undefined ? {} : { youngMaxLevel: YOUNG_MAX[id] }),
     prereqs: [],
     ...(ccss === undefined ? {} : { ccss }),
   };
