@@ -77,6 +77,10 @@ const PICTURE_VERSIONS: Record<string, number> = { 'M-2-C8': 3, 'M-2-C11': 3 };
 // Skills whose questions have changed since the wave shipped, and the version each is on now.
 const VERSIONS: Record<string, number> = { 'M-PK-C6': 3, 'M-PK-C7': 3, 'M-PK-A9': 2, 'M-PK-A10': 2, 'M-PK-A11': 2, 'M-PK-A12': 2, 'M-PK-A13': 2, 'M-PK-B3': 2, 'M-PK-B4': 2, 'M-PK-C4': 2, 'M-PK-C5': 2, 'M-PK-C8': 2, 'M-PK-C9': 2, 'M-PK-D4': 2, 'M-PK-D5': 2, 'M-PK-D6': 2 };
 
+// The highest level a pre-K or kindergarten child is asked, where the wave's top level is past that age (the owner's
+// choice, Dec 30, 2026, "Cap all of them"; `maxLevelFor` in engine/grades.ts reads it).
+const YOUNG_MAX: Record<string, Level> = { 'M-PK-D5': 1 };
+
 function codeOf(id: string): string {
   const part = id.split('-')[2] ?? '';
   return `${part.charAt(0)}.${part.slice(1)}`;
@@ -96,6 +100,7 @@ export const ROWS: readonly Skill[] = ROWS_IN.map((row) => ({
   version: VERSIONS[row.id] ?? PICTURE_VERSIONS[row.id] ?? GRADE2_VERSIONS[row.id] ?? 1,
   itemTypes: row.itemTypes,
   maxLevel: 3 as Level,
+  ...(YOUNG_MAX[row.id] === undefined ? {} : { youngMaxLevel: YOUNG_MAX[row.id] }),
   prereqs: [],
   ...(row.ccss ? { ccss: row.ccss } : {}),
 }));

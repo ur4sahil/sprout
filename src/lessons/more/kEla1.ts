@@ -380,6 +380,26 @@ export function countSoundsLesson(): Lesson {
   };
 }
 
+// For a kindergarten child, who is never asked past level 1 (`youngMaxLevel`): one letter, one sound, all the way.
+function youngCountSoundsLesson(): Lesson {
+  const sun = soundMoments('x', 'sun');
+  const hand = soundMoments('z', 'hand');
+  const first = turnQuestion('E-K-B10', 1, (f) => !['sun', 'hand'].includes(str(f, 'target')) && sounds(str(f, 'target')).length <= 3);
+  const second = turnQuestion('E-K-B10', 1, (f) => !['sun', 'hand', str(first.facts, 'target')].includes(str(f, 'target')) && sounds(str(f, 'target')).length === 4);
+  return {
+    parts: [
+      show(moment(['Words are made of sounds. Let us count the sounds in a word.'], 'Count the sounds in a word.', soundScene('x', 'sun'))),
+      ...sun.map(show),
+      show(moment(['Say the word slowly. Count one for each sound you hear.'], 'One count for each sound.', calm(last(sun)))),
+      turn(first, soundsWhy(first)),
+      show(moment(['Some words have more sounds.'], 'Some words have more sounds.', soundScene('z', 'hand'))),
+      ...hand.map(show),
+      turn(second, soundsWhy(second)),
+      show(moment(['Hold up a finger for each sound you hear.'], 'One finger for each sound.', calm(last(hand)))),
+    ],
+  };
+}
+
 // ---- E-K-B11 Change one letter ----
 
 const PLACE = ['first', 'middle', 'last'];
@@ -981,3 +1001,5 @@ export const LESSONS: Readonly<Record<string, () => Lesson>> = {
   'E-K-B12': moreClapsLesson,
 };
 
+// The lessons for a child whose levels stop below the first lesson's.
+export const YOUNG_LESSONS: Record<string, () => Lesson> = { 'E-K-B10': youngCountSoundsLesson };

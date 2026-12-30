@@ -1,4 +1,4 @@
-import type { ItemType, Say, SkillGrade, Visual } from '../../../engine/types';
+import type { ItemType, Level, Say, SkillGrade, Visual } from '../../../engine/types';
 import type { Skill } from '../../catalogue';
 
 // Catalogue rows added by plan section 15 wave H1 (Math kindergarten and grade 1, docs/waves/h1.md).
@@ -24,6 +24,10 @@ const pic = (emoji: string): Visual => ({ kind: 'emojiGroup', emoji, count: 1, l
 // Skills whose questions have changed since the wave shipped, and the version each is on now.
 const VERSIONS: Record<string, number> = { 'M-K-F6': 3, 'M-1-C9': 2, 'M-K-A8': 2, 'M-K-A9': 2, 'M-K-A10': 2, 'M-K-A11': 2, 'M-K-A12': 2, 'M-K-A13': 2, 'M-K-B4': 2, 'M-K-B5': 2, 'M-K-C12': 2, 'M-K-C13': 2, 'M-K-C14': 2, 'M-K-C15': 2, 'M-K-C16': 2, 'M-K-C17': 2, 'M-K-E6': 2, 'M-K-E7': 2, 'M-K-F4': 2, 'M-K-F5': 2, 'M-K-G2': 2 };
 
+// The highest level a pre-K or kindergarten child is asked, where the wave's top level is past that age (the owner's
+// choice, Dec 30, 2026, "Cap all of them"; `maxLevelFor` in engine/grades.ts reads it).
+const YOUNG_MAX: Record<string, Level> = { 'M-K-A8': 2, 'M-K-A12': 2, 'M-K-A13': 2, 'M-K-B4': 2, 'M-K-E7': 2, 'M-K-G2': 2 };
+
 function row(id: string, category: string, name: string, strand: string, ladder: string, icon: Visual, itemTypes: ItemType[], ccss?: string, speakName?: Say): Skill {
   const [, grade, code] = id.split('-') as [string, string, string];
   const skill: Skill = {
@@ -42,6 +46,8 @@ function row(id: string, category: string, name: string, strand: string, ladder:
     maxLevel: 3,
     prereqs: [],
   };
+  const young = YOUNG_MAX[id];
+  if (young) skill.youngMaxLevel = young;
   if (ccss) skill.ccss = ccss;
   return skill;
 }

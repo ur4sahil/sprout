@@ -21,6 +21,10 @@ const VERSIONS: Record<string, number> = {
   'E-K-C4': 2, 'E-K-D4': 2, 'E-K-D5': 2, 'E-K-D6': 2, 'E-K-D7': 3, 'E-K-E4': 2, 'E-K-E5': 2, 'E-K-E6': 2, 'E-K-E7': 2,
 };
 
+// The highest level a pre-K or kindergarten child is asked, where the wave's top level is past that age (the owner's
+// choice, Dec 30, 2026, "Cap all of them"; `maxLevelFor` in engine/grades.ts reads it).
+const YOUNG_MAX: Record<string, Level> = { 'E-K-B10': 1 };
+
 function row(grade: 'PK' | 'K', code: string, name: string, strand: string, ladder: string, icon: Visual, maxLevel: Level, itemTypes: ItemType[], ccss?: string): Skill {
   const letter = code.charAt(0);
   const id = `E-${grade}-${code.replace('.', '')}`;
@@ -38,6 +42,7 @@ function row(grade: 'PK' | 'K', code: string, name: string, strand: string, ladd
     version: VERSIONS[id] ?? 1,
     itemTypes,
     maxLevel,
+    ...(YOUNG_MAX[id] === undefined ? {} : { youngMaxLevel: YOUNG_MAX[id] }),
     prereqs: [],
     ...(ccss === undefined ? {} : { ccss }),
   };

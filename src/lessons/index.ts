@@ -10,14 +10,14 @@ import { rich } from './build';
 import { LESSONS as kCount } from './more/kCount';
 import { LESSONS as kAdd } from './more/kAdd';
 import { LESSONS as kShapes } from './more/kShapes';
-import { LESSONS as kEla1 } from './more/kEla1';
+import { LESSONS as kEla1, YOUNG_LESSONS as kEla1Young } from './more/kEla1';
 import { LESSONS as kEla2 } from './more/kEla2';
 import { LESSONS as g1Place } from './more/g1Place';
 import { LESSONS as g1Add } from './more/g1Add';
 import { LESSONS as g1Measure } from './more/g1Measure';
 import { LESSONS as g1Ela1 } from './more/g1Ela1';
 import { LESSONS as g1Ela2 } from './more/g1Ela2';
-import { LESSONS as reasoning } from './more/reasoning';
+import { LESSONS as reasoning, YOUNG_LESSONS as reasoningYoung } from './more/reasoning';
 import { LESSONS as kPictures } from './more/kPictures';
 import { LESSONS as g1Pictures } from './more/g1Pictures';
 import { LESSONS as reasoningShapes } from './more/reasoningShapes';
@@ -69,6 +69,10 @@ export const LESSONS: Readonly<Record<string, () => Lesson>> = richly(WRITTEN);
 export const LESSONS_PART2: Readonly<Record<string, () => Lesson>> = richly({ ...kMathAPart2, ...kMathBPart2, ...kMathCPart2, ...g1MathCPart2, ...kElaPart2, ...g1MathAPart2, ...g1MathBPart2, ...g1ElaPart2, ...reasoningPart2 });
 export const PART2_AT_SCORE = 50; // the score from which part 2 is put forward
 
+// A first lesson whose second half teaches a level a pre-K or kindergarten child is never asked (`youngMaxLevel`) has
+// a version for that child that stays on the levels they are asked (the owner's caps, Dec 30, 2026).
+export const LESSONS_YOUNG: Readonly<Record<string, () => Lesson>> = richly({ ...kEla1Young, ...reasoningYoung });
+
 const madePart2 = new Map<string, Lesson>();
 
 // A child whose levels stop below the skill's top (a pre-K or kindergarten child on number analogies, maxLevelFor) is
@@ -85,23 +89,29 @@ export function teachingPart2For(skillId: string, grade: Grade): Lesson | null {
   return lesson;
 }
 
-// Every written lesson, first parts then second parts: [its name for a person, the skill, how to make it].
+// Every written lesson, first parts, second parts, then the young versions: [its name for a person, the skill, how to make it].
 export function allLessons(): [string, string, () => Lesson][] {
   return [
     ...Object.entries(LESSONS).map(([skillId, make]): [string, string, () => Lesson] => [skillId, skillId, make]),
     ...Object.entries(LESSONS_PART2).map(([skillId, make]): [string, string, () => Lesson] => [`${skillId} part 2`, skillId, make]),
+    ...Object.entries(LESSONS_YOUNG).map(([skillId, make]): [string, string, () => Lesson] => [`${skillId} young`, skillId, make]),
   ];
 }
 
 const made = new Map<string, Lesson>();
 
-export function teachingFor(skillId: string): Lesson | null {
-  const make = LESSONS[skillId];
+// The first lesson for a skill, for a child of this grade: the young version where there is one and the child's levels
+// stop below the skill's top. With no grade, the whole lesson.
+export function teachingFor(skillId: string, grade?: Grade): Lesson | null {
+  const skill = SKILLS.get(skillId);
+  const young = grade !== undefined && skill !== undefined && maxLevelFor(skill, grade) < skill.maxLevel ? LESSONS_YOUNG[skillId] : undefined;
+  const make = young ?? LESSONS[skillId];
   if (!make) return null;
-  const known = made.get(skillId);
+  const key = young ? `${skillId} young` : skillId;
+  const known = made.get(key);
   if (known) return known;
   const lesson = make();
-  made.set(skillId, lesson);
+  made.set(key, lesson);
   return lesson;
 }
 

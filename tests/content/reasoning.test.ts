@@ -336,10 +336,10 @@ describe('A.8, A.10 and A.11: numbers', () => {
       }
     }
   });
-  it('A.10: plus 1 or 2, then plus 5, plus 10 or minus 1, then two steps that take turns', () => {
+  it('A.10: plus 1 (plus 1 or 2 until Dec 30, 2026), then plus 2, plus 5, plus 10 or minus 1, then two steps that take turns', () => {
     const stepsAt = (level: Level): Set<string> => new Set(all('R-A10', level).map((question) => (question.facts.steps as number[]).join(',')));
-    expect(stepsAt(1)).toEqual(new Set(['1', '2']));
-    expect(stepsAt(2)).toEqual(new Set(['5', '10', '-1']));
+    expect(stepsAt(1)).toEqual(new Set(['1']));
+    expect(stepsAt(2)).toEqual(new Set(['2', '5', '10', '-1']));
     for (const steps of stepsAt(3)) expect(steps.split(',')).toHaveLength(2);
     for (const level of [1, 2, 3] as Level[]) {
       for (const question of all('R-A10', level)) {

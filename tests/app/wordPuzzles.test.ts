@@ -20,6 +20,7 @@ import { openApp, setUp } from './practiceHelpers';
 // are offered as before. Every rule here is checked both ways.
 
 const WORDS = ['R-A15', 'R-A16'];
+const NUMBERS = ['R-A10', 'R-A11', 'R-A17'];
 const TODAY = '2026-03-09';
 const NOW = `${TODAY}T16:30:00.000Z`;
 const EARLIER = '2026-02-20T16:30:00.000Z';
@@ -51,8 +52,8 @@ const ranked = (grade: Grade): string[] =>
   rankCandidates({ childId: 'kid-1', grade, nowIso: NOW, skills: CATALOGUE, ladders: LADDERS, states: STATES, plans: [PLAN], placements: {}, attemptsLast14Days: { 'R-A16': 6 }, lastSessionSkillId: null, canListen: true, isListenNext: () => false, hasGenerator: () => true }).map((pick) => pick.skillId);
 
 describe('the word puzzles start at grade 1', () => {
-  it('are the only skills with a youngest grade, and it is grade 1', () => {
-    expect(CATALOGUE.filter((skill) => skill.fromGrade !== undefined).map((skill) => [skill.id, skill.fromGrade])).toEqual([['R-A15', '1'], ['R-A16', '1']]);
+  it('are the only skills kept for grade 1; the three number puzzles start at kindergarten (the owner, Dec 30, 2026)', () => {
+    expect(CATALOGUE.filter((skill) => skill.fromGrade !== undefined).map((skill) => [skill.id, skill.fromGrade])).toEqual([['R-A10', 'K'], ['R-A11', 'K'], ['R-A15', '1'], ['R-A16', '1'], ['R-A17', 'K']]);
     for (const id of WORDS) {
       const skill = skillById(id);
       if (!skill) throw new Error(id);
@@ -60,8 +61,14 @@ describe('the word puzzles start at grade 1', () => {
       expect(offeredTo(skill, 'K')).toBe(false);
       for (const grade of ['1', '2', '3', '4', '5'] as Grade[]) expect(offeredTo(skill, grade)).toBe(true);
     }
+    for (const id of NUMBERS) {
+      const skill = skillById(id);
+      if (!skill) throw new Error(id);
+      expect(offeredTo(skill, 'PK')).toBe(false);
+      for (const grade of ['K', '1', '2', '3'] as Grade[]) expect(offeredTo(skill, grade)).toBe(true);
+    }
     // Every other skill is offered at every grade, as before.
-    for (const skill of CATALOGUE.filter((each) => !WORDS.includes(each.id))) expect(offeredTo(skill, 'PK'), skill.id).toBe(true);
+    for (const skill of CATALOGUE.filter((each) => !WORDS.includes(each.id) && !NUMBERS.includes(each.id))) expect(offeredTo(skill, 'PK'), skill.id).toBe(true);
   });
 
   it('are never Sprout\'s picks for a pre-K or kindergarten child: not next, not to continue, not a plan\'s, not a trouble spot', () => {
@@ -137,9 +144,9 @@ describe('the Reasoning page', () => {
     expect(screen.queryByRole('button', { name: /^Word analogies\./ })).toBeNull();
   });
 
-  it('does not show a pre-K child the word puzzles', async () => {
+  it('does not show a pre-K child the word puzzles or the number puzzles', async () => {
     const tiles = await shown('PK');
-    for (const id of WORDS) expect(tiles).not.toContain(id);
+    expect(tiles).toEqual(reasoning.filter((id) => !WORDS.includes(id) && !NUMBERS.includes(id)));
   });
 
   it('shows a grade 1 child every Reasoning skill, the word puzzles too', async () => {
