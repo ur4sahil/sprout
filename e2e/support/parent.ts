@@ -36,8 +36,16 @@ export function hasSidebar(page: Page): boolean {
 // asked, and carries on when not.
 export async function passGate(page: Page): Promise<void> {
   const gate = page.getByRole('heading', { name: 'Grown-ups only' });
-  await expect(gate.or(page.locator('[data-parent-page]')).first()).toBeVisible();
-  if (await gate.isVisible()) await typePin(page);
+  const inside = page.locator('[data-parent-page]');
+  // A PIN typed just before this may still be being checked: the number pad is off while it is. Typing again then would
+  // wait for a pad that is about to go, so wait until we are in, or the pad is ready for a PIN.
+  await expect(async () => {
+    const ready = (await gate.isVisible()) && (await page.getByRole('button', { name: '1', exact: true }).isEnabled({ timeout: 500 }));
+    expect(ready || (await inside.isVisible())).toBe(true);
+  }).toPass();
+  if (await inside.isVisible()) return;
+  await typePin(page);
+  await expect(inside).toBeVisible();
 }
 
 // Grown-ups has opened (the gate is passed): it opens on Home.
