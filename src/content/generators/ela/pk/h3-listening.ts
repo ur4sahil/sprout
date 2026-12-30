@@ -2,7 +2,7 @@ import type { Rng } from '../../../../engine/rng';
 import { makeRng } from '../../../../engine/rng';
 import type { Level, QuestionDraft, Visual } from '../../../../engine/types';
 import type { Sequence, WhoSentence } from '../../../data/h3-stories';
-import { SEQUENCES, STEP_CLOSE, WHO_CHARACTERS, WHO_SENTENCES } from '../../../data/h3-stories';
+import { SEQUENCES, STEP_CLOSE, WHO_SENTENCES, otherCharacters } from '../../../data/h3-stories';
 import type { Pic } from '../../../data/h3-words';
 import type { SkillGenerator } from '../../../generator';
 import { a, picture, row } from './parts';
@@ -19,7 +19,8 @@ const shown = (entry: Pic): Visual => picture(entry.word, entry.emoji);
 
 const closeGroups = (one: Sequence, two: Sequence): boolean => one.group === two.group || STEP_CLOSE.some(([a, b]) => (a === one.group && b === two.group) || (a === two.group && b === one.group));
 const STEPS = SEQUENCES.flatMap((sequence) => sequence.steps.slice(0, -1).map((step, at) => ({ sequence, step, at })));
-const nextPrompt = (word: string): Line => ({ text: `What comes after the ${word}?`, speak: ['What comes after the', { word }, '?'] });
+// The step is told first, then asked about (Dec 30, 2026): "What comes after the toothbrush?" was a guess.
+const nextPrompt = (sequence: Sequence, at: number): Line => line(`${sequence.tell[at] as string} What comes next?`);
 
 // Things said with "some": "Here is some bread."
 const SOME = new Set(['bread', 'rain', 'snow', 'ice', 'water', 'corn', 'wheat', 'popcorn']);
@@ -44,7 +45,7 @@ function whatNext(level: Level, rng: Rng): QuestionDraft {
     type: 'choice',
     mode: 'look',
     facts: { relation: 'next', target: step.word, sequence: sequence.id, options: options.map((each) => each.word) },
-    prompt: nextPrompt(step.word),
+    prompt: nextPrompt(sequence, at),
     stimulus: shown(step),
     options: options.map(shown),
     answerIndex: options.indexOf(answer),
@@ -67,8 +68,8 @@ export const whatNextGenerator: SkillGenerator = {
     const bread = nextExplanation(seq('bread'), 1);
     return beats(
       { ...line('Things happen in order. First one thing, then the next.'), visual: row(...seq('chick').steps.map(shown)) },
-      { text: `${nextPrompt('egg').text} ${chick.steps.join(' ')}`, speak: [...nextPrompt('egg').speak, ...chick.speak], visual: chick.visual },
-      { ...nextPrompt('bread'), visual: row(shown(seq('bread').steps[1] as Pic), shown(seq('dress').steps[1] as Pic), shown(seq('bread').steps[2] as Pic)) },
+      { text: `${nextPrompt(seq('chick'), 0).text} ${chick.steps.join(' ')}`, speak: [...nextPrompt(seq('chick'), 0).speak, ...chick.speak], visual: chick.visual },
+      { ...nextPrompt(seq('bread'), 1), visual: row(shown(seq('bread').steps[1] as Pic), shown(seq('dress').steps[1] as Pic), shown(seq('bread').steps[2] as Pic)) },
       { text: bread.steps.join(' '), speak: bread.speak, visual: bread.visual },
       { ...line('Ask yourself: what happens after that?'), visual: chick.visual },
     );
@@ -94,7 +95,7 @@ function whoExplanation(entry: WhoSentence): Told {
 function whoDid(level: Level, rng: Rng): QuestionDraft {
   const entry = rng.pick(WHO_SENTENCES.filter((each) => (level === 1 ? each.others.length === 0 : each.others.length > 0)));
   const inSentence = [entry.answer, ...entry.others].map((each) => each.word);
-  const extra = rng.sample(WHO_CHARACTERS.filter((each) => !inSentence.includes(each.word)), level === 1 ? 1 : 1);
+  const extra = rng.sample(otherCharacters(inSentence), level === 1 ? 1 : 1);
   const options = rng.shuffle([entry.answer, ...entry.others, ...extra]);
   const { sentence, ask } = heardOf(entry);
   return {

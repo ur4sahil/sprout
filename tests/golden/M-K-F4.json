@@ -1,6 +1,6 @@
 {
  "skillId": "M-K-F4",
- "version": 2,
+ "version": 3,
  "example": {
   "type": "choice",
   "mode": "look",
@@ -1356,76 +1356,76 @@
     "mode": "look",
     "facts": {
      "kind": "weight",
-     "ask": "most",
+     "ask": "least",
      "things": [
-      "car",
-      "horse",
-      "leaf"
+      "apple",
+      "cow",
+      "dog"
      ],
      "options": [
-      "horse",
-      "leaf",
-      "car"
+      "cow",
+      "apple",
+      "dog"
      ]
     },
     "prompt": {
-     "text": "Which one is the heaviest?",
+     "text": "Which one is the lightest?",
      "speak": [
-      "Which one is the heaviest?"
+      "Which one is the lightest?"
      ]
     },
     "options": [
      {
       "kind": "emojiGroup",
-      "emoji": "🐴",
+      "emoji": "🐄",
       "count": 1,
       "layout": "row",
       "speak": [
-       "horse"
+       "cow"
       ]
      },
      {
       "kind": "emojiGroup",
-      "emoji": "🍃",
+      "emoji": "🍎",
       "count": 1,
       "layout": "row",
       "speak": [
-       "leaf"
+       "apple"
       ]
      },
      {
       "kind": "emojiGroup",
-      "emoji": "🚗",
+      "emoji": "🐶",
       "count": 1,
       "layout": "row",
       "speak": [
-       "car"
+       "dog"
       ]
      }
     ],
-    "answerIndex": 2,
+    "answerIndex": 1,
     "explanation": {
      "speak": [
-      "A car is the heaviest. A leaf is the lightest."
+      "A cow is the heaviest. An apple is the lightest."
      ],
      "steps": [
-      "A car is the heaviest.",
-      "A leaf is the lightest."
+      "A cow is the heaviest.",
+      "An apple is the lightest."
      ],
      "visual": {
       "kind": "emojiGroup",
-      "emoji": "🚗",
+      "emoji": "🍎",
       "count": 1,
       "layout": "row"
      },
      "hint": {
-      "text": "Think: which one would be hardest to lift?"
+      "text": "Think: which one would be easiest to lift?"
      }
     },
     "skillId": "M-K-F4",
     "level": 3,
     "seed": 1,
-    "key": "M-K-F4|3|{\"ask\":\"most\",\"kind\":\"weight\",\"things\":[\"car\",\"horse\",\"leaf\"]}"
+    "key": "M-K-F4|3|{\"ask\":\"least\",\"kind\":\"weight\",\"things\":[\"apple\",\"cow\",\"dog\"]}"
    },
    {
     "type": "choice",

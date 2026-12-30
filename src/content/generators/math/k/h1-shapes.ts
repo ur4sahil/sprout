@@ -78,7 +78,7 @@ export const shapesAroundGenerator: SkillGenerator = h1Skill({
 });
 
 // ---- E.7 Roll and stack ----
-// Levels: can it roll / can it stack / which one can roll and stack, only stack, or only roll.
+// Levels: can it roll / can a block stand on it / which one can roll and stack, only stack, or only roll.
 // Oracle: h1Solids.
 
 const ROLLS: Record<SolidName, boolean> = { sphere: true, cylinder: true, cone: true, cube: false };
@@ -100,9 +100,14 @@ const STACK_LINE: Record<SolidName, string> = {
   cube: 'It has a flat top, so another shape can sit on it.',
 };
 
-function moveExplanation(solid: SolidName): Explanation {
-  const steps = [`This is a ${solid}.`, ROLL_LINE[solid], STACK_LINE[solid]];
-  return { speak: [steps.join(' ')], steps, visual: drawn(solid, false), hint: { text: 'Look for flat parts and curved parts.' } };
+// Everyday things shaped like a solid, asked beside the four solids so a level is more than four questions (Dec 30,
+// 2026). A candle and a present are never asked to hold a block: one has a flame, the other a bow.
+const ROLL_THINGS = SOLID_THINGS;
+const STACK_THINGS = SOLID_THINGS.filter((thing) => !['candle', 'present'].includes(thing.name));
+
+function moveExplanation(solid: SolidName, thing?: Shaped): Explanation {
+  const steps = [thing ? `The ${thing.name} is shaped like a ${solid}.` : `This is a ${solid}.`, ROLL_LINE[solid], STACK_LINE[solid]];
+  return { speak: [steps.join(' ')], steps, visual: thing ? picture(thing.emoji) : drawn(solid, false), hint: { text: 'Look for flat parts and curved parts.' } };
 }
 
 function rollAndStack(level: Level, rng: Rng): QuestionDraft {
@@ -123,20 +128,24 @@ function rollAndStack(level: Level, rng: Rng): QuestionDraft {
       explanation: moveExplanation(right),
     };
   }
-  const solid = rng.pick(SOLIDS);
+  const asked = rng.pick<SolidName | Shaped>([...SOLIDS, ...(level === 1 ? ROLL_THINGS : STACK_THINGS)]);
+  const thing = typeof asked === 'string' ? undefined : asked;
+  const solid = (typeof asked === 'string' ? asked : asked.shape) as SolidName;
   const ask = level === 1 ? 'roll' : 'stack';
   const yes = level === 1 ? ROLLS[solid] : STACKS[solid];
-  const prompt = level === 1 ? 'Can this shape roll?' : 'Can this shape hold another shape on top?';
+  const it = thing ? `the ${thing.name}` : 'this shape';
+  // "Stack a block on", not "can it stack": a cone's flat base could stand on a block.
+  const prompt = level === 1 ? `Can ${it} roll?` : `Can you stack a block on ${it}?`;
   return {
     type: 'choice',
     mode: 'look',
     fixedOrder: true,
-    facts: { ask, solid, options: YES_NO },
+    facts: { ask, solid, ...(thing ? { thing: thing.name } : {}), options: YES_NO },
     prompt: { text: prompt, speak: [prompt] },
-    stimulus: drawn(solid),
+    stimulus: thing ? picture(thing.emoji, thing.name) : drawn(solid),
     options: yesNoOptions(),
     answerIndex: yes ? 0 : 1,
-    explanation: moveExplanation(solid),
+    explanation: moveExplanation(solid, thing),
   };
 }
 
@@ -146,7 +155,7 @@ export const rollAndStackGenerator: SkillGenerator = h1Skill({
   itemTypes: ['choice'],
   oracle: 'h1Solids',
   exampleSeed: 853,
-  pool: { 1: 4, 2: 4, 3: 3 },
+  pool: { 3: 3 },
   generate: rollAndStack,
   lesson: (make) => lessonOf('A curved side lets a shape roll. Flat faces let shapes stack.', { kind: 'row', children: [drawn('sphere', false), drawn('cube', false)] }, make(1, 853), make(2, 854), 'Curved sides roll. Flat faces stack.'),
 });

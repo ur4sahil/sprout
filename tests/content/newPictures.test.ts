@@ -219,7 +219,11 @@ describe('the measuring cup', () => {
         if (visual.kind === 'measuringCup') cups += 1;
       }
       const cupAsked = /measuring cup|how much something holds|how much it holds/.test(`${question.prompt.text} ${question.explanation.steps.join(' ')}`);
-      if (question.facts.ask === 'tells' && question.facts.tool === 'a measuring cup') expect(question.stimulus).toEqual({ kind: 'measuringCup', speak: ['a measuring cup'] });
+      if (question.facts.ask === 'tells' && question.facts.tool === 'a measuring cup') {
+        // Beside the thing it measures (Dec 30, 2026).
+        if (question.stimulus?.kind !== 'row') throw new Error('not the tool and a thing');
+        expect(question.stimulus.children[0]).toEqual({ kind: 'measuringCup', speak: ['a measuring cup'] });
+      }
       if (cupAsked && question.facts.ask !== 'tool') expect(question.explanation.visual?.kind).toBe('measuringCup');
     }
     expect(cups).toBeGreaterThan(50);

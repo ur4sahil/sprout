@@ -260,7 +260,7 @@ export function rollStackLesson(): Lesson {
   const coneRolled = set(cone, ['cone'], { x: 4.2 });
   const coneOnCone = set(calm(coneRolled), ['cone2'], { gone: false, x: 4.2, lit: true });
   const coneFell = set(coneOnCone, ['cone2'], { x: 3.0, y: 1.9 });
-  const solids = (f: Record<string, unknown>): boolean => f.solid === 'sphere' || f.solid === 'cube' || f.solid === 'cylinder';
+  const solids = (f: Record<string, unknown>): boolean => f.thing === undefined && (f.solid === 'sphere' || f.solid === 'cube' || f.solid === 'cylinder');
   const first = turnQuestion('M-K-E7', 1, (f) => solids(f) && f.solid !== 'sphere');
   const second = turnQuestion('M-K-E7', 2, (f) => solids(f) && f.solid !== first.facts.solid);
   return {
@@ -344,7 +344,7 @@ export function measureToolLesson(): Lesson {
   const scale = actOut(ruler.used, 'a scale', 'x');
   const cup = actOut(scale.used, 'a measuring cup', 'x');
   const words = set(calm(cup.used), ['xrulerword', 'xscaleword', 'xcupword'], { gone: false, lit: true });
-  const first = turnQuestion('M-K-F3', 1, (f) => f.ask === 'tells' && f.tool === 'a scale');
+  const first = turnQuestion('M-K-F3', 1, (f) => f.ask === 'tells' && f.tool === 'a scale' && f.thing === 'apple');
   const second = turnQuestion('M-K-F3', 2, (f) => f.ask === 'tells' && f.tool === 'a measuring cup');
   return {
     parts: [

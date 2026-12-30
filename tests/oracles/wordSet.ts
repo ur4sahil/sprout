@@ -116,6 +116,9 @@ export const wordSet: Oracle = (facts) => {
     }
     case 'lastLetter':
     case 'middleVowel': {
+      // The longer words asked for their last letter, typed by hand (Dec 30, 2026).
+      const last = ({ drum: 'm', arm: 'm', broom: 'm', crab: 'b', bird: 'd', hand: 'd', cap: 'p', ship: 'p', sheep: 'p' } as Record<string, string>)[target];
+      if (relation === 'lastLetter' && last) return { kind: 'value', value: last };
       const entry = CVC_WORDS.find((candidate) => candidate.word === target);
       if (!entry) throw new Error(`oracle wordSet ${relation}: ${target} is not a short-vowel word in the list`);
       return { kind: 'value', value: relation === 'lastLetter' ? target.slice(-1) : entry.vowel };

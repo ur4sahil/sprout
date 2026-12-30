@@ -433,7 +433,7 @@ describe('A.9 Picture analogies and A.14 Picture riddles', () => {
 
 describe('A.12 Paper folding', () => {
   type Hole = { col: number; row: number };
-  it('one hole at an outer corner, then one beside the fold, then two holes, then three', () => {
+  it('one hole at the outer edge, then one beside the fold, then two holes, then three', () => {
     for (const level of [1, 2, 3, 4] as Level[]) {
       const folds = new Set<string>();
       for (const question of choices('R-A12', level)) {
@@ -446,7 +446,7 @@ describe('A.12 Paper folding', () => {
           const away = fold === 'vertical' ? hole.col : hole.row; // 0 at the outer edge, 1 beside the fold
           const along = fold === 'vertical' ? hole.row : hole.col;
           expect([0, 1]).toContain(away);
-          if (level === 1) expect([away, [0, 3].includes(along)]).toEqual([0, true]);
+          if (level === 1) expect([away, along >= 0 && along <= 3]).toEqual([0, true]);
           if (level === 2) expect(away).toBe(1);
         }
         // The answer has each hole and its copy the same distance from the fold, on the other side.

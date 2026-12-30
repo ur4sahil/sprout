@@ -1,7 +1,7 @@
 import type { Rng } from '../../../../engine/rng';
 import type { Hint, Level, QuestionDraft, Say, Visual } from '../../../../engine/types';
 import type { Tiered } from '../../../data/h1-things';
-import { HOLD_THINGS, WEIGHT_THINGS } from '../../../data/h1-things';
+import { HOLD_THINGS, WEIGHT_CLASHES, WEIGHT_THINGS } from '../../../data/h1-things';
 import type { SkillGenerator } from '../../../generator';
 import { a, h1Skill, lessonOf, picture } from './h1-parts';
 
@@ -22,6 +22,7 @@ function pickThings(things: readonly Tiered[], count: number, apart: number, rng
   for (;;) {
     const picked = rng.sample(things, count);
     const tiers = picked.map((thing) => thing.tier).sort((x, y) => x - y);
+    if (WEIGHT_CLASHES.some((pair) => pair.every((name) => picked.some((thing) => thing.name === name)))) continue;
     if (tiers.every((tier, i) => i === 0 || tier - (tiers[i - 1] as number) >= apart)) return picked;
   }
 }

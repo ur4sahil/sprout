@@ -54,6 +54,8 @@ export const WEIGHT_THINGS: readonly Tiered[] = [
   { emoji: '🍃', name: 'leaf', tier: 0 },
   { emoji: '✏️', name: 'pencil', tier: 0 },
 ];
+// A child may fairly say a horse or a cow is heavier than a car, so those pairs are never offered (Dec 30, 2026).
+export const WEIGHT_CLASHES: readonly (readonly [string, string])[] = [['car', 'cow'], ['car', 'horse']];
 export const HOLD_THINGS: readonly Tiered[] = [
   { emoji: '🥄', name: 'spoon', tier: 0 },
   { emoji: '🥤', name: 'cup', tier: 1 },

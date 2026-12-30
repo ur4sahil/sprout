@@ -36,8 +36,9 @@ const askedFor = (group: WordGroup): { ask: string; check: string; name: string 
 // Words said with no "a": "Cheese is a food." "Grapes are a food." "You wear pants."
 const NO_ARTICLE = new Set(['cheese', 'bread', 'pizza', 'grapes', 'pants']);
 const MANY = new Set(['grapes', 'pants']);
-// You ride on a bike; every other vehicle in the list you ride in.
-const RIDE_ON = new Set(['bike']);
+// You ride on a bike, and on an elephant, so neither is offered when the question is "Which one do you ride in?"
+// (Dec 30, 2026). Every other vehicle in the list you ride in.
+const RIDDEN_ON = new Set(['bike', 'elephant']);
 
 const groupPicture = (entry: GroupWord): Visual => picture(entry.word, entry.emoji);
 
@@ -50,7 +51,7 @@ function groupExplanation(answer: GroupWord): Explanation {
   const named = NO_ARTICLE.has(answer.word) ? answer.word : a(answer.word);
   const isIn = `${cap(named)} ${MANY.has(answer.word) ? 'are' : 'is'} ${askedFor(answer.group).name}.`;
   const lines: Line[] = [];
-  if (answer.group === 'vehicles') lines.push(line(`You ride ${RIDE_ON.has(answer.word) ? 'on' : 'in'} ${named}.`));
+  if (answer.group === 'vehicles') lines.push(line(`You ride in ${named}.`));
   if (answer.group === 'clothes') lines.push(line(`You wear ${named}.`));
   lines.push(line(isIn));
   return working(lines, groupPicture(answer), line(`Say what each picture is. Ask yourself: ${askedFor(answer.group).check}`));
@@ -62,8 +63,8 @@ const canMeet = (entry: GroupWord, group: WordGroup): boolean => entry.group !==
 function wordGroups(level: Level, rng: Rng): QuestionDraft {
   const group = rng.pick(level === 3 ? ALL_ASKED : FIRST_GROUPS);
   // Fish is never offered against food, whichever of the two is the answer.
-  const answer = rng.pick(GROUP_WORDS.filter((entry) => entry.group === group));
-  const allowed = GROUP_WORDS.filter((entry) => canMeet(entry, group) && !(answer.word === 'fish' && entry.group === 'food'));
+  const answer = rng.pick(GROUP_WORDS.filter((entry) => entry.group === group && !(group === 'vehicles' && RIDDEN_ON.has(entry.word))));
+  const allowed = GROUP_WORDS.filter((entry) => canMeet(entry, group) && !(group === 'vehicles' && RIDDEN_ON.has(entry.word)) && !(answer.word === 'fish' && entry.group === 'food'));
   let wrong: GroupWord[];
   if (level === 1) wrong = [rng.pick(allowed.filter((entry) => FIRST_GROUPS.includes(entry.group)))];
   else if (level === 2) {

@@ -16,7 +16,25 @@ export interface Sequence {
   group: StepGroup;
   steps: readonly Pic[];
   lines: readonly string[]; // one sentence for each step, said in the explanation
+  about: string; // "This story is about ...", said before a child puts the steps in order
+  tell: readonly string[]; // said with each step but the last, before "What comes next?"
 }
+
+// What each sequence is about, and what leads from each step to the next (Dec 30, 2026): with no story told, a hen
+// could come before an egg and a mailbox before a pencil. A line never names the picture that comes next.
+const TOLD: Record<string, { about: string; tell: string[] }> = {
+  rain: { about: 'a rainy day', tell: ['Clouds fill the sky.', 'The rain stops, and the sun comes out.'] },
+  snowman: { about: 'a snowman on a sunny day', tell: ['Snow falls. We go out to play.', 'We build a snowman. Then the sun comes out.'] },
+  ice: { about: 'some ice in the sun', tell: ['Here is some ice. The sun is hot.'] },
+  grow: { about: 'growing up', tell: ['Here is a baby. The baby grows and grows.', 'Here is a boy. The boy grows and grows.'] },
+  chick: { about: 'how a hen grows', tell: ['An egg is laid.', 'A chick hatches out. It grows and grows.'] },
+  plant: { about: 'a little plant', tell: ['A little plant comes up. It grows and grows.'] },
+  bread: { about: 'making a sandwich', tell: ['Wheat grows in a field. We use it to bake.', 'Here is some bread. We put cheese in it.'] },
+  popcorn: { about: 'some corn in a hot pan', tell: ['Here is some corn. We cook it in a hot pan.'] },
+  morning: { about: 'getting ready for school', tell: ['The alarm clock rings. We get out of bed.', 'We brush our teeth. Then we go out to learn.'] },
+  mail: { about: 'sending a letter to a friend', tell: ['We write a note with a pencil.', 'We put the note in an envelope.'] },
+  dress: { about: 'getting dressed', tell: ['First we put on a sock.'] },
+};
 
 const SEQUENCE_ROWS: [string, StepGroup, [string, string][], string[]][] = [
   ['rain', 'weather', [['cloud', '☁️'], ['rain', '🌧️'], ['rainbow', '🌈']], ['Clouds fill the sky.', 'Rain falls.', 'A rainbow comes out.']],
@@ -32,7 +50,7 @@ const SEQUENCE_ROWS: [string, StepGroup, [string, string][], string[]][] = [
   ['dress', 'day', [['sock', '🧦'], ['shoe', '👟']], ['First we put on a sock.', 'Then the shoe goes on.']],
 ];
 
-export const SEQUENCES: readonly Sequence[] = SEQUENCE_ROWS.map(([id, group, steps, lines]) => ({ id, group, steps: steps.map(pic), lines }));
+export const SEQUENCES: readonly Sequence[] = SEQUENCE_ROWS.map(([id, group, steps, lines]) => ({ id, group, steps: steps.map(pic), lines, ...(TOLD[id] as { about: string; tell: string[] }) }));
 
 export const STEP_CLOSE: readonly (readonly [StepGroup, StepGroup])[] = [['weather', 'growing']];
 
@@ -82,6 +100,13 @@ export const WHO_SENTENCES: readonly WhoSentence[] = WHO_ROWS.map(([sentence, as
 // Every character in the list, for wrong answers that are not in the sentence.
 export const WHO_CHARACTERS: readonly Pic[] = [...new Map(WHO_SENTENCES.flatMap((each) => [each.answer, ...each.others]).map((each) => [each.word, each])).values()];
 
+// Faces a child can take for each other in a small picture: never offered beside one another unless the sentence has
+// both (Dec 30, 2026).
+const LOOK_ALIKE_FACES: readonly (readonly [string, string])[] = [['woman', 'girl'], ['man', 'boy']];
+// The characters that may be offered as the extra wrong answer beside these.
+export const otherCharacters = (inSentence: readonly string[]): Pic[] =>
+  WHO_CHARACTERS.filter((each) => !inSentence.includes(each.word) && !LOOK_ALIKE_FACES.some((pair) => pair.includes(each.word) && pair.some((word) => inSentence.includes(word))));
+
 // ---- Real or make-believe (kindergarten E.5) ----
 
 export interface RealSentence {
@@ -112,7 +137,7 @@ const REAL_ROWS: [string, boolean, [string, string], boolean][] = [
   ['A tree can grow tall.', true, ['tree', '🌳'], true],
   ['A boat can float.', true, ['boat', '⛵'], true],
   ['A plane can fly.', true, ['plane', '✈️'], true],
-  ['The sun is hot.', true, ['sun', '☀️'], true],
+  ['The sun can shine.', true, ['sun', '☀️'], true],
   ['A ball can roll.', true, ['ball', '⚽'], true],
   ['A rocket can go to the moon.', true, ['rocket', '🚀'], true],
   ['A clock can tell the time.', true, ['clock', '🕐'], true],

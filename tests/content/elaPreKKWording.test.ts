@@ -319,7 +319,7 @@ describe('kindergarten letters, words and sentences', () => {
   });
 
   it('D.5 never ends its question on the question word, and a "what" is never also a place', () => {
-    for (const question of [...all('E-K-D5', 1), ...all('E-K-D5', 2)]) expect(question.prompt.text).toBe(`Find the one that answers a ${s(question, 'target')} question.`);
+    for (const question of [...all('E-K-D5', 1), ...all('E-K-D5', 2)]) expect(question.prompt.text).toBe({ who: 'Who can it be? Tap the person.', what: 'What can you hold? Tap the thing.', where: 'Where can you go? Tap the place.' }[s(question, 'target')]);
     const what = ANSWERS.filter((each) => each.kind === 'what').map((each) => each.word);
     for (const place of ['bed', 'box']) expect(what).not.toContain(place);
   });
@@ -332,8 +332,8 @@ describe('kindergarten letters, words and sentences', () => {
     }
   });
 
-  it('E.4 asks which one comes first, and E.5 asks whether it could really happen', () => {
-    for (const question of all('E-K-E4', 1)) expect(question.prompt.text).toBe('Which one comes first?');
+  it('E.4 says what the story is about and asks which one comes first, and E.5 asks whether it could really happen', () => {
+    for (const question of all('E-K-E4', 1)) expect(question.prompt.text).toMatch(/^This story is about [a-z ]+\. Which one comes first\?$/);
     for (const question of everyQuestion('E-K-E5')) {
       expect(question.prompt.text).toContain('Could this really happen? Real or make-believe?');
       expect(question.prompt.text).not.toContain('Is it');

@@ -1,6 +1,6 @@
 {
  "skillId": "E-K-E7",
- "version": 2,
+ "version": 3,
  "example": {
   "type": "choice",
   "mode": "read",
@@ -1068,101 +1068,7 @@
       "The woman pats the horse."
      ],
      "options": [
-      "woman",
-      "horse",
-      "rabbit"
-     ]
-    },
-    "prompt": {
-     "text": "Read the sentence. Who gets a pat?",
-     "speak": [
-      "Read the sentence.",
-      "Who gets a pat?"
-     ]
-    },
-    "stimulus": {
-     "kind": "text",
-     "value": "The woman pats the horse.",
-     "size": "l"
-    },
-    "options": [
-     {
-      "kind": "emojiGroup",
-      "emoji": "👩",
-      "count": 1,
-      "layout": "row"
-     },
-     {
-      "kind": "emojiGroup",
-      "emoji": "🐴",
-      "count": 1,
-      "layout": "row"
-     },
-     {
-      "kind": "emojiGroup",
-      "emoji": "🐰",
-      "count": 1,
-      "layout": "row"
-     }
-    ],
-    "answerIndex": 1,
-    "explanation": {
-     "speak": [
-      "The woman pats the horse.",
-      "Who gets a pat?",
-      "The",
-      {
-       "word": "horse"
-      },
-      "."
-     ],
-     "steps": [
-      "The woman pats the horse.",
-      "Who gets a pat? The horse."
-     ],
-     "visual": {
-      "kind": "row",
-      "children": [
-       {
-        "kind": "text",
-        "value": "The woman pats the horse.",
-        "size": "m"
-       },
-       {
-        "kind": "emojiGroup",
-        "emoji": "🐴",
-        "count": 1,
-        "layout": "row",
-        "speak": [
-         {
-          "word": "horse"
-         }
-        ]
-       }
-      ]
-     },
-     "hint": {
-      "text": "Read the sentence again. Find the words that answer the question."
-     }
-    },
-    "skillId": "E-K-E7",
-    "level": 2,
-    "seed": 2,
-    "key": "E-K-E7|2|{\"ask\":\"Who gets a pat?\",\"read\":[\"The woman pats the horse.\"],\"relation\":\"whoDid\",\"story\":\"The woman pats the horse.\",\"target\":\"horse\"}"
-   },
-   {
-    "type": "choice",
-    "mode": "read",
-    "facts": {
-     "relation": "whoDid",
-     "target": "horse",
-     "story": "The woman pats the horse.",
-     "ask": "Who gets a pat?",
-     "read": [
-      "The woman pats the horse."
-     ],
-     "options": [
-      "fish",
+      "hen",
       "woman",
       "horse"
      ]
@@ -1182,7 +1088,7 @@
     "options": [
      {
       "kind": "emojiGroup",
-      "emoji": "🐟",
+      "emoji": "🐔",
       "count": 1,
       "layout": "row"
      },
@@ -1241,6 +1147,100 @@
     },
     "skillId": "E-K-E7",
     "level": 2,
+    "seed": 2,
+    "key": "E-K-E7|2|{\"ask\":\"Who gets a pat?\",\"read\":[\"The woman pats the horse.\"],\"relation\":\"whoDid\",\"story\":\"The woman pats the horse.\",\"target\":\"horse\"}"
+   },
+   {
+    "type": "choice",
+    "mode": "read",
+    "facts": {
+     "relation": "whoDid",
+     "target": "horse",
+     "story": "The woman pats the horse.",
+     "ask": "Who gets a pat?",
+     "read": [
+      "The woman pats the horse."
+     ],
+     "options": [
+      "woman",
+      "horse",
+      "man"
+     ]
+    },
+    "prompt": {
+     "text": "Read the sentence. Who gets a pat?",
+     "speak": [
+      "Read the sentence.",
+      "Who gets a pat?"
+     ]
+    },
+    "stimulus": {
+     "kind": "text",
+     "value": "The woman pats the horse.",
+     "size": "l"
+    },
+    "options": [
+     {
+      "kind": "emojiGroup",
+      "emoji": "👩",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐴",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "👨",
+      "count": 1,
+      "layout": "row"
+     }
+    ],
+    "answerIndex": 1,
+    "explanation": {
+     "speak": [
+      "The woman pats the horse.",
+      "Who gets a pat?",
+      "The",
+      {
+       "word": "horse"
+      },
+      "."
+     ],
+     "steps": [
+      "The woman pats the horse.",
+      "Who gets a pat? The horse."
+     ],
+     "visual": {
+      "kind": "row",
+      "children": [
+       {
+        "kind": "text",
+        "value": "The woman pats the horse.",
+        "size": "m"
+       },
+       {
+        "kind": "emojiGroup",
+        "emoji": "🐴",
+        "count": 1,
+        "layout": "row",
+        "speak": [
+         {
+          "word": "horse"
+         }
+        ]
+       }
+      ]
+     },
+     "hint": {
+      "text": "Read the sentence again. Find the words that answer the question."
+     }
+    },
+    "skillId": "E-K-E7",
+    "level": 2,
     "seed": 3,
     "key": "E-K-E7|2|{\"ask\":\"Who gets a pat?\",\"read\":[\"The woman pats the horse.\"],\"relation\":\"whoDid\",\"story\":\"The woman pats the horse.\",\"target\":\"horse\"}"
    },
@@ -1256,8 +1256,8 @@
       "The man helps the girl."
      ],
      "options": [
-      "fish",
       "man",
+      "hen",
       "girl"
      ]
     },
@@ -1276,13 +1276,13 @@
     "options": [
      {
       "kind": "emojiGroup",
-      "emoji": "🐟",
+      "emoji": "👨",
       "count": 1,
       "layout": "row"
      },
      {
       "kind": "emojiGroup",
-      "emoji": "👨",
+      "emoji": "🐔",
       "count": 1,
       "layout": "row"
      },
@@ -1293,7 +1293,7 @@
       "layout": "row"
      }
     ],
-    "answerIndex": 1,
+    "answerIndex": 0,
     "explanation": {
      "speak": [
       "The man helps the girl.",
@@ -1444,9 +1444,9 @@
       "The baby waves at the man."
      ],
      "options": [
-      "pig",
       "baby",
-      "man"
+      "man",
+      "bee"
      ]
     },
     "prompt": {
@@ -1464,12 +1464,6 @@
     "options": [
      {
       "kind": "emojiGroup",
-      "emoji": "🐷",
-      "count": 1,
-      "layout": "row"
-     },
-     {
-      "kind": "emojiGroup",
       "emoji": "👶",
       "count": 1,
       "layout": "row"
@@ -1479,9 +1473,15 @@
       "emoji": "👨",
       "count": 1,
       "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐝",
+      "count": 1,
+      "layout": "row"
      }
     ],
-    "answerIndex": 1,
+    "answerIndex": 0,
     "explanation": {
      "speak": [
       "The baby waves at the man.",
@@ -1632,9 +1632,9 @@
       "The girl hugs the dog."
      ],
      "options": [
-      "girl",
       "dog",
-      "boy"
+      "girl",
+      "cat"
      ]
     },
     "prompt": {
@@ -1652,24 +1652,24 @@
     "options": [
      {
       "kind": "emojiGroup",
-      "emoji": "👧",
-      "count": 1,
-      "layout": "row"
-     },
-     {
-      "kind": "emojiGroup",
       "emoji": "🐶",
       "count": 1,
       "layout": "row"
      },
      {
       "kind": "emojiGroup",
-      "emoji": "👦",
+      "emoji": "👧",
+      "count": 1,
+      "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐱",
       "count": 1,
       "layout": "row"
      }
     ],
-    "answerIndex": 1,
+    "answerIndex": 0,
     "explanation": {
      "speak": [
       "The girl hugs the dog.",
@@ -1726,9 +1726,9 @@
       "The girl hugs the dog."
      ],
      "options": [
-      "baby",
       "dog",
-      "girl"
+      "girl",
+      "pig"
      ]
     },
     "prompt": {
@@ -1746,12 +1746,6 @@
     "options": [
      {
       "kind": "emojiGroup",
-      "emoji": "👶",
-      "count": 1,
-      "layout": "row"
-     },
-     {
-      "kind": "emojiGroup",
       "emoji": "🐶",
       "count": 1,
       "layout": "row"
@@ -1761,9 +1755,15 @@
       "emoji": "👧",
       "count": 1,
       "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐷",
+      "count": 1,
+      "layout": "row"
      }
     ],
-    "answerIndex": 1,
+    "answerIndex": 0,
     "explanation": {
      "speak": [
       "The girl hugs the dog.",
@@ -1820,9 +1820,9 @@
       "The baby waves at the man."
      ],
      "options": [
-      "rabbit",
       "man",
-      "baby"
+      "baby",
+      "mouse"
      ]
     },
     "prompt": {
@@ -1840,12 +1840,6 @@
     "options": [
      {
       "kind": "emojiGroup",
-      "emoji": "🐰",
-      "count": 1,
-      "layout": "row"
-     },
-     {
-      "kind": "emojiGroup",
       "emoji": "👨",
       "count": 1,
       "layout": "row"
@@ -1855,9 +1849,15 @@
       "emoji": "👶",
       "count": 1,
       "layout": "row"
+     },
+     {
+      "kind": "emojiGroup",
+      "emoji": "🐭",
+      "count": 1,
+      "layout": "row"
      }
     ],
-    "answerIndex": 2,
+    "answerIndex": 1,
     "explanation": {
      "speak": [
       "The baby waves at the man.",

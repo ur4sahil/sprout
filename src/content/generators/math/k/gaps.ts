@@ -100,7 +100,7 @@ export const positionWordsGenerator: SkillGenerator = {
 };
 
 // ---- E.5 Shapes made from shapes ----
-// Levels: two pieces / more pieces / which pieces make it. Oracle: composeShape.
+// Levels: two or four pieces / six too / which pieces make it. Oracle: composeShape.
 
 const MADE: readonly { piece: ShapeName; count: number; makes: ShapeName }[] = [
   { piece: 'square', count: 2, makes: 'rectangle' },
@@ -108,6 +108,7 @@ const MADE: readonly { piece: ShapeName; count: number; makes: ShapeName }[] = [
   { piece: 'trapezoid', count: 2, makes: 'hexagon' },
   { piece: 'triangle', count: 6, makes: 'hexagon' },
   { piece: 'square', count: 4, makes: 'square' },
+  { piece: 'triangle', count: 4, makes: 'triangle' },
 ];
 const CANNOT: ShapeName[] = ['circle', 'heart', 'oval', 'star'];
 // The pieces of a shape, drawn as the real pieces that fit it (pulled a little apart), never as loose shapes of
@@ -120,14 +121,14 @@ function figureOf(piece: ShapeName, count: number, makes: ShapeName): FigureId {
 const pieces = (piece: ShapeName, count: number, makes: ShapeName): Visual => ({ kind: 'figure', figure: figureOf(piece, count, makes), show: 'pieces' });
 
 function composeExplanation(entry: (typeof MADE)[number], hint: Hint): Explanation {
-  const line = `${entry.count} ${entry.piece}s put together make a ${entry.makes === 'square' && entry.piece === 'square' ? 'bigger square' : entry.makes}.`;
+  const line = `${entry.count} ${entry.piece}s put together make a ${entry.makes === entry.piece ? `bigger ${entry.makes}` : entry.makes}.`;
   return { speak: spoken(line), steps: [line], visual: { kind: 'figure', figure: figureOf(entry.piece, entry.count, entry.makes), show: 'cut' }, hint };
 }
 
 const PIECES_HINT: Hint = { text: 'Picture the pieces pushed together. Look at the outside edge.' };
 
 function composeShapes(level: Level, rng: Rng): QuestionDraft {
-  const pool = level === 1 ? MADE.filter((each) => each.count === 2) : MADE;
+  const pool = level === 1 ? MADE.filter((each) => each.count <= 4) : MADE;
   const entry = rng.pick(pool);
   if (level === 3) {
     // Which pieces make this shape? The other piece sets make something else.
@@ -148,8 +149,9 @@ function composeShapes(level: Level, rng: Rng): QuestionDraft {
     };
   }
   const choices = rng.shuffle([entry.makes, ...rng.sample(CANNOT, 2)]);
-  // The pieces cannot be moved: it is a tap-one question (the wording audit, Nov 21, 2026).
-  const prompt = `These ${entry.count} ${entry.piece}s fit together. Which shape do they make?`;
+  // The pieces cannot be moved: it is a tap-one question (the wording audit, Nov 21, 2026). They are "pieces", because
+  // a trapezoid is not a kindergarten word (Dec 30, 2026).
+  const prompt = `These ${entry.count} pieces fit together. Which shape do they make?`;
   return {
     type: 'choice',
     mode: 'look',
@@ -167,7 +169,7 @@ export const composeShapesGenerator: SkillGenerator = {
   maxLevel: 3,
   itemTypes: ['choice'],
   lists: [],
-  pool: { 1: 3, 2: 5, 3: 3 },
+  pool: { 1: 5, 2: 6, 3: 4 },
   generate: composeShapes,
   exampleSeed: 642,
   example: () => composeShapes(1, makeRng(642)),
@@ -181,7 +183,8 @@ export const composeShapesGenerator: SkillGenerator = {
 };
 
 // ---- F.3 What can be measured ----
-// Levels: what a ruler or a scale tells / and a measuring cup / which tool to use. Oracle: measureTool.
+// Levels: what a ruler or a scale tells / and a measuring cup / which tool to use. Every question is about a thing to
+// measure (Dec 30, 2026): with the tools alone level 1 had two questions and the others three. Oracle: measureTool.
 
 // What each tool tells. `tells` is the short answer on an option, which the answer check and the lesson read;
 // `says` is the whole phrase for the question and the steps: "What do you use to find out how heavy something is?",
@@ -194,36 +197,48 @@ const TOOLS = [
   { picture: one('⚖️'), name: 'a scale', tells: 'how heavy', says: 'how heavy something is' },
   { picture: { kind: 'measuringCup' } as Visual, name: 'a measuring cup', tells: 'how much it holds', says: 'how much something holds' },
 ] as const;
+type ToolName = (typeof TOOLS)[number]['name'];
+// What each tool is asked to measure, with the word in its question: "how long a scarf is", "how much a bowl holds".
+const MEASURED: Record<ToolName, { asks: string; ends: string; things: readonly { name: string; emoji: string }[] }> = {
+  'a ruler': { asks: 'how long', ends: 'is', things: [{ name: 'pencil', emoji: '✏️' }, { name: 'scarf', emoji: '🧣' }, { name: 'banana', emoji: '🍌' }, { name: 'carrot', emoji: '🥕' }, { name: 'candle', emoji: '🕯️' }] },
+  'a scale': { asks: 'how heavy', ends: 'is', things: [{ name: 'apple', emoji: '🍎' }, { name: 'watermelon', emoji: '🍉' }, { name: 'dog', emoji: '🐶' }, { name: 'pumpkin', emoji: '🎃' }, { name: 'book', emoji: '📖' }] },
+  'a measuring cup': { asks: 'how much', ends: 'holds', things: [{ name: 'pot', emoji: '🍲' }, { name: 'bowl', emoji: '🥣' }, { name: 'bucket', emoji: '🪣' }, { name: 'mug', emoji: '☕' }, { name: 'juice box', emoji: '🧃' }] },
+};
 // A tool's picture that says its name on a tap.
 const named = (tool: (typeof TOOLS)[number]): Visual => ({ ...tool.picture, speak: [tool.name] });
 
 function measurable(level: Level, rng: Rng): QuestionDraft {
   const tools = level === 1 ? TOOLS.slice(0, 2) : TOOLS;
   const tool = rng.pick(tools);
+  const measured = MEASURED[tool.name];
+  const thing = rng.pick(measured.things);
+  const aThing = `${/^[aeiou]/.test(thing.name) ? 'an' : 'a'} ${thing.name}`;
+  const thingPicture: Visual = { ...one(thing.emoji), speak: [thing.name] };
   const line = `${tool.name.replace(/^a/, 'A')} tells you ${tool.says}.`;
   const hint: Hint = { text: level === 3 ? 'Think about each tool. What do you do with it?' : `Think: what do you do with ${tool.name}?` };
   const why: Explanation = { speak: [line], steps: [line], visual: tool.picture, hint };
   if (level === 3) {
-    const prompt = `What do you use to find out ${tool.says}?`;
+    const prompt = `What do you use to find out ${measured.asks} ${aThing} ${measured.ends}?`;
     return {
       type: 'choice',
       mode: 'look',
       fixedOrder: true,
-      facts: { ask: 'tool', want: tool.tells, options: TOOLS.map((each) => each.name) },
+      facts: { ask: 'tool', want: tool.tells, thing: thing.name, options: TOOLS.map((each) => each.name) },
       prompt: { text: prompt, speak: [prompt] },
+      stimulus: thingPicture,
       options: TOOLS.map(named),
       answerIndex: TOOLS.indexOf(tool),
       explanation: why,
     };
   }
-  const prompt = `What can ${tool.name} tell you?`;
+  const prompt = `What can ${tool.name} tell you about ${aThing}?`;
   return {
     type: 'choice',
     mode: 'look',
     fixedOrder: true,
-    facts: { ask: 'tells', tool: tool.name, options: tools.map((each) => each.tells) },
+    facts: { ask: 'tells', tool: tool.name, thing: thing.name, options: tools.map((each) => each.tells) },
     prompt: { text: prompt, speak: [prompt] },
-    stimulus: named(tool),
+    stimulus: { kind: 'row', children: [named(tool), thingPicture] },
     options: tools.map((each) => say(each.tells)),
     answerIndex: tools.indexOf(tool),
     explanation: why,
@@ -235,7 +250,6 @@ export const measurableGenerator: SkillGenerator = {
   maxLevel: 3,
   itemTypes: ['choice'],
   lists: [],
-  pool: { 1: 2, 2: 3, 3: 3 },
   generate: measurable,
   exampleSeed: 643,
   example: () => measurable(1, makeRng(643)),

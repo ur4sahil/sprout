@@ -118,11 +118,12 @@ describe('one right answer', () => {
     for (const q of named) expect(steps(q)).toMatch(/pizza slice/);
   });
 
-  it('asks what can sit on top of a shape, never "can you stack it" (M-K-E7)', () => {
-    for (const q of all('M-K-E7', 2)) expect(q.prompt.text).toBe('Can this shape hold another shape on top?');
+  it('asks whether a block can stand on a shape, never "can you stack it" (M-K-E7)', () => {
+    for (const q of all('M-K-E7', 2)) expect(q.prompt.text).toMatch(/^Can you stack a block on (this shape|the [a-z]+)\?$/);
+    for (const q of all('M-K-E7', 2)) expect(['candle', 'present']).not.toContain(q.facts.thing);
     for (const q of everyQuestion(['M-K-E7'])) {
-      expect(q.explanation.steps[0]).toMatch(/^This is a (cube|sphere|cone|cylinder)\.$/);
-      if (q.explanation.steps[0] === 'This is a sphere.') expect(q.explanation.steps[1]).toBe('It is round all over, so it can roll.');
+      expect(q.explanation.steps[0]).toMatch(/^(This is|The [a-z]+ is shaped like) a (cube|sphere|cone|cylinder)\.$/);
+      if (q.facts.solid === 'sphere') expect(q.explanation.steps[1]).toBe('It is round all over, so it can roll.');
     }
   });
 });
@@ -215,8 +216,9 @@ describe('the steps and hints of single skills', () => {
   it('says the words of kindergarten in whole sentences (M-K-A10, M-K-E4, M-K-E5, M-K-F3)', () => {
     for (const q of everyQuestion(['M-K-A10'])) expect(q.explanation.steps[0]).toMatch(/^This word says [a-z]+\.$/);
     for (const q of everyQuestion(['M-K-E4'])) expect(steps(q)).not.toMatch(/beside/);
-    for (const q of [...all('M-K-E5', 1), ...all('M-K-E5', 2)]) expect(q.prompt.text).toMatch(/^These \d+ \w+s fit together\. Which shape do they make\?$/);
-    for (const q of all('M-K-F3', 3)) expect(q.prompt.text).toMatch(/^What do you use to find out how (long something is|heavy something is|much something holds)\?$/);
+    for (const q of [...all('M-K-E5', 1), ...all('M-K-E5', 2)]) expect(q.prompt.text).toMatch(/^These \d+ pieces fit together\. Which shape do they make\?$/);
+    for (const q of all('M-K-F3', 3)) expect(q.prompt.text).toMatch(/^What do you use to find out how (long a [a-z]+ is|heavy an? [a-z]+ is|much a [a-z ]+ holds)\?$/);
+    for (const q of [...all('M-K-F3', 1), ...all('M-K-F3', 2)]) expect(q.prompt.text).toMatch(/^What can a (ruler|scale|measuring cup) tell you about an? [a-z ]+\?$/);
     for (const q of everyQuestion(['M-K-F3'])) expect(q.explanation.steps[0]).toMatch(/ tells you how (long something is|heavy something is|much something holds)\.$/);
   });
 
