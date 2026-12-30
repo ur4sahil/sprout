@@ -14,5 +14,6 @@ export function warmPraise(friend: Who): void {
     return;
   }
   warmAll(PRAISE.map((each) => each.say), 'normal', newVoicesOn() ? friend : 'sprout', true);
-  warmAll(LINES[friend].cheer, 'normal', friend, true);
+  // Until the server has said it speaks with the new voices, nothing is fetched early in a friend's voice.
+  if (newVoicesOn()) warmAll(LINES[friend].cheer, 'normal', friend, true);
 }
