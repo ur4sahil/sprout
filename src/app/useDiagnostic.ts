@@ -6,7 +6,7 @@ import { nextQuestion } from '../content/registry';
 import { check } from '../engine/check';
 import { describeAnswer, describePrompt, describeResponse } from '../engine/describe';
 import type { DiagnosticLadder } from '../engine/diagnostic';
-import { endSitting, newProgress, nextStep, recordAnswer } from '../engine/diagnostic';
+import { endSitting, newProgress, nextStep, recordAnswer, resumeProgress } from '../engine/diagnostic';
 import { seedFor } from '../engine/seed';
 import type { Question, Response } from '../engine/types';
 import { localDay, now } from '../lib/clock';
@@ -109,9 +109,22 @@ export function useDiagnostic(child: Child, subject: DiagnosticSubject): Diagnos
           progress = newProgress(child.id, subject, at.toISOString());
           await repo.saveDiagnosticProgress(progress);
         }
-        self.progress = progress;
         self.placements = latestPlacements((await repo.listDiagnostics(child.id)).filter((result) => result.subject === subject));
         self.states = await repo.getSkillStates(child.id);
+        // A check-in begun before it stopped at the child's grade (Dec 30, 2026): a walk above the grade goes on inside
+        // it, and one with nothing left to ask there is settled now, as its last answer would have. The progress is
+        // saved last, so a step that fails is taken again the next time.
+        const resumed = progress.done ? progress : resumeProgress(progress, self.ladders, walkGrade(subject, child.grade));
+        if (resumed !== progress) {
+          const after = { ...resumed, updatedAt: at.toISOString() };
+          const settled = settle({ child, subject, before: progress, after, ladders: self.ladders, states: self.states, nowIso: at.toISOString() });
+          for (const state of settled.states) await repo.saveSkillState(state);
+          for (const result of settled.results) await repo.saveDiagnostic(result);
+          await repo.saveDiagnosticProgress(after);
+          self.states = [...self.states.filter((state) => !settled.states.some((changed) => changed.skillId === state.skillId)), ...settled.states];
+          progress = after;
+        }
+        self.progress = progress;
         // The Hindi check-in holds back a word the child has not heard by ear (the listening gate).
         self.heard = subject === 'hindi' ? await heardBy(repo, child.id) : null;
         self.askedBefore = {};

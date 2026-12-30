@@ -2,9 +2,11 @@ import type { Skill } from '../content/catalogue';
 import { skillById } from '../content/catalogue';
 import type { Ladder } from '../content/ladders';
 import { gradeOfSkillId } from '../content/ladders';
+import { stillWaits } from '../content/waits';
 import { allGenerators, nextQuestion } from '../content/registry';
 import type { Offered } from '../engine/grades';
-import { keptApart, learnerOf, maxLevelFor, offeredToChild } from '../engine/grades';
+import { keptApart, learnerOf, maxLevelFor, offeredToChild, withinGrade } from '../engine/grades';
+import { isPlacedPast } from '../engine/fastTrack';
 import { seedFor } from '../engine/seed';
 import { gateFor } from './hindiGate';
 import { lastWasMiss, levelToAsk } from '../engine/skillscore';
@@ -20,24 +22,20 @@ const BLANK = newSkillState('', '', '');
 export const MIXED_TOPICS = 4;
 export const MIXED_PER_TOPIC = 5;
 
-// In progress: started, and not yet mastered or placed past, with a generator.
+// In progress: started, and not yet mastered, with a generator. A skill placed past and practised since is in progress.
 export function inProgress(state: SkillState): boolean {
   const skill = skillById(state.skillId);
-  return !!skill && !skill.retired && state.attempts > 0 && state.score < 100 && state.masteredAt === null && !state.placedOut && allGenerators().some((generator) => generator.skillId === skill.id);
+  return !!skill && !skill.retired && state.attempts > 0 && state.score < 100 && state.masteredAt === null && !isPlacedPast(state) && allGenerators().some((generator) => generator.skillId === skill.id);
 }
 
 // A skill the bag may ask: real, not retired, with a generator, and not mastered or placed past. It may be one the
 // child has not started yet (the owner's choice, Nov 19, 2026: the bag also starts each topic's next skill).
 export function mixable(state: SkillState): boolean {
   const skill = skillById(state.skillId);
-  return !!skill && !skill.retired && state.score < 100 && state.masteredAt === null && !state.placedOut && allGenerators().some((generator) => generator.skillId === skill.id);
+  return !!skill && !skill.retired && state.score < 100 && state.masteredAt === null && !isPlacedPast(state) && allGenerators().some((generator) => generator.skillId === skill.id);
 }
 
-const GRADE_RANK: Record<string, number> = { PK: 0, K: 1, '1': 2, '2': 3, '3': 4, '4': 5, '5': 6 };
-const withinGrade = (skillId: string, grade: Grade): boolean => {
-  const own = gradeOfSkillId(skillId);
-  return own === 'all' || (GRADE_RANK[own] ?? 99) <= (GRADE_RANK[grade] ?? -1);
-};
+const inGrade = (skillId: string, grade: Grade): boolean => withinGrade({ grade: gradeOfSkillId(skillId) }, grade);
 // A skill the child is not offered (offeredToChild: the word puzzles before grade 1, Hindi while it is off) is left
 // out of the bag as if it were not on its ladder: never asked, and never taken as started. Hindi's two ladders are not
 // topics of their own (keptApart): Hindi comes in as ONE topic, made of the skills the caller names (below).
@@ -62,7 +60,7 @@ export function mixedBagOrder(states: readonly SkillState[], ladders: readonly L
     const state = stateOf.get(skillId);
     return !!state && (state.attempts > 0 || state.placedOut) && offeredAt(skillId, who);
   };
-  const canAsk = (skillId: string): boolean => mixable(stateOf.get(skillId) ?? { ...BLANK, skillId }) && withinGrade(skillId, grade) && offeredAt(skillId, who);
+  const canAsk = (skillId: string): boolean => !stillWaits(skillId, grade, (id) => stateOf.get(id)) && mixable(stateOf.get(skillId) ?? { ...BLANK, skillId }) && inGrade(skillId, grade) && offeredAt(skillId, who);
   const lastPractised = (skillId: string): string => stateOf.get(skillId)?.lastPracticedAt ?? '';
   const topics: { ladder: string; skills: string[]; latest: string }[] = [];
   const untouched: { ladder: string; skills: string[]; latest: string }[] = [];

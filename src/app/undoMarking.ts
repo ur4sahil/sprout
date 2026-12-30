@@ -1,3 +1,4 @@
+import { fastScore } from '../engine/fastTrack';
 import { evaluateAwards } from '../engine/awards';
 import { paperRound, undoSheet } from '../engine/undo';
 import type { Repo } from '../storage/repo';
@@ -22,7 +23,7 @@ export async function undoSheetMarking(repo: Repo, child: Child, sheetId: string
   const markedAt = sheet.markedAt;
   const [states, attempts, awards, math, ela] = await Promise.all([repo.getSkillStates(child.id), repo.listAttempts(child.id, {}), repo.listAwards(child.id), repo.getDiagnosticProgress(child.id, 'math'), repo.getDiagnosticProgress(child.id, 'ela')]);
   const paper = attempts.filter((attempt) => paperRound(sheet.id, attempt.id) === sheet.round);
-  const undone = undoSheet({ sheet, states, attempts, gentle: child.settings.gentleScoring, at: undoTime(sheet, paper, now) });
+  const undone = undoSheet({ sheet, states, attempts, gentle: child.settings.gentleScoring, fastTo: fastScore(child.grade), at: undoTime(sheet, paper, now) });
   if (!undone || undone.sheet.undo === null) throw new Error('This sheet has no marking to undo');
 
   // Stickers: one earned since the marking that the record without it does not earn goes with it.

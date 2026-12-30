@@ -1,10 +1,11 @@
 import type { Skill } from '../content/catalogue';
 import type { Ladder } from '../content/ladders';
 import { ladderPrerequisite } from '../content/ladders';
+import { stillWaits } from '../content/waits';
 import { daysBetween } from '../lib/clock';
 import type { Grade, Plan, SkillState } from '../storage/schema';
 import { isPlacedPast } from './fastTrack';
-import { gradeRank, offeredToChild } from './grades';
+import { gradeRank, offeredToChild, withinGrade } from './grades';
 import { isReviewDue } from './review';
 
 // Today's picks and trouble spots (plan section 7). Pure functions.
@@ -56,6 +57,11 @@ export function rankCandidates(input: RecommendInput): TodayPick[] {
     if (!input.hasGenerator(skillId)) return false;
     return input.canListen || !input.isListenNext(skillId);
   };
+  // Only a grown-up's plan (rule 2) and a review go above the child's grade.
+  const inGrade = (skillId: string): boolean => {
+    const skill = skillById.get(skillId);
+    return skill !== undefined && withinGrade(skill, input.grade);
+  };
   const mastered = (skillId: string): boolean => (stateById.get(skillId)?.masteredAt ?? null) !== null;
   const scoreOf = (skillId: string): number => stateById.get(skillId)?.score ?? 0;
 
@@ -84,7 +90,7 @@ export function rankCandidates(input: RecommendInput): TodayPick[] {
   // 3. troubleSpot: a flagged skill, or its weak prerequisite instead.
   for (const skill of input.skills) {
     const state = stateById.get(skill.id);
-    if (!state || mastered(skill.id)) continue;
+    if (!state || mastered(skill.id) || !inGrade(skill.id)) continue;
     if (!isTroubleSpot(state, input.attemptsLast14Days[skill.id] ?? 0)) continue;
     const ladderPrereq = ladderPrerequisite(skill.id);
     const prereqs = [...(ladderPrereq ? [ladderPrereq] : []), ...skill.prereqs];
@@ -97,6 +103,7 @@ export function rankCandidates(input: RecommendInput): TodayPick[] {
     .filter(
       (state) =>
         state.masteredAt === null &&
+        inGrade(state.skillId) &&
         state.score >= 1 &&
         state.score <= 99 &&
         state.lastPracticedAt !== null &&
@@ -106,7 +113,9 @@ export function rankCandidates(input: RecommendInput): TodayPick[] {
   for (const state of inProgress) add(state.skillId, 'continue');
 
   // 5. next: each ladder's placement skill, or its first unmastered skill at or above the child's grade.
+  // A skill that waits for others (content/waits.ts) is passed over for the ladder's next one, until they are known.
   const childRank = gradeRank(input.grade);
+  const waiting: string[] = [];
   for (const ladder of input.ladders) {
     const placement = input.placements[ladder.id];
     if (placement === null) continue; // passed the whole ladder
@@ -124,12 +133,17 @@ export function rankCandidates(input: RecommendInput): TodayPick[] {
     // A skill the child was placed past by a test is not offered again: the next one is. A skill above the child's
     // grade is never offered as new (the owner's choice, Dec 10, 2026: a kindergarten child who had mastered the
     // kindergarten counting skills was offered grade 1's Count to 120). The ladder then simply ends at the grade.
-    const inGrade = (skillId: string): boolean => {
-      const skill = skillById.get(skillId);
-      return skill !== undefined && gradeRank(skill.grade, input.grade) <= childRank;
-    };
-    const next = ladder.skillIds.slice(from).find((skillId) => inGrade(skillId) && usable(skillId) && !mastered(skillId) && !isPlacedPast(stateById.get(skillId)));
+    const open = ladder.skillIds.slice(from).filter((skillId) => inGrade(skillId) && usable(skillId) && !mastered(skillId) && !isPlacedPast(stateById.get(skillId)));
+    const waits = (skillId: string): boolean => stillWaits(skillId, input.grade, (id) => stateById.get(id));
+    const next = open.find((skillId) => !waits(skillId));
     if (next) add(next, 'next');
+    else if (open[0]) waiting.push(open[0]);
+  }
+  // A subject is never left with nothing to practise because of a wait (the letter skills cannot be asked on a muted
+  // device, for one): with no other pick in it, the first skill waiting comes after all.
+  for (const skillId of waiting) {
+    const subject = skillById.get(skillId)?.subject;
+    if (!candidates.some((pick) => pick.reason !== 'review' && skillById.get(pick.skillId)?.subject === subject)) add(skillId, 'next');
   }
 
   return candidates;

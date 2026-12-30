@@ -3,6 +3,7 @@ import { CATALOGUE } from '../../src/content/catalogue';
 import { LADDERS } from '../../src/content/ladders';
 import { FAST_RUN, SKIPPED_SCORE, earnsSkipTest, flawless, isPlacedPast, passedByTest } from '../../src/engine/fastTrack';
 import { recommend } from '../../src/engine/recommend';
+import { mergeSkillState } from '../../src/engine/merge';
 import { applyPractice } from '../../src/engine/skillscore';
 import type { SkillState } from '../../src/storage/schema';
 import { newSkillState } from '../../src/storage/schema';
@@ -61,27 +62,33 @@ describe('the short test on the next skill', () => {
     expect(earnsSkipTest({ ...fresh(), score: 80, placedOut: true }, mastered(10, 10))).toBe(false);
   });
 
-  it('passing places the child past the skill, as the check-in would, and leaves no practice behind', () => {
+  it('passing puts the skill at 80; since Dec 30, 2026 ("Bring them all back") it is still practised, unlike one the check-in placed past', () => {
     const two = answer(fresh(), [true, true]);
     const passed = passedByTest(two, NOW);
     expect(passed).toMatchObject({ score: SKIPPED_SCORE, bestScore: SKIPPED_SCORE, placedOut: true, lastPracticedAt: null, masteredAt: null, streak: 0, attempts: 2, correct: 2 });
-    expect(isPlacedPast(passed)).toBe(true);
-    // Practising it later makes it an ordinary skill in progress again.
-    expect(isPlacedPast(applyPractice(passed, true, false, NOW).state)).toBe(false);
+    expect(isPlacedPast(passed)).toBe(false);
+    // The check-in's: placed past, with no practice answer behind it, until the child practises it.
+    const placed = { ...fresh(), score: SKIPPED_SCORE, bestScore: SKIPPED_SCORE, placedOut: true };
+    expect(isPlacedPast(placed)).toBe(true);
+    expect(isPlacedPast(applyPractice(placed, true, false, NOW).state)).toBe(false);
+    // Nothing is stored for it, so a copy from a device that has not caught up changes nothing.
+    expect(isPlacedPast(mergeSkillState(passed, { ...passed, updatedAt: '2030-01-01T00:00:00.000Z' }))).toBe(false);
     expect(isPlacedPast(fresh())).toBe(false);
   });
 
-  it('a skill passed by the test is not picked again: the next one on the ladder is', () => {
+  it('a skill passed by the test is picked again (Dec 30, 2026); one the check-in placed past is not: the next one is', () => {
     const ladder = LADDERS.find((each) => each.id === 'add-subtract')!;
     const [first, second, third] = ladder.skillIds as [string, string, string];
     const states: SkillState[] = [
       { ...fresh(first), score: 100, masteredAt: NOW, attempts: 10, correct: 10 },
       passedByTest(answer(fresh(second), [true, true]), NOW),
     ];
-    const picks = recommend({
-      childId: 'kid', grade: 'K', nowIso: '2026-03-10T15:00:00.000Z', skills: CATALOGUE, ladders: [ladder], states, plans: [],
-      placements: { 'add-subtract': first }, attemptsLast14Days: {}, lastSessionSkillId: null, canListen: true, isListenNext: () => false, hasGenerator: () => true,
-    });
-    expect(picks.map((pick) => pick.skillId)).toEqual([third]);
+    const pick = (these: SkillState[]): string[] =>
+      recommend({
+        childId: 'kid', grade: 'K', nowIso: '2026-03-10T15:00:00.000Z', skills: CATALOGUE, ladders: [ladder], states: these, plans: [],
+        placements: { 'add-subtract': first }, attemptsLast14Days: {}, lastSessionSkillId: null, canListen: true, isListenNext: () => false, hasGenerator: () => true,
+      }).map((each) => each.skillId);
+    expect(pick(states)).toEqual([second]);
+    expect(pick([states[0] as SkillState, { ...fresh(second), score: SKIPPED_SCORE, bestScore: SKIPPED_SCORE, placedOut: true }])).toEqual([third]);
   });
 });

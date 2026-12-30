@@ -230,6 +230,7 @@ export default function PracticeSession({ child, skill, play, run }: Props) {
       {phase === 'celebrating' && practice.milestone !== null && (
         <Celebration
           milestone={practice.milestone}
+          again={practice.again}
           skillName={skill.name}
           onNextLesson={practice.milestone === PART2_AT_SCORE && teachingPart2For(skill.id, child.grade) ? () => void navigate(`/skill/${skill.id}/learn?part=2${run ? `&run=${Math.max(run.left - practice.answered, 1)}` : ''}`, { replace: true }) : undefined}
           onDone={practice.milestone === 100 ? finish : practice.afterCelebration} games={games} growth={growth}

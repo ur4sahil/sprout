@@ -29,7 +29,7 @@ describe('which skills Pop draws on', () => {
     const choice = started(child, 'M-K-B2', 20); // Compare numbers: a choice at every level
     const mastered = started(child, 'M-K-B1', 100);
     const untouched = { ...newSkillState(child.id, 'M-PK-B1', NOW.toISOString()) };
-    const placedOut = started(child, 'M-PK-B2', 60, { placedOut: true });
+    const placedOut = started(child, 'M-PK-B2', 80, { placedOut: true, attempts: 0, correct: 0, recent: [], lastPracticedAt: null }) // as the check-in leaves it;
     const sorting = started(child, 'M-PK-D3', 20); // Sort into two groups: never a choice
     expect(popTurn(child, choice)?.question.type).toBe('choice');
     expect(popTurn(child, mastered)).toBeNull();

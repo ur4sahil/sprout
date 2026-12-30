@@ -6,7 +6,8 @@ import { checkInToday, diagnosticLadders, growthStates, isFirstVisit, runCatalog
 import { useDiagnostic } from '../../src/app/useDiagnostic';
 import { skillById } from '../../src/content/catalogue';
 import { allGenerators } from '../../src/content/registry';
-import { shouldWalk, sittingCap } from '../../src/engine/diagnostic';
+import { LADDERS } from '../../src/content/ladders';
+import { newProgress, shouldWalk, sittingCap } from '../../src/engine/diagnostic';
 import type { Question, Response } from '../../src/engine/types';
 import { advanceClock, localDay } from '../../src/lib/clock';
 import { recentErrors } from '../../src/lib/errorLog';
@@ -130,6 +131,22 @@ async function sitting(child: Child, subject: 'math' | 'ela', knows: (skillId: s
 }
 
 describe('a check-in over more than one sitting', () => {
+  it('one left above the grade by the old rule is settled as it opens, and is finished when nothing else is left (Dec 30, 2026)', async () => {
+    const child = await setUp('K', {}, { checkIn: 'new' });
+    const store = await repo();
+    const ladders = diagnosticLadders('math', 'K').filter((ladder) => shouldWalk(ladder, 'K'));
+    const done = { currentSkillId: null, right: 0, wrong: 0, passed: [], failed: [], asked: 6, done: true };
+    const counting = LADDERS.find((ladder) => ladder.id === 'counting')?.skillIds as string[];
+    const top = counting.filter((id) => skillById(id)?.grade === 'K').at(-1) as string;
+    const above = counting.find((id) => id.startsWith('M-2-')) as string;
+    await store.saveDiagnosticProgress({ ...newProgress('kid-1', 'math', NOW.toISOString()), sittings: 2, ladders: { ...Object.fromEntries(ladders.map((ladder) => [ladder.id, done])), counting: { ...done, currentSkillId: above, right: 1, passed: [top], done: false } } });
+    expect(await sitting(child, 'math', () => true)).toEqual({ asked: [], end: 'done' });
+    expect(await store.getDiagnosticProgress('kid-1', 'math')).toMatchObject({ done: true });
+    const placed = (await store.listDiagnostics('kid-1')).find((result) => result.ladderId === 'counting');
+    expect(placed?.placementSkillId).toBe(counting[counting.indexOf(top) + 1]);
+    expect((await store.getSkillStates('kid-1')).find((state) => state.skillId === top)).toMatchObject({ score: 80, placedOut: true });
+  });
+
   it('saves placements by skill id, places out what the child knows, and never moves a score', async () => {
     const child = await setUp('K', {}, { checkIn: 'new' });
     // This child knows every pre-K skill and nothing above.

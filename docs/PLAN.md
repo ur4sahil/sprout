@@ -1078,6 +1078,8 @@ Effects:
 | 4 | `continue` | A skill scored 1 to 99 and practised in the last 14 days. Highest score first |
 | 5 | `next` | The placement skill of each ladder. For a ladder with no placement yet, its first unmastered skill at or above the child's grade |
 
+The owner's choices of Dec 30, 2026: rules 3 to 5 never pick a skill above the child's grade (a grown-up's plan may name one); in kindergarten the reading skills wait for the letter sounds; a skill that lost its medal in a review is practised first the next day; every skill never tried opens on its lesson, and the New skill takes the subjects in turn; five right from the start take a pre-K or kindergarten child to 70, not 90; and the check-in stops at the child's grade. CLAUDE.md has the details.
+
 Variety rules: the three picks cover at least two strands when possible, never repeat a skill, and never lead with the skill from the child's last session. A skill whose next question would be a `listen` question is left out while the device is muted or has no voice. Retired skills and catalogue rows with no generator yet are never picked.
 
 ### Trouble spots
@@ -1095,7 +1097,7 @@ Five right out of five is 100%, so a child who is doing well is never flagged fo
 - Intervals by box: 2, 5, 12, 30, 60 days.
 - Mastering a skill puts it in box 0, due in 2 days.
 - A skill is due once today's local day reaches the local day of `reviewDueAt`. The time of day does not matter, so a child who practised at 5 pm on Monday can review at 9 am on Wednesday.
-- A review asks 3 questions at level 3, clamped to the skill's `maxLevel`. A review session covers up to 8 due skills (4 until Dec 9, 2026, the owner's choice).
+- A review asks 3 questions at level 3, clamped to the skill's `maxLevel`. A review session covers up to 7 due skills, one session a day (4 until Dec 9, 2026, then 8 until Dec 30; the owner's choices).
 - 3 correct: move up one box, staying in box 4 at the top. 2 correct: stay in the box. Either way the next due date is today plus that box's interval.
 - 0 or 1 correct: the skill drops to a score of 85, loses its medal, returns to box 0 with no due date, and goes back to normal practice.
 - Review answers are logged with kind `review`. Apart from that drop to 85, they never change the score.

@@ -264,6 +264,9 @@ describe('home as the garden, or as a list', () => {
     // The ringed card skips the finished part.
     expect(document.querySelector(`[data-plan-part][data-skill="${ELA}"]`)?.hasAttribute('data-next')).toBe(true);
     await user.click(await nextCard());
+    // A skill never tried opens on its lesson choice, in every subject (Dec 30, 2026); Back to practice goes on.
+    await screen.findByRole('button', { name: /Lesson with/ });
+    await user.click(screen.getByRole('button', { name: 'Back to practice' }));
     await screen.findByRole('region', { name: 'Question' });
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(CATALOGUE.find((skill) => skill.id === ELA)?.name ?? '-');
   });
@@ -303,6 +306,9 @@ describe('home as the garden, or as a list', () => {
     expect(ring.querySelectorAll('[data-star]').length).toBeGreaterThan(0);
     expect(screen.getByText('0 of 35 questions')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /Start today's plan/ }));
+    // A skill never tried opens on its lesson choice, in every subject (Dec 30, 2026); Back to practice goes on.
+    await screen.findByRole('button', { name: /Lesson with/ });
+    await user.click(screen.getByRole('button', { name: 'Back to practice' }));
     await screen.findByRole('region', { name: 'Question' });
   });
 });

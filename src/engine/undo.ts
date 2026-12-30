@@ -1,6 +1,6 @@
 import type { Attempt, AwardEarned, PrintedSheet, SheetUndo, SkillState } from '../storage/schema';
 import { newSkillState } from '../storage/schema';
-import { SKIPPED_SCORE } from './fastTrack';
+import { FAST_SCORE, SKIPPED_SCORE } from './fastTrack';
 import { recount } from './merge';
 import { REVIEW_QUESTIONS, applyReview, reviewRight, scheduleFirstReview } from './review';
 import { applyPractice } from './skillscore';
@@ -58,14 +58,22 @@ export function awardUndone(sheet: PrintedSheet, award: Pick<AwardEarned, 'child
 
 const inOrder = (attempts: readonly Attempt[]): Attempt[] => [...attempts].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
 
+// Where the fast track took the score on this answer when it was given, or null when it did not act. No ordinary answer
+// moves a score by more than 13 (10 and a streak bonus of 3). Read from the answer itself, so a jump keeps the size it
+// had whatever the rule is now and whatever grade the child is in by then.
+function recordedJump(attempt: Pick<Attempt, 'correct' | 'scoreBefore' | 'scoreAfter'>): number | null {
+  return attempt.correct && attempt.scoreAfter - attempt.scoreBefore > 13 ? attempt.scoreAfter : null;
+}
+
 // A skill's state after these answers, in order, through the same rules the app applies as they are given: each
 // practice answer through `applyPractice`, each review once its 3 answers are in through `applyReview`. Check-in
-// answers move nothing themselves (a placement does, and is not in the log).
-export function replay(start: SkillState, attempts: readonly Attempt[], gentle: boolean): SkillState {
+// answers move nothing themselves (a placement does, and is not in the log). `fastTo`: where the fast track takes this
+// child now, for a jump that first happens in the replay (the answers undone had stood in its way).
+export function replay(start: SkillState, attempts: readonly Attempt[], gentle: boolean, fastTo: number = FAST_SCORE): SkillState {
   let state = start;
   const reviews = new Map<string, { asked: number; right: number; helped: number }>();
   for (const attempt of inOrder(attempts)) {
-    if (attempt.kind === 'practice') state = applyPractice(state, attempt.correct, gentle, attempt.createdAt, attempt.hinted, attempt.itemType === 'trace').state;
+    if (attempt.kind === 'practice') state = applyPractice(state, attempt.correct, gentle, attempt.createdAt, attempt.hinted, attempt.itemType === 'trace', recordedJump(attempt) ?? fastTo).state;
     else if (attempt.kind === 'review') {
       const so = reviews.get(attempt.sessionId) ?? { asked: 0, right: 0, helped: 0 };
       const next = { asked: so.asked + 1, right: so.right + (attempt.correct ? 1 : 0), helped: so.helped + (attempt.correct && attempt.hinted ? 1 : 0) };
@@ -151,12 +159,13 @@ export function stateBefore(input: { current: SkillState | undefined; paper: rea
 // A skill's state with the marking undone: the state from before it, then everything the child did afterwards
 // (`log`: the child's answers that still stand; only this skill's, from `markedAt` on, are used). `current` is the
 // state now, for what no answer shows: a skill placed past since then stays placed past.
-export function restoredState(before: SkillState, markedAt: string, at: string, log: readonly Attempt[], gentle: boolean, current?: SkillState): SkillState {
+export function restoredState(before: SkillState, markedAt: string, at: string, log: readonly Attempt[], gentle: boolean, current?: SkillState, fastTo: number = FAST_SCORE): SkillState {
   const mine = log.filter((attempt) => attempt.childId === before.childId && attempt.skillId === before.skillId);
   let state = replay(
     before,
     mine.filter((attempt) => attempt.createdAt >= markedAt),
     gentle,
+    fastTo,
   );
   if (current?.placedOut && !state.placedOut) state = { ...state, placedOut: true, score: Math.max(state.score, SKIPPED_SCORE), bestScore: Math.max(state.bestScore, SKIPPED_SCORE) };
   return recount({ ...state, updatedAt: at }, mine);
@@ -172,7 +181,7 @@ export interface Undone {
 // Undoes a sheet's marking. `attempts` is every answer of the child that stands now (the marking's among them),
 // `states` the child's skill states now, `at` the time of the undo, which must be after every answer of the marking
 // (`undoTime` in app/undoMarking.ts sees to it). Null when the sheet is not marked.
-export function undoSheet(input: { sheet: PrintedSheet; states: readonly SkillState[]; attempts: readonly Attempt[]; gentle: boolean; at: string }): Undone | null {
+export function undoSheet(input: { sheet: PrintedSheet; states: readonly SkillState[]; attempts: readonly Attempt[]; gentle: boolean; fastTo?: number; at: string }): Undone | null {
   const { sheet, gentle, at } = input;
   if (sheet.markedAt === null) return null;
   const markedAt = sheet.markedAt;
@@ -206,7 +215,7 @@ export function undoSheet(input: { sheet: PrintedSheet; states: readonly SkillSt
         untouchedSince: !mine.some((attempt) => attempt.createdAt >= from),
       });
     before.push(base);
-    states.push(restoredState(base, from, at, others, gentle, stateOf.get(skillId)));
+    states.push(restoredState(base, from, at, others, gentle, stateOf.get(skillId), input.fastTo));
   }
   const sessionIds = [...new Set(paper.map((attempt) => attempt.sessionId))].sort();
   const undo: SheetUndo = { at, markedAt, states: before, sessions: [...new Set([...(sheet.undo?.sessions ?? []), ...sessionIds])].sort(), awards: sheet.undo?.awards ?? [], since };

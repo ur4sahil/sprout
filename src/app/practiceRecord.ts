@@ -2,6 +2,7 @@ import type { Skill } from '../content/catalogue';
 import { generateQuestion } from '../content/registry';
 import { check } from '../engine/check';
 import { describeAnswer, describePrompt, describeResponse } from '../engine/describe';
+import { fastScore } from '../engine/fastTrack';
 import type { PracticeResult } from '../engine/skillscore';
 import { applyPractice } from '../engine/skillscore';
 import type { Question, Response } from '../engine/types';
@@ -35,7 +36,7 @@ export function recordAnswer(input: {
   const correct = check(question, response);
   const at = answeredAt.toISOString();
   // A finished tracing moves the score like a right answer, with no streak bonus and no fast track (skillscore.ts).
-  const result = applyPractice(state, correct, child.settings.gentleScoring, at, hinted, question.type === 'trace');
+  const result = applyPractice(state, correct, child.settings.gentleScoring, at, hinted, question.type === 'trace', fastScore(child.grade));
   const ms = Math.min(Math.max(answeredAt.getTime() - shownAt.getTime(), 0), TIMING.maxAnswerMs);
   const attempt: Attempt = {
     id: newId(),

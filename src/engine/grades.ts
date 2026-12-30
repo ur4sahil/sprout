@@ -9,6 +9,13 @@ export function gradeRank(grade: SkillGrade | Grade, childGrade?: Grade): number
   return ORDER.indexOf(grade);
 }
 
+// Whether a skill is at or below the child's grade. Sprout never puts one above it in today's plan, the Mixed bag or
+// Pop, and the check-in stops at it (the owner's choice, Dec 30, 2026: "Limit both"); a grown-up's own plan may name
+// one, and the subject pages stay open.
+export function withinGrade(skill: { grade: SkillGrade }, grade: Grade): boolean {
+  return gradeRank(skill.grade, grade) <= gradeRank(grade);
+}
+
 // Whether a skill is offered to a child of this grade: every skill is, except one whose catalogue row names a youngest
 // grade the child has not reached. The word puzzles R-A15 and R-A16 are words only, so a pre-K or kindergarten child is
 // never offered them (the owner's choice, Nov 22, 2026): not in today's plan, the picks, the Mixed bag, Pop, a review,

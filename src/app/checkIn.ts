@@ -4,7 +4,7 @@ import { LADDERS } from '../content/ladders';
 import { allGenerators } from '../content/registry';
 import type { DiagnosticLadder } from '../engine/diagnostic';
 import { applyPlacement, newProgress, placementsOf, shouldWalk } from '../engine/diagnostic';
-import { maxLevelFor } from '../engine/grades';
+import { maxLevelFor, withinGrade } from '../engine/grades';
 import { newId } from '../lib/ids';
 import type { Repo } from '../storage/repo';
 import type { Child, DiagnosticProgress, DiagnosticResult, DiagnosticSubject, Grade, SkillState } from '../storage/schema';
@@ -29,7 +29,8 @@ export function walkGrade(subject: DiagnosticSubject, grade: Grade): Grade {
 }
 
 // A subject's ladders, holding only the skills that are built. Reasoning is never checked. With the child's grade,
-// each skill's top level is the one that child is asked (maxLevelFor), so a check-in never asks above it.
+// each skill's top level is the one that child is asked (maxLevelFor), so a check-in never asks above it,
+// and the walk stops at that grade (`askTo`; Hindi has no grades, so all of it is walked).
 export function diagnosticLadders(subject: DiagnosticSubject, grade?: Grade, ladders: readonly Ladder[] = LADDERS): DiagnosticLadder[] {
   const ready = new Set(allGenerators().map((generator) => generator.skillId));
   // A skill that is only traced is never asked: a finished tracing is always right, so it tells nothing about what a
@@ -40,14 +41,14 @@ export function diagnosticLadders(subject: DiagnosticSubject, grade?: Grade, lad
   return ladders
     .filter((ladder) => ladder.subject === subject)
     .map(
-      (ladder): DiagnosticLadder => ({
-        id: ladder.id,
-        skills: ladder.skillIds.flatMap((id) => {
+      (ladder): DiagnosticLadder => {
+        const skills = ladder.skillIds.flatMap((id) => {
           const skill = rows.get(id);
           return skill ? [{ id, grade: subject === 'hindi' ? HINDI_WALK_GRADE : skill.grade, maxLevel: grade ? maxLevelFor(skill, grade) : skill.maxLevel }] : [];
-        }),
-        ...(subject === 'hindi' ? { walkFrom: HINDI_WALK_FROM } : {}),
-      }),
+        });
+        const above = grade && subject !== 'hindi' ? skills.findIndex((skill) => !withinGrade(skill, grade)) : -1;
+        return { id: ladder.id, skills, ...(subject === 'hindi' ? { walkFrom: HINDI_WALK_FROM } : {}), ...(above >= 0 ? { askTo: above } : {}) };
+      },
     )
     .filter((ladder) => ladder.skills.length > 0);
 }

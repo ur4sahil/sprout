@@ -522,4 +522,30 @@ describe('a run through today\'s plan (Nov 21, 2026)', () => {
     await user.click(screen.getByRole('button', { name: /All done/ }));
     expect(await screen.findByRole('heading', { name: 'Robin' })).toBeTruthy();
   });
+
+  // Two points short of the medal it had before: a review took it.
+  const nearlyBack = async (path: string) => {
+    const child = await setUp('K', { planPractice: ['math'], planNew: false, planMixed: false });
+    const at = new Date(NOW.getTime() - 86_400_000).toISOString();
+    await (await repo()).saveSkillState({ ...newSkillState('kid-1', 'M-K-C4', at), score: 98, bestScore: 100, streak: 3, attempts: 30, correct: 28, recent: Array.from({ length: 10 }, () => true), lastPracticedAt: at });
+    useAppStore.getState().setChild(child);
+    const user = openApp(path);
+    await screen.findByRole('region', { name: 'Question' });
+    await answer(user, sumOnScreen());
+    await settled();
+    return user;
+  };
+
+  for (const path of ['/skill/M-K-C4', `/skill/M-K-C4?run=${KEEP_GOING_QUESTIONS}`]) {
+    it(`a medal won back shows a quieter card, says so, and ends the practice (${path})`, async () => {
+      const user = await nearlyBack(path);
+      expect(await screen.findByRole('heading', { name: "You've got it again!" })).toBeTruthy();
+      expect(JSON.stringify(spoken.said)).toContain("You've got it again!");
+      expect(spoken.sounds).not.toContain('fanfare');
+      expect(screen.queryByRole('button', { name: /Play Pairs/ })).toBeNull();
+      expect((await stateOf())?.masteredAt).toBeTruthy();
+      await user.click(screen.getByRole('button', { name: /All done/ }));
+      expect(await screen.findByRole('heading', { name: 'Robin' })).toBeTruthy();
+    });
+  }
 });

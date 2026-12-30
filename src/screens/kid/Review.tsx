@@ -8,7 +8,7 @@ import DailyLimit from './DailyLimit';
 import DayFailed from './DayFailed';
 import ReviewSession from './ReviewSession';
 
-// /review. A review session for the mastered skills that are due, up to 8.
+// /review. A review session for the mastered skills that are due, up to 7.
 export default function Review() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
