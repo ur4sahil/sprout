@@ -127,6 +127,18 @@ export function makeRepo(backend: Backend): Repo {
     async saveChild(c) {
       await save([{ store: 'children', key: c.id, value: childSchema.parse(c) }]);
     },
+    async updateChild(childId, change) {
+      return inTurn(async () => {
+        const raw = await backend.get('children', childId);
+        const current = raw === undefined ? null : await parse('children', childId, raw, childSchema);
+        if (!current) return null;
+        const changed = change(current);
+        if (!changed) return current;
+        const value = childSchema.parse(changed);
+        await backend.write({ puts: [{ store: 'children', key: childId, value }], removes: [] });
+        return value;
+      });
+    },
     async resetChild(childId) {
       const raw = await backend.get('children', childId);
       const child = raw === undefined ? null : await parse('children', childId, raw, childSchema);

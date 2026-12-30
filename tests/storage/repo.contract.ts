@@ -52,6 +52,22 @@ export function repoContract(name: string, open: () => Promise<Backend>): void {
       return sorted;
     }
 
+    describe('changing a child', () => {
+      it('starts from the record as it is saved, so two changes made at the same moment both stay', async () => {
+        await repo.saveChild(child('a'));
+        const [one, two] = await Promise.all([
+          repo.updateChild('a', (now) => ({ ...now, name: 'Wren' })),
+          repo.updateChild('a', (now) => ({ ...now, settings: { ...now.settings, dailyMinutes: 30 } })),
+        ]);
+        expect(one?.name).toBe('Wren');
+        expect(two).toMatchObject({ name: 'Wren', settings: { dailyMinutes: 30 } });
+        expect((await repo.listChildren())[0]).toEqual(two);
+        // Nothing to change writes nothing; no such child gives null.
+        expect(await repo.updateChild('a', () => null)).toEqual(two);
+        expect(await repo.updateChild('nobody', (now) => now)).toBeNull();
+      });
+    });
+
     describe('the device record under several jobs at once', () => {
       it('changes made at the same moment all land, none written over by an old copy', async () => {
         await Promise.all([

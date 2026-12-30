@@ -57,6 +57,10 @@ export interface ImportReport {
 export interface Repo {
   listChildren(): Promise<Child[]>; // leaves out soft-deleted children
   saveChild(c: Child): Promise<void>;
+  // Changes a child from the record as it is saved now, in one turn, so a screen holding an older copy never writes that
+  // copy back over a change made elsewhere. `change` gives null to leave it as it is. Gives the child as it is then
+  // saved, or null when there is no such child. The caller sets `updatedAt` (a grown-up's change moves it on).
+  updateChild(childId: string, change: (current: Child) => Child | null): Promise<Child | null>;
   resetChild(childId: string): Promise<void>;
   getSkillStates(childId: string): Promise<SkillState[]>;
   saveSkillState(s: SkillState): Promise<void>;
