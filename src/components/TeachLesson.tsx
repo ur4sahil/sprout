@@ -30,11 +30,13 @@ interface Props {
   onPractise: () => void;
   // The child's grade. A Hindi lesson's English line is shown only from grade 1 (showsEnglishLine); left out, never.
   grade?: Grade;
+  // A video is open over the lesson: it keeps its place and is silent until the video goes.
+  held?: boolean;
 }
 
 // A lesson that teaches (plan section 16): the moving stage with the words under it, and the child's turns.
-export default function TeachLesson({ lesson, rate, who, onPractise, grade }: Props) {
-  const teach = useTeach(lesson, rate, who);
+export default function TeachLesson({ lesson, rate, who, onPractise, grade, held = false }: Props) {
+  const teach = useTeach(lesson, rate, who, held);
   const { phase, moment, turn } = teach;
   const answering = (phase === 'asking' || phase === 'again') && turn !== null;
   const say = (words: Say): void => void speak(words, rate, 'normal', who);

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { TIMING } from "../../app/timing";
 import { useWakeLock } from "../../app/useWakeLock";
 import { speak, stop } from "../../audio/speech";
-import { warmAll } from "../../audio/voice";
+import { dropEarlyAsks, warmAll } from "../../audio/voice";
 import { chooseLine } from "../../audio/lines";
 import TeachLesson from "../../components/TeachLesson";
 import { teachingFor, teachingPart2For } from "../../lessons";
@@ -61,6 +61,7 @@ export default function LessonPlayer({ child, skill, startOnPart2 = false, run }
   useEffect(() => {
     if (teaching) return;
     warmAll([...beats.flatMap((each) => (each.reveal ? [each.speak, each.reveal.speak] : [each.speak])), example.prompt.speak, example.explanation.speak], "lesson", teacher);
+    return dropEarlyAsks;
   }, [beats, example, teaching, teacher]);
   // The bulb opens on a choice (the owner's choice, Nov 18, 2026): nothing starts until a kind of help is tapped.
   const [mode, setMode] = useState<"choose" | "lesson" | "lesson2" | "example">(startOnPart2 && teaching2 ? "lesson2" : "choose");
@@ -224,12 +225,12 @@ export default function LessonPlayer({ child, skill, startOnPart2 = false, run }
         />
       )}
 
-      {mode === "lesson" && teaching && decided && !watching && (
-        <TeachLesson key={skill.id} lesson={teaching} rate={rate} who={teacher} onPractise={practise} grade={child.grade} />
+      {mode === "lesson" && teaching && decided && (
+        <TeachLesson key={skill.id} lesson={teaching} rate={rate} who={teacher} onPractise={practise} grade={child.grade} held={watching} />
       )}
 
-      {mode === "lesson2" && teaching2 && decided && !watching && (
-        <TeachLesson key={`${skill.id}|2`} lesson={teaching2} rate={rate} who={teacher} onPractise={practise} grade={child.grade} />
+      {mode === "lesson2" && teaching2 && decided && (
+        <TeachLesson key={`${skill.id}|2`} lesson={teaching2} rate={rate} who={teacher} onPractise={practise} grade={child.grade} held={watching} />
       )}
 
       {mode === "lesson" && !teaching && beat && (

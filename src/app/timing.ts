@@ -1,3 +1,5 @@
+import { NORMAL_RATE } from '../audio/speeds';
+
 // The waits in the answer flow (plan section 10). Tests shorten them.
 export const TIMING = {
   tapGuardMs: 400, // taps this soon after a question appears are ignored, which stops double-tap carry-over
@@ -12,6 +14,12 @@ export const TIMING = {
   missLookMs: import.meta.env.MODE === 'test' ? 0 : 700, // after a miss the child's own answer stays up this long, with a wobble, before the steps show
   maxAnswerMs: 120_000, // one abandoned question never counts as more than two minutes
 };
+
+// The longest praise is waited for at this voice speed (the child's `speechRate`, or slower with the turtle on): a
+// slower voice takes longer over the same words, so its praise is not cut short. Never less than the usual limit.
+export function praiseLimitMs(rate: number): number {
+  return TIMING.praiseMaxMs * Math.max(1, NORMAL_RATE / rate);
+}
 
 export function setTimingForTests(change: Partial<typeof TIMING>): void {
   Object.assign(TIMING, change);
