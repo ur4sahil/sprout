@@ -1,4 +1,4 @@
-import type { Attempt, Child, DayPlan, PlannedSkill, PrintedSheet, SkillState } from '../storage/schema';
+import type { Attempt, Child, DayPlan, Flag, PlannedSkill, PrintedSheet, Session, SkillState } from '../storage/schema';
 import { withHindi } from '../storage/schema';
 
 // Merging two copies of one record (plan section 4). Used by import and by sync.
@@ -23,6 +23,18 @@ export function mergePrintedSheet(local: PrintedSheet, incoming: PrintedSheet): 
   const incomingMarked = incoming.markedAt !== null;
   if (localMarked !== incomingMarked) return incomingMarked ? incoming : local;
   return laterWins(local, incoming);
+}
+
+// A session grows with every answer and is then ended: the copy with more questions is the later one, then an ended
+// copy over one still open, then the one ended later. Alike, the local copy stays.
+export function mergeSession(local: Session, incoming: Session): Session {
+  if (local.questions !== incoming.questions) return incoming.questions > local.questions ? incoming : local;
+  return (incoming.endedAt ?? '') > (local.endedAt ?? '') ? incoming : local;
+}
+
+// A flag is raised once and resolved once: a resolved copy beats an open one.
+export function mergeFlag(local: Flag, incoming: Flag): Flag {
+  return local.resolvedAt === null && incoming.resolvedAt !== null ? incoming : local;
 }
 
 // A day's remembered plan (app/todaysPlan.ts). A later day replaces an earlier one. For the same day each choice is

@@ -11,7 +11,7 @@ import type { PrintedSheet } from '../../src/storage/schema';
 import { printedSheetSchema } from '../../src/storage/schema';
 import type { Syncer } from '../../src/storage/sync';
 import { makeSyncer } from '../../src/storage/sync';
-import { T, attempt, child, state } from './fixtures';
+import { T, attempt, child, flag, session, state } from './fixtures';
 
 // The sync faults the audit of Dec 30, 2026 reproduced, each with two devices and a stand-in server that keeps the
 // real one's limits.
@@ -185,5 +185,86 @@ describe('a device on an older build', () => {
     await old.repo.saveChild(child('a', { name: 'Later', updatedAt: T(6) }));
     await old.sync.run();
     expect(valueOnServer('children', 'a')).toMatchObject({ name: 'Later' });
+  });
+});
+
+describe('a merge while a child is practising', () => {
+  it('an answer saved while the merge is being worked out keeps its score', async () => {
+    const [a, b] = [await known(), await known()];
+    await a.repo.saveChild(child('a'));
+    await a.repo.saveAnswer({ attempt: attempt('one', 'a', 'M-K-C4', true, T(3, 1)), states: [state('a', 'M-K-C4', { score: 10, attempts: 1, correct: 1, recent: [true], lastPracticedAt: T(3, 1), updatedAt: T(3, 1) })] });
+    await a.sync.run();
+    await b.sync.run();
+    // Another answer on B, so A's next merge rewrites this skill.
+    await b.repo.saveAnswer({ attempt: attempt('two', 'a', 'M-K-C4', true, T(3, 2)), states: [state('a', 'M-K-C4', { score: 20, attempts: 2, correct: 2, recent: [true, true], lastPracticedAt: T(3, 2), updatedAt: T(3, 2) })] });
+    await b.sync.run();
+    // A child's answer lands on A in the middle of its merge.
+    const read = a.backend.all;
+    let saving: Promise<void> | null = null;
+    a.backend.all = async (store) => {
+      const rows = await read(store);
+      if (store === 'skillStates' && !saving) {
+        saving = a.repo.saveAnswer({ attempt: attempt('three', 'a', 'M-K-C4', true, T(3, 3)), states: [state('a', 'M-K-C4', { score: 45, attempts: 3, correct: 3, recent: [true, true, true], lastPracticedAt: T(3, 3), updatedAt: T(3, 3) })] });
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+      return rows;
+    };
+    await a.sync.run();
+    expect(saving).not.toBeNull();
+    await saving;
+    await a.sync.send();
+    expect((await a.repo.getSkillStates('a'))[0]).toMatchObject({ score: 45, attempts: 3 });
+    expect(await a.repo.listAttempts('a', {})).toHaveLength(3);
+    expect(valueOnServer('skillStates', 'a|M-K-C4')).toMatchObject({ score: 45 });
+  });
+});
+
+describe('records that change after they are made', () => {
+  it('a session that went on, and a flag that was resolved, reach the other device', async () => {
+    const [a, b] = [await known(), await known()];
+    await a.repo.saveChild(child('a'));
+    await a.repo.saveSession(session('s', 'a', T(3), { questions: 1, correct: 1 }));
+    await a.repo.saveFlag(flag('f', 'a', T(3)));
+    await a.sync.run();
+    await b.sync.run();
+    await a.repo.saveSession(session('s', 'a', T(3), { questions: 8, correct: 7, endedAt: T(3, 9) }));
+    await a.repo.saveFlag({ ...flag('f', 'a', T(3)), resolvedAt: T(4) });
+    await a.sync.run();
+    expect(await b.sync.run()).toMatchObject({ changed: true, sent: 0 });
+    expect((await b.repo.listSessions('a'))[0]).toMatchObject({ questions: 8, correct: 7, endedAt: T(3, 9) });
+    expect((await b.repo.listFlags())[0]?.resolvedAt).toBe(T(4));
+    expect(await b.sync.run()).toMatchObject({ changed: false, sent: 0 });
+  });
+
+  it('an older copy never takes a session or a flag back', async () => {
+    const [a, b] = [await known(), await known()];
+    await a.repo.saveChild(child('a'));
+    await a.repo.saveSession(session('s', 'a', T(3), { questions: 1, correct: 1 }));
+    await a.repo.saveFlag(flag('f', 'a', T(3)));
+    await a.sync.run();
+    await b.sync.run();
+    await b.repo.saveSession(session('s', 'a', T(3), { questions: 8, correct: 7, endedAt: T(3, 9) }));
+    await b.repo.saveFlag({ ...flag('f', 'a', T(3)), resolvedAt: T(4) });
+    // B fetches the older copies before it has sent its own.
+    await b.sync.run();
+    expect((await b.repo.listSessions('a'))[0]).toMatchObject({ questions: 8 });
+    expect(valueOnServer('sessions', 's')).toMatchObject({ questions: 8 });
+    expect(valueOnServer('flags', 'f')).toMatchObject({ resolvedAt: T(4) });
+  });
+});
+
+describe('a record on the device that cannot be read', () => {
+  it("is put right from the server's good copy, once", async () => {
+    const store = memoryBackend();
+    const [a, b] = [await known(), device(store)];
+    await a.repo.saveChild(child('a'));
+    await a.repo.addAttempt(attempt('att-1', 'a', 'M-K-C4', true, T(3)));
+    await a.sync.run();
+    await b.sync.run();
+    await store.write({ puts: [{ store: 'attempts', key: 'att-1', value: { id: 'att-1', childId: 'a', broken: true } }] });
+    expect(await b.repo.listAttempts('a', {})).toEqual([]);
+    expect(await b.sync.run()).toMatchObject({ changed: true });
+    expect(await b.repo.listAttempts('a', {})).toHaveLength(1);
+    expect(await b.sync.run()).toMatchObject({ changed: false, sent: 0 });
   });
 });
