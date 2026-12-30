@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { summariseDay } from '../../src/app/childDay';
+import { planProgress } from '../../src/app/todaysPlan';
 import { CATALOGUE } from '../../src/content/catalogue';
 import { REVIEW_SESSION_SKILLS, reviewForToday } from '../../src/engine/review';
 import type { Attempt, Child, SkillState } from '../../src/storage/schema';
 import { defaultSettings, newSkillState } from '../../src/storage/schema';
 
 // One review a day (the owner's choice, Dec 29, 2026): a finished review of 8 skills (24 questions) used to open the
-// next 8 due skills at once. Now the day's review is one session: a review left in the middle can be finished, and
+// next 8 due skills at once. Now the day's review is one session, of 7 skills (21 questions) since Dec 30, 2026: a review left in the middle can be finished, and
 // skills still due wait for tomorrow, the longest overdue first.
 
 const TODAY = '2026-03-09';
@@ -31,48 +32,59 @@ const reviewPart = (day: ReturnType<typeof summariseDay>) => day.plan.find((part
 
 describe('reviewForToday', () => {
   const ids = Array.from({ length: 12 }, (_, i) => `S-${i}`);
-  it('takes the first 8 when nothing was reviewed today', () => {
+  it('takes the first 7 when nothing was reviewed today', () => {
     expect(reviewForToday(ids, new Set())).toEqual(ids.slice(0, REVIEW_SESSION_SKILLS));
   });
   it('keeps a skill begun today and fills only the places left', () => {
-    expect(reviewForToday(['S-5', 'S-6', 'S-7', 'S-8'], new Set(['S-0', 'S-1', 'S-2', 'S-3', 'S-4', 'S-5']))).toEqual(['S-5', 'S-6', 'S-7']);
+    expect(reviewForToday(['S-5', 'S-6', 'S-7', 'S-8'], new Set(['S-0', 'S-1', 'S-2', 'S-3', 'S-4', 'S-5']))).toEqual(['S-5', 'S-6']);
   });
-  it('gives nothing once 8 skills were reviewed today, unless one is unfinished', () => {
-    const done = new Set(ids.slice(0, 8));
-    expect(reviewForToday(ids.slice(8), done)).toEqual([]);
-    expect(reviewForToday(['S-7', ...ids.slice(8)], done)).toEqual(['S-7']);
+  it('gives nothing once 7 skills were reviewed today, unless one is unfinished', () => {
+    const done = new Set(ids.slice(0, 7));
+    expect(reviewForToday(ids.slice(7), done)).toEqual([]);
+    expect(reviewForToday(['S-6', ...ids.slice(7)], done)).toEqual(['S-6']);
   });
 });
 
 describe('one review a day', () => {
   const states = IDS.map(due);
-  it('offers the 8 longest overdue at first', () => {
+  it('offers the 7 longest overdue at first', () => {
     expect(IDS).toHaveLength(12);
     const day = summary(states, []);
-    expect(day.reviewsDue).toEqual(IDS.slice(0, 8));
+    expect(day.reviewsDue).toEqual(IDS.slice(0, 7));
     expect(reviewPart(day)?.done).toBe(false);
   });
 
-  it('after the 24 questions, the review is done for today and the other 4 wait for tomorrow', () => {
-    const after = states.map((state, i) => (i < 8 ? reviewed(state) : state));
-    const answers = threeEach(IDS.slice(0, 8));
+  it('after the 21 questions, the review is done for today and the other 5 wait for tomorrow', () => {
+    const after = states.map((state, i) => (i < 7 ? reviewed(state) : state));
+    const answers = threeEach(IDS.slice(0, 7));
     const day = summary(after, answers);
     expect(day.reviewsDue).toEqual([]);
-    expect(reviewPart(day)).toMatchObject({ done: true, answered: 24 });
-    expect(summary(after, answers, TOMORROW).reviewsDue).toEqual(IDS.slice(8));
+    expect(reviewPart(day)).toMatchObject({ done: true, answered: 21 });
+    expect(summary(after, answers, TOMORROW).reviewsDue).toEqual(IDS.slice(7));
   });
 
   it('a review left in the middle can be finished, with the same skills', () => {
-    // 3 skills done, the 4th begun (1 of its 3), 4 not started.
+    // 3 skills done, the 4th begun (1 of its 3), 3 not started.
     const after = states.map((state, i) => (i < 3 ? reviewed(state) : state));
     const answers = [...threeEach(IDS.slice(0, 3)), reviewAnswer(IDS[3] as string)];
     const day = summary(after, answers);
-    expect(day.reviewsDue).toEqual(IDS.slice(3, 8));
+    expect(day.reviewsDue).toEqual(IDS.slice(3, 7));
     expect(reviewPart(day)?.done).toBe(false);
   });
 
+  it('a review begun today when it was 8 skills ends cleanly', () => {
+    // 7 done before the new build arrived: the 8th, not begun, waits for tomorrow. Begun, it is finished.
+    const seven = states.map((state, i) => (i < 7 ? reviewed(state) : state));
+    expect(reviewPart(summary(seven, threeEach(IDS.slice(0, 7))))).toMatchObject({ done: true, answered: 21 });
+    expect(summary(seven, [...threeEach(IDS.slice(0, 7)), reviewAnswer(IDS[7] as string)]).reviewsDue).toEqual([IDS[7]]);
+    // All 8 done: the part is done, its size what was answered.
+    const eight = states.map((state, i) => (i < 8 ? reviewed(state) : state));
+    const day = summary(eight, threeEach(IDS.slice(0, 8)));
+    expect(planProgress(day.plan)).toEqual({ done: 24, goal: 24 });
+  });
+
   it('answers from yesterday do not count against today', () => {
-    const answers = IDS.slice(0, 8).map((id) => reviewAnswer(id, '2026-03-08'));
-    expect(summary(states, answers).reviewsDue).toEqual(IDS.slice(0, 8));
+    const answers = IDS.slice(0, 7).map((id) => reviewAnswer(id, '2026-03-08'));
+    expect(summary(states, answers).reviewsDue).toEqual(IDS.slice(0, 7));
   });
 });

@@ -7,9 +7,9 @@ import type { Level } from './types';
 export const REVIEW_INTERVALS = [2, 5, 12, 30, 60] as const; // days, by box
 export const REVIEW_QUESTIONS = 3;
 export const REVIEW_LEVEL: Level = 3;
-// Up to 8 skills a review (the owner's choice, Dec 9, 2026: with 4, a child with more due found a new review
-// waiting the moment the last one ended).
-export const REVIEW_SESSION_SKILLS = 8;
+// Up to 7 skills a review, 21 questions (the owner's choice, Dec 30, 2026: about 20 a day; 8 from Dec 9, 4 before). A
+// review begun the same day with 8 is finished cleanly: a skill begun is kept (reviewForToday), and one not begun waits.
+export const REVIEW_SESSION_SKILLS = 7;
 export const FAILED_REVIEW_SCORE = 85;
 
 function interval(box: number): number {
@@ -35,7 +35,7 @@ export function allDueForReview(states: readonly SkillState[], nowIso: string): 
     .sort((a, b) => (a.reviewDueAt ?? '').localeCompare(b.reviewDueAt ?? '') || a.skillId.localeCompare(b.skillId));
 }
 
-// The skills for one review session: up to 8, the longest overdue first.
+// The skills for one review session: up to 7, the longest overdue first.
 export function dueForReview(states: readonly SkillState[], nowIso: string): SkillState[] {
   return allDueForReview(states, nowIso).slice(0, REVIEW_SESSION_SKILLS);
 }
