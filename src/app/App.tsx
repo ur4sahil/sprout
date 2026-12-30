@@ -12,8 +12,9 @@ import { CATALOGUE_VERSION } from '../content/catalogue';
 import { now } from '../lib/clock';
 import { logError } from '../lib/errorLog';
 import { needsInstallGuide } from '../lib/platform';
+import type { DbNews, Unsent } from '../storage/index';
 import { checkSession, inviteToken, resetToken } from '../storage/account';
-import { keepErrorsInDeviceRecord, openRepo, requestPersistence, syncFamily, watchSync } from '../storage/index';
+import { keepErrorsInDeviceRecord, openRepo, requestPersistence, syncFamily, unsent, watchDb, watchSync } from '../storage/index';
 import type { SyncResult } from '../storage/sync';
 import styles from './App.module.css';
 import { runCatalogueGrowth } from './checkIn';
@@ -27,6 +28,10 @@ import { useAppStore } from './store';
 // A run is not started more often than this, however many screens are passed through.
 const RUN_GAP_MS = 10_000;
 const RETRY_MS = 30_000;
+// After a run that failed with the server there to answer: less often, since each run fetches everything.
+const RETRY_FAILED_MS = 2 * 60_000;
+// Changes may wait this long with the internet on before a grown-up is told.
+export const TELL_AFTER_MS = 10 * 60_000;
 const lastRun = { at: 0 };
 
 // Turns Hindi on, once, for each child saved before it became the default, and shows it at once: the lists read
@@ -111,6 +116,23 @@ export default function App() {
     if (steppedBack) void navigate(1);
   }, [steppedBack, location, navigate]);
 
+  // Sprout open in two places when one of them brings a newer database. The older copy lets go by loading again, where
+  // nothing a child is doing can be lost: on the picker or home, or while it is not on screen. The newer one waits.
+  const [dbNews, setDbNews] = useState<DbNews | null>(null);
+  useEffect(() => {
+    watchDb(setDbNews);
+    return () => watchDb(null);
+  }, []);
+  useEffect(() => {
+    if (dbNews !== 'wanted') return;
+    const letGo = (): void => {
+      if (document.visibilityState === 'hidden' || (!steppedBack && isSafeToUpdate(location.pathname))) window.location.reload();
+    };
+    letGo();
+    document.addEventListener('visibilitychange', letGo);
+    return () => document.removeEventListener('visibilitychange', letGo);
+  }, [dbNews, steppedBack, location.pathname]);
+
   // The old voice pack is no longer used: any clips left on this device are removed in the background.
   useEffect(() => {
     void removeOldClips();
@@ -121,10 +143,14 @@ export default function App() {
   // this one has waiting.
   const link = useAppStore((s) => s.link);
   const dataVersion = useAppStore((s) => s.dataVersion);
+  const [trouble, setTrouble] = useState<Unsent & { at: number }>({ refused: [], since: null, at: 0 });
+  const [failing, setFailing] = useState(false);
   useEffect(() => {
     // Every run, whoever started it, says how it went.
     watchSync((result: SyncResult) => {
       const store = useAppStore.getState();
+      setFailing(result.outcome === 'failed');
+      void unsent().then((found) => setTrouble({ ...found, at: now().getTime() })).catch(logError);
       // A run the server refused changes nothing here. Whether the device is still signed in is
       // settled by the sign-in check alone: the app stays open this launch and locks at the next.
       if (result.outcome === 'signedOut') return;
@@ -171,13 +197,14 @@ export default function App() {
     const found = (): void => void syncFamily();
     window.addEventListener('offline', lost);
     window.addEventListener('online', found);
-    const retry = link === 'offline' ? setInterval(() => void syncFamily(), RETRY_MS) : null;
+    const every = link === 'offline' ? RETRY_MS : failing ? RETRY_FAILED_MS : null;
+    const retry = every === null ? null : setInterval(() => void syncFamily(), every);
     return () => {
       window.removeEventListener('offline', lost);
       window.removeEventListener('online', found);
       if (retry) clearInterval(retry);
     };
-  }, [status, link]);
+  }, [status, link, failing]);
 
   // Another device may have saved something. A run starts when the app comes back to the front and
   // whenever the child is back on the picker or home, never in the middle of a question.
@@ -185,6 +212,8 @@ export default function App() {
   useEffect(() => {
     if (status !== 'signedIn' || link === 'waiting' || !quietScreen) return;
     const again = (): void => {
+      // The page is about to load the server's newer build: that build does the fetching.
+      if (useAppStore.getState().newerBuild) return;
       if (now().getTime() - lastRun.at < RUN_GAP_MS) return;
       lastRun.at = now().getTime();
       void syncFamily();
@@ -248,6 +277,16 @@ export default function App() {
       {status === 'signedIn' && link === 'offline' && (
         <Notice role="status" banner>
           No internet. Progress is saved on this device and will be sent when the internet is back.
+        </Notice>
+      )}
+      {dbNews === 'blocked' && (
+        <Notice role="alert" banner>
+          Sprout is open in another window or tab. Close it there, and Sprout opens here.
+        </Notice>
+      )}
+      {status === 'signedIn' && link !== 'offline' && location.pathname.startsWith('/parent') && (trouble.refused.length > 0 || (trouble.since !== null && trouble.at - new Date(trouble.since).getTime() >= TELL_AFTER_MS)) && (
+        <Notice role="alert" banner>
+          Some progress could not be saved online yet. It is safe on this device. See Data.
         </Notice>
       )}
       <ErrorBoundary onHome={() => navigate('/')}>{content}</ErrorBoundary>

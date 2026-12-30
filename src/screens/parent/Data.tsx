@@ -12,6 +12,7 @@ import { isInstalled } from '../../lib/platform';
 import { failureMessage, signOut, signOutEverywhere } from '../../storage/account';
 import { ImportError } from '../../storage/exportFile';
 import { openRepo } from '../../storage/index';
+import type { QuarantinedItem } from '../../storage/repo';
 import type { DeviceState, Flag } from '../../storage/schema';
 import OnlineStatus from '../../components/OnlineStatus';
 import ParentArea from './ParentArea';
@@ -36,7 +37,7 @@ export default function Data() {
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [device, setDevice] = useState<DeviceState | null>(null);
-  const [unreadable, setUnreadable] = useState(0);
+  const [unreadable, setUnreadable] = useState<Omit<QuarantinedItem, 'raw'>[]>([]);
   const [flags, setFlags] = useState<Flag[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -44,7 +45,7 @@ export default function Data() {
     let alive = true;
     void (async () => {
       const { repo } = await openRepo();
-      const [state, count, list] = await Promise.all([repo.getDeviceState(), repo.countQuarantined(), repo.listFlags()]);
+      const [state, count, list] = await Promise.all([repo.getDeviceState(), repo.listQuarantined(), repo.listFlags()]);
       if (!alive) return;
       setDevice(state);
       setUnreadable(count);
@@ -195,9 +196,18 @@ export default function Data() {
           <li data-fact="storage">{storageSaved ? 'Progress is saved on this device.' : 'Progress cannot be saved on this device.'}</li>
           <li data-fact="persist">{device?.persistGranted === true ? 'The device has agreed to keep the saved progress.' : 'The device may clear saved progress if it runs short of space. The online backup protects it.'}</li>
           <li data-fact="installed">{installed ? 'Sprout is running from the Home Screen.' : 'Sprout is running in a browser tab.'}</li>
-          <li data-fact="unreadable">Saved items that could not be read: {unreadable}</li>
+          <li data-fact="unreadable">Saved items that could not be read: {unreadable.length}</li>
           <li data-fact="flags">Flagged questions: {flags.length}</li>
         </ul>
+        {unreadable.length > 0 && (
+          <ul className={styles.facts}>
+            {unreadable.map((item) => (
+              <li key={`${item.store}|${item.key}`} data-unreadable={item.key}>
+                {localDayOf(item.at)}: {item.store} {item.key}. {item.error}
+              </li>
+            ))}
+          </ul>
+        )}
         {flags.length > 0 && (
           <ul className={styles.facts}>
             {flags.map((flag) => (
@@ -219,6 +229,7 @@ export default function Data() {
             {errors.map((error, index) => (
               <li key={index} data-error="">
                 {error.at}: {error.message}
+                {error.count ? ` (${error.count} times)` : ''}
               </li>
             ))}
           </ul>

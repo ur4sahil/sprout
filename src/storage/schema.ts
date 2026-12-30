@@ -391,7 +391,7 @@ export const familySchema = z.object({
 });
 export type Family = z.infer<typeof familySchema>;
 
-export const loggedErrorSchema = z.object({ at: iso, message: z.string(), stack: z.string().nullable() });
+export const loggedErrorSchema = z.object({ at: iso, message: z.string(), stack: z.string().nullable(), count: z.number().int().min(1).optional() });
 
 export const deviceStateSchema = z.object({
   id: z.literal('device'),
@@ -411,6 +411,7 @@ export const deviceStateSchema = z.object({
   printAnswerKey: z.boolean().default(true), // worksheets: the answer key goes to the printer (a print choice only)
   printWorkedExamples: z.boolean().default(true), // worksheets: the Watch me boxes go to the printer
   errors: z.array(loggedErrorSchema).max(20).default([]), // last 20
+  errorsSentAt: iso.nullable().default(null), // errors up to this time have been sent to the server (errorReport.ts)
 });
 export type DeviceState = z.infer<typeof deviceStateSchema>;
 

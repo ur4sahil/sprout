@@ -53,7 +53,7 @@ const EAR_SKILLS: readonly string[] = CATALOGUE.filter((skill) => hindiPlace(ski
 // What this child has heard, from the saved records: the ear skills' states and answers.
 export async function heardBy(repo: Pick<Repo, 'getSkillStates' | 'listAttempts'>, childId: string): Promise<ReadonlySet<string>> {
   const states = await repo.getSkillStates(childId);
-  const attempts = (await Promise.all(EAR_SKILLS.map((skillId) => repo.listAttempts(childId, { skillId })))).flat();
+  const attempts = await repo.listAttempts(childId, { skillIds: EAR_SKILLS });
   return heardWords(states, attempts);
 }
 

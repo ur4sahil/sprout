@@ -129,6 +129,7 @@ export function repoContract(name: string, open: () => Promise<Backend>): void {
           movedOnline: false,
           printAnswerKey: true,
           printWorkedExamples: true,
+          errorsSentAt: null,
           errors: [],
         });
       });
@@ -178,6 +179,10 @@ export function repoContract(name: string, open: () => Promise<Backend>): void {
         expect((await repo.listAttempts('a', { until: T(3, 2) })).map((a) => a.id)).toEqual(['att-1', 'att-2']);
         expect((await repo.listAttempts('a', { since: T(3, 2), until: T(3, 2) })).map((a) => a.id)).toEqual(['att-2']);
         expect((await repo.listAttempts('b', {})).map((a) => a.id)).toEqual(['att-4']);
+        // Several skills at once, and a skill named twice gives its answers once.
+        expect((await repo.listAttempts('a', { skillIds: ['M-K-C4', 'M-K-C4', 'not-one'] })).map((a) => a.id)).toEqual(['att-1', 'att-2']);
+        expect((await repo.listAttempts('a', { skillIds: [] })).map((a) => a.id)).toEqual([]);
+        expect((await repo.listAttempts('a', { skillId: 'M-K-C4', since: T(3, 2) })).map((a) => a.id)).toEqual(['att-2']);
       });
 
       it('with a limit gives the newest ones, still oldest first', async () => {

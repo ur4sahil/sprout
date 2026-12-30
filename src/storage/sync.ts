@@ -2,7 +2,7 @@ import { logError } from '../lib/errorLog';
 import { nowIso } from '../lib/clock';
 import { EXPORT_FORMAT, EXPORT_VERSION } from './exportFile';
 import type { DataApi, OutboxEntry, ServerRow, TrackedBackend } from './online';
-import { MAX_CHANGES, OfflineError, outboxKey, ServerError } from './online';
+import { MAX_CHANGES, OfflineError, outboxKey, SEND_BYTES, ServerError } from './online';
 import type { ExportFile, Repo } from './repo';
 import {
   attemptSchema,
@@ -54,20 +54,28 @@ const SCHEMAS = {
   dayPlans: dayPlanSchema,
 } as const;
 
-// The server's rows as an import file. A row that does not pass its schema is left out and logged.
-export async function fileFrom(rows: readonly ServerRow[], repo: Repo): Promise<ExportFile> {
-  const read = <K extends keyof typeof SCHEMAS>(store: K): ExportFile[K] => {
-    const out: unknown[] = [];
-    for (const row of rows) {
-      if (row.store !== store) continue;
-      const parsed = SCHEMAS[store].safeParse(row.value);
-      if (parsed.success) out.push(parsed.data);
-      else logError(new Error(`A ${store} record from the server could not be read (${row.key})`));
+// The server's rows, each as this build reads it, by outbox key. A row that does not pass its schema is left out and
+// logged; a kind of record this build does not know is left out quietly.
+export function readRows(rows: readonly ServerRow[]): Map<string, unknown> {
+  const out = new Map<string, unknown>();
+  for (const row of rows) {
+    if (row.store === 'family') {
+      const family = familySchema.safeParse(row.value);
+      if (family.success) out.set(outboxKey(row.store, row.key), family.data);
+      continue;
     }
-    return out as ExportFile[K];
-  };
-  const family = rows.find((row) => row.store === 'family' && row.key === 'family');
-  const parsedFamily = family ? familySchema.safeParse(family.value) : null;
+    if (!(row.store in SCHEMAS)) continue;
+    const parsed = SCHEMAS[row.store as keyof typeof SCHEMAS].safeParse(row.value);
+    if (parsed.success) out.set(outboxKey(row.store, row.key), parsed.data);
+    else logError(new Error(`A ${row.store} record from the server could not be read (${row.key})`));
+  }
+  return out;
+}
+
+// The server's rows as an import file.
+export async function fileFrom(rows: readonly ServerRow[], repo: Repo, copies: ReadonlyMap<string, unknown> = readRows(rows)): Promise<ExportFile> {
+  const read = <K extends keyof typeof SCHEMAS>(store: K): ExportFile[K] => rows.filter((row) => row.store === store).flatMap((row) => copies.get(outboxKey(row.store, row.key)) ?? []) as ExportFile[K];
+  const family = copies.get(outboxKey('family', 'family')) as ExportFile['family'] | undefined;
   return {
     format: EXPORT_FORMAT,
     version: EXPORT_VERSION,
@@ -85,50 +93,111 @@ export async function fileFrom(rows: readonly ServerRow[], repo: Repo): Promise<
     printedSheets: read('printedSheets'),
     dayPlans: read('dayPlans'),
     // With no family record on the server yet, the device's own stands.
-    family: parsedFamily?.success ? parsedFamily.data : await repo.getFamily(),
+    family: family ?? (await repo.getFamily()),
     quarantined: [],
   };
+}
+
+// A record the server would not take (too big, or a kind an older server does not know). It stays on the device with
+// its note, and the rest is sent without it.
+export interface RefusedRecord {
+  store: string;
+  key: string;
+  name: string | null; // a printed sheet's title and day, for the grown-up
+  chars: number;
+  status: number;
 }
 
 export interface Syncer {
   run(): Promise<SyncResult>; // fetch, then send. A second call while one is running joins it
   send(): Promise<SyncResult>; // send only: used straight after a change
   waiting(): Promise<number>; // records not yet sent
+  refused(): RefusedRecord[]; // records the server would not take, still on this device
   fetched(): boolean; // the server's records have been merged into this device at least once since this page opened
 }
+
+const encoder = new TextEncoder();
 
 export function makeSyncer(repo: Repo, backend: TrackedBackend, api: DataApi): Syncer {
   let running: Promise<SyncResult> | null = null;
   let merged = false;
 
-  async function fetchAndMerge(): Promise<boolean> {
+  // Merges the server's records in, and gives them back as this build read them.
+  async function fetchAndMerge(): Promise<{ changed: boolean; copies: ReadonlyMap<string, unknown> }> {
     const rows = await api.load();
-    const file = await fileFrom(rows, repo);
-    backend.mergingFrom(new Map(rows.map((row) => [outboxKey(row.store, row.key), row.value])));
+    const copies = readRows(rows);
+    const file = await fileFrom(rows, repo, copies);
+    backend.mergingFrom(copies);
     try {
       const report = await repo.importAll(file);
-      return report.added + report.updated > 0;
+      return { changed: report.added + report.updated > 0, copies };
     } finally {
       backend.mergingFrom(null);
     }
   }
 
+  // Records the server refused, by outbox key, with the mark they had: one that changes since is tried again, and all
+  // of them are tried again the next time the app opens. Their notes are never cleared.
+  const refused = new Map<string, RefusedRecord & { mark: number }>();
+  const isRefused = (entry: OutboxEntry): boolean => refused.get(outboxKey(entry.store, entry.key))?.mark === entry.mark;
+
+  // A request refused for each of many records is not about the records: stop, and try again at a later run.
+  const MAX_REFUSALS = 20;
+  let refusals = 0; // in this send
+
+  interface Waiting {
+    entry: OutboxEntry;
+    value: unknown; // undefined: gone from the device, so removed on the server too
+  }
+
+  // Sends these together. When the server will not take the request (one record too big, or of a kind it does not
+  // know, refuses everything beside it), sends each half alone, until the record at fault stands by itself.
+  async function sendThese(batch: readonly Waiting[]): Promise<number> {
+    if (batch.length === 0) return 0;
+    const puts: ServerRow[] = batch.filter((each) => each.value !== undefined).map((each) => ({ store: each.entry.store, key: each.entry.key, value: each.value }));
+    const removes = batch.filter((each) => each.value === undefined).map((each) => ({ store: each.entry.store, key: each.entry.key }));
+    try {
+      await api.save({ puts, removes });
+    } catch (error) {
+      if (!(error instanceof ServerError) || (error.status !== 413 && error.status !== 400)) throw error;
+      const [first] = batch;
+      if (batch.length > 1) {
+        const half = Math.ceil(batch.length / 2);
+        return (await sendThese(batch.slice(0, half))) + (await sendThese(batch.slice(half)));
+      }
+      if (!first) return 0;
+      refusals += 1;
+      if (refusals > MAX_REFUSALS) throw error;
+      const { store, key, mark } = first.entry;
+      const { title, day } = (store === 'printedSheets' ? (first.value ?? {}) : {}) as { title?: unknown; day?: unknown };
+      const chars = first.value === undefined ? 0 : JSON.stringify(first.value).length;
+      refused.set(outboxKey(store, key), { store, key, name: typeof title === 'string' && typeof day === 'string' ? `${title}, ${day}` : null, chars, status: error.status, mark });
+      logError(new Error(`The server would not take a ${store} record (${key}, ${chars} characters, answer ${error.status}). It stays on this device.`));
+      return 0;
+    }
+    await backend.sent(batch.map((each) => each.entry));
+    for (const each of batch) refused.delete(outboxKey(each.entry.store, each.entry.key));
+    return batch.length;
+  }
+
   async function send(): Promise<number> {
     let sent = 0;
+    refusals = 0;
     for (;;) {
-      const entries = (await backend.waiting()).slice(0, MAX_CHANGES);
+      const entries = (await backend.waiting()).filter((entry) => !isRefused(entry));
       if (entries.length === 0) return sent;
-      const puts: ServerRow[] = [];
-      const removes: { store: string; key: string }[] = [];
-      for (const entry of entries) {
+      // As many as the server takes in one request, by count and by size.
+      const batch: Waiting[] = [];
+      let bytes = 0;
+      for (const entry of entries.slice(0, MAX_CHANGES)) {
         // The record as it is on the device now. One that is gone is removed on the server too.
         const value = entry.removed ? undefined : await backend.get(entry.store, entry.key);
-        if (value === undefined) removes.push({ store: entry.store, key: entry.key });
-        else puts.push({ store: entry.store, key: entry.key, value });
+        const size = encoder.encode(JSON.stringify({ store: entry.store, key: entry.key, value })).length;
+        if (batch.length > 0 && bytes + size > SEND_BYTES) break;
+        batch.push({ entry, value });
+        bytes += size;
       }
-      await api.save({ puts, removes });
-      await backend.sent(entries as OutboxEntry[]);
-      sent += entries.length;
+      sent += await sendThese(batch);
     }
   }
 
@@ -136,11 +205,12 @@ export function makeSyncer(repo: Repo, backend: TrackedBackend, api: DataApi): S
     let changed = false;
     let sent = 0;
     try {
-      changed = await fetchAndMerge();
+      const fetched = await fetchAndMerge();
+      changed = fetched.changed;
       merged = true;
-      // A device joining online storage sends up everything it holds, once.
+      // A device joining online storage sends up what it holds that the server does not, once.
       if (!(await repo.getDeviceState()).movedOnline) {
-        await backend.noteEverything();
+        await backend.noteEverything(fetched.copies);
         await repo.updateDeviceState({ movedOnline: true });
       }
       sent = await send();
@@ -184,6 +254,7 @@ export function makeSyncer(repo: Repo, backend: TrackedBackend, api: DataApi): S
     async waiting() {
       return (await backend.waiting()).length;
     },
+    refused: () => [...refused.values()].map(({ store, key, name, chars, status }) => ({ store, key, name, chars, status })),
     fetched: () => merged,
   };
 }

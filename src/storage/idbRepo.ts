@@ -1,5 +1,6 @@
 import type { IDBPDatabase, IDBPTransaction } from 'idb';
 import { openDB } from 'idb';
+import { logError } from '../lib/errorLog';
 import type { Backend, Row, StoreName } from './backend';
 import { CHILD_STORES, STORES } from './backend';
 import type { QuarantinedItem, Repo } from './repo';
@@ -48,8 +49,18 @@ const UPGRADES: ((db: IDBPDatabase, tx: UpgradeTx) => void)[] = [
 
 export const DB_VERSION = UPGRADES.length;
 
-export async function openSproutDb(name = DB_NAME): Promise<IDBPDatabase> {
+// What to do when two copies of the app are open and one of them brings a newer database.
+export interface DbWatch {
+  blocked?: () => void; // this copy cannot open the newer database until the other copy lets go
+  wanted?: () => void; // another copy waits for this one to let go
+}
+
+export async function openSproutDb(name = DB_NAME, watch: DbWatch = {}): Promise<IDBPDatabase> {
   return openDB(name, DB_VERSION, {
+    blocked: () => watch.blocked?.(),
+    blocking: () => watch.wanted?.(),
+    // The browser dropped the connection by itself. The next read or write opens it again (idbBackend).
+    terminated: () => logError(new Error('The database connection was closed by the browser')),
     upgrade(db, oldVersion, _newVersion, tx) {
       for (let version = oldVersion; version < DB_VERSION; version += 1) {
         (UPGRADES[version] as (db: IDBPDatabase, tx: UpgradeTx) => void)(db, tx as unknown as UpgradeTx);
@@ -107,21 +118,23 @@ export function idbBackend(first: IDBPDatabase, reopen?: () => Promise<IDBPDatab
       return job();
     }
   }
-  async function rows(store: StoreName, index?: string, query?: IDBValidKey): Promise<Row[]> {
+  // Everything in one request each, never a cursor step for each row. Both lists come in the same order.
+  async function rows(store: StoreName, index?: string, ...queries: (IDBValidKey | IDBKeyRange | undefined)[]): Promise<Row[]> {
     const tx = db.transaction(store, 'readonly');
     const source = index ? tx.store.index(index) : tx.store;
-    const out: Row[] = [];
-    let cursor = await source.openCursor(query);
-    while (cursor) {
-      out.push({ key: String(cursor.primaryKey), value: cursor.value as unknown });
-      cursor = await cursor.continue();
-    }
+    const parts = await Promise.all((queries.length > 0 ? queries : [undefined]).map((query) => Promise.all([source.getAllKeys(query), source.getAll(query)])));
     await tx.done;
-    return out;
+    return parts.flatMap(([keys, values]) => keys.map((key, i) => ({ key: String(key), value: values[i] as unknown })));
   }
   return {
     all: (store) => retried(() => rows(store)),
     byChild: (store, childId) => (CHILD_STORES.includes(store) ? retried(() => rows(store, 'childId', childId)) : Promise.resolve([])),
+    attempts: (childId, { skillIds, since }) => {
+      if (skillIds) return skillIds.length === 0 ? Promise.resolve([]) : retried(() => rows('attempts', 'childSkill', ...skillIds.map((skillId) => [childId, skillId])));
+      if (since === undefined) return retried(() => rows('attempts', 'childId', childId));
+      // Up to the child's last answer: a list sorts after every text.
+      return retried(() => rows('attempts', 'childCreated', IDBKeyRange.bound([childId, since], [childId, []])));
+    },
     get: (store, key) => retried(async () => (await db.get(store, key)) as unknown),
     keys: (store) => retried(async () => (await db.getAllKeys(store)).map(String)),
     write: (changes) => retried(() => writeOnce(changes)),

@@ -485,6 +485,8 @@ export interface RecordRow {
 export interface DataStore {
   // Up to `limit` of one family's rows after the given one, ordered by store and then key. Pass null to start.
   page(family: string, after: { store: string; key: string } | null, limit: number): Promise<RecordRow[]>;
+  // One record's text, or null.
+  one(family: string, store: string, key: string): Promise<string | null>;
   // Every change lands together or not at all.
   apply(family: string, puts: RecordRow[], removes: { store: string; key: string }[], at: string): Promise<void>;
 }
@@ -517,6 +519,9 @@ export function memoryDataStore(): MemoryDataStore {
         .slice(0, limit)
         .map((row) => ({ ...row }));
     },
+    async one(family, store, key) {
+      return held(family).get(id({ store, key }))?.value ?? null;
+    },
     async apply(family, puts, removes) {
       if (failing) {
         failing = false;
@@ -531,11 +536,16 @@ export function memoryDataStore(): MemoryDataStore {
 export function d1DataStore(db: D1Database): DataStore {
   return {
     async page(family, after, limit) {
+      // The row-value comparison lets the primary key start at the cursor. Written out with `or`, it started at the
+      // first row of the cursor's store, so a page deep in the answers read every answer before it again.
       const found =
         after === null
           ? await db.prepare('select store, key, value from records where family = ?1 order by store, key limit ?2').bind(family, limit).all<RecordRow>()
-          : await db.prepare('select store, key, value from records where family = ?1 and (store > ?2 or (store = ?2 and key > ?3)) order by store, key limit ?4').bind(family, after.store, after.key, limit).all<RecordRow>();
+          : await db.prepare('select store, key, value from records where family = ?1 and (store, key) > (?2, ?3) order by store, key limit ?4').bind(family, after.store, after.key, limit).all<RecordRow>();
       return found.results;
+    },
+    async one(family, store, key) {
+      return (await db.prepare('select value from records where family = ?1 and store = ?2 and key = ?3').bind(family, store, key).first<{ value: string }>())?.value ?? null;
     },
     async apply(family, puts, removes, at) {
       const upsert = db.prepare('insert into records (family, store, key, value, updated_at) values (?1, ?2, ?3, ?4, ?5) on conflict (family, store, key) do update set value = excluded.value, updated_at = excluded.updated_at');

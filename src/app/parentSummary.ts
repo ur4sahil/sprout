@@ -11,7 +11,7 @@ import { topicLevels, topicRows, withWeek } from './topicLevels';
 import { skillById } from '../content/catalogue';
 import { addDays, localDayOf, localWeek, now } from '../lib/clock';
 import { logError } from '../lib/errorLog';
-import { openRepo } from '../storage/index';
+import { openRepo, syncFamily } from '../storage/index';
 import type { Child, DiagnosticResult, PrintedSheet } from '../storage/schema';
 
 // What the grown-ups' Home and the Dashboard show about one child, read once.
@@ -47,12 +47,14 @@ export async function summarise(child: Child): Promise<Summary> {
   // Each topic's level now, and this week's snapshot saved for the line over time.
   const week = localWeek();
   const levels = topicLevels(states);
-  // Added to the record as it is saved now, so the page's older copy never goes back over a change made elsewhere.
+  // Added to the record as it is saved now, so the page's older copy never goes back over a change made elsewhere, with
+  // `updatedAt` as it was: the snapshot is not a grown-up's change. The weeks are joined whichever copy wins.
   let updated = withWeek(child, levels, week, nowIso);
   let saveFailed = false;
   if (updated) {
     try {
       updated = await repo.updateChild(child.id, (current) => withWeek(current, levels, week, nowIso));
+      void syncFamily().catch(logError); // fetches first, so what goes up holds the newest settings
     } catch (error) {
       logError(error);
       saveFailed = true;

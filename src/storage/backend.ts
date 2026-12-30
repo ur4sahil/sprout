@@ -31,9 +31,16 @@ export interface Row {
   value: unknown;
 }
 
+export interface AttemptsWanted {
+  skillIds?: readonly string[];
+  since?: string; // createdAt at or after this. Not looked at when skillIds is given
+}
+
 export interface Backend {
   all(store: StoreName): Promise<Row[]>;
   byChild(store: StoreName, childId: string): Promise<Row[]>;
+  // A child's answers on these skills, or since this time. For the screens that need a few out of a long log.
+  attempts(childId: string, wanted: AttemptsWanted): Promise<Row[]>;
   get(store: StoreName, key: string): Promise<unknown | undefined>;
   keys(store: StoreName): Promise<string[]>;
   // Every write in one call lands together or not at all.
@@ -55,6 +62,16 @@ export function memoryBackend(): Backend {
     async byChild(store, childId) {
       return [...table(store)]
         .filter(([, value]) => typeof value === 'object' && value !== null && (value as { childId?: unknown }).childId === childId)
+        .map(([key, value]) => ({ key, value: copy(value) }));
+    },
+    async attempts(childId, { skillIds, since }) {
+      return [...table('attempts')]
+        .filter(([, value]) => {
+          const row = value as { childId?: unknown; skillId?: unknown; createdAt?: unknown } | null;
+          if (typeof row !== 'object' || row === null || row.childId !== childId) return false;
+          if (skillIds) return typeof row.skillId === 'string' && skillIds.includes(row.skillId);
+          return since === undefined || (typeof row.createdAt === 'string' && row.createdAt >= since);
+        })
         .map(([key, value]) => ({ key, value: copy(value) }));
     },
     async get(store, key) {
