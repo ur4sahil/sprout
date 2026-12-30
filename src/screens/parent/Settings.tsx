@@ -1,7 +1,7 @@
 import Art from '../../visuals/Art';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { hasPass } from '../../app/pin';
+import { endPass, hasPass } from '../../app/pin';
 import { planChanged } from '../../app/dayPlan';
 import Gate from './Gate';
 import { CHECK_IN_SUBJECTS, SUBJECT_NAME } from '../../app/checkIn';
@@ -109,8 +109,10 @@ export default function Settings() {
     // Adding a child is for grown-ups: the PIN first, as for every grown-up page.
     if (!hasPass()) return <Gate onPass={() => setPassed((n) => n + 1)} onCancel={() => void navigate('/', { replace: true })} />;
     const back = (): void => {
-      if (fromStart) void navigate('/', { replace: true });
-      else {
+      if (fromStart) {
+        endPass(); // back on the profile page, where a child may be next
+        void navigate('/', { replace: true });
+      } else {
         setMode('settings');
         reload();
       }

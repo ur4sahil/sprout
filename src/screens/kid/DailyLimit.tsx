@@ -1,6 +1,6 @@
 import { LINES } from '../../audio/lines';
 import { useEffect, useState } from 'react';
-import { hasPass } from '../../app/pin';
+import { endPass, hasPass } from '../../app/pin';
 import { useAppStore } from '../../app/store';
 import { speak, stop } from '../../audio/speech';
 import BigButton from '../../components/BigButton';
@@ -41,6 +41,7 @@ export default function DailyLimit({ child, onDone }: Props) {
     try {
       const next = await (await openRepo()).repo.updateChild(child.id, more);
       if (!next) throw new Error('The child to give more time to could not be read');
+      endPass(); // the iPad goes back to the child
       // Home reads the child again and opens with the extra time.
       useAppStore.getState().setChild(next);
     } catch (error) {

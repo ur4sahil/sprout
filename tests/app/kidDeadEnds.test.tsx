@@ -1,3 +1,4 @@
+import { hasPass } from '../../src/app/pin';
 import { act, screen, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
@@ -115,6 +116,8 @@ describe('the child in use is a copy', () => {
     act(() => more.click());
     await waitFor(async () => expect((await store.listChildren())[0]?.settings.extraMinutes.minutes).toBe(10));
     expect((await store.listChildren())[0]?.settings).toMatchObject({ speechRate: 0.6, dailyMinutes: 15 });
+    // The iPad goes back to the child, so the grown-ups' gate is closed again (the audit of Dec 30, 2026).
+    await waitFor(() => expect(hasPass()).toBe(false));
   });
 
   it('says so when the minutes cannot be saved', async () => {

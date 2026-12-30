@@ -1,3 +1,4 @@
+import { readText } from './body';
 import { json } from './auth';
 import { ERRORS_STORE } from './errors';
 import type { DataStore, RecordRow } from './store';
@@ -56,10 +57,8 @@ const isKeyed = (item: unknown): item is { store: string; key: string } => {
 // POST /api/data. `{ puts: [{ store, key, value }], removes: [{ store, key }] }`.
 // Everything in one request is saved together, or nothing is.
 export async function postData(store: DataStore, family: string, request: Request, now: Date): Promise<Response> {
-  const declared = Number(request.headers.get('Content-Length') ?? '0');
-  if (declared > MAX_BODY_BYTES) return json(413, { error: 'too_big' });
-  const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) return json(413, { error: 'too_big' });
+  const text = await readText(request, MAX_BODY_BYTES);
+  if (text === null) return json(413, { error: 'too_big' });
   let body: unknown;
   try {
     body = JSON.parse(text);

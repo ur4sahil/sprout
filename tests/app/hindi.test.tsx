@@ -1,3 +1,4 @@
+import { grantPass, hasPass } from '../../src/app/pin';
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { awardSkills, listSkills } from '../../src/app/awardsRun';
@@ -435,6 +436,7 @@ describe('the screens', () => {
   it('a new child has Hindi on unless the grown-up turns it off while adding them', async () => {
     await setUp('1');
     for (const [name, withIt] of [['Asha', true], ['Kabir', false]] as const) {
+      grantPass(); // adding a child ends the grown-up's pass, so each one starts with the gate open
       const user = openApp('/parent/settings?add=1');
       await user.type(await screen.findByLabelText('First name'), name);
       await user.click(screen.getByRole('button', { name: 'Next' }));
@@ -449,6 +451,7 @@ describe('the screens', () => {
       expect(added?.settings.planPractice).toEqual(withIt ? ['math', 'ela', 'reasoning', 'hindi'] : ['math', 'ela', 'reasoning']);
       // Either way the choice was made on the setup screen: the one-time turning on never touches this child.
       expect(added?.hindiDefaulted).toBe(true);
+      await waitFor(() => expect(hasPass()).toBe(false));
       document.body.innerHTML = '';
     }
   });
