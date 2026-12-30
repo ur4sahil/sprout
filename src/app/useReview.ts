@@ -15,7 +15,8 @@ import { openRepo } from '../storage/index';
 import type { Child, Session, SkillState } from '../storage/schema';
 import { newReviewSession, recentKeys, recordReviewAnswer } from './practiceRecord';
 import { closeSessions, withinTime } from './saving';
-import { TIMING } from './timing';
+import { TIMING, praiseLimitMs } from './timing';
+import { warmPraise } from '../audio/warmPraise';
 import { hintId } from './hints';
 import type { HintAllowance } from './useHintBook';
 import { useHintBook } from './useHintBook';
@@ -176,7 +177,9 @@ export function useReview(child: Child, skills: readonly Skill[], rate: number =
         self.asked = 0;
         for (let index = 0; index < skills.length; index += 1) {
           if (await open(index)) {
-            if (self.alive) show();
+            if (!self.alive) return;
+            show();
+            for (const subject of new Set(skills.slice(index).map((each) => each.subject))) warmPraise(castFor(subject));
             return;
           }
         }
@@ -252,7 +255,7 @@ export function useReview(child: Child, skills: readonly Skill[], rate: number =
       setPhase('correct');
       playSfx('chime');
       const spoken = speak(praise.say, said.current, 'normal', praise.who);
-      await Promise.all([wait(TIMING.praiseMinMs), Promise.race([spoken, wait(TIMING.praiseMaxMs)])]);
+      await Promise.all([wait(TIMING.praiseMinMs), Promise.race([spoken, wait(praiseLimitMs(said.current))])]);
       if (!self.alive) return;
       try {
         await moveOn();

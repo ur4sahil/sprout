@@ -15,7 +15,8 @@ import { heardFor } from './hindiGate';
 import { mixable, mixedBagOrder, mixedTurn } from './mixedBag';
 import { newSession, recentKeys, recordAnswer } from './practiceRecord';
 import { closeSessions, withinTime } from './saving';
-import { TIMING } from './timing';
+import { TIMING, praiseLimitMs } from './timing';
+import { warmPraise } from '../audio/warmPraise';
 import { hintId } from './hints';
 import type { HintAllowance } from './useHintBook';
 import { useHintBook } from './useHintBook';
@@ -167,6 +168,7 @@ export function useMixedBag(child: Child, rate: number = child.settings.speechRa
         if (!self.alive) return;
         setTotal(order.length);
         next();
+        for (const subject of new Set(order.flatMap((id) => skillById(id)?.subject ?? []))) warmPraise(castFor(subject));
       } catch (error) {
         logError(error);
         if (self.alive) setPhase('failed');
@@ -225,7 +227,7 @@ export function useMixedBag(child: Child, rate: number = child.settings.speechRa
       setPhase('correct');
       playSfx('chime');
       const spoken = speak(praise.say, said.current, 'normal', praise.who);
-      await Promise.all([wait(TIMING.praiseMinMs), Promise.race([spoken, wait(TIMING.praiseMaxMs)])]);
+      await Promise.all([wait(TIMING.praiseMinMs), Promise.race([spoken, wait(praiseLimitMs(said.current))])]);
       if (self.alive) next();
     })();
   }, [child, next, phase, response, usedHint]);

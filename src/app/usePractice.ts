@@ -29,7 +29,8 @@ import { HINT_REFILL_EVERY, hintId } from './hints';
 import type { AnswerOutcome } from './practiceRecord';
 import { newSession, recentKeys, recordAnswer } from './practiceRecord';
 import { closeSessions, withinTime } from './saving';
-import { TIMING } from './timing';
+import { TIMING, praiseLimitMs } from './timing';
+import { warmPraise } from '../audio/warmPraise';
 import type { HintAllowance } from './useHintBook';
 import { useHintBook } from './useHintBook';
 
@@ -203,6 +204,7 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
         setStartStage(growthStage(start.score, start.masteredAt !== null));
         setStartedAt(self.session.startedAt);
         show(start, self.keys);
+        warmPraise(castFor(skill.subject));
       } catch (error) {
         logError(error);
         if (self.alive) setPhase('failed');
@@ -330,7 +332,7 @@ export function usePractice(child: Child, skill: Skill, options: { sessions?: bo
         setPhase('correct');
         // The next question loads once the praise has finished: 1.2 seconds at the earliest, 2.5 at the latest.
         const spoken = speak(praise.say, said.current, 'normal', praise.who);
-        await Promise.all([wait(TIMING.praiseMinMs), Promise.race([spoken, wait(TIMING.praiseMaxMs)])]);
+        await Promise.all([wait(TIMING.praiseMinMs), Promise.race([spoken, wait(praiseLimitMs(said.current))])]);
         if (self.alive) afterAnswer();
       })();
     },
