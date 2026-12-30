@@ -1,6 +1,5 @@
-import { now } from '../lib/clock';
 import { logError } from '../lib/errorLog';
-import { openRepo } from '../storage/index';
+import { openRepo, syncFamily } from '../storage/index';
 import type { Child } from '../storage/schema';
 import { markFinished } from '../stories/progress';
 import { useAppStore } from './store';
@@ -13,8 +12,12 @@ async function saveChange(child: Child, change: (current: Child) => Child): Prom
   try {
     const { repo } = await openRepo();
     const current = (await repo.listChildren()).find((each) => each.id === child.id) ?? child;
-    const next = { ...change(current), updatedAt: now().toISOString() };
+    // `updatedAt` stays as it was: it says when a grown-up last changed the child, and the later copy's settings win.
+    // The lists are joined whichever copy wins, so a sticker never carries this device's old settings over new ones.
+    const next = change(current);
     await repo.saveChild(next);
+    // Fetch before sending: a setting changed on another device a moment ago is merged in, and goes up with the sticker.
+    void syncFamily().catch(logError);
     // The child on screen gets the change too, so home and the book see it at once.
     if (useAppStore.getState().child?.id === child.id) useAppStore.getState().setChild(next);
     // (setChild clears the session id: a story or a sticker is only ever saved from home or the book, never mid-practice.)
