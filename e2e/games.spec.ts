@@ -68,6 +68,8 @@ test.describe('the games', () => {
     await expect(page.locator('[data-pop-count="0"]')).toBeVisible();
     // Measured once every picture has loaded: a picture arriving late can nudge the row sideways by a pixel.
     await page.waitForFunction(() => [...document.images].every((image) => image.complete));
+    // And once the screen has finished sliding in, which moves everything on it.
+    await page.waitForFunction(() => !document.getAnimations().some((move) => move instanceof CSSAnimation && move.animationName.includes('screen-in')));
     const first = (await balloons.first().boundingBox())!;
     await page.waitForTimeout(700);
     const later = (await balloons.first().boundingBox())!;
