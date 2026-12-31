@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, signUp, test } from './support/fixtures';
 import { addChild, shoot } from './support/kid';
 import { checkScreen } from './support/layout';
-import { expectParentHome, hasSidebar, jobTiles, openParentPage, openPlace, pageScroll, sidebar } from './support/parent';
+import { expectParentHome, hasSidebar, jobTiles, openParentPage, openPlace, pageScroll, passGate, sidebar } from './support/parent';
 import { countPrints, earlierSheets } from './support/sheets';
 
 // The grown-ups' Home and the frame round every grown-ups page (the redesign of Dec 4, 2026, plan section 23,
@@ -111,6 +111,7 @@ test.describe('the grown-ups Home and its frame', () => {
     await signUp(page);
     await addChild(page, 'Robin', 'Kindergarten');
     await page.getByRole('button', { name: 'Grown-ups' }).click();
+    await passGate(page); // adding a child closes the gate
     await expectParentHome(page);
     await expect(page).toHaveURL(/\/parent\/home$/);
     const wide = hasSidebar(page);
@@ -158,6 +159,7 @@ test.describe('the grown-ups Home and its frame', () => {
     await signUp(page);
     await addChild(page, 'Robin', 'Kindergarten');
     await page.getByRole('button', { name: 'Grown-ups' }).click();
+    await passGate(page); // adding a child closes the gate
     await expectParentHome(page);
     const wide = hasSidebar(page);
     const todo = page.getByRole('region', { name: 'To do' });
@@ -230,6 +232,7 @@ test.describe('the grown-ups Home and its frame', () => {
     await signUp(page);
     await addChild(page, 'Robin', 'Kindergarten');
     await page.getByRole('button', { name: 'Grown-ups' }).click();
+    await passGate(page); // adding a child closes the gate
     await expectParentHome(page);
     const wide = hasSidebar(page);
     for (const name of ['Dashboard', 'Scores', 'Trouble spots', 'Fast facts', 'Question log', 'Plans', 'Settings', 'Data'] as const) {
@@ -259,6 +262,7 @@ test.describe('the grown-ups Home and its frame', () => {
     await addChild(page, 'Robin', 'Kindergarten');
     await addChild(page, 'Ada', 'Grade 1');
     await page.getByRole('button', { name: 'Grown-ups' }).click();
+    await passGate(page); // adding a child closes the gate
     await expectParentHome(page);
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo.getByRole('heading', { name: 'To do for Robin' })).toBeVisible();

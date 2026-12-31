@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { PIN, expect, openSignedOut, askForCode, fillNewPassword, listedEmail, signUp, test, typePin } from './support/fixtures';
 import { addChild, answerRight, holdHome, openSkill, shoot } from './support/kid';
 import { checkScreen } from './support/layout';
-import { expectParentHome, openParentPage } from './support/parent';
+import { expectParentHome, openParentPage, passGate } from './support/parent';
 
 // The grown-ups area, added in Phase 8a: the PIN gate, dashboard, scores, settings and data tools.
 
@@ -77,6 +77,7 @@ test.describe('the grown-ups area', () => {
     await holdHome(page);
     await page.getByRole('button', { name: /Switch child/ }).click();
     await openGrownUps(page);
+    await passGate(page); // adding a child closes the gate
     await expectParentHome(page);
     await openParentPage(page, 'Dashboard');
 

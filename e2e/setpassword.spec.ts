@@ -64,7 +64,7 @@ test.describe('first sign-up and forgotten password', () => {
     const code = page.getByLabel('Code from the email');
     await expect(code).toHaveAttribute('inputmode', 'numeric');
     await expect(code).toHaveAttribute('autocomplete', 'one-time-code');
-    await expect(code).toHaveAttribute('maxlength', '6');
+    await expect(code).toHaveAttribute('maxlength', '8');
     await expect(page.getByLabel('New password', { exact: true })).toHaveAttribute('autocomplete', 'new-password');
     await expect(page.getByLabel('New password again')).toHaveAttribute('autocomplete', 'new-password');
     await expect(page.getByLabel('New password', { exact: true })).toHaveAttribute('type', 'password');

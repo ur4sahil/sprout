@@ -5,7 +5,7 @@ import { expect, signUp, test } from './support/fixtures';
 import { addChild, answer, holdHome, shoot } from './support/kid';
 import { checkScreen } from './support/layout';
 import { openFromSubject, sweepHardestLevels } from './support/sweep';
-import { skillCount } from './support/catalogue';
+import { offeredAt, skillCount } from './support/catalogue';
 import { goPlace } from './support/menu';
 
 // The 14 Reasoning skills, added in Phase 6e. They belong to every grade.
@@ -47,7 +47,8 @@ test.describe('Reasoning', () => {
   test('every skill fits the screen at its first level too, where a child starts', async ({ page }) => {
     test.setTimeout(300_000);
     await start(page, 'Pre-K');
-    for (const [id, name] of SKILLS) {
+    // The number puzzles start at kindergarten (the owner's choice, Dec 30, 2026).
+    for (const [id, name] of SKILLS.filter(([skill]) => offeredAt(skill, 'PK'))) {
       await openFromSubject(page, R, name);
       await checkScreen(page, `${id} at level 1`, 64);
       await holdHome(page);

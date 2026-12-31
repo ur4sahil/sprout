@@ -9,4 +9,6 @@ import type { Grade } from '../../src/storage/schema';
 // skills are there only with `hindi`, for a child with Hindi on).
 const rows = (subject: Subject, grade: SkillGrade, child?: Grade, hindi = false) => CATALOGUE.filter((skill) => skill.subject === subject && skill.grade === grade && !skill.retired && (child === undefined || offeredToChild(skill, { grade: child, hindi })));
 export const skillCount = (subject: Subject, grade: SkillGrade, child?: Grade, hindi = false): number => rows(subject, grade, child, hindi).length;
+// Whether a child of this grade is offered the skill at all.
+export const offeredAt = (id: string, grade: Grade): boolean => CATALOGUE.some((skill) => skill.id === id && offeredToChild(skill, { grade, hindi: false }));
 export const groupNames = (subject: Subject, grade: SkillGrade, child?: Grade, hindi = false): string[] => [...new Set(rows(subject, grade, child, hindi).map((skill) => skill.category))];
